@@ -1,7 +1,9 @@
 [gd_scene format=3]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_door"]
-size = Vector3(2.0, 2.1, 0.08)
+[ext_resource type="Script" path="res://scripts/props/sliding_glass_door.gd" id="1_sliding"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_panel"]
+size = Vector3(1.0, 2.1, 0.05)
 
 [sub_resource type="BoxMesh" id="BoxMesh_glass_panel"]
 size = Vector3(0.96, 2.0, 0.02)
@@ -17,18 +19,27 @@ size = Vector3(2.0, 0.05, 0.08)
 [sub_resource type="BoxMesh" id="BoxMesh_frame_v"]
 size = Vector3(0.05, 2.0, 0.08)
 
-[node name="SlidingGlassDoor" type="StaticBody3D"]
+[node name="SlidingGlassDoor" type="Node3D"]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-shape = SubResource("BoxShape3D_door")
-
-[node name="LeftGlass" type="MeshInstance3D" parent="."]
+[node name="LeftPanel" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48, 0, -0.015)
+collision_layer = 3
+script = ExtResource("1_sliding")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LeftPanel"]
+shape = SubResource("BoxShape3D_panel")
+
+[node name="LeftGlass" type="MeshInstance3D" parent="LeftPanel"]
 mesh = SubResource("BoxMesh_glass_panel")
 surface_material_override/0 = SubResource("StandardMaterial3D_glass")
 
-[node name="RightGlass" type="MeshInstance3D" parent="."]
+[node name="RightPanel" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0, 0.015)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RightPanel"]
+shape = SubResource("BoxShape3D_panel")
+
+[node name="RightGlass" type="MeshInstance3D" parent="RightPanel"]
 mesh = SubResource("BoxMesh_glass_panel")
 surface_material_override/0 = SubResource("StandardMaterial3D_glass")
 
@@ -42,9 +53,6 @@ mesh = SubResource("BoxMesh_frame_h")
 
 [node name="FrameLeft" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.975, 0, 0)
-mesh = SubResource("BoxMesh_frame_v")
-
-[node name="FrameCenter" type="MeshInstance3D" parent="."]
 mesh = SubResource("BoxMesh_frame_v")
 
 [node name="FrameRight" type="MeshInstance3D" parent="."]
