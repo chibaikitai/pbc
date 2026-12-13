@@ -9,6 +9,7 @@ extends CharacterBody3D
 @onready var head: Node3D = $Head
 @onready var raycast: RayCast3D = $Head/RayCast3D
 @onready var stand_check: RayCast3D = $StandCheck
+@onready var crosshair: ColorRect = $CanvasLayer/Crosshair
 @onready var prompt_label: Label = $CanvasLayer/PromptLabel
 
 var can_move: bool = true
@@ -54,8 +55,10 @@ func _physics_process(delta: float) -> void:
 		
 	if not can_move:
 		velocity = Vector3.ZERO
+		crosshair.visible = false
 		prompt_label.text = ""
 		return
+	crosshair.visible = true
 	_update_crouch(delta)
 	_update_interaction_ray()
 	

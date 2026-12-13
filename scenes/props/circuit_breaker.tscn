@@ -8,15 +8,26 @@ size = Vector3(0.6, 0.5, 0.2)
 [sub_resource type="BoxShape3D" id="BoxShape3D_vwtcd"]
 size = Vector3(0.6, 0.5, 0.2)
 
-[node name="CircuitBreaker" type="StaticBody3D" unique_id=1605366666]
+[sub_resource type="BoxMesh" id="BoxMesh_switch"]
+size = Vector3(0.08, 0.18, 0.06)
+
+[node name="CircuitBreaker" type="StaticBody3D" unique_id=1605366666 node_paths=PackedStringArray("visual_node")]
 collision_layer = 3
 script = ExtResource("1_vwtcd")
 target_flag = "breaker"
 off_prompt = "[E] Close Main Breaker"
 on_prompt = "[E] Turn On Main Breaker"
+visual_node = NodePath("SwitchPivot")
+toggled_rotation_deg = Vector3(60, 0, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=185166701]
 mesh = SubResource("BoxMesh_y5uh5")
+
+[node name="SwitchPivot" type="Node3D" parent="." unique_id=185166702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.11)
+
+[node name="SwitchMesh" type="MeshInstance3D" parent="SwitchPivot" unique_id=185166703]
+mesh = SubResource("BoxMesh_switch")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1336627894]
 shape = SubResource("BoxShape3D_vwtcd")
