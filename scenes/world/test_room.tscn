@@ -176,3 +176,16 @@ visible = false
 [node name="DebugStatusLabel" type="Label" parent="DebugUI" unique_id=1443570792]
 offset_right = 40.0
 offset_bottom = 23.0
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1451042500]
+
+[node name="ObjectiveLabel" type="Label" parent="HUD" unique_id=1443570793]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 16.0
+offset_right = 280.0
+offset_bottom = 44.0
+grow_horizontal = 2
+horizontal_alignment = 1

@@ -6,6 +6,7 @@ extends Node3D
 @onready var debrief_layer: CanvasLayer = $DebriefLayer
 @onready var debrief_ui: Control = $DebriefLayer/DebriefUI
 @onready var debug_label: Label = $DebugUI/DebugStatusLabel
+@onready var objective_label: Label = $HUD/ObjectiveLabel
 
 
 func _ready() -> void:
@@ -27,16 +28,33 @@ func _on_state_changed() -> void:
 		return
 
 	var phase_name: String = GameState.Phase.keys()[GameState.current_phase]
-	debug_label.text = "Phase: %s (F5 = Force Quake)\nBag Packed: %s\nGas Off: %s\nBreaker Off: %s" % [
+	debug_label.text = "Phase: %s (F5 = Force Quake)\nCover: %s | Bag: %s\nGas Off: %s | Breaker Off: %s" % [
 		phase_name,
+		GameState.took_cover_in_quake,
 		GameState.bag_packed,
 		GameState.gas_shut_off,
 		GameState.breaker_shut_off
 	]
+	objective_label.text = _get_objective_text()
 
 	for light in get_tree().get_nodes_in_group("apartment_lights"):
 		if light is Node3D:
 			light.visible = not GameState.breaker_shut_off
+
+
+func _get_objective_text() -> String:
+	match GameState.current_phase:
+		GameState.Phase.PREP:
+			return "Prepare for an earthquake (pack your bag or explore)"
+		GameState.Phase.QUAKE:
+			if GameState.took_cover_in_quake:
+				return "Stay under cover until the shaking stops!"
+			return "EARTHQUAKE! Crouch [C] and take cover under the table!"
+		GameState.Phase.MITIGATION:
+			return "Shut off gas & breaker, pack your bag, then head to the exit"
+		GameState.Phase.EVACUATION:
+			return "All safety checks done — evacuate through the exit door!"
+	return ""
 
 
 func _on_bag_packing_requested() -> void:

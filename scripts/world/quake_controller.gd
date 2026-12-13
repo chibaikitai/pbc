@@ -1,11 +1,13 @@
 extends Node
 
 @export var player: CharacterBody3D
+@export var auto_trigger_delay: float = 12.0
 @export var quake_duration: float = 4.0
 @export var shake_intensity: float = 0.08
 
 var _elapsed: float = 0.0
 var _is_shaking: bool = false
+var _prep_elapsed: float = 0.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -22,6 +24,13 @@ func trigger_quake() -> void:
 
 
 func _process(delta: float) -> void:
+	if GameState.current_phase == GameState.Phase.PREP and auto_trigger_delay > 0.0:
+		if not is_instance_valid(player) or player.can_move:
+			_prep_elapsed += delta
+			if _prep_elapsed >= auto_trigger_delay:
+				trigger_quake()
+		return
+
 	if not _is_shaking:
 		return
 
