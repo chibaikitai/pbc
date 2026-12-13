@@ -1,0 +1,188 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/elevator_button.gd" id="1_btn"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_plate"]
+size = Vector3(0.22, 0.48, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plate"]
+albedo_color = Color(0.36, 0.37, 0.39, 1)
+metallic = 0.7
+roughness = 0.28
+
+[sub_resource type="BoxMesh" id="BoxMesh_square_btn"]
+size = Vector3(0.052, 0.052, 0.015)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door_btn"]
+size = Vector3(0.068, 0.052, 0.015)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door_btn"]
+size = Vector3(0.078, 0.062, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark_btn"]
+albedo_color = Color(0.11, 0.11, 0.12, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_open_btn"]
+albedo_color = Color(0.2, 0.56, 0.45, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_alarm_btn"]
+albedo_color = Color(0.92, 0.78, 0.15, 1)
+roughness = 0.3
+
+[node name="ElevatorInsidePanel" type="Node3D"]
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_plate")
+surface_material_override/0 = SubResource("StandardMaterial3D_plate")
+
+[node name="FloorButtons" type="Node3D" parent="."]
+
+[node name="Floor7" type="MeshInstance3D" parent="FloorButtons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, 0.18, 0.015)
+mesh = SubResource("BoxMesh_square_btn")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark_btn")
+
+[node name="Label3D" type="Label3D" parent="FloorButtons/Floor7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+pixel_size = 0.0012
+text = "7"
+font_size = 26
+modulate = Color(0.95, 0.95, 0.95, 1)
+
+[node name="Floor8" type="MeshInstance3D" parent="FloorButtons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 0.18, 0.015)
+mesh = SubResource("BoxMesh_square_btn")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark_btn")
+
+[node name="Label3D" type="Label3D" parent="FloorButtons/Floor8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+pixel_size = 0.0012
+text = "8"
+font_size = 26
+modulate = Color(0.95, 0.95, 0.95, 1)
+
+[node name="Floor5" type="MeshInstance3D" parent="FloorButtons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, 0.115, 0.015)
+mesh = SubResource("BoxMesh_square_btn")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark_btn")
+
+[node name="Label3D" type="Label3D" parent="FloorButtons/Floor5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+pixel_size = 0.0012
+text = "5"
+font_size = 26
+modulate = Color(0.95, 0.95, 0.95, 1)
+
+[node name="Floor6" type="MeshInstance3D" parent="FloorButtons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 0.115, 0.015)
+mesh = SubResource("BoxMesh_square_btn")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark_btn")
+
+[node name="Label3D" type="Label3D" parent="FloorButtons/Floor6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+pixel_size = 0.0012
+text = "6"
+font_size = 26
+modulate = Color(1, 0.65, 0.25, 1)
+
+[node name="Floor3" type="MeshInstance3D" parent="FloorButtons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, 0.05, 0.015)
+mesh = SubResource("BoxMesh_square_btn")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark_btn")
+
+[node name="Label3D" type="Label3D" parent="FloorButtons/Floor3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+pixel_size = 0.0012
+text = "3"
+font_size = 26
+modulate = Color(0.95, 0.95, 0.95, 1)
+
+[node name="Floor4" type="MeshInstance3D" parent="FloorButtons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 0.05, 0.015)
+mesh = SubResource("BoxMesh_square_btn")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark_btn")
+
+[node name="Label3D" type="Label3D" parent="FloorButtons/Floor4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+pixel_size = 0.0012
+text = "4"
+font_size = 26
+modulate = Color(0.95, 0.95, 0.95, 1)
+
+[node name="Floor1" type="MeshInstance3D" parent="FloorButtons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, -0.015, 0.015)
+mesh = SubResource("BoxMesh_square_btn")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark_btn")
+
+[node name="Label3D" type="Label3D" parent="FloorButtons/Floor1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+pixel_size = 0.0012
+text = "1"
+font_size = 26
+modulate = Color(0.95, 0.95, 0.95, 1)
+
+[node name="Floor2" type="MeshInstance3D" parent="FloorButtons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, -0.015, 0.015)
+mesh = SubResource("BoxMesh_square_btn")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark_btn")
+
+[node name="Label3D" type="Label3D" parent="FloorButtons/Floor2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+pixel_size = 0.0012
+text = "2"
+font_size = 26
+modulate = Color(0.95, 0.95, 0.95, 1)
+
+[node name="OpenButton" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, -0.1, 0.015)
+collision_layer = 3
+script = ExtResource("1_btn")
+action = "open"
+
+[node name="Mesh" type="MeshInstance3D" parent="OpenButton"]
+mesh = SubResource("BoxMesh_door_btn")
+surface_material_override/0 = SubResource("StandardMaterial3D_open_btn")
+
+[node name="Collision" type="CollisionShape3D" parent="OpenButton"]
+shape = SubResource("BoxShape3D_door_btn")
+
+[node name="Label3D" type="Label3D" parent="OpenButton"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+pixel_size = 0.001
+text = "◀|▶"
+font_size = 24
+modulate = Color(0.98, 0.98, 0.98, 1)
+
+[node name="CloseButton" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, -0.1, 0.015)
+collision_layer = 3
+script = ExtResource("1_btn")
+action = "close"
+
+[node name="Mesh" type="MeshInstance3D" parent="CloseButton"]
+mesh = SubResource("BoxMesh_door_btn")
+surface_material_override/0 = SubResource("StandardMaterial3D_dark_btn")
+
+[node name="Collision" type="CollisionShape3D" parent="CloseButton"]
+shape = SubResource("BoxShape3D_door_btn")
+
+[node name="Label3D" type="Label3D" parent="CloseButton"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+pixel_size = 0.001
+text = "▶|◀"
+font_size = 24
+modulate = Color(0.98, 0.98, 0.98, 1)
+
+[node name="AlarmButton" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.175, 0.015)
+mesh = SubResource("BoxMesh_square_btn")
+surface_material_override/0 = SubResource("StandardMaterial3D_alarm_btn")
+
+[node name="Label3D" type="Label3D" parent="AlarmButton"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+pixel_size = 0.0012
+text = "A"
+font_size = 26
+modulate = Color(0.1, 0.1, 0.1, 1)

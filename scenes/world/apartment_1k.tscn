@@ -1,0 +1,493 @@
+[gd_scene format=3 uid="uid://dalm53i5siejg"]
+
+[ext_resource type="Script" uid="uid://ccwx4xlc6wrc" path="res://scenes/world/test_room.gd" id="1_cy37o"]
+[ext_resource type="PackedScene" uid="uid://cidvn4nmfl0xq" path="res://scenes/props/exit_door.tscn" id="2_0u7lr"]
+[ext_resource type="PackedScene" uid="uid://3s7oqoc00ilt" path="res://scenes/player/player.tscn" id="2_ytumw"]
+[ext_resource type="PackedScene" uid="uid://3tnin7w3uk5x" path="res://scenes/props/circuit_breaker.tscn" id="3_fc6vu"]
+[ext_resource type="PackedScene" uid="uid://dux4y1wvgxafi" path="res://scenes/props/emergency_bag.tscn" id="4_0u7lr"]
+[ext_resource type="PackedScene" uid="uid://cbwgjw7rl5kx5" path="res://scenes/props/gas_valve.tscn" id="5_u3u0o"]
+[ext_resource type="PackedScene" uid="uid://dh1umeioetgwb" path="res://scenes/ui/mock_bag_ui.tscn" id="7_u3u0o"]
+[ext_resource type="Script" uid="uid://djuhbywtqqec" path="res://scripts/world/quake_controller.gd" id="8_quake"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debrief_ui.tscn" id="9_debrief"]
+[ext_resource type="PackedScene" path="res://scenes/props/sliding_glass_door.tscn" id="10_sliding_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/mirror.tscn" id="11_mirror"]
+[ext_resource type="Script" uid="uid://cp8tk2taxy353" path="res://scripts/props/elevator_controller.gd" id="12_elevator"]
+[ext_resource type="Script" uid="uid://b5xethf5ru4ol" path="res://scripts/props/elevator_button.gd" id="13_elevator_btn"]
+[ext_resource type="PackedScene" path="res://scenes/props/elevator_panel_outside.tscn" id="14_panel_out"]
+[ext_resource type="PackedScene" path="res://scenes/props/elevator_panel_inside.tscn" id="15_panel_in"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_elevator_door"]
+size = Vector3(0.88, 2.1, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_elevator"]
+albedo_color = Color(0.55, 0.57, 0.6, 1)
+metallic = 0.4
+roughness = 0.35
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_elevator_door"]
+size = Vector3(0.88, 2.1, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_elevator_btn"]
+size = Vector3(0.08, 0.14, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_elevator_btn"]
+albedo_color = Color(0.85, 0.85, 0.88, 1)
+metallic = 0.3
+roughness = 0.3
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_elevator_btn"]
+size = Vector3(0.14, 0.2, 0.08)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_mf4mk"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_37kl0"]
+sky_material = SubResource("ProceduralSkyMaterial_mf4mk")
+
+[sub_resource type="Environment" id="Environment_8uh7m"]
+background_mode = 2
+sky = SubResource("Sky_37kl0")
+
+[node name="Apartment1K" type="Node3D" unique_id=1503814404]
+script = ExtResource("1_cy37o")
+
+[node name="Geometry" type="Node3D" parent="." unique_id=1049473363]
+
+[node name="ApartmentInterior" type="CSGCombiner3D" parent="Geometry" unique_id=480324898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+use_collision = true
+
+[node name="Shells" type="CSGCombiner3D" parent="Geometry/ApartmentInterior" unique_id=58797090]
+
+[node name="UpperShell" type="CSGBox3D" parent="Geometry/ApartmentInterior/Shells" unique_id=2056516958]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0, -2.725)
+size = Vector3(4.7, 3, 3.15)
+
+[node name="MainRoomShell" type="CSGBox3D" parent="Geometry/ApartmentInterior/Shells" unique_id=118468390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0.055)
+size = Vector3(6.2, 3, 2.41)
+
+[node name="BalconyAlcoveShell" type="CSGBox3D" parent="Geometry/ApartmentInterior/Shells" unique_id=1270518583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.27, 0, 1.475)
+size = Vector3(2.66, 3, 0.55)
+
+[node name="BathShell" type="CSGBox3D" parent="Geometry/ApartmentInterior/Shells" unique_id=333350876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 2.4)
+size = Vector3(3.6, 3, 2.5)
+
+[node name="InteriorCutouts" type="CSGCombiner3D" parent="Geometry/ApartmentInterior" unique_id=109195217]
+operation = 2
+
+[node name="UpperInteriorCutout" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorCutouts" unique_id=1694096818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0, -2.735)
+size = Vector3(4.5, 2.8, 2.93)
+
+[node name="KitchenToMainRoomCutout" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorCutouts" unique_id=1055808737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.625, 0, -1.15)
+size = Vector3(1.75, 2.8, 0.4)
+
+[node name="MainRoomInteriorCutout" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorCutouts" unique_id=2125092386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0.085)
+size = Vector3(6, 2.8, 2.23)
+
+[node name="BalconyAlcoveCutout" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorCutouts" unique_id=1913272574]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0, 1.425)
+size = Vector3(2.5, 2.8, 0.55)
+
+[node name="BathInteriorCutout" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorCutouts" unique_id=1093352882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 2.4)
+size = Vector3(3.4, 2.8, 2.3)
+
+[node name="InteriorWalls" type="CSGCombiner3D" parent="Geometry/ApartmentInterior" unique_id=838846337]
+
+[node name="HallwayLeftWall" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorWalls" unique_id=1654809356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0, -2.675)
+size = Vector3(0.12, 2.8, 3.05)
+
+[node name="HallwayRightWall" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorWalls" unique_id=335401218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0, -2.675)
+size = Vector3(0.12, 2.8, 3.05)
+
+[node name="HallwayEndWall" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorWalls" unique_id=1305719761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.625, 0, -1.15)
+size = Vector3(2.75, 2.8, 0.24)
+
+[node name="GenkanKitchenWall" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorWalls" unique_id=1034247966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.625, 0, -3.2)
+size = Vector3(1.75, 2.8, 0.12)
+
+[node name="GenkanToiletWall" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorWalls" unique_id=1124389248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.375, 0, -3.2)
+size = Vector3(1.25, 2.8, 0.12)
+
+[node name="BathDividerWall" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorWalls" unique_id=186519614]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 2.4)
+size = Vector3(0.12, 2.8, 2.3)
+
+[node name="WashroomCornerBlock" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorWalls" unique_id=1727247273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.225, 0, 2.925)
+size = Vector3(0.55, 2.8, 1.25)
+
+[node name="GenkanRiser" type="CSGBox3D" parent="Geometry/ApartmentInterior/InteriorWalls" unique_id=1411468537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.385, -3.2)
+size = Vector3(1.4, 0.03, 0.15)
+
+[node name="OpeningCutouts" type="CSGCombiner3D" parent="Geometry/ApartmentInterior" unique_id=720929240]
+operation = 2
+
+[node name="ExitDoorCutout" type="CSGBox3D" parent="Geometry/ApartmentInterior/OpeningCutouts" unique_id=1062515555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, -4.25)
+size = Vector3(1, 2.1, 0.3)
+
+[node name="HallwayToKitchenDoor" type="CSGBox3D" parent="Geometry/ApartmentInterior/OpeningCutouts" unique_id=987807942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.3, -2.5)
+size = Vector3(0.3, 2.2, 1.1)
+
+[node name="HallwayToToiletDoor" type="CSGBox3D" parent="Geometry/ApartmentInterior/OpeningCutouts" unique_id=1006914841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -0.35000002, -2.3498068)
+size = Vector3(0.3, 2.1, 0.9)
+
+[node name="MainRoomToWashroomDoor" type="CSGBox3D" parent="Geometry/ApartmentInterior/OpeningCutouts" unique_id=1399575671]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, -0.35, 1.2)
+size = Vector3(0.85, 2.1, 0.4)
+
+[node name="WashroomToShowerDoor" type="CSGBox3D" parent="Geometry/ApartmentInterior/OpeningCutouts" unique_id=725635576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, -0.35, 1.85)
+size = Vector3(0.3, 2.1, 0.9)
+
+[node name="BalconySlidingDoorCutout" type="CSGBox3D" parent="Geometry/ApartmentInterior/OpeningCutouts" unique_id=640545252]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, -0.35, 1.7)
+size = Vector3(1.6, 2.1, 0.3)
+
+[node name="Balcony" type="CSGCombiner3D" parent="Geometry" unique_id=1576676392]
+use_collision = true
+
+[node name="BalconyFloor" type="CSGBox3D" parent="Geometry/Balcony" unique_id=1925275248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0.05, 2.3)
+size = Vector3(2.6, 0.1, 1.1)
+
+[node name="BalconyCeiling" type="CSGBox3D" parent="Geometry/Balcony" unique_id=69847401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 2.95, 2.3)
+size = Vector3(2.6, 0.1, 1.1)
+
+[node name="Railings" type="CSGCombiner3D" parent="Geometry/Balcony" unique_id=382287983]
+
+[node name="RailingBack" type="CSGBox3D" parent="Geometry/Balcony/Railings" unique_id=1058102870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0.55, 2.82)
+size = Vector3(2.6, 0.9, 0.06)
+
+[node name="RailingLeft" type="CSGBox3D" parent="Geometry/Balcony/Railings" unique_id=1325509675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.03, 0.55, 2.3)
+size = Vector3(0.06, 0.9, 1.1)
+
+[node name="RailingRight" type="CSGBox3D" parent="Geometry/Balcony/Railings" unique_id=1793737281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.57, 0.55, 2.3)
+size = Vector3(0.06, 0.9, 1.1)
+
+[node name="ExteriorWalkway" type="CSGCombiner3D" parent="Geometry" unique_id=1123885]
+use_collision = true
+
+[node name="Structure" type="CSGCombiner3D" parent="Geometry/ExteriorWalkway" unique_id=645165488]
+
+[node name="WalkwayFloor" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Structure" unique_id=234447684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -5.2)
+size = Vector3(11, 0.1, 1.8)
+
+[node name="HandrailMain" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Structure" unique_id=1287481637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.55, -6.07)
+size = Vector3(13, 0.9, 0.06)
+
+[node name="LeftFacadeWall" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Structure" unique_id=860349526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.05, 1.5, -4.24)
+size = Vector3(2.9, 3, 0.12)
+
+[node name="LeftEndWall" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Structure" unique_id=1495862819]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 1.5, -5.14)
+size = Vector3(0.12, 3, 1.92)
+
+[node name="RightFacadeWall" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Structure" unique_id=1685027595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.45, 1.5, -4.24)
+size = Vector3(2.1, 3, 0.12)
+
+[node name="StairwellBackWall" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Structure" unique_id=635996879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.5, -4.24)
+size = Vector3(2, 3, 0.12)
+
+[node name="StairwellEndWall" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Structure" unique_id=333435000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.5, -5.14)
+size = Vector3(0.12, 3, 1.92)
+
+[node name="ElevatorAlcove" type="CSGCombiner3D" parent="Geometry/ExteriorWalkway" unique_id=342536868]
+
+[node name="ElevatorAlcoveFloor" type="CSGBox3D" parent="Geometry/ExteriorWalkway/ElevatorAlcove" unique_id=402107993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.05, -4.05)
+size = Vector3(1.4, 0.1, 0.5)
+
+[node name="ElevatorAlcoveBackWall" type="CSGBox3D" parent="Geometry/ExteriorWalkway/ElevatorAlcove" unique_id=1483413948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1.5, -3.8)
+size = Vector3(1.4, 3, 0.12)
+
+[node name="ElevatorAlcoveLeftWall" type="CSGBox3D" parent="Geometry/ExteriorWalkway/ElevatorAlcove" unique_id=1867147745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.14, 1.5, -4.05)
+size = Vector3(0.12, 3, 0.5)
+
+[node name="ElevatorAlcoveRightWall" type="CSGBox3D" parent="Geometry/ExteriorWalkway/ElevatorAlcove" unique_id=1808569786]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.46, 1.5, -4.05)
+size = Vector3(0.12, 3, 0.5)
+
+[node name="ElevatorDoorwayCutout" type="CSGBox3D" parent="Geometry/ExteriorWalkway/ElevatorAlcove" unique_id=720375579]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.92, 1.15, -3.8)
+operation = 2
+size = Vector3(0.88, 2.1, 0.3)
+
+[node name="Stairwell" type="CSGCombiner3D" parent="Geometry/ExteriorWalkway" unique_id=270644723]
+
+[node name="StairUp1" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Stairwell" unique_id=1234968824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.2, -5.6)
+size = Vector3(0.4, 0.2, 0.8)
+
+[node name="StairUp2" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Stairwell" unique_id=1085208830]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.4, -5.6)
+size = Vector3(0.4, 0.2, 0.8)
+
+[node name="StairUp3" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Stairwell" unique_id=1944419253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0.6, -5.6)
+size = Vector3(0.4, 0.2, 0.8)
+
+[node name="StairUp4" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Stairwell" unique_id=586355500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0.8, -5.6)
+size = Vector3(0.4, 0.2, 0.8)
+
+[node name="StairDown1" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Stairwell" unique_id=26006537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.1, -4.75)
+size = Vector3(0.4, 0.2, 0.8)
+
+[node name="StairDown2" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Stairwell" unique_id=1155339354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, -0.3, -4.75)
+size = Vector3(0.4, 0.2, 0.8)
+
+[node name="StairDown3" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Stairwell" unique_id=1512218985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, -0.5, -4.75)
+size = Vector3(0.4, 0.2, 0.8)
+
+[node name="StairDown4" type="CSGBox3D" parent="Geometry/ExteriorWalkway/Stairwell" unique_id=583743700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, -0.7, -4.75)
+size = Vector3(0.4, 0.2, 0.8)
+
+[node name="StairwellGate" type="CSGCombiner3D" parent="Geometry/ExteriorWalkway" unique_id=1643378932]
+
+[node name="GateFrameTop" type="CSGBox3D" parent="Geometry/ExteriorWalkway/StairwellGate" unique_id=741469064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2.15, -5.2)
+size = Vector3(0.08, 0.1, 1.8)
+
+[node name="GateBar1" type="CSGBox3D" parent="Geometry/ExteriorWalkway/StairwellGate" unique_id=1998320867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.1, -4.6)
+size = Vector3(0.05, 2, 0.05)
+
+[node name="GateBar2" type="CSGBox3D" parent="Geometry/ExteriorWalkway/StairwellGate" unique_id=923468861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.1, -5)
+size = Vector3(0.05, 2, 0.05)
+
+[node name="GateBar3" type="CSGBox3D" parent="Geometry/ExteriorWalkway/StairwellGate" unique_id=1920458098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.1, -5.4)
+size = Vector3(0.05, 2, 0.05)
+
+[node name="GateBar4" type="CSGBox3D" parent="Geometry/ExteriorWalkway/StairwellGate" unique_id=1418532772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.1, -5.8)
+size = Vector3(0.05, 2, 0.05)
+
+[node name="DummyDoorCutouts" type="CSGCombiner3D" parent="Geometry/ExteriorWalkway" unique_id=16743575]
+operation = 2
+
+[node name="DummyDoorLeftCutout" type="CSGBox3D" parent="Geometry/ExteriorWalkway/DummyDoorCutouts" unique_id=1670215099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 1.15, -4.24)
+size = Vector3(1, 2.1, 0.2)
+
+[node name="DummyDoorEndCutout" type="CSGBox3D" parent="Geometry/ExteriorWalkway/DummyDoorCutouts" unique_id=21546674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 1.15, -5.2)
+size = Vector3(0.2, 2.1, 1)
+
+[node name="DummyDoorRightCutout" type="CSGBox3D" parent="Geometry/ExteriorWalkway/DummyDoorCutouts" unique_id=413773997]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.45, 1.15, -4.24)
+size = Vector3(1, 2.1, 0.2)
+
+[node name="NeighboringApartments" type="CSGCombiner3D" parent="Geometry" unique_id=1269789330]
+use_collision = true
+
+[node name="LeftNeighborBlock" type="CSGBox3D" parent="Geometry/NeighboringApartments" unique_id=1944447418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.08, 1.5, -0.265)
+size = Vector3(2.96, 3, 7.83)
+
+[node name="RightNeighborBlock" type="CSGBox3D" parent="Geometry/NeighboringApartments" unique_id=1322119575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.54, 1.5, -0.665)
+size = Vector3(4.04, 3, 7.03)
+
+[node name="ElevatorShaftBlock" type="CSGBox3D" parent="Geometry/NeighboringApartments" unique_id=928170253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1.5, -2.475)
+size = Vector3(1.5, 3, 2.65)
+
+[node name="ElevatorCarCutout" type="CSGBox3D" parent="Geometry/NeighboringApartments" unique_id=2039897119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1.3, -2.9)
+operation = 2
+size = Vector3(1.2, 2.4, 1.8)
+
+[node name="ElevatorEntryCutout" type="CSGBox3D" parent="Geometry/NeighboringApartments" unique_id=1166706087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.92, 1.15, -3.8)
+operation = 2
+size = Vector3(0.88, 2.1, 0.3)
+
+[node name="Props" type="Node3D" parent="." unique_id=1582637530]
+
+[node name="Exterior" type="Node3D" parent="Props" unique_id=1250144091]
+
+[node name="DummyDoorLeft" parent="Props/Exterior" unique_id=233511718 instance=ExtResource("2_0u7lr")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -3.8, 0.1, -4.28)
+is_interactable = false
+
+[node name="DummyDoorEnd" parent="Props/Exterior" unique_id=1236523552 instance=ExtResource("2_0u7lr")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.42, 0.1, -5.2)
+is_interactable = false
+
+[node name="Elevator" type="Node3D" parent="Props/Exterior" unique_id=955855300 node_paths=PackedStringArray("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.1, -3.8)
+script = ExtResource("12_elevator")
+door = NodePath("Door")
+
+[node name="Door" type="StaticBody3D" parent="Props/Exterior/Elevator" unique_id=1109740937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.05, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Exterior/Elevator/Door" unique_id=1949349247]
+mesh = SubResource("BoxMesh_elevator_door")
+surface_material_override/0 = SubResource("StandardMaterial3D_elevator")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/Exterior/Elevator/Door" unique_id=592494800]
+shape = SubResource("BoxShape3D_elevator_door")
+
+[node name="CallPanel" parent="Props/Exterior/Elevator" instance=ExtResource("14_panel_out")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.46, 1.15, -0.07)
+
+[node name="InsidePanel" parent="Props/Exterior/Elevator" instance=ExtResource("15_panel_in")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.58, 1.2, 0.45)
+
+[node name="ElevatorMirror" parent="Props/Exterior/Elevator" unique_id=280232921 instance=ExtResource("11_mirror")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 1.4, 1.77)
+mirror_size = Vector2(1, 1.4)
+
+[node name="ElevatorLight" type="OmniLight3D" parent="Props/Exterior/Elevator" unique_id=1742463110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0.9)
+omni_range = 3.5
+
+[node name="DummyDoorRightOfElevator" parent="Props/Exterior" unique_id=276026856 instance=ExtResource("2_0u7lr")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 4.45, 0.1, -4.28)
+is_interactable = false
+
+[node name="BalconySlidingDoor" parent="Props" unique_id=1366358026 instance=ExtResource("10_sliding_door")]
+transform = Transform3D(0.8, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.15, 1.7)
+
+[node name="Washroom" type="Node3D" parent="Props" unique_id=946349371]
+
+[node name="WashroomShelf" type="CSGBox3D" parent="Props/Washroom" unique_id=1348937174]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.6, 3.37)
+use_collision = true
+size = Vector3(1, 0.04, 0.35)
+
+[node name="WashroomVanity" type="CSGCombiner3D" parent="Props/Washroom" unique_id=697268920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.1, 1.8)
+use_collision = true
+
+[node name="Cabinet" type="CSGBox3D" parent="Props/Washroom/WashroomVanity" unique_id=1000126965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+size = Vector3(0.5, 0.8, 0.8)
+
+[node name="BasinCutout" type="CSGBox3D" parent="Props/Washroom/WashroomVanity" unique_id=1584322449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.78, 0)
+operation = 2
+size = Vector3(0.36, 0.12, 0.56)
+
+[node name="Faucet" type="CSGBox3D" parent="Props/Washroom/WashroomVanity" unique_id=810152102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.87, 0)
+size = Vector3(0.1, 0.14, 0.06)
+
+[node name="WashroomMirror" parent="Props/Washroom" unique_id=2118350772 instance=ExtResource("11_mirror")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.48, 1.6, 1.8)
+
+[node name="Interactables" type="Node3D" parent="." unique_id=304633572]
+
+[node name="CircuitBreaker" parent="Interactables" unique_id=1696096933 instance=ExtResource("3_fc6vu")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.65, 1.7, -3.6)
+
+[node name="EmergencyBag" parent="Interactables" unique_id=327391681 instance=ExtResource("4_0u7lr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.1, -0.8)
+
+[node name="GasValve" parent="Interactables" unique_id=1030484297 instance=ExtResource("5_u3u0o")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.4, 1.5, -2.3)
+
+[node name="ExitDoor" parent="Interactables" unique_id=1738700635 instance=ExtResource("2_0u7lr")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.1, -4.22)
+
+[node name="Environment" type="Node3D" parent="." unique_id=771792564]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=78263894]
+environment = SubResource("Environment_8uh7m")
+
+[node name="Lights" type="Node3D" parent="Environment" unique_id=1384079687]
+
+[node name="HallwayLight" type="OmniLight3D" parent="Environment/Lights" unique_id=601887694 groups=["apartment_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -2.5)
+omni_range = 6.0
+
+[node name="KitchenLight" type="OmniLight3D" parent="Environment/Lights" unique_id=1608369648 groups=["apartment_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 2.6, -2.3)
+
+[node name="ToiletLight" type="OmniLight3D" parent="Environment/Lights" unique_id=1386434855 groups=["apartment_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 2.6, -2.3)
+omni_range = 4.0
+
+[node name="MainRoomLight" type="OmniLight3D" parent="Environment/Lights" unique_id=1501454763 groups=["apartment_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2.6, -0.05)
+omni_range = 7.0
+
+[node name="WashroomLight" type="OmniLight3D" parent="Environment/Lights" unique_id=484232409 groups=["apartment_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 2.6, 2.4)
+omni_range = 4.0
+
+[node name="ShowerLight" type="OmniLight3D" parent="Environment/Lights" unique_id=824591523 groups=["apartment_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 2.6, 2.4)
+omni_range = 4.0
+
+[node name="Player" parent="." unique_id=1052397288 instance=ExtResource("2_ytumw")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.1, -5.3469734)
+
+[node name="QuakeController" type="Node" parent="." unique_id=392721257 node_paths=PackedStringArray("player")]
+script = ExtResource("8_quake")
+player = NodePath("../Player")
+
+[node name="BagLayer" type="CanvasLayer" parent="." unique_id=1225919334]
+visible = false
+
+[node name="MockBagUI" parent="BagLayer" unique_id=1957031861 instance=ExtResource("7_u3u0o")]
+
+[node name="DebriefLayer" type="CanvasLayer" parent="." unique_id=108414595]
+visible = false
+
+[node name="DebriefUI" parent="DebriefLayer" unique_id=581036685 instance=ExtResource("9_debrief")]
+
+[node name="DebugUI" type="CanvasLayer" parent="." unique_id=709690889]
+
+[node name="DebugStatusLabel" type="Label" parent="DebugUI" unique_id=286492772]
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1492702038]
+
+[node name="ObjectiveLabel" type="Label" parent="HUD" unique_id=106920984]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 16.0
+offset_right = 280.0
+offset_bottom = 44.0
+grow_horizontal = 2
+horizontal_alignment = 1

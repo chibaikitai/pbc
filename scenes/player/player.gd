@@ -99,11 +99,13 @@ func _update_crouch(delta: float) -> void:
 func _update_interaction_ray() -> void:
 	var collider := raycast.get_collider()
 	if collider is Interactable:
-		current_target = collider
-		prompt_label.text = collider.get_prompt()
-	else:
-		current_target = null
-		prompt_label.text = ""
+		var prompt: String = collider.get_prompt()
+		if prompt != "":
+			current_target = collider
+			prompt_label.text = prompt
+			return
+	current_target = null
+	prompt_label.text = ""
 		
 func apply_camera_shake(intensity: float) -> void:
 	shake_intensity = maxf(shake_intensity, intensity)

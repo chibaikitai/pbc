@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/mirror.gd" id="1_mirror"]
+
+[sub_resource type="Shader" id="Shader_mirror"]
+code = "shader_type spatial;
+render_mode unshaded;
+
+uniform sampler2D reflection_tex : source_color;
+
+void fragment() {
+	vec2 uv = vec2(1.0 - UV.x, UV.y);
+	ALBEDO = texture(reflection_tex, uv).rgb;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mirror"]
+resource_local_to_scene = true
+shader = SubResource("Shader_mirror")
+
+[sub_resource type="QuadMesh" id="QuadMesh_mirror"]
+resource_local_to_scene = true
+size = Vector2(0.7, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame"]
+resource_local_to_scene = true
+size = Vector3(0.74, 0.84, 0.03)
+
+[node name="Mirror" type="Node3D"]
+script = ExtResource("1_mirror")
+
+[node name="SubViewport" type="SubViewport" parent="."]
+size = Vector2i(700, 800)
+render_target_update_mode = 4
+
+[node name="MirrorCamera" type="Camera3D" parent="SubViewport"]
+cull_mask = 1
+
+[node name="MirrorMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+layers = 2
+mesh = SubResource("QuadMesh_mirror")
+surface_material_override/0 = SubResource("ShaderMaterial_mirror")
+
+[node name="FrameMesh" type="MeshInstance3D" parent="."]
+layers = 2
+mesh = SubResource("BoxMesh_frame")
