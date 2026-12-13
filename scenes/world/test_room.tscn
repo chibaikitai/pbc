@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/world/quake_controller.gd" id="8_quake"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debrief_ui.tscn" id="9_debrief"]
 [ext_resource type="PackedScene" path="res://scenes/props/window.tscn" id="10_window"]
+[ext_resource type="Script" path="res://scripts/world/cover_zone.gd" id="11_cover"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_mf4mk"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -21,6 +22,9 @@ sky_material = SubResource("ProceduralSkyMaterial_mf4mk")
 [sub_resource type="Environment" id="Environment_8uh7m"]
 background_mode = 2
 sky = SubResource("Sky_37kl0")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cover"]
+size = Vector3(1.05, 0.85, 0.75)
 
 [node name="Node3D" type="Node3D" unique_id=121100937]
 script = ExtResource("1_cy37o")
@@ -131,6 +135,13 @@ size = Vector3(0.06, 0.85, 0.06)
 [node name="LegBR" type="CSGBox3D" parent="Furniture/CoverTable" unique_id=2030000010]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 0.425, 0.39)
 size = Vector3(0.06, 0.85, 0.06)
+
+[node name="CoverZone" type="Area3D" parent="Furniture/CoverTable" unique_id=2030000011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
+script = ExtResource("11_cover")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Furniture/CoverTable/CoverZone" unique_id=2030000012]
+shape = SubResource("BoxShape3D_cover")
 
 [node name="Interactables" type="Node3D" parent="." unique_id=1769435225]
 

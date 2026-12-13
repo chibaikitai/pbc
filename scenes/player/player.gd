@@ -1,17 +1,27 @@
 extends CharacterBody3D
 
 @export var speed: float = 4.0
+@export var crouch_speed: float = 2.2
 @export var mouse_sensitivity: float = 0.002
 
 @onready var camera: Camera3D = $Head/Camera3D
+@onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var head: Node3D = $Head
 @onready var raycast: RayCast3D = $Head/RayCast3D
+@onready var stand_check: RayCast3D = $StandCheck
 @onready var prompt_label: Label = $CanvasLayer/PromptLabel
 
 var can_move: bool = true
 var current_target: Interactable = null
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var in_cover_zone: bool = false
+var is_crouching: bool = false
 var shake_intensity: float = 0.0
+
+const STAND_HEIGHT: float = 1.8
+const CROUCH_HEIGHT: float = 0.8
+const STAND_HEAD_Y: float = 1.6
+const CROUCH_HEAD_Y: float = 0.65
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Click inside the viewport to lock the cursor (also required for browser Pointer Lock)
@@ -46,6 +56,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		prompt_label.text = ""
 		return
+	_update_crouch(delta)
 	_update_interaction_ray()
 	
 	if not is_on_floor():
@@ -55,15 +66,32 @@ func _physics_process(delta: float) -> void:
 		"move_left", "move_right", "move_forward", "move_back"
 	)
 	var direction: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
+	var active_speed: float = crouch_speed if is_crouching else speed
 
 	if direction:
-		velocity.x = direction.x * speed
-		velocity.z = direction.z * speed
+		velocity.x = direction.x * active_speed
+		velocity.z = direction.z * active_speed
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, speed)
-		velocity.z = move_toward(velocity.z, 0.0, speed)
+		velocity.x = move_toward(velocity.x, 0.0, active_speed)
+		velocity.z = move_toward(velocity.z, 0.0, active_speed)
 
 	move_and_slide()
+
+
+func _update_crouch(delta: float) -> void:
+	var wants_crouch: bool = Input.is_action_pressed("crouch")
+	if wants_crouch:
+		is_crouching = true
+	elif is_crouching and not stand_check.is_colliding():
+		is_crouching = false
+
+	var target_height: float = CROUCH_HEIGHT if is_crouching else STAND_HEIGHT
+	var target_head_y: float = CROUCH_HEAD_Y if is_crouching else STAND_HEAD_Y
+	var capsule := collision_shape.shape as CapsuleShape3D
+	if capsule:
+		capsule.height = target_height
+		collision_shape.position.y = target_height * 0.5
+	head.position.y = move_toward(head.position.y, target_head_y, delta * 8.0)
 
 func _update_interaction_ray() -> void:
 	var collider := raycast.get_collider()

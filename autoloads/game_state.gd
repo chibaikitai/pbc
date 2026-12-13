@@ -17,6 +17,7 @@ var breaker_shut_off: bool = false
 var current_phase: Phase = Phase.PREP
 var gas_shut_off: bool = false
 var packed_items: Array[String] = []
+var took_cover_in_quake: bool = false
 
 
 func reset_run() -> void:
@@ -24,6 +25,7 @@ func reset_run() -> void:
 	bag_packed = false
 	gas_shut_off = false
 	breaker_shut_off = false
+	took_cover_in_quake = false
 	packed_items.clear()
 	phase_changed.emit(current_phase)
 	state_changed.emit()
@@ -45,6 +47,13 @@ func set_gas_shut_off(value: bool) -> void:
 
 func set_breaker_shut_off(value: bool) -> void:
 	breaker_shut_off = value
+	state_changed.emit()
+
+
+func set_took_cover_in_quake(value: bool) -> void:
+	if took_cover_in_quake == value:
+		return
+	took_cover_in_quake = value
 	state_changed.emit()
 
 

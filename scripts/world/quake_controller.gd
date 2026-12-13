@@ -26,8 +26,12 @@ func _process(delta: float) -> void:
 		return
 
 	_elapsed += delta
-	if is_instance_valid(player) and player.has_method("apply_camera_shake"):
-		player.apply_camera_shake(shake_intensity)
+	if is_instance_valid(player):
+		if player.has_method("apply_camera_shake"):
+			player.apply_camera_shake(shake_intensity)
+		if "in_cover_zone" in player and "is_crouching" in player:
+			if player.in_cover_zone and player.is_crouching:
+				GameState.set_took_cover_in_quake(true)
 
 	if _elapsed >= quake_duration:
 		_is_shaking = false
