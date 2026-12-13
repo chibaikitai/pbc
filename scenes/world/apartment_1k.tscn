@@ -66,6 +66,27 @@ sky_material = SubResource("ProceduralSkyMaterial_mf4mk")
 [sub_resource type="Environment" id="Environment_8uh7m"]
 background_mode = 2
 sky = SubResource("Sky_37kl0")
+fog_enabled = true
+fog_light_color = Color(0.72, 0.75, 0.78, 1)
+fog_density = 0.004
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(400, 400)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.32, 0.33, 0.35, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_distant_bldg_1"]
+size = Vector3(18, 28, 14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_distant_bldg_2"]
+size = Vector3(24, 42, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_distant_bldg_3"]
+size = Vector3(14, 18, 14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_distant_bldg"]
+albedo_color = Color(0.55, 0.57, 0.6, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_cover"]
 size = Vector3(1.05, 0.85, 0.75)
@@ -550,6 +571,38 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=78263894]
 environment = SubResource("Environment_8uh7m")
+
+[node name="DistantCity" type="Node3D" parent="Environment"]
+
+[node name="GroundPlane" type="MeshInstance3D" parent="Environment/DistantCity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -15, 0)
+mesh = SubResource("PlaneMesh_ground")
+surface_material_override/0 = SubResource("StandardMaterial3D_ground")
+
+[node name="BuildingSouth1" type="MeshInstance3D" parent="Environment/DistantCity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -1, 38)
+mesh = SubResource("BoxMesh_distant_bldg_1")
+surface_material_override/0 = SubResource("StandardMaterial3D_distant_bldg")
+
+[node name="BuildingSouth2" type="MeshInstance3D" parent="Environment/DistantCity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 6, 52)
+mesh = SubResource("BoxMesh_distant_bldg_2")
+surface_material_override/0 = SubResource("StandardMaterial3D_distant_bldg")
+
+[node name="BuildingSouth3" type="MeshInstance3D" parent="Environment/DistantCity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -6, 32)
+mesh = SubResource("BoxMesh_distant_bldg_3")
+surface_material_override/0 = SubResource("StandardMaterial3D_distant_bldg")
+
+[node name="BuildingNorth1" type="MeshInstance3D" parent="Environment/DistantCity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -1, -45)
+mesh = SubResource("BoxMesh_distant_bldg_1")
+surface_material_override/0 = SubResource("StandardMaterial3D_distant_bldg")
+
+[node name="BuildingNorth2" type="MeshInstance3D" parent="Environment/DistantCity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 6, -58)
+mesh = SubResource("BoxMesh_distant_bldg_2")
+surface_material_override/0 = SubResource("StandardMaterial3D_distant_bldg")
 
 [node name="Lights" type="Node3D" parent="Environment" unique_id=1384079687]
 
