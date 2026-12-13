@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://dtjmsmhgmgh4p"]
+
+[ext_resource type="Script" uid="uid://ccwx4xlc6wrc" path="res://scenes/world/test_room.gd" id="1_cy37o"]
+[ext_resource type="PackedScene" uid="uid://cidvn4nmfl0xq" path="res://scenes/props/exit_door.tscn" id="2_0u7lr"]
+[ext_resource type="PackedScene" uid="uid://3s7oqoc00ilt" path="res://scenes/player/player.tscn" id="2_ytumw"]
+[ext_resource type="PackedScene" uid="uid://3tnin7w3uk5x" path="res://scenes/props/circuit_breaker.tscn" id="3_fc6vu"]
+[ext_resource type="PackedScene" uid="uid://dux4y1wvgxafi" path="res://scenes/props/emergency_bag.tscn" id="4_0u7lr"]
+[ext_resource type="PackedScene" uid="uid://cbwgjw7rl5kx5" path="res://scenes/props/gas_valve.tscn" id="5_u3u0o"]
+[ext_resource type="PackedScene" uid="uid://dh1umeioetgwb" path="res://scenes/ui/mock_bag_ui.tscn" id="7_u3u0o"]
+[ext_resource type="Script" path="res://scripts/world/quake_controller.gd" id="8_quake"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debrief_ui.tscn" id="9_debrief"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_mf4mk"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_37kl0"]
+sky_material = SubResource("ProceduralSkyMaterial_mf4mk")
+
+[sub_resource type="Environment" id="Environment_8uh7m"]
+background_mode = 2
+sky = SubResource("Sky_37kl0")
+
+[node name="Node3D" type="Node3D" unique_id=121100937]
+script = ExtResource("1_cy37o")
+
+[node name="GreyboxGeometry" type="CSGCombiner3D" parent="." unique_id=1309104228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+use_collision = true
+
+[node name="Outershell" type="CSGBox3D" parent="GreyboxGeometry" unique_id=1965309445]
+size = Vector3(6, 3, 5)
+
+[node name="InteriorCutout" type="CSGBox3D" parent="GreyboxGeometry" unique_id=196446083]
+operation = 2
+size = Vector3(5.9, 2.9, 4.9)
+
+[node name="DoorCutout" type="CSGBox3D" parent="GreyboxGeometry" unique_id=1891219230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39999998, -2.464498)
+operation = 2
+size = Vector3(1, 2.1, 0.5)
+
+[node name="Player" parent="." unique_id=267641796 instance=ExtResource("2_ytumw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58508587, 0.049999356, 0.0827198)
+
+[node name="Environment" type="Node3D" parent="." unique_id=344554341]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=1599081999]
+environment = SubResource("Environment_8uh7m")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="Environment" unique_id=1991337085 groups=["apartment_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+
+[node name="Interactables" type="Node3D" parent="." unique_id=1769435225]
+
+[node name="CircuitBreaker" parent="Interactables" unique_id=1868068253 instance=ExtResource("3_fc6vu")]
+transform = Transform3D(0, 0, 1.0000001, 0, 1, 0, -1.0000001, 0, 0, 2.85, 1.5, 0)
+
+[node name="EmergencyBag" parent="Interactables" unique_id=832527130 instance=ExtResource("4_0u7lr")]
+
+[node name="GasValve" parent="Interactables" unique_id=1822514843 instance=ExtResource("5_u3u0o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 2.35)
+
+[node name="ExitDoor" parent="Interactables" unique_id=1977938348 instance=ExtResource("2_0u7lr")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.05, -2.48)
+
+[node name="QuakeController" type="Node" parent="." unique_id=1889923461 node_paths=PackedStringArray("player")]
+script = ExtResource("8_quake")
+player = NodePath("../Player")
+
+[node name="BagLayer" type="CanvasLayer" parent="." unique_id=561280083]
+visible = false
+
+[node name="MockBagUI" parent="BagLayer" unique_id=120639867 instance=ExtResource("7_u3u0o")]
+
+[node name="DebriefLayer" type="CanvasLayer" parent="." unique_id=1987654321]
+visible = false
+
+[node name="DebriefUI" parent="DebriefLayer" unique_id=1987654322 instance=ExtResource("9_debrief")]
+
+[node name="DebugUI" type="CanvasLayer" parent="." unique_id=1451042499]
+
+[node name="DebugStatusLabel" type="Label" parent="DebugUI" unique_id=1443570792]
+offset_right = 40.0
+offset_bottom = 23.0

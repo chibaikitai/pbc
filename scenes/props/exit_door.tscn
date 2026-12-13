@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://cidvn4nmfl0xq"]
+
+[ext_resource type="Script" uid="uid://dk2k3bvfl87mg" path="res://scripts/props/exit_door.gd" id="1_rhlfs"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_twch4"]
+size = Vector3(1, 2.2, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_twch4"]
+size = Vector3(1, 2.1, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0u7lr"]
+albedo_color = Color(0.3984375, 0.21889448, 0.028486287, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_kdfwc"]
+radius = 0.05
+height = 0.1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ci7bc"]
+albedo_color = Color(0.3515625, 0.3515625, 0.3515625, 1)
+
+[node name="ExitDoor" type="StaticBody3D" unique_id=1977938348]
+collision_layer = 3
+script = ExtResource("1_rhlfs")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=178451766]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_twch4")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=194836640]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("BoxMesh_twch4")
+surface_material_override/0 = SubResource("StandardMaterial3D_0u7lr")
+
+[node name="KnobMeshInstance3D" type="MeshInstance3D" parent="." unique_id=1103470765]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3770768, 1.05, 0.00047439337)
+mesh = SubResource("SphereMesh_kdfwc")
+surface_material_override/0 = SubResource("StandardMaterial3D_ci7bc")
