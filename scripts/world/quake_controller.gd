@@ -9,7 +9,7 @@ var _is_shaking: bool = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F5:
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F5 or event.physical_keycode == KEY_F5):
 		trigger_quake()
 
 

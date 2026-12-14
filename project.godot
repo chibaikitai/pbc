@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="disastergame"
-run/main_scene="res://scenes/world/test_room.tscn"
+run/main_scene="res://scenes/world/apartment_1k.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -175,4 +175,6 @@ joypads/ignore_joypad_on_unfocused_application=true
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 lights_and_shadows/multi_bounce_occlusion/enabled=true
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3

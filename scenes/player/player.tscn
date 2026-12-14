@@ -18,6 +18,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=869140550]
 current = true
+near = 0.05
+far = 150.0
 
 [node name="RayCast3D" type="RayCast3D" parent="Head" unique_id=1898522930]
 target_position = Vector3(0, 0, -2.5)
@@ -30,6 +32,7 @@ target_position = Vector3(0, 1.4, 0)
 collision_mask = 1
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=428665460]
+layer = 1
 
 [node name="Crosshair" type="ColorRect" parent="CanvasLayer" unique_id=1383002308]
 anchors_preset = 8
@@ -58,4 +61,5 @@ offset_right = 140.0
 offset_bottom = 42.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 horizontal_alignment = 1
