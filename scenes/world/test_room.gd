@@ -5,8 +5,8 @@ extends Node3D
 @onready var bag_ui: Control = $BagLayer/MockBagUI
 @onready var debrief_layer: CanvasLayer = $DebriefLayer
 @onready var debrief_ui: Control = $DebriefLayer/DebriefUI
-@onready var debug_label: Label = $DebugUI/DebugStatusLabel
-@onready var objective_label: Label = $HUD/ObjectiveLabel
+@onready var debug_label: Label = %DebugStatusLabel
+@onready var objective_label: Label = %ObjectiveLabel
 
 
 func _ready() -> void:
