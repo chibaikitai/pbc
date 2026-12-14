@@ -1,41 +1,165 @@
 class_name ElevatorController
 extends Node3D
 
-@export var door: Node3D
-@export var slide_offset: Vector3 = Vector3(0.86, 0, 0)
-@export var slide_duration: float = 0.75
+signal floor_changed(floor_num: int)
 
+const FLOOR_HEIGHT: float = 3.0
+const TOP_FLOOR: int = 6
+const FLOOR_Y: Dictionary = {
+	1: -15.0,
+	6: 0.0,
+}
+
+@export var cab: AnimatableBody3D
+@export var cab_door: Node3D
+@export var landing_door_6f: Node3D
+@export var landing_door_1f: Node3D
+@export var slide_offset: Vector3 = Vector3(0.86, 0, 0)
+@export var slide_duration: float = 0.7
+@export var travel_speed: float = 3.4
+
+var current_floor: int = 6
+var display_floor: int = 6
 var is_open: bool = false
-var _closed_pos: Vector3 = Vector3.ZERO
-var _tween: Tween = null
+var is_moving: bool = false
+
+var _target_floor: int = 6
+var _target_y: float = 0.0
+var _pending_travel: bool = false
+var _cab_door_closed_pos: Vector3 = Vector3.ZERO
+var _landing_6f_closed_pos: Vector3 = Vector3.ZERO
+var _landing_1f_closed_pos: Vector3 = Vector3.ZERO
+var _door_tween: Tween = null
+var _indicator_labels: Array[Label3D] = []
 
 
 func _ready() -> void:
-	if is_instance_valid(door):
-		_closed_pos = door.position
-	_wire_child_buttons(self)
+	if is_instance_valid(cab_door):
+		_cab_door_closed_pos = cab_door.position
+	if is_instance_valid(landing_door_6f):
+		_landing_6f_closed_pos = landing_door_6f.position
+	if is_instance_valid(landing_door_1f):
+		_landing_1f_closed_pos = landing_door_1f.position
+	if is_instance_valid(cab):
+		_target_y = cab.position.y
+	_wire_descendants(self)
+	_update_floor_displays(current_floor)
 
 
-func _wire_child_buttons(node: Node) -> void:
+func _wire_descendants(node: Node) -> void:
 	for child in node.get_children():
 		if "elevator" in child and child.elevator == null:
 			child.elevator = self
-		_wire_child_buttons(child)
+		if child is Label3D and child.is_in_group("elevator_floor_display"):
+			_indicator_labels.append(child)
+		_wire_descendants(child)
+
+
+func register_external_panel(panel: Node) -> void:
+	if is_instance_valid(panel):
+		_wire_descendants(panel)
+		_update_floor_displays(display_floor)
 
 
 func toggle_doors() -> void:
+	if is_moving:
+		return
 	set_open(not is_open)
 
 
+func call_to_floor(floor_num: int) -> void:
+	if is_moving or not FLOOR_Y.has(floor_num):
+		return
+	if current_floor == floor_num:
+		set_open(not is_open)
+	else:
+		go_to_floor(floor_num)
+
+
+func go_to_floor(floor_num: int) -> void:
+	if is_moving or not FLOOR_Y.has(floor_num):
+		return
+	if current_floor == floor_num:
+		set_open(true)
+		return
+	_target_floor = floor_num
+	_target_y = FLOOR_Y[floor_num]
+	if is_open:
+		_pending_travel = true
+		set_open(false)
+	else:
+		_start_travel()
+
+
 func set_open(open: bool) -> void:
+	if is_moving:
+		return
 	if is_open == open:
 		return
 	is_open = open
 
-	if _tween and _tween.is_running():
-		_tween.kill()
+	if _door_tween and _door_tween.is_running():
+		_door_tween.kill()
 
-	_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	if is_instance_valid(door):
-		var target_pos := _closed_pos + slide_offset if is_open else _closed_pos
-		_tween.tween_property(door, "position", target_pos, slide_duration)
+	var landing_door := landing_door_6f if current_floor == 6 else landing_door_1f
+	var landing_closed := _landing_6f_closed_pos if current_floor == 6 else _landing_1f_closed_pos
+
+	_door_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if is_instance_valid(cab_door):
+		var cab_target := _cab_door_closed_pos + slide_offset if is_open else _cab_door_closed_pos
+		_door_tween.tween_property(cab_door, "position", cab_target, slide_duration)
+	if is_instance_valid(landing_door):
+		var landing_target := landing_closed + slide_offset if is_open else landing_closed
+		_door_tween.tween_property(landing_door, "position", landing_target, slide_duration)
+
+	if not is_open and _pending_travel:
+		_door_tween.chain().tween_callback(_start_travel)
+
+
+func _start_travel() -> void:
+	_pending_travel = false
+	is_moving = true
+
+
+func _physics_process(delta: float) -> void:
+	if not is_moving or not is_instance_valid(cab):
+		return
+	if GameState.current_phase == GameState.Phase.QUAKE:
+		return
+
+	var next_y := move_toward(cab.position.y, _target_y, travel_speed * delta)
+	cab.position.y = next_y
+
+	var approx_floor := clampi(TOP_FLOOR + roundi(next_y / FLOOR_HEIGHT), 1, TOP_FLOOR)
+	if approx_floor != display_floor:
+		display_floor = approx_floor
+		_update_floor_displays(display_floor)
+
+	if is_equal_approx(next_y, _target_y):
+		cab.position.y = _target_y
+		current_floor = _target_floor
+		display_floor = _target_floor
+		is_moving = false
+		_update_floor_displays(current_floor)
+		floor_changed.emit(current_floor)
+		set_open(true)
+
+
+func _update_floor_displays(floor_num: int) -> void:
+	var arrow := ""
+	if is_moving:
+		arrow = " ▼" if _target_floor < current_floor else " ▲"
+	var text := "%dF%s" % [floor_num, arrow]
+	for lbl in _indicator_labels:
+		if is_instance_valid(lbl):
+			lbl.text = text
+	var inside_panel := get_node_or_null("Cab/InsidePanel")
+	if is_instance_valid(inside_panel):
+		_highlight_panel_button(inside_panel, "FloorButtons/Floor1/Label3D", floor_num == 1)
+		_highlight_panel_button(inside_panel, "FloorButtons/Floor6/Label3D", floor_num == 6)
+
+
+func _highlight_panel_button(panel: Node, path: String, active: bool) -> void:
+	var lbl := panel.get_node_or_null(path) as Label3D
+	if lbl:
+		lbl.modulate = Color(1.0, 0.65, 0.25, 1.0) if active else Color(0.95, 0.95, 0.95, 1.0)

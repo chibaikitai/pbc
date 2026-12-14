@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/props/elevator_button.gd" id="1_btn"]
+[ext_resource type="Script" path="res://scripts/props/elevator_call_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://scripts/props/elevator_button.gd" id="2_btn"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_plate"]
 size = Vector3(0.14, 0.22, 0.02)
@@ -21,6 +22,7 @@ albedo_color = Color(0.11, 0.11, 0.12, 1)
 roughness = 0.3
 
 [node name="ElevatorCallPanel" type="Node3D"]
+script = ExtResource("1_panel")
 
 [node name="Plate" type="MeshInstance3D" parent="."]
 mesh = SubResource("BoxMesh_plate")
@@ -29,9 +31,8 @@ surface_material_override/0 = SubResource("StandardMaterial3D_plate")
 [node name="UpButton" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.042, 0.015)
 collision_layer = 3
-script = ExtResource("1_btn")
-action = "open"
-custom_prompt = "[E] Call Elevator (Up)"
+script = ExtResource("2_btn")
+action = "call"
 
 [node name="Mesh" type="MeshInstance3D" parent="UpButton"]
 mesh = SubResource("BoxMesh_btn")
@@ -50,9 +51,8 @@ modulate = Color(0.95, 0.95, 0.95, 1)
 [node name="DownButton" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.042, 0.015)
 collision_layer = 3
-script = ExtResource("1_btn")
-action = "open"
-custom_prompt = "[E] Call Elevator (Down)"
+script = ExtResource("2_btn")
+action = "call"
 
 [node name="Mesh" type="MeshInstance3D" parent="DownButton"]
 mesh = SubResource("BoxMesh_btn")
