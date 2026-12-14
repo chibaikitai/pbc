@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/autolock_door.gd" id="1_door"]
+[ext_resource type="Script" path="res://scripts/props/autolock_button.gd" id="2_btn"]
+[ext_resource type="Material" path="res://assets/materials/metal_brushed.tres" id="3_metal_mat"]
+[ext_resource type="Material" path="res://assets/materials/glass_panel.tres" id="4_glass_mat"]
+[ext_resource type="Material" path="res://assets/materials/stove_dark.tres" id="5_dark_mat"]
+[ext_resource type="Material" path="res://assets/materials/switch_white.tres" id="6_white_mat"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame_header"]
+size = Vector3(1.88, 0.16, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame_post"]
+size = Vector3(0.08, 2.25, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_glass_leaf"]
+size = Vector3(0.84, 2.16, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_leaf_stile"]
+size = Vector3(0.05, 2.18, 0.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_leaf"]
+size = Vector3(0.86, 2.18, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_led"]
+size = Vector3(0.09, 0.035, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_led"]
+resource_local_to_scene = true
+albedo_color = Color(0.95, 0.2, 0.15, 1)
+emission_enabled = true
+emission = Color(0.95, 0.2, 0.15, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_exit_btn"]
+size = Vector3(0.11, 0.16, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exit_btn"]
+size = Vector3(0.14, 0.2, 0.08)
+
+[node name="AutolockDoor" type="Node3D" node_paths=PackedStringArray("left_panel", "right_panel", "status_led", "status_label")]
+script = ExtResource("1_door")
+left_panel = NodePath("LeftPanel")
+right_panel = NodePath("RightPanel")
+status_led = NodePath("StatusLED")
+status_label = NodePath("StatusLabel")
+
+[node name="FrameHeader" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.26, 0)
+mesh = SubResource("BoxMesh_frame_header")
+surface_material_override/0 = ExtResource("5_dark_mat")
+
+[node name="FrameLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.125, 0)
+mesh = SubResource("BoxMesh_frame_post")
+surface_material_override/0 = ExtResource("3_metal_mat")
+
+[node name="FrameRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.125, 0)
+mesh = SubResource("BoxMesh_frame_post")
+surface_material_override/0 = ExtResource("3_metal_mat")
+
+[node name="StatusLED" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 2.26, -0.075)
+mesh = SubResource("BoxMesh_led")
+surface_material_override/0 = SubResource("StandardMaterial3D_led")
+
+[node name="StatusLabel" type="Label3D" parent="."]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0.08, 2.26, -0.08)
+pixel_size = 0.0022
+text = "AUTOLOCK"
+font_size = 28
+modulate = Color(1, 0.55, 0.45, 1)
+
+[node name="LeftPanel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.43, 1.09, 0)
+
+[node name="GlassMesh" type="MeshInstance3D" parent="LeftPanel"]
+mesh = SubResource("BoxMesh_glass_leaf")
+surface_material_override/0 = ExtResource("4_glass_mat")
+
+[node name="InnerStile" type="MeshInstance3D" parent="LeftPanel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.41, 0, 0)
+mesh = SubResource("BoxMesh_leaf_stile")
+surface_material_override/0 = ExtResource("3_metal_mat")
+
+[node name="OuterStile" type="MeshInstance3D" parent="LeftPanel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.41, 0, 0)
+mesh = SubResource("BoxMesh_leaf_stile")
+surface_material_override/0 = ExtResource("3_metal_mat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LeftPanel"]
+shape = SubResource("BoxShape3D_leaf")
+
+[node name="RightPanel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.43, 1.09, 0)
+
+[node name="GlassMesh" type="MeshInstance3D" parent="RightPanel"]
+mesh = SubResource("BoxMesh_glass_leaf")
+surface_material_override/0 = ExtResource("4_glass_mat")
+
+[node name="InnerStile" type="MeshInstance3D" parent="RightPanel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.41, 0, 0)
+mesh = SubResource("BoxMesh_leaf_stile")
+surface_material_override/0 = ExtResource("3_metal_mat")
+
+[node name="OuterStile" type="MeshInstance3D" parent="RightPanel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.41, 0, 0)
+mesh = SubResource("BoxMesh_leaf_stile")
+surface_material_override/0 = ExtResource("3_metal_mat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RightPanel"]
+shape = SubResource("BoxShape3D_leaf")
+
+[node name="InsideExitButton" type="StaticBody3D" parent="." node_paths=PackedStringArray("autolock_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.06, 1.2, 0.08)
+collision_layer = 3
+script = ExtResource("2_btn")
+autolock_door = NodePath("..")
+mode = "exit"
+
+[node name="Mesh" type="MeshInstance3D" parent="InsideExitButton"]
+mesh = SubResource("BoxMesh_exit_btn")
+surface_material_override/0 = ExtResource("6_white_mat")
+
+[node name="Collision" type="CollisionShape3D" parent="InsideExitButton"]
+shape = SubResource("BoxShape3D_exit_btn")
+
+[node name="Label3D" type="Label3D" parent="InsideExitButton"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+pixel_size = 0.0014
+text = "EXIT\nOPEN"
+font_size = 24
+modulate = Color(0.12, 0.45, 0.25, 1)
