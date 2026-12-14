@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/props/mirror.gd" id="1_mirror"]
+[ext_resource type="Material" path="res://assets/materials/metal_brushed.tres" id="2_frame_mat"]
 
 [sub_resource type="Shader" id="Shader_mirror"]
 code = "shader_type spatial;
@@ -45,3 +46,4 @@ surface_material_override/0 = SubResource("ShaderMaterial_mirror")
 [node name="FrameMesh" type="MeshInstance3D" parent="."]
 layers = 2
 mesh = SubResource("BoxMesh_frame")
+surface_material_override/0 = ExtResource("2_frame_mat")

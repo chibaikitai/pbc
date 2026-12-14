@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dux4y1wvgxafi"]
 
 [ext_resource type="Script" uid="uid://cgvw85jfk5ga0" path="res://scripts/props/emergency_bag.gd" id="1_d87jh"]
+[ext_resource type="Material" path="res://assets/materials/emergency_accent.tres" id="2_bag_mat"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_e5b03"]
 size = Vector3(0.6, 0.5, 0.2)
@@ -16,6 +17,7 @@ prompt_text = "[E] Open Emergency Bag"
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=745103463]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 mesh = SubResource("BoxMesh_e5b03")
+surface_material_override/0 = ExtResource("2_bag_mat")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=327577469]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)

@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://cbwgjw7rl5kx5"]
 
 [ext_resource type="Script" uid="uid://cdk6yuu4yvf38" path="res://scripts/core/toggle_interactable.gd" id="1_wqa5e"]
+[ext_resource type="Material" path="res://assets/materials/metal_brushed.tres" id="2_body_mat"]
+[ext_resource type="Material" path="res://assets/materials/emergency_accent.tres" id="3_handle_mat"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_yxrvh"]
 top_radius = 0.2
@@ -24,12 +26,14 @@ visual_node = NodePath("HandlePivot")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=695615102]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
 mesh = SubResource("CylinderMesh_yxrvh")
+surface_material_override/0 = ExtResource("2_body_mat")
 
 [node name="HandlePivot" type="Node3D" parent="." unique_id=695615103]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.11)
 
 [node name="HandleMesh" type="MeshInstance3D" parent="HandlePivot" unique_id=695615104]
 mesh = SubResource("BoxMesh_handle")
+surface_material_override/0 = ExtResource("3_handle_mat")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=349018469]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
