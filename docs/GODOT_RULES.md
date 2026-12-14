@@ -1,0 +1,98 @@
+# Godot 4 Project Rules & WebGL 2.0 Team Reference
+
+This guide logs every active rule applied across `disastergame` from our two installed rulesets:
+- **WebGL 2.0 / 3D Graphics Ruleset:** `.claude/skills/godot-webgl-3d-graphics/SKILL.md` (mirrored in `.agents/skills/godot-webgl-3d-graphics/SKILL.md`)
+- **Godot 4 Scripting & Architecture Skills (`ziva-sh/godot-skills`):** `godot-4-api-pitfalls`, `godot-scene-organization`, `godot-signals`, `godot-control-layout`, and `godot-verify`
+
+---
+
+## 1. Renderer & WebGL 2.0 (`gl_compatibility`) Constraints
+
+- **Target renderer (`project.godot`):** Always commit and export with `renderer/rendering_method="gl_compatibility"` (OpenGL ES 3 / WebGL 2.0).
+- **No Forward+-only environment effects:** Never enable `SDFGI`, `VoxelGI`, `VolumetricFog`, `SSIL`, `SSAO`, or `SSR` on `WorldEnvironment`. Use `LightmapGI` + simple `DirectionalLight3D` / `OmniLight3D` / `SpotLight3D` nodes and standard depth/exponential fog.
+- **Real-time shadow budget (1–2 active shadow lights per room):**
+  - `OmniLight3D` shadows render 6 cube-map faces per light and cause harsh overlapping shadow triangles when stacked inside one room.
+  - Keep `shadow_enabled = true` on `Lighting/SunLight` (`DirectionalLight3D`) and at most **1 ceiling light per perimeter room** (`MainRoomBedLight`, `HallwayLight`, `KitchenLight`, `WashroomLight`, `ShowerLight`) so indoor light never leaks through exterior walls onto the walkway or balcony.
+  - Keep `shadow_enabled = false` on secondary/interior fill lights (`MainRoomDeskLight`, `ToiletLight`, `SinkLight`, `ElevatorLight`).
+- **8-local-light-per-mesh WebGL limit:**
+  - `gl_compatibility` caps each `MeshInstance3D` draw call at **8 OmniLights** and **8 SpotLights**.
+  - Keep `omni_range` tight per room (`2.2m–4.8m`) so `Geometry/CSGBakedMeshInstance3D` never exceeds 8 overlapping local lights and silently drops lights.
+- **`LightmapGI` Forward+ → Compatibility baking workflow:**
+  1. Keep `LightmapGI` at the **scene root** (`Apartment1K/LightmapGI`)—Godot only bakes siblings/children of `LightmapGI`'s parent.
+  2. Keep `Geometry/ApartmentInterior` (`CSGCombiner3D`, `visible = false`, `use_collision = true`) paired with `Geometry/CSGBakedMeshInstance3D` (`gi_mode = Static`, unwrapped `UV2`). Do **not** rename or reparent `Geometry/CSGBakedMeshInstance3D` without rebaking, as `apartment_1k.lmbake` binds lightmap slices by node path.
+  3. Because `gl_compatibility` cannot run the GPU lightmapper (`Parameter "texture" is null`), temporarily switch `renderer/rendering_method` to `"forward_plus"` **only** to click **Bake Lightmaps**, then immediately switch back to `"gl_compatibility"`.
+- **`SubViewport` & `resource_local_to_scene` (`mirror.tscn`, `kitchen_unit.tscn`):**
+  - Keep active `SubViewport`s minimal (currently 2 planar mirrors: `WashroomMirror` and `ElevatorMirror`, using oblique frustum `Camera3D.set_frustum()` and `cull_mask = 1` while mirror meshes sit on visual layer `2`).
+  - Always set `resource_local_to_scene = true` on `ShaderMaterial`, dynamic `QuadMesh`/`BoxMesh`, or runtime-toggled emissive `StandardMaterial3D` resources inside reusable props so multiple instances do not overwrite each other at runtime.
+- **Transparency discipline:** Use `TRANSPARENCY_DISABLED` for all solid geometry and keep translucent glass panes (`CoverTable`, `SlidingGlassDoor`) physically separated (`>= 0.03m`) to avoid WebGL alpha-sorting flicker.
+
+---
+
+## 2. Scene Organization & Prop Modularity (`godot-scene-organization`)
+
+- **Directory layout:**
+  - `res://autoloads/` — global state singleton (`game_state.gd`)
+  - `res://assets/materials/` — shared `.tres` `StandardMaterial3D` resources
+  - `res://scenes/world/` — level scenes (`apartment_1k.tscn`), baked lightmaps (`.lmbake` / `.exr`), and level controller
+  - `res://scenes/player/` — `player.tscn` & `player.gd`
+  - `res://scenes/props/` — standalone reusable 3D furniture, doors, fixtures, switches, and disaster interactables
+  - `res://scenes/ui/` — 2D UI scenes (`mock_bag_ui.tscn`, `bag_packing_ui.tscn`, `debrief_ui.tscn`)
+  - `res://scripts/{core,props,ui,world}/` — modular GDScript classes
+- **No inline props in room scenes:** Every piece of furniture, fixture, appliance, switch, elevator, or door is a standalone `.tscn` under `res://scenes/props/` and instanced into `apartment_1k.tscn`. Architectural walls/backdrops (`ApartmentInterior`, `Balcony`, `ExteriorWalkway`, `NeighboringApartments`, `KitchenPartitionWall`, `DistantCity`) stay under `Geometry/`.
+- **Pivot & uniform scale discipline:**
+  - Every prop root sits at `Vector3.ZERO` with `scale = Vector3.ONE`.
+  - Standing props (`fridge.tscn`, `kitchen_unit.tscn`, `washroom_vanity.tscn`, `washing_machine.tscn`, `bed.tscn`, `desk.tscn`, `toilet_fixture.tscn`, `bathtub.tscn`, `cover_table.tscn`, `emergency_bag.tscn`, `exit_door.tscn`, `interior_door.tscn`, `sliding_glass_door.tscn`, `elevator.tscn`) place their origin at **floor contact** (`y = 0.1` in `apartment_1k.tscn`).
+  - Never apply non-uniform scale to physics bodies or `CollisionShape3D` nodes (`sliding_glass_door.tscn` is authored natively at `1.6m` width so `BalconySlidingDoor` uses `scale = Vector3.ONE`).
+- **Visual/collision sibling separation:** Keep `MeshInstance3D` and `CollisionShape3D` as clean siblings under physics roots so meshes can be replaced with custom 3D art without breaking raycasts or collisions.
+- **Physics layer conventions (`project.godot`):**
+  - `Layer 1` (`World`): walls, floors, static furniture, non-interactable dummy doors (`collision_layer = 1`).
+  - `Layer 2` (`Interactables`): raycast-targeted props (`collision_layer = 3` so they block player movement on Layer 1 AND respond to `Head/RayCast3D` on Layer 2).
+- **Node references (`%UniqueNames` & `@export`):**
+  - Use Scene Unique Nodes (`%ObjectiveLabel`, `%DebugStatusLabel` with `unique_name_in_owner = true`) for UI labels wrapped in layout containers so layout refactors never break script paths.
+  - Use typed `@export var target_light: Node3D` / `@export var player: CharacterBody3D` for cross-branch references in level scenes (remember `node_paths=PackedStringArray(...)` when editing `.tscn` files by hand).
+
+---
+
+## 3. Materials, Camera & Lighting Setup
+
+- **Shared `.tres` materials (`res://assets/materials/`):**
+  - Reuse shared `.tres` materials (`wall_matte.tres`, `wood_warm.tres`, `metal_brushed.tres`, `appliance_grey.tres`, `stove_dark.tres`, `switch_white.tres`, `light_glow.tres`, `emergency_accent.tres`) instead of duplicating inline `SubResource` materials.
+- **Crisp low-poly / PS2 filtering:** All shared `StandardMaterial3D` resources set `texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS` (`texture_filter = 2`).
+- **Interactable contrast & power-outage readability:**
+  - Core disaster mitigation props (`EmergencyBag`, `GasValve` handle, `CircuitBreaker` switch) use `emergency_accent.tres` so players can spot them immediately without relying purely on HUD text.
+  - `WorldEnvironment` maintains soft ambient illumination (`ambient_light_color = Color(0.821, 0.852, 0.889)`, `ambient_light_energy = 0.35`) calibrated in linear space to match `LightmapGI`'s baked exterior environment (`Color(0.75, 0.82, 0.9) * 0.3`) so non-lightmapped neighboring apartments match `CSGBakedMeshInstance3D` seamlessly and the interior remains navigable after shutting off the main breaker.
+- **Camera clipping planes (`player.tscn`):** `Camera3D` uses `near = 0.05` (prevents Z-fighting in WebGL 24-bit depth buffers) and `far = 150.0` (tight indoor + distant city backdrop range).
+- **Centralized `Lighting` group:** `WorldEnvironment`, `SunLight`, and `Lights/*` live together under `Apartment1K/Lighting`.
+
+---
+
+## 4. HUD, `CanvasLayer` Ordering & Control Layout (`godot-control-layout`)
+
+- **Explicit `CanvasLayer` stack:**
+  - `Layer 1`: `HUD` (top objective banner) and `Player/CanvasLayer` (crosshair & interaction prompt)
+  - `Layer 2`: `DebugUI` (top-left phase/status readout)
+  - `Layer 10`: `BagLayer` (bag packing modal UI)
+  - `Layer 20`: `DebriefLayer` (end-of-run evaluation modal UI)
+- **Container-driven layout:** Wrap HUD labels in `MarginContainer`s using anchor presets (`anchors_preset = 10` top-wide for `HUD/MarginContainer`) rather than hardcoded pixel coordinates so browser canvas resizing works cleanly.
+- **WebGL Pointer Lock safety (`MOUSE_FILTER_IGNORE`):** Set `mouse_filter = Control.MOUSE_FILTER_IGNORE` (`2`) on every non-interactive HUD `Control` (`MarginContainer`, `ObjectiveLabel`, `DebugStatusLabel`, `Crosshair`, `PromptLabel`) so overlays never swallow mouse clicks needed to capture Pointer Lock in WebGL.
+
+---
+
+## 5. GDScript 4, Signals & CLI Verification (`godot-4-api-pitfalls`, `godot-signals`, `godot-verify`)
+
+- **Static typing & Godot 4 APIs:**
+  - Type all variables, parameters, and return types (`-> void`, `-> String`, `Array[String]`).
+  - Use Godot 4 `CharacterBody3D.move_and_slide()` (zero arguments; reads `velocity`), `create_tween()` (kill any running `_tween` before starting a contradictory tween on doors/sliders), and `@export_enum` / `@onready`.
+  - Check `event.keycode == KEY_F5 or event.physical_keycode == KEY_F5` for debug hotkeys so non-Latin IME layouts (e.g., Japanese IME) never block key triggers.
+- **Signal discipline (`godot-signals`):**
+  - Use Godot 4 first-class signal syntax (`GameState.state_changed.connect(_on_state_changed)` and `state_changed.emit()`), never Godot 3 string-based `connect()`.
+  - Connect named method `Callable`s (not anonymous lambdas) to `GameState` Autoload signals so Godot automatically cleans up connections when scenes reload via `get_tree().reload_current_scene()`.
+  - Wire signals upward/centrally via `GameState` (`bag_packing_requested`, `state_changed`, `phase_changed`, `evacuation_completed`) to keep props decoupled from UI.
+- **Headless CLI verification (`godot-verify`):**
+  - Note: `--check-only --script` validates standalone scripts, while scripts referencing the `GameState` Autoload must be verified by running the project/scene so autoloads initialize.
+  - Run full headless import + startup verification before demos or commits:
+    ```powershell
+    & "C:\Users\aalaa\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe" --headless --path "c:\Users\aalaa\Documents\disastergame" --import
+    & "C:\Users\aalaa\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe" --headless --path "c:\Users\aalaa\Documents\disastergame" --quit-after 60
+    ```
+  - Always inspect stdout/stderr for zero `SCRIPT ERROR`, `Parse Error`, `ERROR:`, or broken resource UIDs/paths.
