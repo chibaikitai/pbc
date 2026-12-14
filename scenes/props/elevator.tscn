@@ -2,40 +2,220 @@
 
 [ext_resource type="Script" path="res://scripts/props/elevator_controller.gd" id="1_elevator"]
 [ext_resource type="Material" path="res://assets/materials/metal_brushed.tres" id="2_metal_mat"]
-[ext_resource type="PackedScene" path="res://scenes/props/elevator_panel_outside.tscn" id="3_panel_out"]
-[ext_resource type="PackedScene" path="res://scenes/props/elevator_panel_inside.tscn" id="4_panel_in"]
-[ext_resource type="PackedScene" path="res://scenes/props/mirror.tscn" id="5_mirror"]
+[ext_resource type="Material" path="res://assets/materials/wood_warm.tres" id="3_wood_mat"]
+[ext_resource type="Material" path="res://assets/materials/stove_dark.tres" id="4_dark_mat"]
+[ext_resource type="Material" path="res://assets/materials/light_glow.tres" id="5_glow_mat"]
+[ext_resource type="PackedScene" path="res://scenes/props/elevator_panel_outside.tscn" id="6_panel_out"]
+[ext_resource type="PackedScene" path="res://scenes/props/elevator_panel_inside.tscn" id="7_panel_in"]
+[ext_resource type="PackedScene" path="res://scenes/props/mirror.tscn" id="8_mirror"]
+[ext_resource type="PackedScene" path="res://scenes/props/elevator_shaft.tscn" id="9_shaft"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_elevator_door"]
-size = Vector3(0.88, 2.1, 0.06)
+size = Vector3(0.88, 2.1, 0.05)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_elevator_door"]
-size = Vector3(0.88, 2.1, 0.06)
+size = Vector3(0.88, 2.1, 0.05)
 
-[node name="Elevator" type="Node3D" node_paths=PackedStringArray("door")]
+[sub_resource type="BoxMesh" id="BoxMesh_cab_floor"]
+size = Vector3(1.18, 0.1, 1.78)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cab_floor"]
+size = Vector3(1.18, 0.1, 1.78)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cab_side_wall"]
+size = Vector3(0.04, 2.38, 1.78)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cab_side_wall"]
+size = Vector3(0.04, 2.38, 1.78)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cab_back_wall"]
+size = Vector3(1.18, 2.38, 0.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cab_back_wall"]
+size = Vector3(1.18, 2.38, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cab_front_post"]
+size = Vector3(0.28, 2.38, 0.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cab_front_post"]
+size = Vector3(0.28, 2.38, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cab_front_header"]
+size = Vector3(0.92, 0.28, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_light_panel"]
+size = Vector3(0.65, 0.02, 0.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_handrail"]
+size = Vector3(0.03, 0.03, 1.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_indicator_box"]
+size = Vector3(0.28, 0.11, 0.03)
+
+[node name="Elevator" type="Node3D" node_paths=PackedStringArray("cab", "cab_door", "landing_door_6f", "landing_door_1f")]
 script = ExtResource("1_elevator")
-door = NodePath("Door")
+cab = NodePath("Cab")
+cab_door = NodePath("Cab/CabDoor")
+landing_door_6f = NodePath("LandingDoor6F")
+landing_door_1f = NodePath("LandingDoor1F")
 
-[node name="Door" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.05, 0)
+[node name="ElevatorShaft" parent="." instance=ExtResource("9_shaft")]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Door"]
+[node name="LandingDoor6F" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.05, -0.02)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LandingDoor6F"]
 mesh = SubResource("BoxMesh_elevator_door")
 surface_material_override/0 = ExtResource("2_metal_mat")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Door"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LandingDoor6F"]
 shape = SubResource("BoxShape3D_elevator_door")
 
-[node name="CallPanel" parent="." instance=ExtResource("3_panel_out")]
+[node name="CallPanel6F" parent="." instance=ExtResource("6_panel_out")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.46, 1.15, -0.07)
+floor_number = 6
 
-[node name="InsidePanel" parent="." instance=ExtResource("4_panel_in")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.58, 1.2, 0.45)
+[node name="IndicatorBox6F" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 2.26, -0.07)
+mesh = SubResource("BoxMesh_indicator_box")
+surface_material_override/0 = ExtResource("4_dark_mat")
 
-[node name="ElevatorMirror" parent="." instance=ExtResource("5_mirror")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 1.4, 1.77)
+[node name="FloorDisplay6F" type="Label3D" parent="IndicatorBox6F" groups=["elevator_floor_display"]]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, -0.02)
+pixel_size = 0.0018
+text = "6F"
+font_size = 34
+modulate = Color(1, 0.68, 0.25, 1)
+
+[node name="LandingDoor1F" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -13.95, -0.02)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LandingDoor1F"]
+mesh = SubResource("BoxMesh_elevator_door")
+surface_material_override/0 = ExtResource("2_metal_mat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LandingDoor1F"]
+shape = SubResource("BoxShape3D_elevator_door")
+
+[node name="CallPanel1F" parent="." instance=ExtResource("6_panel_out")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.46, -13.85, -0.09)
+floor_number = 1
+
+[node name="IndicatorBox1F" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -12.74, -0.09)
+mesh = SubResource("BoxMesh_indicator_box")
+surface_material_override/0 = ExtResource("4_dark_mat")
+
+[node name="FloorDisplay1F" type="Label3D" parent="IndicatorBox1F" groups=["elevator_floor_display"]]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, -0.02)
+pixel_size = 0.0018
+text = "6F"
+font_size = 34
+modulate = Color(1, 0.68, 0.25, 1)
+
+[node name="Cab" type="AnimatableBody3D" parent="."]
+
+[node name="FloorMesh" type="MeshInstance3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.9)
+mesh = SubResource("BoxMesh_cab_floor")
+surface_material_override/0 = ExtResource("4_dark_mat")
+
+[node name="FloorCollision" type="CollisionShape3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.9)
+shape = SubResource("BoxShape3D_cab_floor")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.39, 0.9)
+mesh = SubResource("BoxMesh_cab_floor")
+surface_material_override/0 = ExtResource("2_metal_mat")
+
+[node name="CeilingCollision" type="CollisionShape3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.39, 0.9)
+shape = SubResource("BoxShape3D_cab_floor")
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 1.17, 0.9)
+mesh = SubResource("BoxMesh_cab_side_wall")
+surface_material_override/0 = ExtResource("3_wood_mat")
+
+[node name="LeftWallCollision" type="CollisionShape3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 1.17, 0.9)
+shape = SubResource("BoxShape3D_cab_side_wall")
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 1.17, 0.9)
+mesh = SubResource("BoxMesh_cab_side_wall")
+surface_material_override/0 = ExtResource("3_wood_mat")
+
+[node name="RightWallCollision" type="CollisionShape3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 1.17, 0.9)
+shape = SubResource("BoxShape3D_cab_side_wall")
+
+[node name="BackWallMesh" type="MeshInstance3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 1.77)
+mesh = SubResource("BoxMesh_cab_back_wall")
+surface_material_override/0 = ExtResource("3_wood_mat")
+
+[node name="BackWallCollision" type="CollisionShape3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 1.77)
+shape = SubResource("BoxShape3D_cab_back_wall")
+
+[node name="FrontLeftPostMesh" type="MeshInstance3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.17, 0.04)
+mesh = SubResource("BoxMesh_cab_front_post")
+surface_material_override/0 = ExtResource("2_metal_mat")
+
+[node name="FrontLeftPostCollision" type="CollisionShape3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.17, 0.04)
+shape = SubResource("BoxShape3D_cab_front_post")
+
+[node name="FrontHeaderMesh" type="MeshInstance3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 2.22, 0.04)
+mesh = SubResource("BoxMesh_cab_front_header")
+surface_material_override/0 = ExtResource("2_metal_mat")
+
+[node name="CabIndicatorBox" type="MeshInstance3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 2.22, 0.07)
+mesh = SubResource("BoxMesh_indicator_box")
+surface_material_override/0 = ExtResource("4_dark_mat")
+
+[node name="CabFloorDisplay" type="Label3D" parent="Cab/CabIndicatorBox" groups=["elevator_floor_display"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+pixel_size = 0.0018
+text = "6F"
+font_size = 34
+modulate = Color(1, 0.68, 0.25, 1)
+
+[node name="CeilingLightPanel" type="MeshInstance3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.33, 0.9)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_light_panel")
+surface_material_override/0 = ExtResource("5_glow_mat")
+
+[node name="HandrailRight" type="MeshInstance3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.88, 0.95)
+mesh = SubResource("BoxMesh_handrail")
+surface_material_override/0 = ExtResource("2_metal_mat")
+
+[node name="CabDoor" type="StaticBody3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.05, 0.04)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Cab/CabDoor"]
+mesh = SubResource("BoxMesh_elevator_door")
+surface_material_override/0 = ExtResource("2_metal_mat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cab/CabDoor"]
+shape = SubResource("BoxShape3D_elevator_door")
+
+[node name="InsidePanel" parent="Cab" instance=ExtResource("7_panel_in")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.55, 1.2, 0.45)
+
+[node name="ElevatorMirror" parent="Cab" instance=ExtResource("8_mirror")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 1.38, 1.73)
 mirror_size = Vector2(1, 1.4)
 
-[node name="ElevatorLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0.9)
-omni_range = 2.2
+[node name="ElevatorLight" type="OmniLight3D" parent="Cab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0.9)
+light_color = Color(0.98, 0.97, 0.94, 1)
+light_energy = 0.85
+omni_range = 2.4

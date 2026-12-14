@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/shaft_concrete.tres" id="1_shaft_mat"]
+[ext_resource type="Material" path="res://assets/materials/metal_brushed.tres" id="2_metal_mat"]
+[ext_resource type="Material" path="res://assets/materials/stove_dark.tres" id="3_dark_mat"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail"]
+size = Vector3(0.05, 18.0, 0.06)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cable"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 18.0
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_beam"]
+size = Vector3(1.24, 0.18, 0.14)
+
+[node name="ElevatorShaft" type="Node3D"]
+
+[node name="ShaftWalls" type="CSGCombiner3D" parent="."]
+material_override = ExtResource("1_shaft_mat")
+use_collision = true
+
+[node name="OuterColumn" type="CSGBox3D" parent="ShaftWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -7.8, 0.97)
+size = Vector3(1.56, 15.6, 1.94)
+
+[node name="ShaftCavity" type="CSGBox3D" parent="ShaftWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -7.65, 0.97)
+operation = 2
+size = Vector3(1.28, 15.4, 1.82)
+
+[node name="DoorwayCutout1F" type="CSGBox3D" parent="ShaftWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -13.95, 0.02)
+operation = 2
+size = Vector3(0.88, 2.1, 0.4)
+
+[node name="GuideRailLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.61, -6.5, 0.9)
+mesh = SubResource("BoxMesh_rail")
+surface_material_override/0 = ExtResource("2_metal_mat")
+
+[node name="GuideRailRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.61, -6.5, 0.9)
+mesh = SubResource("BoxMesh_rail")
+surface_material_override/0 = ExtResource("2_metal_mat")
+
+[node name="HoistCable1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -6.5, 1.8)
+mesh = SubResource("CylinderMesh_cable")
+surface_material_override/0 = ExtResource("3_dark_mat")
+
+[node name="HoistCable2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -6.5, 1.8)
+mesh = SubResource("CylinderMesh_cable")
+surface_material_override/0 = ExtResource("3_dark_mat")
+
+[node name="FloorBeam5F" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -3.0, 0.02)
+mesh = SubResource("BoxMesh_beam")
+surface_material_override/0 = ExtResource("3_dark_mat")
+
+[node name="FloorBeam4F" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -6.0, 0.02)
+mesh = SubResource("BoxMesh_beam")
+surface_material_override/0 = ExtResource("3_dark_mat")
+
+[node name="FloorBeam3F" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -9.0, 0.02)
+mesh = SubResource("BoxMesh_beam")
+surface_material_override/0 = ExtResource("3_dark_mat")
+
+[node name="FloorBeam2F" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -12.0, 0.02)
+mesh = SubResource("BoxMesh_beam")
+surface_material_override/0 = ExtResource("3_dark_mat")

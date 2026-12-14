@@ -13,6 +13,9 @@ roughness = 0.28
 [sub_resource type="BoxMesh" id="BoxMesh_square_btn"]
 size = Vector3(0.052, 0.052, 0.015)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_square_btn"]
+size = Vector3(0.068, 0.062, 0.04)
+
 [sub_resource type="BoxMesh" id="BoxMesh_door_btn"]
 size = Vector3(0.068, 0.052, 0.015)
 
@@ -75,10 +78,19 @@ text = "5"
 font_size = 26
 modulate = Color(0.95, 0.95, 0.95, 1)
 
-[node name="Floor6" type="MeshInstance3D" parent="FloorButtons"]
+[node name="Floor6" type="StaticBody3D" parent="FloorButtons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 0.115, 0.015)
+collision_layer = 3
+script = ExtResource("1_btn")
+action = "floor"
+target_floor = 6
+
+[node name="Mesh" type="MeshInstance3D" parent="FloorButtons/Floor6"]
 mesh = SubResource("BoxMesh_square_btn")
 surface_material_override/0 = SubResource("StandardMaterial3D_dark_btn")
+
+[node name="Collision" type="CollisionShape3D" parent="FloorButtons/Floor6"]
+shape = SubResource("BoxShape3D_square_btn")
 
 [node name="Label3D" type="Label3D" parent="FloorButtons/Floor6"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
@@ -111,10 +123,19 @@ text = "4"
 font_size = 26
 modulate = Color(0.95, 0.95, 0.95, 1)
 
-[node name="Floor1" type="MeshInstance3D" parent="FloorButtons"]
+[node name="Floor1" type="StaticBody3D" parent="FloorButtons"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, -0.015, 0.015)
+collision_layer = 3
+script = ExtResource("1_btn")
+action = "floor"
+target_floor = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="FloorButtons/Floor1"]
 mesh = SubResource("BoxMesh_square_btn")
 surface_material_override/0 = SubResource("StandardMaterial3D_dark_btn")
+
+[node name="Collision" type="CollisionShape3D" parent="FloorButtons/Floor1"]
+shape = SubResource("BoxShape3D_square_btn")
 
 [node name="Label3D" type="Label3D" parent="FloorButtons/Floor1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
