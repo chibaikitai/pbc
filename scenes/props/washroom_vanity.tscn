@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/switch_white.tres" id="1_white_mat"]
+[ext_resource type="Material" path="res://assets/materials/appliance_grey.tres" id="2_faucet_mat"]
+
+[node name="WashroomVanity" type="CSGCombiner3D"]
+use_collision = true
+
+[node name="Cabinet" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+size = Vector3(0.5, 0.8, 0.8)
+material = ExtResource("1_white_mat")
+
+[node name="BasinCutout" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.78, 0)
+operation = 2
+size = Vector3(0.36, 0.12, 0.56)
+material = ExtResource("1_white_mat")
+
+[node name="Faucet" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.87, 0)
+size = Vector3(0.1, 0.14, 0.06)
+material = ExtResource("2_faucet_mat")

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/wood_warm.tres" id="1_wood_mat"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_desk"]
+size = Vector3(0.72, 0.75, 0.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_desk"]
+size = Vector3(0.72, 0.75, 0.55)
+
+[node name="Desk" type="StaticBody3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+mesh = SubResource("BoxMesh_desk")
+surface_material_override/0 = ExtResource("1_wood_mat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+shape = SubResource("BoxShape3D_desk")

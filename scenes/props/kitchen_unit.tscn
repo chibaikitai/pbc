@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/appliance_grey.tres" id="1_appliance_mat"]
+[ext_resource type="Material" path="res://assets/materials/stove_dark.tres" id="2_stove_mat"]
+[ext_resource type="Script" path="res://scripts/props/light_switch.gd" id="3_light_switch"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_sink_housing"]
+size = Vector3(0.055, 0.02, 0.66)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sink_tube"]
+top_radius = 0.016
+bottom_radius = 0.016
+height = 0.62
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sink_light_bar"]
+resource_local_to_scene = true
+albedo_color = Color(0.68, 0.7, 0.72, 1)
+emission = Color(0.98, 1, 1, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_tiny_switch"]
+size = Vector3(0.03, 0.05, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tiny_switch"]
+size = Vector3(0.08, 0.1, 0.08)
+
+[node name="KitchenUnit" type="CSGCombiner3D"]
+use_collision = true
+
+[node name="CounterBase" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
+size = Vector3(0.58, 0.85, 2.12)
+
+[node name="SinkCutout" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.79, 0.62)
+operation = 2
+size = Vector3(0.46, 0.18, 0.68)
+
+[node name="SinkFaucet" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.93, 0.62)
+size = Vector3(0.1, 0.16, 0.04)
+material = ExtResource("1_appliance_mat")
+
+[node name="StovePlate" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, -0.68)
+size = Vector3(0.46, 0.02, 0.56)
+material = ExtResource("2_stove_mat")
+
+[node name="Burner1" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, -0.54)
+radius = 0.08
+height = 0.025
+sides = 16
+material = ExtResource("2_stove_mat")
+
+[node name="Burner2" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, -0.82)
+radius = 0.08
+height = 0.025
+sides = 16
+material = ExtResource("2_stove_mat")
+
+[node name="UpperKitchenUnit" type="CSGCombiner3D" parent="."]
+
+[node name="FanHousing" type="CSGBox3D" parent="UpperKitchenUnit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 2.35, -0.68)
+size = Vector3(0.5, 0.9, 0.76)
+material = ExtResource("1_appliance_mat")
+
+[node name="FanGrille" type="CSGBox3D" parent="UpperKitchenUnit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 1.895, -0.68)
+size = Vector3(0.36, 0.02, 0.5)
+material = ExtResource("2_stove_mat")
+
+[node name="StorageCabinetBody" type="CSGBox3D" parent="UpperKitchenUnit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 2.35, 0.38)
+size = Vector3(0.42, 0.9, 1.36)
+
+[node name="CabinetDoorLeft" type="CSGBox3D" parent="UpperKitchenUnit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 2.35, 0.04)
+size = Vector3(0.025, 0.86, 0.65)
+material = ExtResource("1_appliance_mat")
+
+[node name="CabinetDoorRight" type="CSGBox3D" parent="UpperKitchenUnit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 2.35, 0.72)
+size = Vector3(0.025, 0.86, 0.65)
+material = ExtResource("1_appliance_mat")
+
+[node name="DoorHandleLeft" type="CSGBox3D" parent="UpperKitchenUnit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 2.02, 0.3)
+size = Vector3(0.02, 0.1, 0.02)
+material = ExtResource("2_stove_mat")
+
+[node name="DoorHandleRight" type="CSGBox3D" parent="UpperKitchenUnit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 2.02, 0.46)
+size = Vector3(0.02, 0.1, 0.02)
+material = ExtResource("2_stove_mat")
+
+[node name="SinkLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -0.08, 1.84, 0.62)
+visible = false
+light_color = Color(0.92, 0.97, 1, 1)
+light_energy = 0.75
+spot_range = 2.2
+spot_angle = 68.0
+spot_angle_attenuation = 1.8
+
+[node name="LightHousing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 1.895, 0.62)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sink_housing")
+surface_material_override/0 = ExtResource("1_appliance_mat")
+
+[node name="LightBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.08, 1.875, 0.62)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_sink_tube")
+surface_material_override/0 = SubResource("StandardMaterial3D_sink_light_bar")
+
+[node name="SinkLightSwitch" type="StaticBody3D" parent="." node_paths=PackedStringArray("target_light", "target_tube")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 1.885, 0.24)
+collision_layer = 3
+script = ExtResource("3_light_switch")
+light_name = "Sink Light"
+target_light = NodePath("../SinkLight")
+target_tube = NodePath("../LightBar")
+
+[node name="Mesh" type="MeshInstance3D" parent="SinkLightSwitch"]
+mesh = SubResource("BoxMesh_tiny_switch")
+surface_material_override/0 = ExtResource("1_appliance_mat")
+
+[node name="Collision" type="CollisionShape3D" parent="SinkLightSwitch"]
+shape = SubResource("BoxShape3D_tiny_switch")

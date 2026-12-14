@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/switch_white.tres" id="1_white_mat"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_toilet"]
+size = Vector3(0.45, 0.5, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_toilet"]
+size = Vector3(0.45, 0.5, 0.6)
+
+[node name="ToiletFixture" type="StaticBody3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("BoxMesh_toilet")
+surface_material_override/0 = ExtResource("1_white_mat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("BoxShape3D_toilet")

@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/exit_door.gd" id="1_door"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door"]
+size = Vector3(0.88, 2.1, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door"]
+size = Vector3(0.88, 2.1, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beige"]
+albedo_color = Color(0.84, 0.78, 0.67, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_trim"]
+size = Vector3(0.72, 1.86, 0.048)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trim"]
+albedo_color = Color(0.78, 0.72, 0.61, 1)
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="BoxMesh_handle"]
+size = Vector3(0.11, 0.025, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_handle"]
+albedo_color = Color(0.76, 0.78, 0.8, 1)
+metallic = 0.8
+roughness = 0.25
+
+[node name="InteriorDoor" type="StaticBody3D"]
+collision_layer = 3
+script = ExtResource("1_door")
+door_width = 0.88
+open_angle_deg = 90.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("BoxShape3D_door")
+
+[node name="DoorMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("BoxMesh_door")
+surface_material_override/0 = SubResource("StandardMaterial3D_beige")
+
+[node name="PanelTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("BoxMesh_trim")
+surface_material_override/0 = SubResource("StandardMaterial3D_trim")
+
+[node name="LeverHandle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.0, 0)
+mesh = SubResource("BoxMesh_handle")
+surface_material_override/0 = SubResource("StandardMaterial3D_handle")

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/light_switch.gd" id="1_switch_script"]
+[ext_resource type="Material" path="res://assets/materials/switch_white.tres" id="2_switch_mat"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_switch"]
+size = Vector3(0.07, 0.12, 0.02)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_switch"]
+size = Vector3(0.1, 0.14, 0.06)
+
+[node name="WallLightSwitch" type="StaticBody3D"]
+collision_layer = 3
+script = ExtResource("1_switch_script")
+is_on = true
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_wall_switch")
+surface_material_override/0 = ExtResource("2_switch_mat")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_wall_switch")

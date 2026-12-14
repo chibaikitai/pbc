@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/switch_white.tres" id="1_shelf_mat"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_shelf"]
+size = Vector3(1.0, 0.04, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_shelf"]
+size = Vector3(1.0, 0.04, 0.35)
+
+[node name="WallShelf" type="StaticBody3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_shelf")
+surface_material_override/0 = ExtResource("1_shelf_mat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_shelf")

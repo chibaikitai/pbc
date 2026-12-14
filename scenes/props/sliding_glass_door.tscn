@@ -1,12 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/props/sliding_glass_door.gd" id="1_sliding"]
+[ext_resource type="Material" path="res://assets/materials/metal_brushed.tres" id="2_frame_mat"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_panel"]
-size = Vector3(1.0, 2.1, 0.05)
+size = Vector3(0.8, 2.1, 0.05)
 
 [sub_resource type="BoxMesh" id="BoxMesh_glass_panel"]
-size = Vector3(0.96, 2.0, 0.02)
+size = Vector3(0.77, 2.0, 0.02)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glass"]
 transparency = 1
@@ -14,7 +15,7 @@ albedo_color = Color(0.7, 0.85, 0.95, 0.25)
 roughness = 0.1
 
 [sub_resource type="BoxMesh" id="BoxMesh_frame_h"]
-size = Vector3(2.0, 0.05, 0.08)
+size = Vector3(1.6, 0.05, 0.08)
 
 [sub_resource type="BoxMesh" id="BoxMesh_frame_v"]
 size = Vector3(0.05, 2.0, 0.08)
@@ -22,9 +23,10 @@ size = Vector3(0.05, 2.0, 0.08)
 [node name="SlidingGlassDoor" type="Node3D"]
 
 [node name="LeftPanel" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48, 0, -0.015)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 1.05, -0.015)
 collision_layer = 3
 script = ExtResource("1_sliding")
+slide_distance = 0.72
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LeftPanel"]
 shape = SubResource("BoxShape3D_panel")
@@ -34,7 +36,7 @@ mesh = SubResource("BoxMesh_glass_panel")
 surface_material_override/0 = SubResource("StandardMaterial3D_glass")
 
 [node name="RightPanel" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 0, 0.015)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.05, 0.015)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RightPanel"]
 shape = SubResource("BoxShape3D_panel")
@@ -44,17 +46,21 @@ mesh = SubResource("BoxMesh_glass_panel")
 surface_material_override/0 = SubResource("StandardMaterial3D_glass")
 
 [node name="FrameTop" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.025, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.075, 0)
 mesh = SubResource("BoxMesh_frame_h")
+surface_material_override/0 = ExtResource("2_frame_mat")
 
 [node name="FrameBottom" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.025, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
 mesh = SubResource("BoxMesh_frame_h")
+surface_material_override/0 = ExtResource("2_frame_mat")
 
 [node name="FrameLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.975, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.775, 1.05, 0)
 mesh = SubResource("BoxMesh_frame_v")
+surface_material_override/0 = ExtResource("2_frame_mat")
 
 [node name="FrameRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.975, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.775, 1.05, 0)
 mesh = SubResource("BoxMesh_frame_v")
+surface_material_override/0 = ExtResource("2_frame_mat")

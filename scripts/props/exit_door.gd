@@ -2,6 +2,7 @@ class_name ExitDoor
 extends Interactable
 
 @export var is_interactable: bool = true
+@export var door_width: float = 1.0
 @export var open_angle_deg: float = -95.0
 @export var open_duration: float = 0.45
 @export var trigger_evacuation: bool = false
@@ -15,7 +16,7 @@ var _tween: Tween = null
 
 func _ready() -> void:
 	_closed_transform = global_transform
-	_hinge_world_pos = _closed_transform * Vector3(-0.5, 0.0, 0.0)
+	_hinge_world_pos = _closed_transform * Vector3(-door_width * 0.5, 0.0, 0.0)
 	if not is_interactable:
 		collision_layer = 1
 
