@@ -133,7 +133,7 @@ Godot exits with code `0` even on runtime/script errors—always read stdout/std
 
 ## 6. Team Assignments & Git Workflow
 
-Issues #2–#21 in `chibaikitai/pbc` map to Screens 01–20 (issue number = screen number + 1). Details: `docs/ISSUE_PROPOSAL.md`.
+Issues #2–#21 in `chibaikitai/pbc` map to Screens 01–20 (issue number = screen number + 1). See the issue list on GitHub for details.
 
 | Member (GitHub) | Role | Issues (Screens) |
 |---|---|---|
