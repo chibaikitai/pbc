@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/props/kitchen_faucet.gd" id="7_faucet"]
 [ext_resource type="Script" path="res://scripts/props/stove_burner.gd" id="8_burner"]
 [ext_resource type="Script" path="res://scripts/props/microwave_control.gd" id="9_mw"]
+[ext_resource type="Script" path="res://scripts/props/door_close_proxy.gd" id="11_proxy"]
 [ext_resource type="Shader" path="res://assets/shaders/water_stream.gdshader" id="10_water"]
 
 [sub_resource type="BoxShape3D" id="Shape_worktop"]
@@ -95,6 +96,15 @@ radius = 0.004
 height = 0.008
 radial_segments = 6
 rings = 3
+
+[sub_resource type="BoxShape3D" id="Shape_open_upper"]
+size = Vector3(0.5, 0.4, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape_open_lower"]
+size = Vector3(0.5, 1.0, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape_open_mw"]
+size = Vector3(0.34, 0.26, 0.03)
 
 [node name="KitchenRun" type="StaticBody3D"]
 
@@ -198,10 +208,10 @@ collision_layer = 3
 script = ExtResource("2_door")
 open_prompt = "[E] Open Freezer"
 close_prompt = "[E] Close Freezer"
-open_angle_deg = 100.0
+open_angle_deg = -90.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/FridgeDoorUpper/FridgeUpperBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.298, 1.3195, 0.015)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.298, 1.3195, 0.015)
 shape = SubResource("Shape_fridge_upper")
 
 [node name="FridgeLowerBody" type="StaticBody3D" parent="Model/Kitchen/FridgeDoorLower"]
@@ -209,10 +219,10 @@ collision_layer = 3
 script = ExtResource("2_door")
 open_prompt = "[E] Open Fridge"
 close_prompt = "[E] Close Fridge"
-open_angle_deg = 100.0
+open_angle_deg = -90.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/FridgeDoorLower/FridgeLowerBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.298, 0.5615, 0.015)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.298, 0.5615, 0.015)
 shape = SubResource("Shape_fridge_lower")
 
 [node name="MicrowaveDoorBody" type="StaticBody3D" parent="Model/Kitchen/FridgeRack/Microwave/MicrowaveDoor"]
@@ -290,3 +300,30 @@ spread = 55.0
 gravity = Vector3(0, -4, 0)
 initial_velocity_min = 0.25
 initial_velocity_max = 0.55
+
+[node name="FridgeUpperCloseZone" type="StaticBody3D" parent="." node_paths=PackedStringArray("door")]
+collision_layer = 3
+script = ExtResource("11_proxy")
+door = NodePath("../Model/Kitchen/FridgeDoorUpper/FridgeUpperBody")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FridgeUpperCloseZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 1.3195, 0.555)
+shape = SubResource("Shape_open_upper")
+
+[node name="FridgeLowerCloseZone" type="StaticBody3D" parent="." node_paths=PackedStringArray("door")]
+collision_layer = 3
+script = ExtResource("11_proxy")
+door = NodePath("../Model/Kitchen/FridgeDoorLower/FridgeLowerBody")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FridgeLowerCloseZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.5615, 0.555)
+shape = SubResource("Shape_open_lower")
+
+[node name="MicrowaveCloseZone" type="StaticBody3D" parent="." node_paths=PackedStringArray("door")]
+collision_layer = 3
+script = ExtResource("11_proxy")
+door = NodePath("../Model/Kitchen/FridgeRack/Microwave/MicrowaveDoor/MicrowaveDoorBody")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MicrowaveCloseZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.70, 1.726, 0.395)
+shape = SubResource("Shape_open_mw")
