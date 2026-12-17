@@ -12,7 +12,7 @@ First-person Japanese apartment (1K) earthquake survival simulation built in **G
 - **Branch & merge hygiene:** Do feature work on dedicated branches (`feat/<area>`) to avoid `.tscn` merge conflicts across the 5-person team. Never commit `.godot/` cache files, and discard accidental Godot Editor `unique_id`-only churn when staging.
 - **Open Godot Editor warning:** If the Godot Editor is open while Claude edits `.tscn` files on disk, use **Project → Reload Current Project** (do **not** save stale in-memory tabs over disk changes).
 - **Keep the demo playable:** Never break the core 4-phase loop (`PREP` → `QUAKE` → `MITIGATION` → `EVACUATION`), `GameState` signal wiring, raycast interaction, or WebGL exportability.
-- **Preserve `.uid` files:** Godot 4.4+ tracks resources via `.uid` sidecars. When moving or renaming `.gd`, `.tscn`, `.tres`, or assets, move/update their `.uid` files and `res://` references together—never leave orphaned `.uid` files or broken `ext_resource` paths.
+- **Preserve `.uid` & `.import` sidecars:** Godot 4.4+ tracks scripts/shaders via `.uid` sidecars and assets (`.glb`, `.obj`, `.jpg`, `.png`, `.wav`, etc.) via `.import` sidecars. Always commit generated `assets/**/*.import` and `.uid` files alongside new, moved, or renamed assets/scripts (updating `res://` references together) so teammates don't hit fresh first-time GUI import crashes on `git pull`. Keep non-game documentation images (PR screenshots, diagrams) inside `docs/` (excluded from Godot via `docs/.gdignore`).
 - **Safe `.tscn` editing:** Keep edits to `.tscn` files targeted and minimal—**never** overwrite `apartment_1k.tscn` wholesale (it contains an embedded ~70 KB baked UV2 `ArrayMesh` subresource). When adding typed `@export` node references by hand in `.tscn`, always include `node_paths=PackedStringArray(...)`.
 - **Single-threaded WebGL only:** Pure GDScript only (no C#, no `Thread` / `WorkerThreadPool`). Any audio or Pointer Lock capture must trigger from a direct user gesture (click/keypress) for Safari/Chrome WebGL compatibility.
 
@@ -156,4 +156,4 @@ Roles are the general focus of each member; issue assignments can cross roles.
 
 ## 7. Keeping Docs Synced
 
-When you introduce a new architectural pattern, physics layer, `CanvasLayer`, or WebGL constraint, update `docs/GODOT_RULES.md` (and this file if it is a hard guardrail) in the same commit.
+When you introduce a new architectural pattern, physics layer, `CanvasLayer`, or WebGL constraint, update `docs/GODOT_RULES.md` (and `CLAUDE.md` / `AGENTS.md` if it is a hard guardrail) in the same commit.
