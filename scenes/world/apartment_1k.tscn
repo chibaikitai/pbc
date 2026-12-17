@@ -28,6 +28,25 @@
 [ext_resource type="PackedScene" path="res://scenes/props/toilet_fixture.tscn" id="32_toilet_fixture"]
 [ext_resource type="PackedScene" path="res://scenes/props/bathtub.tscn" id="33_bathtub"]
 [ext_resource type="PackedScene" path="res://scenes/world/ground_lobby.tscn" id="34_ground_lobby"]
+[ext_resource type="Material" path="res://assets/materials/floor_wood.tres" id="90_mat"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/floor_wood.obj" id="90_mesh"]
+[ext_resource type="Material" path="res://assets/materials/floor_tile.tres" id="91_mat"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/floor_tile.obj" id="91_mesh"]
+[ext_resource type="Material" path="res://assets/materials/floor_bath.tres" id="92_mat"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/floor_bath.obj" id="92_mesh"]
+[ext_resource type="Material" path="res://assets/materials/wallpaper_white.tres" id="93_mat"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/wallpaper.obj" id="93_mesh"]
+[ext_resource type="Material" path="res://assets/materials/bath_wall_stripe.tres" id="94_mat"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/bath_wall_tile.obj" id="94_mesh"]
+[ext_resource type="PackedScene" path="res://scenes/props/bath_door.tscn" id="95_bath_door"]
+[ext_resource type="PackedScene" path="res://assets/models/bath_door_frame.glb" id="96_bath_door_frame"]
+[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_bottles.glb" id="bp_bottles"]
+[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_ceilinglight.glb" id="bp_ceilinglight"]
+[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_mirror.glb" id="bp_mirror"]
+[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_shelf.glb" id="bp_shelf"]
+[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_shower.glb" id="bp_shower"]
+[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_stool.glb" id="bp_stool"]
+[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_thermostat.glb" id="bp_thermostat"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -87,6 +106,12 @@ fog_density = 0.004
 top_radius = 0.18
 bottom_radius = 0.18
 height = 0.04
+
+[sub_resource type="BoxMesh" id="BoxMesh_bathfloor"]
+size = Vector3(1.64, 0.05, 2.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bathfloor"]
+size = Vector3(1.64, 0.05, 2.3)
 
 [node name="Apartment1K" type="Node3D" unique_id=1503814404]
 script = ExtResource("1_cy37o")
@@ -385,6 +410,42 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0006444752, 1.5, 0.00034049
 mesh = SubResource("ArrayMesh_prbg3")
 surface_material_override/0 = ExtResource("20_wall_mat")
 
+[node name="Floor_Wood" type="MeshInstance3D" parent="Geometry"]
+gi_mode = 2
+mesh = ExtResource("90_mesh")
+material_override = ExtResource("90_mat")
+
+[node name="Floor_WashroomTile" type="MeshInstance3D" parent="Geometry"]
+gi_mode = 2
+mesh = ExtResource("91_mesh")
+material_override = ExtResource("91_mat")
+
+[node name="Floor_BathTile" type="MeshInstance3D" parent="Geometry"]
+gi_mode = 2
+mesh = ExtResource("92_mesh")
+material_override = ExtResource("92_mat")
+
+[node name="WallPaper" type="MeshInstance3D" parent="Geometry"]
+gi_mode = 2
+mesh = ExtResource("93_mesh")
+material_override = ExtResource("93_mat")
+
+[node name="BathWallTile" type="MeshInstance3D" parent="Geometry"]
+gi_mode = 2
+mesh = ExtResource("94_mesh")
+material_override = ExtResource("94_mat")
+
+[node name="BathFloorRaised" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.125, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/BathFloorRaised"]
+gi_mode = 2
+mesh = SubResource("BoxMesh_bathfloor")
+material_override = ExtResource("92_mat")
+
+[node name="Collision" type="CollisionShape3D" parent="Geometry/BathFloorRaised"]
+shape = SubResource("BoxShape3D_bathfloor")
+
 [node name="KitchenPartitionWall" type="CSGBox3D" parent="Geometry" unique_id=2070068940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.16, 1.5, -0.98)
 use_collision = true
@@ -465,7 +526,10 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.75, 0.1, -2.35)
 [node name="WashroomDoor" parent="Props/InteriorDoors" unique_id=694651781 instance=ExtResource("18_interior_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.1, 1.2)
 
-[node name="ShowerDoor" parent="Props/InteriorDoors" unique_id=1875763061 instance=ExtResource("18_interior_door")]
+[node name="ShowerDoor" parent="Props/InteriorDoors" unique_id=1875763061 instance=ExtResource("95_bath_door")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.8, 0.15, 1.85)
+
+[node name="ShowerDoorFrame" parent="Props/InteriorDoors" instance=ExtResource("96_bath_door_frame")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.8, 0.1, 1.85)
 
 [node name="Washroom" type="Node3D" parent="Props" unique_id=946349371]
@@ -509,7 +573,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.1, -2.85)
 [node name="Shower" type="Node3D" parent="Props" unique_id=966640540]
 
 [node name="Bathtub" parent="Props/Shower" unique_id=1652042969 instance=ExtResource("33_bathtub")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.1, 3.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.15, 3.05)
+
+[node name="BathProps" type="Node3D" parent="Props"]
+
+[node name="Shelf" parent="Props/BathProps" instance=ExtResource("bp_shelf")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 0.896, 1.3, 1.385)
+
+[node name="Bottles" parent="Props/BathProps" instance=ExtResource("bp_bottles")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 0.836, 1.099, 1.385)
+
+[node name="ShowerHead" parent="Props/BathProps" instance=ExtResource("bp_shower")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 0.896, 1.85, 1.64)
+
+[node name="Mirror" parent="Props/BathProps" instance=ExtResource("bp_mirror")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 0.896, 1.62, 1.9)
+
+[node name="Thermostat" parent="Props/BathProps" instance=ExtResource("bp_thermostat")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 0.896, 1.042, 1.9)
+
+[node name="Stool" parent="Props/BathProps" instance=ExtResource("bp_stool")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.52, 0.15, 1.9)
+
+[node name="CeilingLight" parent="Props/BathProps" instance=ExtResource("bp_ceilinglight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.05, 2.9, 2.4)
 
 [node name="Interactables" type="Node3D" parent="." unique_id=304633572]
 
@@ -637,12 +724,6 @@ shadow_blur = 3.0
 omni_range = 4.8
 omni_attenuation = 1.2
 
-[node name="Fixture" type="MeshInstance3D" parent="Lighting/Lights/MainRoomBedLight" unique_id=422884132]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_light_fixture")
-surface_material_override/0 = ExtResource("21_light_glow_mat")
-
 [node name="MainRoomDeskLight" type="OmniLight3D" parent="Lighting/Lights" unique_id=206584815]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3854574, 2.6, 0.45)
 light_color = Color(1, 0.96, 0.89, 1)
@@ -685,6 +766,7 @@ omni_range = 2.6
 omni_attenuation = 1.2
 
 [node name="Fixture" type="MeshInstance3D" parent="Lighting/Lights/ShowerLight" unique_id=1890874324]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_light_fixture")
