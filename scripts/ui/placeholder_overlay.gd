@@ -22,6 +22,10 @@ func _ready() -> void:
 	hint_label.text = "Press [%s] again to close" % InputLabels.for_action(toggle_action)
 
 
+func set_hint(text: String) -> void:
+	hint_label.text = text
+
+
 func open() -> void:
 	visible = true
 

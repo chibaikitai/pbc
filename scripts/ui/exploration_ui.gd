@@ -12,7 +12,14 @@ extends Node
 @onready var guide_overlay: PlaceholderOverlay = %GuideOverlay
 
 var _overlays: Dictionary = {}
+const OVERLAY_NAMES: Dictionary = {
+	&"profile_toggle": "Profile",
+	&"bag_toggle": "Bag",
+	&"guide_toggle": "Guide",
+}
+
 var _active_action: StringName = &""
+var _switching: bool = false
 
 
 func _ready() -> void:
@@ -23,6 +30,7 @@ func _ready() -> void:
 	}
 	for overlay: PlaceholderOverlay in _overlays.values():
 		overlay.closed.connect(_on_overlay_closed)
+	_update_overlay_hints()
 	shortcut_label.text = "[%s] Profile    [%s] Bag    [%s] Guide" % [
 		InputLabels.for_action(&"profile_toggle"),
 		InputLabels.for_action(&"bag_toggle"),
@@ -38,16 +46,23 @@ func _process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.echo:
 		return
-	if _active_action != &"":
-		if event.is_action_pressed(_active_action):
-			get_viewport().set_input_as_handled()
-			_overlays[_active_action].close()
-		return
 	for action: StringName in _overlays:
-		if event.is_action_pressed(action) and _can_open_overlay():
+		if not event.is_action_pressed(action):
+			continue
+		if _active_action == action:
+			get_viewport().set_input_as_handled()
+			_overlays[action].close()
+		elif _active_action != &"":
+			# Jump straight to another overlay without releasing the player in between.
+			get_viewport().set_input_as_handled()
+			_switching = true
+			_overlays[_active_action].close()
+			_switching = false
+			_open(action)
+		elif _can_open_overlay():
 			get_viewport().set_input_as_handled()
 			_open(action)
-			return
+		return
 
 
 func _can_open_overlay() -> bool:
@@ -64,7 +79,18 @@ func _open(action: StringName) -> void:
 	_overlays[action].open()
 
 
+func _update_overlay_hints() -> void:
+	for action: StringName in _overlays:
+		var parts: PackedStringArray = ["Press [%s] again to close" % InputLabels.for_action(action)]
+		for other: StringName in OVERLAY_NAMES:
+			if other != action:
+				parts.append("[%s] %s" % [InputLabels.for_action(other), OVERLAY_NAMES[other]])
+		_overlays[action].set_hint("    ".join(parts))
+
+
 func _on_overlay_closed() -> void:
+	if _switching:
+		return
 	_active_action = &""
 	player.can_move = true
 	# In the browser the pointer can only be re-locked by a click; player.gd already handles that.
