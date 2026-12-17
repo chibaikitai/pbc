@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/kitchen.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/props/cabinet_door.gd" id="2_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/gas_valve.tscn" id="3_gas_valve"]
+[ext_resource type="Script" path="res://scripts/props/light_switch.gd" id="4_light_switch"]
+[ext_resource type="Material" path="res://assets/materials/appliance_grey.tres" id="5_grey"]
+
+[sub_resource type="BoxShape3D" id="Shape_worktop"]
+size = Vector3(1.52, 0.04, 0.58)
+
+[sub_resource type="BoxShape3D" id="Shape_carcass"]
+size = Vector3(0.96, 0.81, 0.56)
+
+[sub_resource type="BoxShape3D" id="Shape_stove_base"]
+size = Vector3(0.56, 0.1, 0.54)
+
+[sub_resource type="BoxShape3D" id="Shape_stove_side"]
+size = Vector3(0.02, 0.81, 0.54)
+
+[sub_resource type="BoxShape3D" id="Shape_stove_back"]
+size = Vector3(0.56, 0.81, 0.02)
+
+[sub_resource type="BoxShape3D" id="Shape_fridge"]
+size = Vector3(0.596, 1.55, 0.58)
+
+[sub_resource type="BoxShape3D" id="Shape_door"]
+size = Vector3(0.548, 0.716, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_tiny_switch"]
+size = Vector3(0.03, 0.02, 0.05)
+
+[sub_resource type="BoxShape3D" id="Shape_tiny_switch"]
+size = Vector3(0.08, 0.08, 0.1)
+
+[sub_resource type="CylinderMesh" id="Mesh_sink_tube"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.5
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="Mat_sink_tube"]
+resource_local_to_scene = true
+albedo_color = Color(0.68, 0.7, 0.72, 1)
+emission = Color(0.98, 1, 1, 1)
+emission_energy_multiplier = 1.6
+
+[node name="KitchenRun" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="WorktopCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.83, 0.29)
+shape = SubResource("Shape_worktop")
+
+[node name="CarcassCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.405, 0.28)
+shape = SubResource("Shape_carcass")
+
+[node name="StoveBaseCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.05, 0.27)
+shape = SubResource("Shape_stove_base")
+
+[node name="StoveLeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.405, 0.27)
+shape = SubResource("Shape_stove_side")
+
+[node name="StoveRightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.51, 0.405, 0.27)
+shape = SubResource("Shape_stove_side")
+
+[node name="StoveBackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.405, 0.01)
+shape = SubResource("Shape_stove_back")
+
+[node name="FridgeCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.775, 0.29)
+shape = SubResource("Shape_fridge")
+
+[node name="DoorBody" type="StaticBody3D" parent="Model/Kitchen/StoveCabinetDoor"]
+collision_layer = 3
+script = ExtResource("2_door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/StoveCabinetDoor/DoorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.274, 0.448, 0.01)
+shape = SubResource("Shape_door")
+
+[node name="GasValve" parent="." instance=ExtResource("3_gas_valve")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.6, 0.08)
+
+[node name="SinkLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.22, 1.28, 0.13)
+visible = false
+light_color = Color(0.92, 0.97, 1, 1)
+light_energy = 0.75
+spot_range = 1.6
+spot_angle = 68.0
+spot_angle_attenuation = 1.8
+
+[node name="LightBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.04, 1.287, 0.13)
+cast_shadow = 0
+mesh = SubResource("Mesh_sink_tube")
+surface_material_override/0 = SubResource("Mat_sink_tube")
+
+[node name="SinkLightSwitch" type="StaticBody3D" parent="." node_paths=PackedStringArray("target_light", "target_tube")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 1.284, 0.15)
+collision_layer = 3
+script = ExtResource("4_light_switch")
+light_name = "Sink Light"
+target_light = NodePath("../SinkLight")
+target_tube = NodePath("../LightBar")
+
+[node name="Mesh" type="MeshInstance3D" parent="SinkLightSwitch"]
+mesh = SubResource("Mesh_tiny_switch")
+surface_material_override/0 = ExtResource("5_grey")
+
+[node name="Collision" type="CollisionShape3D" parent="SinkLightSwitch"]
+shape = SubResource("Shape_tiny_switch")
