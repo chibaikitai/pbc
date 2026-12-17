@@ -70,6 +70,7 @@ res://
 - **Strict layer ordering:**
   - `Layer 1`: `HUD` (objective banner) & `Player/CanvasLayer` (crosshair, prompt)
   - `Layer 2`: `DebugUI`
+  - `Layer 5`: `ExplorationUI/OverlayLayer` (Profile / Bag / Guide overlays; opened and closed with the same key; the shortcut hint bar sits on Layer 1)
   - `Layer 10`: `BagLayer` (Mochimono Tetris / bag packing UI)
   - `Layer 20`: `DebriefLayer` (end-of-run evaluation)
 - **Layout & Pointer Lock:** Use `MarginContainer`/containers + anchors (no hardcoded pixel positions). Set `mouse_filter = Control.MOUSE_FILTER_IGNORE` (`2`) on all non-interactive HUD controls so clicks still capture Pointer Lock in WebGL.

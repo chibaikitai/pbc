@@ -1,0 +1,71 @@
+class_name ExplorationUI
+extends Node
+## Owns the always-visible shortcut bar and the Profile / Bag / Guide overlays.
+## Opening an overlay freezes the player and frees the mouse; it never changes the game phase.
+
+@export var player: CharacterBody3D
+
+@onready var shortcut_bar: Control = %ShortcutBar
+@onready var shortcut_label: Label = %ShortcutLabel
+@onready var profile_overlay: PlaceholderOverlay = %ProfileOverlay
+@onready var bag_overlay: PlaceholderOverlay = %BagOverlay
+@onready var guide_overlay: PlaceholderOverlay = %GuideOverlay
+
+var _overlays: Dictionary = {}
+var _active_action: StringName = &""
+
+
+func _ready() -> void:
+	_overlays = {
+		&"profile_toggle": profile_overlay,
+		&"bag_toggle": bag_overlay,
+		&"guide_toggle": guide_overlay,
+	}
+	for overlay: PlaceholderOverlay in _overlays.values():
+		overlay.closed.connect(_on_overlay_closed)
+	shortcut_label.text = "[%s] Profile    [%s] Bag    [%s] Guide" % [
+		InputLabels.for_action(&"profile_toggle"),
+		InputLabels.for_action(&"bag_toggle"),
+		InputLabels.for_action(&"guide_toggle"),
+	]
+
+
+func _process(_delta: float) -> void:
+	# Show the hint bar only while exploring (or while one of our overlays is open).
+	shortcut_bar.visible = _active_action != &"" or _can_open_overlay()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.echo:
+		return
+	if _active_action != &"":
+		if event.is_action_pressed(_active_action):
+			get_viewport().set_input_as_handled()
+			_overlays[_active_action].close()
+		return
+	for action: StringName in _overlays:
+		if event.is_action_pressed(action) and _can_open_overlay():
+			get_viewport().set_input_as_handled()
+			_open(action)
+			return
+
+
+func _can_open_overlay() -> bool:
+	if not is_instance_valid(player):
+		return false
+	# can_move is false while the bag packing UI or the debrief is up.
+	return player.can_move and GameState.current_phase != GameState.Phase.QUAKE
+
+
+func _open(action: StringName) -> void:
+	_active_action = action
+	player.can_move = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_overlays[action].open()
+
+
+func _on_overlay_closed() -> void:
+	_active_action = &""
+	player.can_move = true
+	# In the browser the pointer can only be re-locked by a click; player.gd already handles that.
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

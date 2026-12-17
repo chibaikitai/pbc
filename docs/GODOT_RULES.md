@@ -71,6 +71,7 @@ This guide logs every active rule applied across `disastergame` from our two ins
 - **Explicit `CanvasLayer` stack:**
   - `Layer 1`: `HUD` (top objective banner) and `Player/CanvasLayer` (crosshair & interaction prompt)
   - `Layer 2`: `DebugUI` (top-left phase/status readout)
+  - `Layer 5`: `ExplorationUI/OverlayLayer` (Profile / Bag / Guide overlays opened with `profile_toggle`, `bag_toggle`, `guide_toggle`, closed by pressing the same key again)
   - `Layer 10`: `BagLayer` (bag packing modal UI)
   - `Layer 20`: `DebriefLayer` (end-of-run evaluation modal UI)
 - **Container-driven layout:** Wrap HUD labels in `MarginContainer`s using anchor presets (`anchors_preset = 10` top-wide for `HUD/MarginContainer`) rather than hardcoded pixel coordinates so browser canvas resizing works cleanly.
