@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c7mmm2wehracr"]
 
 [ext_resource type="Script" path="res://scripts/props/light_switch.gd" id="1_switch_script"]
 [ext_resource type="Material" path="res://assets/materials/switch_white.tres" id="2_switch_mat"]
