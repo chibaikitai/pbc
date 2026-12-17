@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/exit_door.gd" id="1_door"]
+[ext_resource type="PackedScene" path="res://assets/models/bath_door_leaf.glb" id="2_leaf"]
+[ext_resource type="Script" path="res://scripts/props/frosted_glass_apply.gd" id="3_frost"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_leaf"]
+size = Vector3(0.79, 1.985, 0.04)
+
+[node name="BathDoor" type="StaticBody3D"]
+collision_layer = 3
+script = ExtResource("1_door")
+door_width = 0.79
+open_angle_deg = 90.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0045, 0)
+shape = SubResource("BoxShape3D_leaf")
+
+[node name="Leaf" parent="." instance=ExtResource("2_leaf")]
+script = ExtResource("3_frost")
