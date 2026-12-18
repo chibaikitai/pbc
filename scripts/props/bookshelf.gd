@@ -24,7 +24,7 @@ extends Interactable
 @export var put_back_prompt: String = "[E] Put Back %s"
 @export var model_path: NodePath = ^"Model"
 @export var holding_hint: String = "[%s] Put in Bag   [%s] Put Back (aim at the shelf)"
-@export var bagged_toast: String = "Put %s in the bag"
+@export var bagged_toast: String = "Put %s in the bag   ([%s] Take Out)"
 @export var toast_seconds: float = 2.0
 
 const HINT_LAYER: int = 3  # above the HUD, below the fade (5) and the bag UI (10)
@@ -34,7 +34,7 @@ var _toast_tween: Tween = null
 
 
 func _ready() -> void:
-	ShelfItemProp.bagged_ids.clear()  # a fresh apartment is a fresh run
+	ShelfItemProp.clear_bag()  # a fresh apartment is a fresh run
 	_build_hint()
 	var model: Node = get_node_or_null(model_path)
 	if model == null:
@@ -62,6 +62,17 @@ func interact(interactor: Node) -> void:
 	if ShelfItemProp.held != null:
 		ShelfItemProp.held.return_to_shelf()
 	super.interact(interactor)
+
+
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed("bag_take_out") or event.is_echo():
+		return
+	if GameState.current_phase != GameState.Phase.PREP or ShelfItemProp.held != null or ShelfItemProp.busy:
+		return
+	if ShelfItemProp.bag_contents.is_empty():
+		return
+	get_viewport().set_input_as_handled()
+	ShelfItemProp.bag_contents.back().take_out_of_bag()
 
 
 func _on_phase_changed(_new_phase: GameState.Phase) -> void:
@@ -100,7 +111,7 @@ func _hide_hint() -> void:
 
 func _on_item_bagged(item_name: String) -> void:
 	_kill_toast()
-	_hint.text = bagged_toast % item_name
+	_hint.text = bagged_toast % [item_name, InputLabels.for_action(&"bag_take_out")]
 	_hint.modulate.a = 1.0
 	_hint.visible = true
 	_toast_tween = create_tween()

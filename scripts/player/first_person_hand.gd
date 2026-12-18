@@ -121,6 +121,15 @@ func anchor_position() -> Vector3:
 	return _anchor.global_position
 
 
+## Shows the hand instantly at `pose` (e.g. coming up from the bag).
+func appear_at(pose: StringName) -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_snap_to(pose)
+	_away = false
+	_model.visible = true
+
+
 func _snap_to(pose: StringName) -> void:
 	var data: Dictionary = POSES[pose]
 	position = data["pos"] as Vector3

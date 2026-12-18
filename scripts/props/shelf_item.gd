@@ -5,7 +5,8 @@ extends Interactable
 ## [E] Take Out -> the player's hand reaches out and the object flies into it and is carried in
 ## front of the camera. Aim at the shelf (or another item) and press [E] again to put it back
 ## exactly where it was; press [B] to put it in the bag, which removes it from the world for good.
-## Only one item is held at a time. The hand is the player's `FirstPersonHand`; without one the
+## [R] takes the most recently bagged item back out of the bag into the hand (see
+## `BookshelfProp`). Only one item is held at a time. The hand is the player's `FirstPersonHand`; without one the
 ## item still works, it just floats at a fixed spot.
 ## Bagged items are only recorded in `bagged_ids` for now (the bag screen is still a placeholder).
 ## Items are built at runtime by `BookshelfProp` from the shelf model; nothing here touches
@@ -29,6 +30,8 @@ static var held: ShelfItemProp = null
 static var busy: bool = false
 ## IDs (snake_case of the display name, e.g. "dinosaur_plush") of everything put in the bag.
 static var bagged_ids: Array[String] = []
+## The bagged items themselves (kept out of the scene tree), most recent last.
+static var bag_contents: Array[ShelfItemProp] = []
 
 var item_name: String = "Item"
 var take_prompt: String = "[E] Take Out %s"
@@ -191,10 +194,48 @@ func _finish_return() -> void:
 
 func _finish_bag() -> void:
 	busy = false
+	get_parent().remove_child(self)  # _exit_tree clears `held`
+	bag_contents.append(self)
 	bagged.emit()
 	if _hand != null:
 		_hand.go(&"rest", 0.3)
-	queue_free()  # _exit_tree clears `held`
+
+
+## Takes the item back out of the bag into the hand (bagged items are not in the scene tree).
+func take_out_of_bag() -> void:
+	if held != null or busy or not bag_contents.has(self) or _camera == null:
+		return
+	busy = true
+	_attached = false
+	bag_contents.erase(self)
+	bagged_ids.pop_back()
+	_camera.add_child(self)
+	held = self
+	var start: Transform3D = Transform3D(_hold_basis.scaled(Vector3.ONE * 0.2), STASH_ANCHOR)
+	transform = start
+	if _hand != null:
+		_hand.appear_at(&"stash")
+		var hand_tween: Tween = _hand.go(&"reach", REACH_SECONDS)
+		hand_tween.chain().tween_callback(func() -> void: _hand.go(&"hold", FLY_SECONDS - REACH_SECONDS))
+	var tween: Tween = create_tween()
+	tween.tween_method(func(t: float) -> void:
+		transform = start.interpolate_with(Transform3D(_hold_basis, _anchor_local()), t), 0.0, 1.0, FLY_SECONDS) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(func() -> void:
+		_attached = true
+		busy = false
+		taken.emit()
+		if GameState.current_phase != GameState.Phase.PREP:
+			return_to_shelf())
+
+
+## Frees every bagged item (a new apartment is a new run).
+static func clear_bag() -> void:
+	for item: ShelfItemProp in bag_contents:
+		if is_instance_valid(item) and not item.is_inside_tree():
+			item.free()
+	bag_contents.clear()
+	bagged_ids.clear()
 
 
 ## The carried item's centre in camera space: the palm anchor, or a fixed spot with no hand.
