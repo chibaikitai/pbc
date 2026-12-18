@@ -1,7 +1,7 @@
 # Smartphone Alert (Screen 11, #12) — key `phone_alert`
 
 Scenario facts that must all be visible: **seismic intensity 5 Upper**,
-**no evacuation-area designation**, **no tsunami information**.
+**no evacuation-area designation**, **no tsunami** (team decision: the alert says there is no tsunami risk).
 
 ## Phone screen
 
@@ -13,7 +13,7 @@ Scenario facts that must all be visible: **seismic intensity 5 Upper**,
 >
 > **Evacuation area:** None designated in this message.
 >
-> **Tsunami information:** None.
+> **Tsunami:** There is no risk of a tsunami from this earthquake.
 >
 > Check official information and stay calm.
 
@@ -21,7 +21,7 @@ Simpler alternative if space is tight:
 
 > EARTHQUAKE — Intensity 5 Upper in your area
 > No evacuation area designated.
-> No tsunami information.
+> No tsunami risk.
 
 **Dismiss prompt:** [E] Close
 
@@ -33,11 +33,10 @@ Simpler alternative if space is tight:
 
 Notes:
 - Use the official English name **"5 Upper"**, not "5+" or "5 Strong".
-- "None designated in this message" and "None" state only what the alert contains.
-  They do not say the area is safe.
-- **To confirm with the team:** does "no tsunami information" mean the alert shows nothing
-  about tsunamis (as written here), or that it says there is no tsunami risk? These are
-  different messages.
+- "None designated in this message" states only what the alert contains. It does not say the
+  area is safe.
+- The tsunami line follows the usual Japanese wording 「この地震による津波の心配はありません」
+  ("There is no risk of a tsunami from this earthquake").
 
 ## Sources
 
