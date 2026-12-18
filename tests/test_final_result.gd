@@ -115,3 +115,16 @@ func test_reaching_the_exit_ends_the_run_as_game_clear() -> void:
 	state.end_run(ResponseRecord.Outcome.GAME_OVER_ELEVATOR)
 	check_eq(state.run_outcome, ResponseRecord.Outcome.GAME_CLEAR, "a finished run cannot change its outcome")
 	state.free()
+
+
+func test_review_shows_every_bag_line() -> void:
+	# Screen 20 scrolls, so it lists every item line, unlike the capped Screen 07.
+	var result: Scoring.FinalResult = Scoring.calculate_final(ids(["guitar", "water_2l", "glass_mug"]), _record(true, true, true, ResponseRecord.Route.STAIRS))
+	var all_lines: PackedStringArray = PrepResultScreen.build_feedback_lines(result.preparation, false)
+	var capped: PackedStringArray = PrepResultScreen.build_feedback_lines(result.preparation)
+	check(all_lines.size() > capped.size(), "uncapped list is longer than Screen 07's")
+	# 16 useful items with feedback (toilet_paper has none) + 3 traps + 1 summary line.
+	check_eq(all_lines.size(), 16 + 3 + 1, "every line")
+	var text: String = DebriefUIScript.build_review_bbcode(result)
+	for line: String in all_lines:
+		check(text.contains(line), "review shows: %s" % line.left(40))
