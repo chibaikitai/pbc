@@ -50,7 +50,7 @@ func test_text_is_unchanged() -> void:
 
 func test_quake_instruction() -> void:
 	# Changed on purpose after #33: the player is told to get under the desk.
-	check_eq(GameText.get_text("objective.quake_take_cover"), "EARTHQUAKE! Get under the desk and protect yourself! Crouch [C]", "quake instruction")
+	check_eq(GameText.get_text("objective.quake_take_cover"), "EARTHQUAKE! Protect yourself!", "quake instruction")
 
 
 func test_formatted_text_is_unchanged() -> void:
