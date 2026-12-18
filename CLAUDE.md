@@ -170,6 +170,7 @@ Issues #2–#21 in `chibaikitai/pbc` map to Screens 01–20 (issue number = scre
 Roles are the general focus of each member; issue assignments can cross roles.
 
 - Do not push directly to `main`. Work on `feat/<area>` (or `docs/<topic>`) branches and open a Pull Request; push to your fork if you lack write access.
+- **Screenshots are required in every Pull Request.** Attach at least one Godot screenshot (or a short GIF) to the PR description showing the change running in the game; for UI or visual changes show before and after. For a change with no visual effect (CI, docs, scripts), attach a screenshot of the game running or of the clean Godot output to show it still works. Add images by dragging them into the PR description on GitHub (preferred). If an image must be committed, keep it small and put it in `docs/pr-screenshots/`. Do not tick "checked in Godot" in the test plan without a screenshot. Claude cannot take Godot screenshots: before opening a PR, ask the author for one and leave the **Screenshots** section for them to fill in.
 - Only one person edits `apartment_1k.tscn` or rebakes the lightmap at a time; announce it first. Build new props as their own `scenes/props/*.tscn`.
 - Ask before adding fields to `GameState`; several screens depend on it.
 - `.gitignore` lists some files that are already tracked (`game_state.gd.uid`, `player.gd.uid`, `test_room.gd.uid`, `apartment_1k.lmbake`, `apartment_1k.exr`); the ignore has no effect on them. Do not delete or regenerate them casually.
