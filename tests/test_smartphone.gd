@@ -7,10 +7,10 @@ var _closed_signals: Array[String] = []
 var _flashlight_signals: Array[bool] = []
 
 
-func test_apps_are_in_a_two_by_two_grid() -> void:
-	check_eq(PhoneHome.APP_IDS, ids(["alerts", "shindo", "flashlight", "controls"]), "app ids")
+func test_apps_are_in_a_two_column_grid() -> void:
+	check_eq(PhoneHome.APP_IDS, ids(["alerts", "shindo", "flashlight", "controls", "clips"]), "app ids")
 	check_eq(PhoneHome.COLUMNS, 2, "columns")
-	check_eq(PhoneHome.rows(), 2, "rows")
+	check_eq(PhoneHome.rows(), 3, "rows")
 	var home: PhoneHome = PhoneHome.new()
 	check_eq(home.selected_app_id(), "alerts", "first app selected")
 	check(home.is_home(), "starts on the home screen")
@@ -75,6 +75,9 @@ func test_every_phone_text_exists() -> void:
 	check_eq(GameText.get_text("phone.alert.title"), "EARTHQUAKE INFORMATION", "alert title")
 	check_eq(GameText.format("phone.hint.close", ["E"]), "[E] Close", "close prompt")
 	check(GameText.get_text("phone.alert.line_intensity").contains("5 Upper"), "says 5 Upper")
+	for post_id: String in PhoneFeed.FEED_ORDER + [PhoneFeed.QUAKE_POST]:
+		for part: String in ["user", "caption", "music"]:
+			check(GameText.has_text("phone.clips.%s.%s" % [post_id, part]), "clips %s %s" % [post_id, part])
 	for key: String in ["phone.alert.none_title", "phone.alert.none_body", "phone.shindo.title_general", "phone.shindo.none"]:
 		check(GameText.has_text(key), key)
 
@@ -160,6 +163,68 @@ func test_no_earthquake_before_the_alert() -> void:
 	phone.handle_action(&"interact")
 	phone.open_phone()
 	check(phone.home.alert_received, "the alert stays in the phone after closing it")
+	_free_phone(phone)
+
+
+func test_clips_short_row_and_navigation() -> void:
+	var home: PhoneHome = PhoneHome.new()
+	home.select_app("flashlight")
+	check(home.move(0, 1), "down from flashlight")
+	check_eq(home.selected_app_id(), "clips", "Clips below flashlight")
+	check(not home.move(1, 0), "nothing right of Clips on the short last row")
+	home.select_app("controls")
+	check(not home.move(0, 1), "nothing below controls")
+
+
+## Clips: full-screen feed, Down / Up swipe, Enter likes, Backspace goes home.
+func test_clips_app() -> void:
+	var phone: Smartphone = _make_phone()
+	phone.open_phone()
+	phone.home.select_app("clips")
+	phone.handle_action(&"phone_select")
+	check_eq(phone.home.current_app, "clips", "Clips opened")
+	check(phone.clips_view.visible, "the feed is shown")
+	check(not phone.app_page.visible, "no app header page under the feed")
+	check_eq(phone.feed.current_id(), PhoneFeed.FEED_ORDER[0], "starts on the first post")
+	check(phone.clips_view.art.texture != null, "the post has a picture")
+	var first_caption: String = phone.clips_view.caption_label.text
+	check(not first_caption.is_empty() and not first_caption.begins_with("[["), "caption text exists")
+	phone.handle_action(&"phone_down")
+	check_eq(phone.feed.current_id(), PhoneFeed.FEED_ORDER[1], "Down goes to the next post")
+	check(phone.clips_view.caption_label.text != first_caption, "the caption changes")
+	phone.handle_action(&"phone_up")
+	phone.handle_action(&"phone_up")
+	check_eq(phone.feed.current_id(), PhoneFeed.FEED_ORDER[-1], "Up from the first post loops to the last")
+	var id: String = phone.feed.current_id()
+	var before: String = phone.clips_view.like_label.text
+	phone.handle_action(&"phone_select")
+	check(phone.feed.is_liked(id), "Enter likes the post")
+	check_eq(phone.clips_view.heart_icon.self_modulate, PhoneClipsView.LIKE_COLOR, "the heart turns pink")
+	check_eq(phone.clips_view.like_label.text, PhoneFeed.format_count(PhoneFeed.STATS[id][0] + 1), "count goes up")
+	phone.handle_action(&"phone_select")
+	check_eq(phone.clips_view.like_label.text, before, "Enter again unlikes")
+	phone.handle_action(&"phone_left")
+	check(phone.is_open() and phone.home.current_app == "clips", "Left does nothing")
+	phone.handle_action(&"phone_back")
+	check(phone.home.is_home() and not phone.clips_view.visible, "Backspace goes home and hides the feed")
+	_free_phone(phone)
+
+
+## After the alert, the feed opens on a post about the earthquake; before it, there is none.
+func test_clips_quake_post_only_after_the_alert() -> void:
+	var phone: Smartphone = _make_phone()
+	phone.open_phone()
+	phone.home.select_app("clips")
+	phone.handle_action(&"phone_select")
+	check(not phone.feed.post_ids().has(PhoneFeed.QUAKE_POST), "no earthquake post before the quake")
+	phone.handle_action(&"phone_back")
+	phone.handle_action(&"phone_back")
+	phone.show_alert()
+	phone.handle_action(&"interact")
+	phone.open_phone()
+	phone.home.select_app("clips")
+	phone.handle_action(&"phone_select")
+	check_eq(phone.feed.current_id(), PhoneFeed.QUAKE_POST, "earthquake post first after the alert")
 	_free_phone(phone)
 
 

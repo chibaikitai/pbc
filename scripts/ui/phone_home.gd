@@ -9,9 +9,10 @@ const APP_ALERTS: String = "alerts"
 const APP_SHINDO: String = "shindo"
 const APP_FLASHLIGHT: String = "flashlight"
 const APP_CONTROLS: String = "controls"
+const APP_CLIPS: String = "clips"
 
 ## The apps in reading order (left to right, top to bottom). Ids are fixed by the contract.
-const APP_IDS: Array[String] = [APP_ALERTS, APP_SHINDO, APP_FLASHLIGHT, APP_CONTROLS]
+const APP_IDS: Array[String] = [APP_ALERTS, APP_SHINDO, APP_FLASHLIGHT, APP_CONTROLS, APP_CLIPS]
 const COLUMNS: int = 2
 
 ## Index into APP_IDS of the highlighted app.

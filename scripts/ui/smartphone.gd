@@ -1,7 +1,7 @@
 class_name Smartphone
 extends CanvasLayer
 ## The in-game smartphone (Screen 11, #12). It slides up from the bottom-right corner.
-## Free mode (open_phone): a home screen with four apps; the arrow keys move the
+## Free mode (open_phone): a home screen with five apps (Clips is a made-up short-video feed); the arrow keys move the
 ## selection, Enter opens an app, Backspace goes back or puts the phone away.
 ## Alert mode (show_alert): the phone vibrates and rings, rises on its own and opens the
 ## Alerts app; E (or Enter / Space / Backspace) closes it.
@@ -46,6 +46,7 @@ const APP_COLORS: Dictionary[String, Color] = {
 	PhoneHome.APP_SHINDO: Color(0.23, 0.48, 0.93),
 	PhoneHome.APP_FLASHLIGHT: Color(0.96, 0.7, 0.08),
 	PhoneHome.APP_CONTROLS: Color(0.36, 0.42, 0.52),
+	PhoneHome.APP_CLIPS: Color(0.96, 0.3, 0.45),
 }
 const ALERT_LINE_KEYS: Array[String] = [
 	"phone.alert.line_occurred",
@@ -58,6 +59,10 @@ const SHINDO_TEXT_KEYS: Array[String] = ["phone.shindo.scale", "phone.shindo.mov
 ## The ten shindo levels (0, 1, 2, 3, 4, 5 Lower, 5 Upper, 6 Lower, 6 Upper, 7); 5 Upper is index 6.
 const SHINDO_LEVELS: int = 10
 const SHINDO_HIGHLIGHT: int = 6
+## Home screen sizes (phone units), smaller with a third row of apps so everything fits.
+const ICON_UNITS: float = 10.6
+const BIG_CLOCK_UNITS: float = 10.0
+const TILE_MARGIN_UNITS: float = 1.2
 
 const BODY_COLOR: Color = Color(0.07, 0.075, 0.09)
 const BEZEL_COLOR: Color = Color(0.32, 0.34, 0.39)
@@ -71,6 +76,9 @@ const LIGHT_ON_COLOR: Color = Color(1.0, 0.85, 0.35)
 @export var animate: bool = true
 
 var home: PhoneHome = PhoneHome.new()
+## The Clips app's feed and its full-screen view (shown over the wallpaper, under the status bar).
+var feed: PhoneFeed = PhoneFeed.new()
+var clips_view: PhoneClipsView
 
 var _open: bool = false
 var _alert_mode: bool = false
@@ -145,6 +153,7 @@ func _ready() -> void:
 	_build_status_icons()
 	_build_tiles()
 	_build_pages()
+	_build_clips()
 	_register_fonts()
 	_fill_static_text()
 	if is_inside_tree():
@@ -291,6 +300,9 @@ func _handle_home_action(action: StringName) -> void:
 
 
 func _handle_app_action(action: StringName) -> void:
+	if home.current_app == PhoneHome.APP_CLIPS and action != &"phone_back":
+		_handle_clips_action(action)
+		return
 	match action:
 		&"phone_up":
 			_scroll(-1)
@@ -306,6 +318,19 @@ func _handle_app_action(action: StringName) -> void:
 			home.go_back()
 			_play(&"back")
 			_show_current_page()
+
+
+## Clips: Down / Up swipe to the next / previous post, Enter likes it.
+func _handle_clips_action(action: StringName) -> void:
+	match action:
+		&"phone_down", &"phone_up":
+			var direction: int = 1 if action == &"phone_down" else -1
+			feed.move(direction)
+			clips_view.show_post(direction)
+			_play(&"nav")
+		&"phone_select":
+			clips_view.toggle_like()
+			_play(&"select")
 
 
 func _scroll(direction: int) -> void:
@@ -345,6 +370,8 @@ func _on_closed() -> void:
 	_alert_mode = false
 	_layout()
 	home.current_app = ""
+	clips_view.visible = false
+	clips_view.set_active(false)
 	if was_alert:
 		alert_closed.emit()
 	else:
@@ -434,9 +461,18 @@ func _update_clock() -> void:
 
 func _show_current_page() -> void:
 	var app_id: String = home.current_app
+	var in_clips: bool = app_id == PhoneHome.APP_CLIPS
 	home_page.visible = app_id == ""
-	app_page.visible = app_id != ""
-	shade.color.a = 0.0 if app_id == "" else 0.72
+	app_page.visible = app_id != "" and not in_clips
+	shade.color.a = 0.0 if app_id == "" or in_clips else 0.72
+	if clips_view != null:
+		var was_in_clips: bool = clips_view.visible
+		clips_view.visible = in_clips
+		clips_view.set_active(in_clips)
+		if in_clips and not was_in_clips:
+			# After the alert, the feed opens on a post about the earthquake.
+			feed.set_quake_pinned(home.alert_received)
+			clips_view.show_post(0)
 	for id: String in _pages:
 		_pages[id].visible = id == app_id
 	if app_id != "":
@@ -482,6 +518,10 @@ func _refresh_hints() -> void:
 	if home.is_home():
 		hint_left.text = GameText.format("phone.hint.open", [select_key])
 		hint_right.text = GameText.format("phone.hint.close", [back_key])
+	elif home.current_app == PhoneHome.APP_CLIPS:
+		hint_left.text = "%s   %s" % [GameText.format("phone.hint.like", [select_key]),
+				GameText.format("phone.hint.next", [InputLabels.for_action(&"phone_down")])]
+		hint_right.text = GameText.format("phone.hint.back", [back_key])
 	elif home.current_app == PhoneHome.APP_FLASHLIGHT:
 		hint_left.text = GameText.format("phone.hint.toggle", [select_key])
 		hint_right.text = GameText.format("phone.hint.back", [back_key])
@@ -668,6 +708,14 @@ func _build_pages() -> void:
 		app_body.add_child(_pages[app_id])
 
 
+func _build_clips() -> void:
+	clips_view = PhoneClipsView.new(feed)
+	clips_view.animate = animate
+	clips_view.visible = false
+	screen.add_child(clips_view)
+	screen.move_child(clips_view, shade.get_index() + 1)
+
+
 func _page_column() -> VBoxContainer:
 	var page: VBoxContainer = VBoxContainer.new()
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -794,7 +842,7 @@ func _label(text: String, size_units: float) -> Label:
 
 func _register_fonts() -> void:
 	_fonts[clock_label] = 3.8
-	_fonts[big_clock] = 13.0
+	_fonts[big_clock] = BIG_CLOCK_UNITS
 	_fonts[banner_label] = 3.2
 	_fonts[banner_title] = 3.9
 	_fonts[header_title] = 4.4
@@ -911,9 +959,9 @@ func _apply_style() -> void:
 	banner.add_theme_stylebox_override("panel", banner_style)
 
 	app_grid.add_theme_constant_override("h_separation", _px(2.0))
-	app_grid.add_theme_constant_override("v_separation", _px(2.0))
+	app_grid.add_theme_constant_override("v_separation", _px(1.6))
 	for slot: Control in _icon_slots:
-		slot.custom_minimum_size = Vector2(_px(14.5), _px(14.5))
+		slot.custom_minimum_size = Vector2(_px(ICON_UNITS), _px(ICON_UNITS))
 		_style_fallback_icon(slot)
 	for tile: PanelContainer in _tiles:
 		var tile_column: VBoxContainer = tile.get_node("Column")
@@ -957,6 +1005,9 @@ func _apply_style() -> void:
 		cap_style.content_margin_top = _px(0.4)
 		cap_style.content_margin_bottom = _px(0.4)
 		cap.add_theme_stylebox_override("panel", cap_style)
+
+	if clips_view != null:
+		clips_view.apply_unit(_u)
 
 	var pill: StyleBoxFlat = _box(ALERT_RED, 4.0)
 	pill.set_border_width_all(_px(0.4))
@@ -1007,7 +1058,7 @@ func _tile_style(selected: bool) -> StyleBoxFlat:
 	var style: StyleBoxFlat = _box(Color(1, 1, 1, 0.2) if selected else Color(0, 0, 0, 0.18), 4.0)
 	style.set_border_width_all(_px(0.6))
 	style.border_color = Color(1, 1, 1, 0.9) if selected else Color(1, 1, 1, 0.06)
-	style.set_content_margin_all(_px(1.8))
+	style.set_content_margin_all(_px(TILE_MARGIN_UNITS))
 	if selected:
 		style.shadow_color = Color(1, 1, 1, 0.18)
 		style.shadow_size = _px(1.5)
