@@ -83,6 +83,7 @@ This guide logs every active rule applied across `disastergame` from our two ins
 
 - **Static typing & Godot 4 APIs:**
   - Type all variables, parameters, and return types (`-> void`, `-> String`, `Array[String]`).
+  - Write the type explicitly (never `:=`) whenever the value reads an Autoload such as `GameState`: `var all_safe: bool = GameState.bag_packed and GameState.gas_shut_off`. Autoloads are not loaded during `godot --import`, so `:=` inference on them fails with `Parse Error: Cannot infer the type of "<var>"` (the game still runs, but the import step and CI fail).
   - Use Godot 4 `CharacterBody3D.move_and_slide()` (zero arguments; reads `velocity`), `create_tween()` (kill any running `_tween` before starting a contradictory tween on doors/sliders), and `@export_enum` / `@onready`.
   - Check `event.keycode == KEY_F5 or event.physical_keycode == KEY_F5` for debug hotkeys so non-Latin IME layouts (e.g., Japanese IME) never block key triggers.
 - **Signal discipline (`godot-signals`):**

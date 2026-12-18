@@ -14,7 +14,7 @@ func refresh_results() -> void:
 	var gas_status := "Yes" if GameState.gas_shut_off else "No"
 	var breaker_status := "Yes" if GameState.breaker_shut_off else "No"
 
-	var all_safe := (
+	var all_safe : bool = (
 		GameState.took_cover_in_quake
 		and GameState.bag_packed
 		and GameState.gas_shut_off
