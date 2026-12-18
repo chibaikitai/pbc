@@ -21,7 +21,6 @@ const STASH_ANCHOR: Vector3 = Vector3(0.40, -0.62, -0.38)  # camera space, bag i
 const HOLD_TILT_FLAT_DEG: float = 65.0
 const HOLD_YAW_DEG: float = -20.0
 const COLLISION_MARGIN: float = 0.01
-const ICON_DIR: String = "res://assets/icons/shelf/"
 const TAKE_RANGE: float = 0.9  # horizontal metres, camera -> item: the player has to step up to the shelf
 const PUT_BACK_RANGE: float = 1.1  # horizontal metres, camera -> the held item's shelf spot
 const REACH_SECONDS: float = 0.16
@@ -37,8 +36,6 @@ static var bagged_ids: Array[String] = []
 static var bag_contents: Array[ShelfItemProp] = []
 
 var item_name: String = "Item"
-## Inventory icon (`assets/icons/shelf/<mesh name>.png`), shown in the Bag overlay.
-var icon: Texture2D = null
 var take_prompt: String = "[E] Take Out %s"
 var put_back_prompt: String = "[E] Put Back %s"
 
@@ -60,9 +57,6 @@ func setup(mesh: MeshInstance3D, display_name: String, take_text: String, put_ba
 	take_prompt = take_text
 	put_back_prompt = put_back_text
 	_mesh = mesh
-	var icon_path: String = ICON_DIR + String(mesh.name) + ".png"
-	if ResourceLoader.exists(icon_path):
-		icon = load(icon_path) as Texture2D
 	_aabb = mesh.get_aabb()
 	_home_parent = mesh.get_parent()
 	_home_transform = mesh.transform
