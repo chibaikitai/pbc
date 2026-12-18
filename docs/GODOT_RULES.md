@@ -80,6 +80,7 @@ This guide logs every active rule applied across `disastergame` from our two ins
 - **Container-driven layout:** Wrap HUD labels in `MarginContainer`s using anchor presets (`anchors_preset = 10` top-wide for `HUD/MarginContainer`) rather than hardcoded pixel coordinates so browser canvas resizing works cleanly.
 - **WebGL Pointer Lock safety (`MOUSE_FILTER_IGNORE`):** Set `mouse_filter = Control.MOUSE_FILTER_IGNORE` (`2`) on every non-interactive HUD `Control` (`MarginContainer`, `ObjectiveLabel`, `DebugStatusLabel`, `Crosshair`, `PromptLabel`) so overlays never swallow mouse clicks needed to capture Pointer Lock in WebGL.
 - **Symbol font for `▲ ▼ ◀ ▶`:** Godot's built-in font has no arrow or triangle glyphs, and the web build cannot borrow them from system fonts (they render as empty boxes). `assets/fonts/DejaVuSans-Bold.ttf` (license: `assets/fonts/DejaVuSans-LICENSE.txt`) is bundled for this: set it as the `font` of any `Label3D` or `Label` that shows such symbols, as the elevator call/door buttons and floor displays do. Plain-text labels keep the built-in font.
+- **Icons no font has (emoji, bell):** neither font has emoji, so draw the icon as an SVG in `assets/icons/` and show it with a `Sprite3D` (`alpha_cut = 1`), like the elevator alarm bell (`assets/icons/alarm_bell.svg` on `AlarmButton` in `elevator_panel_inside.tscn`).
 
 ---
 
