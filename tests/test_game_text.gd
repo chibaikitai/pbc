@@ -57,6 +57,10 @@ func test_quake_crouch_hint() -> void:
 	check_eq(GameText.format("objective.quake_crouch_hint", ["C"]), "[C] Crouch", "crouch hint")
 
 
+func test_quake_leave_bed_hint() -> void:
+	check_eq(GameText.format("objective.quake_leave_bed_hint", ["E"]), "[E] Get out of bed", "leave bed hint")
+
+
 func test_formatted_text_is_unchanged() -> void:
 	check_eq(GameText.format("screen.continue_prompt", ["E"]), "[E] Continue", "continue")
 	check_eq(GameText.format("screen.close_hint", ["B"]), "Press [B] again to close", "close hint")

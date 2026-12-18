@@ -10,6 +10,7 @@ extends Node3D
 @onready var objective_label: Label = %ObjectiveLabel
 var gas_puzzle: Control
 var quake_alert: VBoxContainer
+var quake_hint: Label
 
 
 func _ready() -> void:
@@ -22,6 +23,10 @@ func _ready() -> void:
 		bag_ui.packing_finished.connect(_on_bag_packing_finished)
 	debrief_ui.play_again_requested.connect(_on_play_again_requested)
 	debrief_ui.return_to_title_requested.connect(_on_return_to_title_requested)
+	# Beds are ready before this node: the hint under the quake text depends on being in bed.
+	for bed: Node in get_tree().get_nodes_in_group(&"bed"):
+		if bed.has_signal(&"woke_up"):
+			bed.connect(&"woke_up", _update_quake_alert)
 	_on_state_changed()
 	var gas_layer: CanvasLayer = CanvasLayer.new()
 	gas_layer.layer = 10
@@ -64,6 +69,18 @@ func _update_quake_alert() -> void:
 		$HUD.add_child(quake_alert)
 	quake_alert.visible = urgent
 	objective_label.visible = not urgent
+	# In bed the way out is [E]; once up, the protective action is crouching.
+	if _player_is_in_bed():
+		quake_hint.text = GameText.format("objective.quake_leave_bed_hint", [InputLabels.for_action(&"interact")])
+	else:
+		quake_hint.text = GameText.format("objective.quake_crouch_hint", [InputLabels.for_action(&"crouch")])
+
+
+func _player_is_in_bed() -> bool:
+	for bed: Node in get_tree().get_nodes_in_group(&"bed"):
+		if bed.has_method(&"is_in_bed") and bed.call(&"is_in_bed"):
+			return true
+	return false
 
 
 ## A centered column: the instruction (large, red) and the crouch key hint (small).
@@ -77,6 +94,7 @@ func _build_quake_alert() -> VBoxContainer:
 			GameText.format("objective.quake_crouch_hint", [InputLabels.for_action(&"crouch")]), 22, Color(1.0, 0.15, 0.15))
 	box.add_child(title)
 	box.add_child(hint)
+	quake_hint = hint
 	return box
 
 

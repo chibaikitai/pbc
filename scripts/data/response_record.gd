@@ -18,6 +18,8 @@ enum Outcome {
 }
 
 var took_cover: bool = false
+## Seconds from the start of the quake until the player took cover (faster scores more).
+var cover_time: float = 0.0
 var gas_shut_off: bool = false
 var breaker_shut_off: bool = false
 var route: Route = Route.NONE

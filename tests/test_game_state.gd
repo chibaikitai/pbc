@@ -48,6 +48,18 @@ func test_response_record_snapshot() -> void:
 	state.free()
 
 
+func test_record_quake_cover() -> void:
+	var state: Node = _new_state()
+	state.record_quake_cover(3.5)
+	state.record_quake_cover(9.0)
+	check(state.took_cover_in_quake, "took cover")
+	check_eq(state.quake_cover_time, 3.5, "only the first cover counts")
+	check_eq(state.get_response_record().cover_time, 3.5, "record cover time")
+	state.reset_run()
+	check_eq(state.quake_cover_time, 0.0, "reset")
+	state.free()
+
+
 func test_reset_run_leaves_nothing_from_the_previous_run() -> void:
 	var state: Node = _new_state()
 	state.complete_bag_packing(ids(["flashlight", "guitar"]))

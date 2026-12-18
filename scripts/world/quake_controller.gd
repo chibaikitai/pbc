@@ -1,14 +1,36 @@
 extends Node
+## Runs the earthquake. It starts when the player has been asleep in the bed for a few seconds
+## (BedProp.sleep_finished; F5 is a debug shortcut). The shaking goes on until the player
+## protects themselves, then the room calms down and the result screen follows. If the player
+## never protects themselves, the shaking ends by itself after `quake_duration`.
 
 @export var player: CharacterBody3D
-@export var quake_duration: float = 4.0
+## Longest the shaking lasts when the player takes no cover (seconds).
+@export var quake_duration: float = 15.0
 @export var shake_intensity: float = 0.08
 ## There is no desk in the room yet, so crouching alone counts as taking cover.
 ## Turn this on once the desk (with its CoverZone) exists.
 @export var require_cover_zone: bool = false
+## Quiet time after the player takes cover, before the result screen (seconds).
+@export var calm_delay: float = 1.5
 
 var _elapsed: float = 0.0
 var _is_shaking: bool = false
+
+
+func _ready() -> void:
+	# Deferred: the beds join the "bed" group in their own _ready, which may run after this one.
+	_connect_beds.call_deferred()
+
+
+func _connect_beds() -> void:
+	for bed: Node in get_tree().get_nodes_in_group(&"bed"):
+		if bed.has_signal(&"sleep_finished"):
+			bed.connect(&"sleep_finished", _on_bed_sleep_finished)
+
+
+func _on_bed_sleep_finished() -> void:
+	trigger_quake()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -29,14 +51,39 @@ func _process(delta: float) -> void:
 		return
 
 	_elapsed += delta
-	if is_instance_valid(player):
-		if player.has_method("apply_camera_shake"):
-			player.apply_camera_shake(shake_intensity)
-		if "is_crouching" in player and player.is_crouching:
-			var in_zone: bool = "in_cover_zone" in player and player.in_cover_zone
-			if in_zone or not require_cover_zone:
-				GameState.set_took_cover_in_quake(true)
+	if is_instance_valid(player) and player.has_method("apply_camera_shake"):
+		player.apply_camera_shake(shake_intensity)
 
-	if _elapsed >= quake_duration:
-		_is_shaking = false
-		GameState.set_phase(GameState.Phase.MITIGATION)
+	if _player_is_protected():
+		_take_cover()
+	elif _elapsed >= quake_duration:
+		_end_quake()
+
+
+## Protective action: crouching (later: under the desk or under the futon). Not while in bed.
+func _player_is_protected() -> bool:
+	if not is_instance_valid(player) or _player_is_in_bed():
+		return false
+	if not ("is_crouching" in player and player.is_crouching):
+		return false
+	var in_zone: bool = "in_cover_zone" in player and player.in_cover_zone
+	return in_zone or not require_cover_zone
+
+
+func _player_is_in_bed() -> bool:
+	for bed: Node in get_tree().get_nodes_in_group(&"bed"):
+		if bed.has_method(&"is_in_bed") and bed.call(&"is_in_bed"):
+			return true
+	return false
+
+
+## The shaking stops now; the result screen follows after a short calm.
+func _take_cover() -> void:
+	_is_shaking = false
+	GameState.record_quake_cover(_elapsed)
+	get_tree().create_timer(calm_delay).timeout.connect(_end_quake)
+
+
+func _end_quake() -> void:
+	_is_shaking = false
+	GameState.set_phase(GameState.Phase.MITIGATION)

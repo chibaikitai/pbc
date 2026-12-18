@@ -19,6 +19,8 @@ var current_phase: Phase = Phase.PREP
 var gas_shut_off: bool = false
 var packed_items: Array[String] = []
 var took_cover_in_quake: bool = false
+## Seconds from the start of the quake until the player protected themselves (scoring).
+var quake_cover_time: float = 0.0
 ## Response actions for scoring (#31). Enums live in ResponseRecord so Scoring and
 ## GameState share them.
 var evacuation_route: ResponseRecord.Route = ResponseRecord.Route.NONE
@@ -34,6 +36,7 @@ func reset_run() -> void:
 	gas_shut_off = false
 	breaker_shut_off = false
 	took_cover_in_quake = false
+	quake_cover_time = 0.0
 	packed_items = []
 	evacuation_route = ResponseRecord.Route.NONE
 	run_outcome = ResponseRecord.Outcome.IN_PROGRESS
@@ -65,6 +68,15 @@ func set_took_cover_in_quake(value: bool) -> void:
 	if took_cover_in_quake == value:
 		return
 	took_cover_in_quake = value
+	state_changed.emit()
+
+
+## The player protected themselves `seconds` after the quake started. Only the first counts.
+func record_quake_cover(seconds: float) -> void:
+	if took_cover_in_quake:
+		return
+	took_cover_in_quake = true
+	quake_cover_time = maxf(seconds, 0.0)
 	state_changed.emit()
 
 
@@ -108,6 +120,7 @@ func set_urgent_evacuation(value: bool) -> void:
 func get_response_record() -> ResponseRecord:
 	var record: ResponseRecord = ResponseRecord.new()
 	record.took_cover = took_cover_in_quake
+	record.cover_time = quake_cover_time
 	record.gas_shut_off = gas_shut_off
 	record.breaker_shut_off = breaker_shut_off
 	record.route = evacuation_route
