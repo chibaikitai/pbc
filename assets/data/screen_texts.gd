@@ -15,6 +15,13 @@ const MESSAGES: Dictionary = {
 		"body": "A fire has started near your building.\nIt is not safe to stay here.\nGet ready to leave your apartment, and find a safe way out of the building.\nTake your emergency bag with you.",
 		"prompt_key": "screen.start_prompt",
 	},
+	# Screen 18 (#19): the player took the elevator down after the quake. Its prompt opens the
+	# final result (Screen 20).
+	&"elevator_trap": {
+		"title": "TRAPPED IN ELEVATOR! GAME OVER",
+		"body": "The shaking stopped the elevator between floors.\nThe doors will not open.",
+		"prompt_key": "screen.results_prompt",
+	},
 	# Screen 10 (#11): the result of the quake. Which one shows depends on whether the
 	# player took cover (ScreenFlow._message_key).
 	&"quake_avoided": {
