@@ -1,8 +1,7 @@
 class_name MicrowaveControl
 extends Interactable
 ## Microwave start button. With the door closed, [E] runs the oven: the plate turns, the cavity glows,
-## it hums, then rings "ding". Opening the door (or pressing [E] again) stops it.
-## With the main breaker off it has no power: it does not start, and a running cycle stops (#35).
+## it hums, then beeps "pi-pi-pi". Opening the door (or pressing [E] again) stops it.
 
 @export var door: CabinetDoor
 @export var plate: Node3D
@@ -23,8 +22,8 @@ var _ding: AudioStreamPlayer3D = null
 func _ready() -> void:
 	if is_instance_valid(glow):
 		glow.visible = false
-	_hum = ProcAudio.player_for(ProcAudio.hum_loop(), self, -16.0)
-	_ding = ProcAudio.player_for(ProcAudio.ding(), self, -6.0)
+	_hum = ProcAudio.player_for(ProcAudio.hum_loop(), self, -18.0)
+	_ding = ProcAudio.player_for(ProcAudio.ding(), self, -12.0)
 	if is_instance_valid(door):
 		door.opened.connect(_on_door_opened)
 	GameState.state_changed.connect(_on_state_changed)
