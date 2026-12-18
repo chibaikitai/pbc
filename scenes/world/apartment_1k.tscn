@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/toilet_fixture.tscn" id="32_toilet_fixture"]
 [ext_resource type="PackedScene" path="res://scenes/props/bathtub.tscn" id="33_bathtub"]
 [ext_resource type="PackedScene" path="res://scenes/world/ground_lobby.tscn" id="34_ground_lobby"]
+[ext_resource type="PackedScene" path="res://scenes/world/neighborhood.tscn" id="98_neighborhood"]
 [ext_resource type="Material" path="res://assets/materials/floor_walnut.tres" id="90_mat"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/floor_wood.obj" id="90_mesh"]
 [ext_resource type="Material" path="res://assets/materials/floor_tile.tres" id="91_mat"]
@@ -69,18 +70,6 @@ size = Vector2(400, 400)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
 albedo_color = Color(0.32, 0.33, 0.35, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_distant_bldg_1"]
-size = Vector3(18, 28, 14)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_distant_bldg"]
-albedo_color = Color(0.55, 0.57, 0.6, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_distant_bldg_2"]
-size = Vector3(24, 42, 18)
-
-[sub_resource type="BoxMesh" id="BoxMesh_distant_bldg_3"]
-size = Vector3(14, 18, 14)
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_mf4mk"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -457,37 +446,15 @@ material = ExtResource("20_wall_mat")
 [node name="GroundLobby" parent="Geometry" instance=ExtResource("34_ground_lobby")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14.9, 0)
 
+[node name="Neighborhood" parent="Geometry" instance=ExtResource("98_neighborhood")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14.9, 0)
+
 [node name="DistantCity" type="Node3D" parent="Geometry" unique_id=1160665799]
 
 [node name="GroundPlane" type="MeshInstance3D" parent="Geometry/DistantCity" unique_id=1956949375]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -15, 0)
 mesh = SubResource("PlaneMesh_ground")
 surface_material_override/0 = SubResource("StandardMaterial3D_ground")
-
-[node name="BuildingSouth1" type="MeshInstance3D" parent="Geometry/DistantCity" unique_id=1238647157]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -1, 38)
-mesh = SubResource("BoxMesh_distant_bldg_1")
-surface_material_override/0 = SubResource("StandardMaterial3D_distant_bldg")
-
-[node name="BuildingSouth2" type="MeshInstance3D" parent="Geometry/DistantCity" unique_id=298021504]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 6, 52)
-mesh = SubResource("BoxMesh_distant_bldg_2")
-surface_material_override/0 = SubResource("StandardMaterial3D_distant_bldg")
-
-[node name="BuildingSouth3" type="MeshInstance3D" parent="Geometry/DistantCity" unique_id=639587169]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -6, 32)
-mesh = SubResource("BoxMesh_distant_bldg_3")
-surface_material_override/0 = SubResource("StandardMaterial3D_distant_bldg")
-
-[node name="BuildingNorth1" type="MeshInstance3D" parent="Geometry/DistantCity" unique_id=1436096268]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -1, -45)
-mesh = SubResource("BoxMesh_distant_bldg_1")
-surface_material_override/0 = SubResource("StandardMaterial3D_distant_bldg")
-
-[node name="BuildingNorth2" type="MeshInstance3D" parent="Geometry/DistantCity" unique_id=425691463]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 6, -58)
-mesh = SubResource("BoxMesh_distant_bldg_2")
-surface_material_override/0 = SubResource("StandardMaterial3D_distant_bldg")
 
 [node name="LightmapGI" type="LightmapGI" parent="." unique_id=1021321006]
 bounces = 5
