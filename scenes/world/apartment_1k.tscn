@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://dh1umeioetgwb" path="res://scenes/ui/mock_bag_ui.tscn" id="7_u3u0o"]
 [ext_resource type="Script" uid="uid://djuhbywtqqec" path="res://scripts/world/quake_controller.gd" id="8_quake"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debrief_ui.tscn" id="9_debrief"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screen_flow.tscn" id="41_screen_flow"]
 [ext_resource type="PackedScene" path="res://scenes/props/sliding_glass_door.tscn" id="10_sliding_door"]
 [ext_resource type="PackedScene" path="res://scenes/props/mirror.tscn" id="11_mirror"]
 [ext_resource type="PackedScene" uid="uid://shfa8nfibmuw" path="res://scenes/props/cover_table.tscn" id="17_cover_table"]
@@ -797,6 +798,9 @@ layout_mode = 2
 horizontal_alignment = 1
 
 [node name="ExplorationUI" parent="." unique_id=1028738142 node_paths=PackedStringArray("player") instance=ExtResource("40_exploration_ui")]
+player = NodePath("../Player")
+
+[node name="ScreenFlow" parent="." node_paths=PackedStringArray("player") instance=ExtResource("41_screen_flow")]
 player = NodePath("../Player")
 
 [node name="DebugUI" type="CanvasLayer" parent="." unique_id=709690889]

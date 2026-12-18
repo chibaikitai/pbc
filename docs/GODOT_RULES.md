@@ -38,6 +38,7 @@ This guide logs every active rule applied across `disastergame` from our two ins
   - `res://scenes/props/` — standalone reusable 3D furniture, doors, fixtures, switches, and disaster interactables
   - `res://scenes/ui/` — 2D UI scenes (`mock_bag_ui.tscn`, `bag_packing_ui.tscn`, `debrief_ui.tscn`)
   - `res://scripts/{core,props,ui,world}/` — modular GDScript classes
+  - `res://scripts/data/` — pure typed game data with no UI or scene dependencies: `ItemDefinition` (`Resource`) and `ItemCatalog`, the single catalog of the 29 candidate items, kept as a code table (`ITEM_TABLE`) rather than `.tres` files so changes review and merge cleanly. Spec: `docs/ITEMS.md`. Item priority is hidden from the exploration and packing UI.
 - **No inline props in room scenes:** Every piece of furniture, fixture, appliance, switch, elevator, or door is a standalone `.tscn` under `res://scenes/props/` and instanced into `apartment_1k.tscn`. Architectural walls/backdrops (`ApartmentInterior`, `Balcony`, `ExteriorWalkway`, `NeighboringApartments`, `KitchenPartitionWall`, `DistantCity`) stay under `Geometry/`.
 - **Pivot & uniform scale discipline:**
   - Every prop root sits at `Vector3.ZERO` with `scale = Vector3.ONE`.
@@ -73,6 +74,7 @@ This guide logs every active rule applied across `disastergame` from our two ins
   - `Layer 2`: `DebugUI` (top-left phase/status readout)
   - `Layer 5`: `ExplorationUI/OverlayLayer` (Profile / Bag / Guide overlays opened with `profile_toggle`, `bag_toggle`, `guide_toggle`, closed by pressing the same key again)
   - `Layer 10`: `BagLayer` (bag packing modal UI)
+  - `Layer 15`: `ScreenFlow/MessageScreen` (full-screen "text + [E] Continue" mission screens)
   - `Layer 20`: `DebriefLayer` (end-of-run evaluation modal UI)
 - **Container-driven layout:** Wrap HUD labels in `MarginContainer`s using anchor presets (`anchors_preset = 10` top-wide for `HUD/MarginContainer`) rather than hardcoded pixel coordinates so browser canvas resizing works cleanly.
 - **WebGL Pointer Lock safety (`MOUSE_FILTER_IGNORE`):** Set `mouse_filter = Control.MOUSE_FILTER_IGNORE` (`2`) on every non-interactive HUD `Control` (`MarginContainer`, `ObjectiveLabel`, `DebugStatusLabel`, `Crosshair`, `PromptLabel`) so overlays never swallow mouse clicks needed to capture Pointer Lock in WebGL.
@@ -98,3 +100,4 @@ This guide logs every active rule applied across `disastergame` from our two ins
     & "C:\Users\aalaa\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe" --headless --path "c:\Users\aalaa\Documents\disastergame" --quit-after 60
     ```
   - Always inspect stdout/stderr for zero `SCRIPT ERROR`, `Parse Error`, `ERROR:`, or broken resource UIDs/paths.
+  - CI (`.github/workflows/godot-check.yml`) repeats this import + headless run on every PR and push to `main` and fails on any of these patterns; download the `godot-logs` artifact from the run to see the full output.

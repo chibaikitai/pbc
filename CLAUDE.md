@@ -72,6 +72,7 @@ res://
   - `Layer 2`: `DebugUI`
   - `Layer 5`: `ExplorationUI/OverlayLayer` (Profile / Bag / Guide overlays; opened and closed with the same key; the shortcut hint bar sits on Layer 1)
   - `Layer 10`: `BagLayer` (Mochimono Tetris / bag packing UI)
+  - `Layer 15`: `ScreenFlow/MessageScreen` (full-screen "text + [E] Continue" mission screens)
   - `Layer 20`: `DebriefLayer` (end-of-run evaluation)
 - **Layout & Pointer Lock:** Use `MarginContainer`/containers + anchors (no hardcoded pixel positions). Set `mouse_filter = Control.MOUSE_FILTER_IGNORE` (`2`) on all non-interactive HUD controls so clicks still capture Pointer Lock in WebGL.
 
@@ -101,6 +102,8 @@ Godot exits with code `0` even on runtime/script errors—always read stdout/std
 ```
 
 *(Note: `--check-only --script` works for standalone scripts, but scripts referencing the `GameState` Autoload must be verified via the full headless run above.)*
+
+**CI:** `.github/workflows/godot-check.yml` runs the same import + headless run (Linux Godot 4.8) on every PR and push to `main`, and fails if the output contains `SCRIPT ERROR`, `Parse Error`, `ERROR:`, `invalid UID` or `Failed to load`. Download `godot-logs` from the run to see the full output. Keep it green; still run the checks locally before pushing.
 
 ---
 

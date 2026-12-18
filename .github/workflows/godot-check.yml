@@ -1,0 +1,76 @@
+# Headless Godot check for every PR and every push to main.
+# Godot exits with code 0 even on script errors (see CLAUDE.md §4), so this job
+# reads the engine output and fails if it finds errors or broken UID/path warnings.
+name: Godot headless check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: godot-check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.8-stable"
+
+jobs:
+  headless-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache Godot binary
+        id: cache-godot
+        uses: actions/cache@v6
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Import assets
+        run: |
+          set -o pipefail
+          timeout 600 ~/godot/godot --headless --path . --import 2>&1 | tee import.log
+
+      - name: Run main scene headless
+        run: |
+          set -o pipefail
+          timeout 300 ~/godot/godot --headless --path . --quit-after 120 2>&1 | tee run.log
+
+      - name: Scan Godot output for errors
+        run: |
+          pattern='SCRIPT ERROR|Parse Error|ERROR:|invalid UID|Failed to load|Cannot open file|Resource file not found'
+          status=0
+          for log in import.log run.log; do
+            if grep -nE "$pattern" "$log"; then
+              echo "::error::Godot reported errors in $log (see lines above)"
+              status=1
+            fi
+          done
+          if [ "$status" -eq 0 ]; then
+            echo "No Godot errors found."
+          fi
+          exit "$status"
+
+      - name: Upload Godot logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: godot-logs
+          path: |
+            import.log
+            run.log
+          if-no-files-found: ignore
