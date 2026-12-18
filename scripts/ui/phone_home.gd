@@ -19,6 +19,9 @@ var selected_index: int = 0
 ## The open app's id, or "" on the home screen.
 var current_app: String = ""
 var flashlight_on: bool = false
+## False until the earthquake alert arrives: before that, Alerts is empty and Shindo shows
+## only the general scale, so the phone never reports an earthquake that has not happened.
+var alert_received: bool = false
 
 
 static func rows() -> int:

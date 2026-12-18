@@ -75,6 +75,8 @@ func test_every_phone_text_exists() -> void:
 	check_eq(GameText.get_text("phone.alert.title"), "EARTHQUAKE INFORMATION", "alert title")
 	check_eq(GameText.format("phone.hint.close", ["E"]), "[E] Close", "close prompt")
 	check(GameText.get_text("phone.alert.line_intensity").contains("5 Upper"), "says 5 Upper")
+	for key: String in ["phone.alert.none_title", "phone.alert.none_body", "phone.shindo.title_general", "phone.shindo.none"]:
+		check(GameText.has_text(key), key)
 
 
 ## Smartphone state with animations off, so every transition is immediate.
@@ -127,6 +129,37 @@ func test_alert_mode() -> void:
 	phone.open_phone()
 	check(phone.is_open() and not phone.is_alert_mode(), "free mode after the alert")
 	check(phone.home.is_home(), "free mode starts on the home screen")
+	_free_phone(phone)
+
+
+## Before the earthquake the phone must not report one: no alert lines, no 5 Upper.
+func test_no_earthquake_before_the_alert() -> void:
+	var phone: Smartphone = _make_phone()
+	check(not phone.home.alert_received, "no alert at the start")
+	phone.open_phone()
+	phone.handle_action(&"phone_select")
+	check_eq(phone.home.current_app, "alerts", "Alerts opened in free mode")
+	for row: Control in phone._alert_rows:
+		check(not row.visible, "alert line hidden before the quake")
+	for node: Control in phone._no_alert_nodes:
+		check(node.visible, "'No alerts' shown before the quake")
+	check_eq(phone.header_title.text, GameText.get_text("phone.app.alerts"), "plain Alerts header before the quake")
+	check(not phone._shindo_badge.visible, "no 5 Upper badge before the quake")
+	check(phone._shindo_none.visible, "Shindo says no earthquake reported")
+	check_eq(phone._shindo_title.text, GameText.get_text("phone.shindo.title_general"), "general shindo title")
+	phone.handle_action(&"phone_back")
+	phone.handle_action(&"phone_back")
+	phone.show_alert()
+	check(phone.home.alert_received, "alert received")
+	for row: Control in phone._alert_rows:
+		check(row.visible, "alert line shown after the alert")
+	for node: Control in phone._no_alert_nodes:
+		check(not node.visible, "'No alerts' hidden after the alert")
+	check(phone._shindo_badge.visible, "5 Upper badge after the alert")
+	check(not phone._shindo_none.visible, "no 'none reported' line after the alert")
+	phone.handle_action(&"interact")
+	phone.open_phone()
+	check(phone.home.alert_received, "the alert stays in the phone after closing it")
 	_free_phone(phone)
 
 

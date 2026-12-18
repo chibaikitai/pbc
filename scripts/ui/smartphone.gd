@@ -89,6 +89,12 @@ var _phone_size: Vector2 = Vector2.ZERO
 var _players: Dictionary[String, AudioStreamPlayer] = {}
 var _fonts: Dictionary[Control, float] = {}
 var _alert_lines: Array[Label] = []
+## Alerts / Shindo content that only makes sense once the alert has arrived, and its stand-ins.
+var _alert_rows: Array[Control] = []
+var _no_alert_nodes: Array[Control] = []
+var _shindo_title: Label
+var _shindo_badge: Label
+var _shindo_none: Label
 var _tiles: Array[PanelContainer] = []
 var _icon_slots: Array[Control] = []
 var _pages: Dictionary[String, Control] = {}
@@ -158,6 +164,7 @@ func show_alert() -> void:
 	_open = true
 	_alert_mode = true
 	_interactive = false
+	home.alert_received = true
 	_layout()
 	home.reset_navigation()
 	_show_current_page()
@@ -436,14 +443,30 @@ func _show_current_page() -> void:
 		header_title.text = _header_text(app_id)
 		_set_icon(header_icon, app_id)
 		app_scroll.scroll_vertical = 0
+	_refresh_alert_state()
 	_refresh_selection()
 	_refresh_flashlight()
 	_refresh_hints()
 	_apply_header_style()
 
 
+## Before the alert: Alerts says there are none, Shindo shows the general scale only.
+func _refresh_alert_state() -> void:
+	var received: bool = home.alert_received
+	for row: Control in _alert_rows:
+		row.visible = received
+	for node: Control in _no_alert_nodes:
+		node.visible = not received
+	if _shindo_title != null:
+		_shindo_title.text = GameText.get_text("phone.shindo.title" if received else "phone.shindo.title_general")
+		_shindo_badge.visible = received
+		_shindo_none.visible = not received
+	if _shindo_bar != null:
+		_shindo_bar.queue_redraw()
+
+
 func _header_text(app_id: String) -> String:
-	if app_id == PhoneHome.APP_ALERTS:
+	if app_id == PhoneHome.APP_ALERTS and home.alert_received:
 		return GameText.get_text("phone.alert.title")
 	return GameText.get_text("phone.app." + app_id)
 
@@ -654,6 +677,14 @@ func _page_column() -> VBoxContainer:
 
 func _build_alerts_page() -> VBoxContainer:
 	var page: VBoxContainer = _page_column()
+	var none_title: Label = _label(GameText.get_text("phone.alert.none_title"), 4.6)
+	none_title.add_theme_color_override("font_color", Color(0.62, 0.78, 1.0))
+	page.add_child(none_title)
+	var none_body: Label = _label(GameText.get_text("phone.alert.none_body"), 4.0)
+	none_body.add_theme_color_override("font_color", MUTED_COLOR)
+	none_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(none_body)
+	_no_alert_nodes.append_array([none_title, none_body])
 	for key: String in ALERT_LINE_KEYS:
 		var row: HBoxContainer = HBoxContainer.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -668,18 +699,23 @@ func _build_alerts_page() -> VBoxContainer:
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(line)
 		page.add_child(row)
+		_alert_rows.append(row)
 	return page
 
 
 func _build_shindo_page() -> VBoxContainer:
 	var page: VBoxContainer = _page_column()
-	var title: Label = _label(GameText.get_text("phone.shindo.title"), 4.6)
-	title.add_theme_color_override("font_color", Color(0.62, 0.78, 1.0))
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	page.add_child(title)
-	var badge: Label = _label(GameText.get_text("phone.shindo.badge"), 7.0)
-	badge.add_theme_color_override("font_color", ALERT_ORANGE)
-	page.add_child(badge)
+	_shindo_title = _label(GameText.get_text("phone.shindo.title"), 4.6)
+	_shindo_title.add_theme_color_override("font_color", Color(0.62, 0.78, 1.0))
+	_shindo_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(_shindo_title)
+	_shindo_badge = _label(GameText.get_text("phone.shindo.badge"), 7.0)
+	_shindo_badge.add_theme_color_override("font_color", ALERT_ORANGE)
+	page.add_child(_shindo_badge)
+	_shindo_none = _label(GameText.get_text("phone.shindo.none"), 3.8)
+	_shindo_none.add_theme_color_override("font_color", MUTED_COLOR)
+	_shindo_none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(_shindo_none)
 	_shindo_bar = Control.new()
 	_shindo_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shindo_bar.draw.connect(_draw_shindo_bar)
@@ -952,7 +988,8 @@ func _apply_header_style() -> void:
 		return
 	var app_id: String = home.current_app
 	var style: StyleBoxFlat
-	if app_id == PhoneHome.APP_ALERTS:
+	# The red warning header only once there is an alert to show.
+	if app_id == PhoneHome.APP_ALERTS and home.alert_received:
 		style = _box(ALERT_RED, 3.0)
 		style.border_width_bottom = _px(1.0)
 		style.border_color = ALERT_ORANGE
@@ -1009,10 +1046,12 @@ func _draw_shindo_bar() -> void:
 		var t: float = float(i) / (SHINDO_LEVELS - 1)
 		var color: Color = Color(0.3, 0.75, 0.45).lerp(Color(0.95, 0.75, 0.2), minf(t * 1.6, 1.0))
 		color = color.lerp(Color(0.88, 0.2, 0.15), clampf((t - 0.55) * 2.2, 0.0, 1.0))
-		var height: float = bar.size.y * (0.55 if i != SHINDO_HIGHLIGHT else 1.0)
+		# 5 Upper is only raised once the alert has reported it.
+		var highlighted: bool = home.alert_received and i == SHINDO_HIGHLIGHT
+		var height: float = bar.size.y * (1.0 if highlighted else 0.55)
 		var rect: Rect2 = Rect2(i * (block + gap), bar.size.y - height, block, height)
-		if i != SHINDO_HIGHLIGHT:
+		if not highlighted:
 			color.a = 0.55
 		bar.draw_rect(rect, color)
-		if i == SHINDO_HIGHLIGHT:
+		if highlighted:
 			bar.draw_rect(rect, Color.WHITE, false, maxf(1.0, 0.4 * _u))

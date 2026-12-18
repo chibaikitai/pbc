@@ -102,9 +102,14 @@ const TEXT: Dictionary[String, String] = {
 	"phone.alert.line_official": "Check official information and stay calm.",
 	# The small banner shown while the phone vibrates, before the Alerts app opens.
 	"phone.alert.banner_label": "Emergency alert",
+	# Before the earthquake (no alert received yet).
+	"phone.alert.none_title": "No alerts",
+	"phone.alert.none_body": "There are no emergency alerts right now. Earthquake alerts will appear here.",
 	# Shindo app
 	"phone.shindo.title": "What 5 Upper means",
 	"phone.shindo.badge": "5 Upper",
+	"phone.shindo.title_general": "The shindo scale",
+	"phone.shindo.none": "No earthquake has been reported in your area.",
 	"phone.shindo.scale_caption": "Shindo scale 0 - 7",
 	"phone.shindo.scale": "Japan measures shaking with a scale from 0 to 7, called shindo.",
 	"phone.shindo.move": "At 5 Upper, many people find it hard to move without holding onto something.",
