@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/exploration_ui.tscn" id="40_exploration_ui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screen_flow.tscn" id="41_screen_flow"]
 [ext_resource type="PackedScene" path="res://scenes/props/sliding_glass_door.tscn" id="10_sliding_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/fire_glow.tscn" id="91_fire_glow"]
 [ext_resource type="PackedScene" path="res://scenes/props/mirror.tscn" id="11_mirror"]
 [ext_resource type="PackedScene" uid="uid://shfa8nfibmuw" path="res://scenes/props/cover_table.tscn" id="17_cover_table"]
 [ext_resource type="PackedScene" path="res://scenes/props/interior_door.tscn" id="18_interior_door"]
@@ -485,6 +486,8 @@ is_interactable = false
 
 [node name="BalconySlidingDoor" parent="Props" unique_id=1366358026 instance=ExtResource("10_sliding_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.1, 1.7)
+
+[node name="FireGlow" parent="Props" instance=ExtResource("91_fire_glow")]
 
 [node name="InteriorDoors" type="Node3D" parent="Props" unique_id=1135721509]
 

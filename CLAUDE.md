@@ -75,14 +75,14 @@ res://
   - `Layer 2`: `DebugUI`
   - `Layer 5`: `ExplorationUI/OverlayLayer` (Profile / Bag / Guide overlays; opened and closed with the same key; the shortcut hint bar sits on Layer 1)
   - `Layer 10`: `BagLayer` (Mochimono Tetris / bag packing UI)
-  - `Layer 15`: `ScreenFlow/MessageScreen` (full-screen "text + [E] Continue" mission screens), `ScreenFlow/PrepResultScreen` (Screen 07 Preparation Score; only one of these two is open at a time) and `ScreenFlow/Smartphone` (Screen 11 phone; it slides up in the bottom-right corner and is put away before any full-screen screen opens)
+  - `Layer 15`: `ScreenFlow/MessageScreen` (full-screen "text + [E] Continue" mission screens), `ScreenFlow/PrepResultScreen` (Screen 07 Preparation Score; only one of these two is open at a time) and `ScreenFlow/Smartphone` (Screen 11 phone; it slides up in the bottom-right corner and is put away before any full-screen screen opens), and `ScreenFlow/FireAnnouncementScreen` (Screen 12 fire announcement: bottom subtitles over the live 3D view, no dim, so the red window glow stays visible)
   - `Layer 20`: `DebriefLayer` (Screen 20 Final Result; its Details "Learn More" panel opens inside the same layer)
 - **Layout & Pointer Lock:** Use `MarginContainer`/containers + anchors (no hardcoded pixel positions). Set `mouse_filter = Control.MOUSE_FILTER_IGNORE` (`2`) on all non-interactive HUD controls so clicks still capture Pointer Lock in WebGL.
 
 ### GDScript 4 & Signals
 - **Strict typing:** Type all vars, params, arrays (`Array[String]`), and return types (`-> void`).
 - **Explicit types for Autoload values:** Never use `:=` when the value reads an Autoload such as `GameState` (e.g. `var lit: bool = is_on and not GameState.breaker_shut_off`, not `var lit := ...`). Autoloads are not loaded during `--import`, so `:=` there fails with `Parse Error: Cannot infer the type of "<var>"`, which breaks the CI headless check.
-- **Godot 4 APIs only:** Zero-arg `move_and_slide()`, `create_tween()` (kill existing `_tween` before starting a new one), `@onready`, `@export_enum`. For debug hotkeys, check both `event.keycode` and `event.physical_keycode` (Japanese IME safety). Debug keys in use: `F5` force the quake (`QuakeController`), `F9` show the Screen 11 phone alert (`ScreenFlow`).
+- **Godot 4 APIs only:** Zero-arg `move_and_slide()`, `create_tween()` (kill existing `_tween` before starting a new one), `@onready`, `@export_enum`. For debug hotkeys, check both `event.keycode` and `event.physical_keycode` (Japanese IME safety). Debug keys in use: `F5` force the quake (`QuakeController`), `F9` show the Screen 11 phone alert, `F10` start the Screen 12 fire announcement (`ScreenFlow`).
 - **Autoload signal safety:** Use Godot 4 first-class signals (`.connect()` / `.emit()`). Always connect **named method `Callable`s** (never anonymous lambdas) to `GameState` signals so `get_tree().reload_current_scene()` cleans them up automatically.
 
 ---
