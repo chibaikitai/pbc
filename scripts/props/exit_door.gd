@@ -15,6 +15,8 @@ var _tween: Tween = null
 
 
 func _ready() -> void:
+	# The bed closes every room door when the player falls asleep.
+	add_to_group(&"room_door")
 	_closed_transform = global_transform
 	_hinge_world_pos = _closed_transform * Vector3(-door_width * 0.5, 0.0, 0.0)
 	if not is_interactable:

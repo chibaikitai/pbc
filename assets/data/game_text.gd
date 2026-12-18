@@ -33,6 +33,7 @@ const TEXT: Dictionary[String, String] = {
 	# Shared screen text. %s is a key name from InputLabels.
 	"screen.continue_prompt": "[%s] Continue",
 	"screen.start_prompt": "[%s] Start",
+	"screen.goal_heading": "YOUR GOAL",
 	"screen.results_prompt": "[%s] See Results",
 	"screen.close_hint": "Press [%s] again to close",
 	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
