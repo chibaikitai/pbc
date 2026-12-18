@@ -4,7 +4,8 @@ Key `elevator_trap` in `assets/data/screen_texts.gd`; prompt key `screen.results
 
 | Part | Text |
 |---|---|
-| Title | TRAPPED IN ELEVATOR! GAME OVER |
+| Title (large, red, on top) | GAME OVER |
+| Heading (under the title) | TRAPPED IN ELEVATOR! |
 | Body | The shaking stopped the elevator between floors.<br>The doors will not open. |
 | Prompt | [E] See Results |
 

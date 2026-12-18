@@ -4,7 +4,8 @@ extends "res://tests/unit_test_base.gd"
 
 func test_game_over_text_is_exact_and_english() -> void:
 	check(ScreenTexts.has_message(&"elevator_trap"), "message exists")
-	check_eq(ScreenTexts.get_title(&"elevator_trap"), "TRAPPED IN ELEVATOR! GAME OVER", "title")
+	check_eq(ScreenTexts.get_title(&"elevator_trap"), "GAME OVER", "title")
+	check_eq(ScreenTexts.get_style(&"elevator_trap")["heading"], "TRAPPED IN ELEVATOR!", "heading")
 	check(ScreenTexts.get_body(&"elevator_trap") != "", "body is not empty")
 	check_eq(ScreenTexts.get_prompt_key(&"elevator_trap"), "screen.results_prompt", "prompt key")
 	check(GameText.format("screen.results_prompt", ["E"]).contains("E"), "prompt shows the key")

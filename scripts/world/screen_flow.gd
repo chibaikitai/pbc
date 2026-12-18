@@ -109,7 +109,7 @@ func go_to(step: Step) -> void:
 		_put_phone_away()
 		_freeze_player(true)
 		message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key),
-				ScreenTexts.get_prompt_key(key))
+				ScreenTexts.get_prompt_key(key), ScreenTexts.get_style(key))
 		return
 	_enter_gameplay_step(step)
 
