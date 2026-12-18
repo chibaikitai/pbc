@@ -31,7 +31,8 @@ func get_prompt() -> String:
 			GameState.Phase.QUAKE:
 				return GameText.get_text("prompt.door.no_exit_quake")
 			_:
-				return GameText.get_text("prompt.door.evacuate")
+				# Once opened, the way out is the building entrance: no prompt on this door.
+				return "" if is_open else GameText.get_text("prompt.door.evacuate")
 	return GameText.get_text("prompt.door.close" if is_open else "prompt.door.open")
 
 
@@ -39,9 +40,12 @@ func interact(interactor: Node) -> void:
 	if not is_interactable:
 		return
 	if trigger_evacuation:
-		if GameState.current_phase in [GameState.Phase.MITIGATION, GameState.Phase.EVACUATION]:
+		# Leaving the apartment starts the EVACUATION phase and opens the way out. The run
+		# does not end here: Game Clear comes at the outermost entrance door of the building
+		# (AutolockDoor.open_for_exit).
+		if not is_open and GameState.current_phase in [GameState.Phase.MITIGATION, GameState.Phase.EVACUATION]:
 			GameState.set_phase(GameState.Phase.EVACUATION)
-			GameState.complete_evacuation()
+			set_open(true)
 	else:
 		toggle_door()
 	super.interact(interactor)

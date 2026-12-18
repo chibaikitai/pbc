@@ -11,6 +11,9 @@ signal lock_state_changed(is_unlocked: bool)
 @export var slide_duration: float = 0.65
 @export var auto_close_delay: float = 4.5
 
+## Seconds between the door starting to open and Game Clear, so the player sees it open.
+const GAME_CLEAR_DELAY: float = 1.0
+
 var is_open: bool = false
 var is_unlocked: bool = false
 
@@ -18,6 +21,7 @@ var _left_closed_x: float = 0.0
 var _right_closed_x: float = 0.0
 var _tween: Tween = null
 var _close_timer: SceneTreeTimer = null
+var _game_clear_pending: bool = false
 
 
 func _ready() -> void:
@@ -35,11 +39,34 @@ func unlock_and_open() -> void:
 	_schedule_auto_close()
 
 
+## The player opens the door from inside to leave. This is the outermost door of the
+## building entrance, so opening it while evacuating ends the run as a Game Clear.
 func open_for_exit() -> void:
 	is_unlocked = true
 	lock_state_changed.emit(true)
 	_set_open(true)
 	_schedule_auto_close()
+	if can_trigger_game_clear():
+		_game_clear_pending = true
+		get_tree().create_timer(GAME_CLEAR_DELAY).timeout.connect(_on_game_clear_delay_finished)
+
+
+## True when leaving through this door should end the run: the player is evacuating
+## (MITIGATION or EVACUATION), the run is still going and Game Clear is not already on its way.
+func can_trigger_game_clear() -> bool:
+	if _game_clear_pending or GameState.run_outcome != ResponseRecord.Outcome.IN_PROGRESS:
+		return false
+	var phase: GameState.Phase = GameState.current_phase
+	return phase == GameState.Phase.MITIGATION or phase == GameState.Phase.EVACUATION
+
+
+func _on_game_clear_delay_finished() -> void:
+	_game_clear_pending = false
+	if GameState.run_outcome != ResponseRecord.Outcome.IN_PROGRESS:
+		return
+	GameState.set_phase(GameState.Phase.EVACUATION)
+	# The room listens to evacuation_completed: it records GAME_CLEAR and opens Screen 20.
+	GameState.complete_evacuation()
 
 
 func _schedule_auto_close() -> void:

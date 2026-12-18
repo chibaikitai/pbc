@@ -151,6 +151,7 @@ python3 -m http.server 8060 --directory build/web   # then open http://localhost
 ### Game Over, Clear, and scoring
 - Route terminal outcomes through explicit Game Over and Game Clear states or screens so a finished run cannot continue the mission.
 - Define outcome triggers centrally: earthquake hazard impact and elevator entrapment cause Game Over; successful staircase evacuation causes Game Clear.
+  - **Game Clear trigger (current):** opening the building's outermost entrance door from inside (`AutolockDoor.open_for_exit`, the `[E] Open Autolock Door (Exit)` button on the 1F lobby) while evacuating (`MITIGATION` / `EVACUATION`) fires `GameState.complete_evacuation()` once, about 1 s after the door starts to open. The room (`test_room.gd`) then records `GAME_CLEAR` and opens Screen 20. The apartment `ExitDoor` only starts `EVACUATION` and opens; it no longer ends the run. Move the trigger to the staircase exit when Screen 19 (#20) exists.
 - Calculate `Preparation Score` from packed items and `Response Score` from recorded response actions. Document weights and outcome rules next to the score code.
 - Keep score calculation separate from result-screen presentation. Record score-relevant actions in a typed data structure; never derive results from UI text or node names.
 - Explain when optional gas or breaker actions should be skipped in favor of immediate evacuation.

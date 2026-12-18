@@ -7,7 +7,7 @@ const BEFORE_33: Dictionary[String, String] = {
 	"objective.prep": "Prepare for an earthquake (pack your bag or explore)",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
 	"objective.mitigation": "Shut off gas & breaker, pack your bag, then head to the exit",
-	"objective.evacuation": "All safety checks done — evacuate through the exit door!",
+	"objective.evacuation": "Evacuate! Get out of the building through the main entrance.",
 	"prompt.bag.pack": "[E] Pack Emergency Bag",
 	"prompt.bag.repack": "[E] Repack Emergency Bag",
 	"prompt.door.open": "[E] Open Door",
