@@ -26,10 +26,13 @@ func _ready() -> void:
 	_ding = ProcAudio.player_for(ProcAudio.ding(), self, -12.0)
 	if is_instance_valid(door):
 		door.opened.connect(_on_door_opened)
+	GameState.state_changed.connect(_on_state_changed)
 	set_process(false)
 
 
 func get_prompt() -> String:
+	if _no_power():
+		return GameText.get_text("prompt.microwave.no_power")
 	if running:
 		return "%s (%d s)" % [stop_prompt, ceili(_remaining)]
 	if is_instance_valid(door) and door.is_open:
@@ -40,7 +43,7 @@ func get_prompt() -> String:
 func interact(interactor: Node) -> void:
 	if running:
 		_stop(false)
-	elif not (is_instance_valid(door) and door.is_open):
+	elif not _no_power() and not (is_instance_valid(door) and door.is_open):
 		_start()
 	super.interact(interactor)
 
@@ -63,6 +66,17 @@ func _stop(completed: bool) -> void:
 	if completed:
 		_ding.play()
 		finished.emit()
+
+
+func _no_power() -> bool:
+	var off: bool = GameState.breaker_shut_off
+	return off
+
+
+## The breaker tripping mid-cycle stops the oven (no "done" sound: it did not finish).
+func _on_state_changed() -> void:
+	if running and _no_power():
+		_stop(false)
 
 
 func _on_door_opened() -> void:
