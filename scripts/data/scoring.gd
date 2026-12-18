@@ -7,14 +7,15 @@ extends RefCounted
 ## Reason keys are the text keys in docs/content/ (item_feedback.md, education_review.md).
 ##
 ## ============================ WEIGHTS & RULES ===============================
-## DRAFT values from the team item list (docs/ITEMS.md); still under discussion.
+## Values from the team item list (docs/ITEMS.md). Agreed by the team, including
+## the trap penalty of -5 per item.
 ##
 ## Preparation Score (0-100):
 ##   Each distinct packed item adds points by its hidden priority:
 ##     TOP_PRIORITY    +10 each (6 items = 60)
 ##     SEMI_ESSENTIAL  +4 each, except toilet_paper, towel, whistle, pen_notebook +3
 ##                     (11 items = 40)
-##     TRAP            -5 each (TRAP_PENALTY)
+##     TRAP            -5 each (TRAP_PENALTY, team decision)
 ##   Unknown and duplicate IDs score nothing.
 ##   Scaling (team decision): all 17 correct items need 36 cells but the bag has
 ##   30, so the best possible bag is worth 94 raw points (all top items, leaving out

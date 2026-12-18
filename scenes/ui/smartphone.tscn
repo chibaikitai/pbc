@@ -1,0 +1,256 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/smartphone.gd" id="1_phone"]
+
+[node name="Smartphone" type="CanvasLayer"]
+layer = 15
+visible = false
+script = ExtResource("1_phone")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Phone" type="Panel" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Bezel" type="MarginContainer" parent="Root/Phone"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Screen" type="Panel" parent="Root/Phone/Bezel"]
+unique_name_in_owner = true
+clip_children = 2
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Wallpaper" type="TextureRect" parent="Root/Phone/Bezel/Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="Root/Phone/Bezel/Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.04, 0.07, 0.0)
+
+[node name="Layout" type="MarginContainer" parent="Root/Phone/Bezel/Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Root/Phone/Bezel/Screen/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatusBar" type="HBoxContainer" parent="Root/Phone/Bezel/Screen/Layout/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ClockLabel" type="Label" parent="Root/Phone/Bezel/Screen/Layout/Column/StatusBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+text = "00:00"
+
+[node name="StatusSpacer" type="Control" parent="Root/Phone/Bezel/Screen/Layout/Column/StatusBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SignalSlot" type="Control" parent="Root/Phone/Bezel/Screen/Layout/Column/StatusBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="BatterySlot" type="Control" parent="Root/Phone/Bezel/Screen/Layout/Column/StatusBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Pages" type="Control" parent="Root/Phone/Bezel/Screen/Layout/Column"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="HomePage" type="VBoxContainer" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BigClock" type="Label" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/HomePage"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = "00:00"
+horizontal_alignment = 1
+
+[node name="Banner" type="PanelContainer" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/HomePage"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BannerColumn" type="VBoxContainer" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/HomePage/Banner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="BannerLabel" type="Label" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/HomePage/Banner/BannerColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BannerTitle" type="Label" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/HomePage/Banner/BannerColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+autowrap_mode = 3
+
+[node name="HomeSpacer" type="Control" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/HomePage"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="AppGrid" type="GridContainer" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/HomePage"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+columns = 2
+
+[node name="AppPage" type="VBoxContainer" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="AppHeader" type="PanelContainer" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/AppPage"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HeaderRow" type="HBoxContainer" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/AppPage/AppHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HeaderIcon" type="Control" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/AppPage/AppHeader/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="HeaderTitle" type="Label" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/AppPage/AppHeader/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+autowrap_mode = 3
+
+[node name="AppScroll" type="ScrollContainer" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/AppPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+horizontal_scroll_mode = 0
+
+[node name="AppBody" type="VBoxContainer" parent="Root/Phone/Bezel/Screen/Layout/Column/Pages/AppPage/AppScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Footer" type="VBoxContainer" parent="Root/Phone/Bezel/Screen/Layout/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HintLeft" type="Label" parent="Root/Phone/Bezel/Screen/Layout/Column/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+horizontal_alignment = 1
+
+[node name="HintRight" type="Label" parent="Root/Phone/Bezel/Screen/Layout/Column/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+horizontal_alignment = 1
+
+[node name="ClosePill" type="PanelContainer" parent="Root/Phone/Bezel/Screen/Layout/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="CloseLabel" type="Label" parent="Root/Phone/Bezel/Screen/Layout/Column/ClosePill"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+horizontal_alignment = 1
+
+[node name="Notch" type="Panel" parent="Root/Phone/Bezel/Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+mouse_filter = 2
