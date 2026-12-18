@@ -76,6 +76,7 @@ res://
 
 ### GDScript 4 & Signals
 - **Strict typing:** Type all vars, params, arrays (`Array[String]`), and return types (`-> void`).
+- **Explicit types for Autoload values:** Never use `:=` when the value reads an Autoload such as `GameState` (e.g. `var lit: bool = is_on and not GameState.breaker_shut_off`, not `var lit := ...`). Autoloads are not loaded during `--import`, so `:=` there fails with `Parse Error: Cannot infer the type of "<var>"`, which breaks the CI headless check.
 - **Godot 4 APIs only:** Zero-arg `move_and_slide()`, `create_tween()` (kill existing `_tween` before starting a new one), `@onready`, `@export_enum`. For debug hotkeys, check both `event.keycode` and `event.physical_keycode` (Japanese IME safety).
 - **Autoload signal safety:** Use Godot 4 first-class signals (`.connect()` / `.emit()`). Always connect **named method `Callable`s** (never anonymous lambdas) to `GameState` signals so `get_tree().reload_current_scene()` cleans them up automatically.
 

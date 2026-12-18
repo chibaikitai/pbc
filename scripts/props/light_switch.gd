@@ -25,7 +25,7 @@ func interact(interactor: Node) -> void:
 
 
 func _sync_light() -> void:
-	var lit := is_on and not GameState.breaker_shut_off
+	var lit : bool = is_on and not GameState.breaker_shut_off
 	if is_instance_valid(target_light):
 		target_light.visible = lit
 	if is_instance_valid(target_tube):
