@@ -25,11 +25,17 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "assets/models/backpack.glb"
 RNG = np.random.default_rng(7)
 USE_NORMAL_MAP = os.environ.get("BACKPACK_NORMAL_MAP", "0") == "1"
 
-# Colours (linear-ish sRGB factors), from the reference photo.
-MINT = [0.62, 0.83, 0.74, 1.0]
-MINT_DARK = [0.48, 0.66, 0.58, 1.0]
-OLIVE = [0.42, 0.50, 0.29, 1.0]
-METAL = [0.56, 0.56, 0.54, 1.0]
+def srgb(r, g, b):
+    """glTF colour factors are linear: convert from the sRGB picked off the photo."""
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in (r, g, b)]
+    return lin + [1.0]
+
+
+# Colours from the reference photo (sRGB 0..1).
+MINT = srgb(0.66, 0.85, 0.77)
+MINT_DARK = srgb(0.55, 0.74, 0.66)
+OLIVE = srgb(0.45, 0.53, 0.30)
+METAL = srgb(0.80, 0.80, 0.78)
 
 # ---------------------------------------------------------------- shapes --
 
