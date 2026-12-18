@@ -15,7 +15,9 @@ func _ready() -> void:
 	prompt_label.text = GameText.format("screen.continue_prompt", [InputLabels.for_action(&"interact")])
 
 
-func show_message(title: String, body: String) -> void:
+## prompt_key: GameText key of the prompt line; it takes the interact key name as %s.
+func show_message(title: String, body: String, prompt_key: String = "screen.continue_prompt") -> void:
+	prompt_label.text = GameText.format(prompt_key, [InputLabels.for_action(&"interact")])
 	title_label.text = title
 	body_label.text = body
 	visible = true
