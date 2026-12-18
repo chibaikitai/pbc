@@ -10,15 +10,20 @@ enum Step {
 	## Screen 07 (#8): Preparation Score after the bag is packed. Not tied to a phase:
 	## the bag can be packed in PREP or MITIGATION, and the phase stays as it was.
 	PREP_RESULT,
+	## Screen 10 (#11): shown once after the earthquake stops (QUAKE -> MITIGATION).
+	SAFETY_CHECK,
 }
 
 signal step_changed(step: Step)
 ## The player pressed Next on the Preparation Score screen.
 signal preparation_result_finished
+## The player pressed Continue on the Safety Check screen. Screen 11 (smartphone alert) hooks in here.
+signal safety_check_finished
 
 ## Message text key per step (see ScreenTexts). Steps without an entry have no message screen.
 const STEP_MESSAGE_KEYS: Dictionary = {
 	Step.MISSION1_INTRO: &"mission1_intro",
+	Step.SAFETY_CHECK: &"safety_check",
 }
 
 const NEXT_STEP: Dictionary = {
@@ -33,11 +38,15 @@ const NEXT_STEP: Dictionary = {
 @onready var prep_result_screen: PrepResultScreen = %PrepResultScreen
 
 var current_step: Step = Step.MISSION1_INTRO
+var _last_phase: int = 0
+var _safety_check_shown: bool = false
 
 
 func _ready() -> void:
 	message_screen.continued.connect(_on_message_continued)
 	prep_result_screen.next_pressed.connect(_on_prep_result_next)
+	_last_phase = GameState.current_phase
+	GameState.phase_changed.connect(_on_phase_changed)
 	go_to(start_step)
 
 
@@ -82,7 +91,23 @@ func _on_prep_result_next() -> void:
 	_resume_player()
 
 
+## Screen 10 appears only once, right after the quake ends (QUAKE -> MITIGATION).
+func _on_phase_changed(new_phase: int) -> void:
+	var previous_phase: int = _last_phase
+	_last_phase = new_phase
+	if previous_phase == GameState.Phase.QUAKE \
+			and new_phase == GameState.Phase.MITIGATION \
+			and not _safety_check_shown:
+		_safety_check_shown = true
+		go_to(Step.SAFETY_CHECK)
+
+
 func _on_message_continued() -> void:
+	if current_step == Step.SAFETY_CHECK:
+		# TODO(#12): open Screen 11 (smartphone alert) here once it exists.
+		safety_check_finished.emit()
+		_resume_player()
+		return
 	if NEXT_STEP.has(current_step):
 		go_to(NEXT_STEP[current_step])
 	else:
