@@ -2,20 +2,21 @@ class_name FirstPersonHand
 extends Node3D
 ## The player's right hand, drawn in front of the camera (child of Camera3D).
 ##
-## It rests at the lower right of the screen, reaches out, closes around an item and carries it.
+
 ## Callers move it with `go(pose, seconds)`; `anchor_position()` is the point in the palm
 ## where a carried item should sit. It hides itself while the player cannot move (overlays)
 ## and lowers itself when a wall is close so it does not poke through.
 
 const POSES: Dictionary[StringName, Dictionary] = {
-	&"rest": {"pos": Vector3(0.20, -0.24, -0.40), "rot": Vector3(18.0, 16.0, 0.0), "curl": 0.25},
+	&"rest": {"pos": Vector3(0.40, -0.70, -0.25), "rot": Vector3(-10.0, 10.0, -20.0), "curl": 0.4},
 	&"reach": {"pos": Vector3(0.09, -0.15, -0.60), "rot": Vector3(8.0, 4.0, 0.0), "curl": 0.0},
 	&"hold": {"pos": Vector3(0.16, -0.19, -0.46), "rot": Vector3(10.0, 0.0, -55.0), "curl": 0.62},
 	&"stash": {"pos": Vector3(0.36, -0.58, -0.30), "rot": Vector3(-10.0, 10.0, -20.0), "curl": 0.45},
 }
 const ANCHOR_IN_PALM: Vector3 = Vector3(0.0, -0.05, -0.055)
-const FINGER_CURL_DEG: Vector2 = Vector2(75.0, 70.0)  # proximal, distal at curl = 1
-const THUMB_CURL_DEG: Vector2 = Vector2(35.0, 45.0)
+const FINGER_CURL_DEG: Vector3 = Vector3(70.0, 85.0, 55.0)  # joints A, B, C at curl = 1
+const THUMB_CURL_DEG: Vector3 = Vector3(15.0, 35.0, 40.0)
+const POKE_SECONDS: float = 0.12
 const WALL_CHECK_LENGTH: float = 0.9
 const WALL_LOWER: Vector3 = Vector3(0.05, -0.22, 0.12)
 
@@ -31,6 +32,7 @@ var _joints: Array[Dictionary] = []  # {node, rest: Basis, max_deg: float}
 var _time: float = 0.0
 var _wall_factor: float = 0.0
 var _player: CharacterBody3D = null
+var _away: bool = true  # resting off-screen: the model is hidden
 
 
 func _ready() -> void:
@@ -43,10 +45,13 @@ func _ready() -> void:
 	for finger: String in ["Index", "Middle", "Ring", "Pinky"]:
 		_add_joint("Finger%s_A" % finger, FINGER_CURL_DEG.x)
 		_add_joint("Finger%s_B" % finger, FINGER_CURL_DEG.y)
+		_add_joint("Finger%s_C" % finger, FINGER_CURL_DEG.z)
 	_add_joint("Thumb_A", THUMB_CURL_DEG.x)
 	_add_joint("Thumb_B", THUMB_CURL_DEG.y)
+	_add_joint("Thumb_C", THUMB_CURL_DEG.z)
 	_player = _find_player()
 	_snap_to(&"rest")
+	_model.visible = false
 
 
 func _process(delta: float) -> void:
@@ -57,6 +62,24 @@ func _process(delta: float) -> void:
 	# Gentle breathing sway plus the lowering when a wall is close.
 	var sway: Vector3 = Vector3(0.0, sin(_time * 1.7) * 0.003, 0.0)
 	_model.position = sway + WALL_LOWER * _wall_factor
+
+
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed("interact") or event.is_echo() or not _away:
+		return
+	if _player == null or _player.get("can_move") != true:
+		return
+	var target: Object = _player.get("current_target") as Object
+	# Shelf items animate the hand themselves.
+	if target == null or target is ShelfItemProp or target is BookshelfProp:
+		return
+	poke()
+
+
+## A quick reach out and back, shown when [E] is pressed on something.
+func poke() -> void:
+	var out: Tween = go(&"reach", POKE_SECONDS)
+	out.chain().tween_callback(func() -> void: go(&"rest", POKE_SECONDS * 2.0))
 
 
 func _physics_process(_delta: float) -> void:
@@ -80,10 +103,16 @@ func go(pose: StringName, seconds: float) -> Tween:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	var data: Dictionary = POSES[pose]
+	_away = pose == &"rest"
+	_model.visible = true
 	_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_property(self, "position", data["pos"] as Vector3, seconds)
 	_tween.tween_property(self, "rotation", _deg(data["rot"] as Vector3), seconds)
 	_tween.tween_property(self, "curl", data["curl"] as float, seconds)
+	if _away:
+		_tween.chain().tween_callback(func() -> void:
+			if _away:
+				_model.visible = false)
 	return _tween
 
 
