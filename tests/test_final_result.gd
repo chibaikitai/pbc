@@ -65,7 +65,6 @@ func test_review_includes_bag_feedback() -> void:
 
 
 func test_details_has_every_section() -> void:
-	var text: String = DebriefUIScript.build_details_bbcode()
 	var keys: Dictionary[String, bool] = {}
 	for section: Array in ScoreTexts.LEARN_MORE:
 		check_eq(section.size(), 3, "section has key, title, body")
@@ -73,7 +72,7 @@ func test_details_has_every_section() -> void:
 		check(key.begins_with("learn_"), "key %s" % key)
 		check(not keys.has(key), "unique key %s" % key)
 		keys[key] = true
-		check(text.contains(section[1]) and text.contains(section[2]), "details show %s" % key)
+		check(section[1] != "" and section[2] != "", "section %s has title and text" % key)
 	check(ScoreTexts.LEARN_MORE.size() >= 8, "8 sections")
 
 
@@ -115,3 +114,16 @@ func test_reaching_the_exit_ends_the_run_as_game_clear() -> void:
 	state.end_run(ResponseRecord.Outcome.GAME_OVER_ELEVATOR)
 	check_eq(state.run_outcome, ResponseRecord.Outcome.GAME_CLEAR, "a finished run cannot change its outcome")
 	state.free()
+
+
+func test_review_shows_every_bag_line() -> void:
+	# Screen 20 scrolls, so it lists every item line, unlike the capped Screen 07.
+	var result: Scoring.FinalResult = Scoring.calculate_final(ids(["guitar", "water_2l", "glass_mug"]), _record(true, true, true, ResponseRecord.Route.STAIRS))
+	var all_lines: PackedStringArray = PrepResultScreen.build_feedback_lines(result.preparation, false)
+	var capped: PackedStringArray = PrepResultScreen.build_feedback_lines(result.preparation)
+	check(all_lines.size() > capped.size(), "uncapped list is longer than Screen 07's")
+	# 16 useful items with feedback (toilet_paper has none) + 3 traps + 1 summary line.
+	check_eq(all_lines.size(), 16 + 3 + 1, "every line")
+	var text: String = DebriefUIScript.build_review_bbcode(result)
+	for line: String in all_lines:
+		check(text.contains(line), "review shows: %s" % line.left(40))

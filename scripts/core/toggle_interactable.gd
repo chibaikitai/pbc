@@ -42,7 +42,10 @@ func get_prompt() -> String:
 func interact(interactor: Node) -> void:
 	var new_state := not _is_shut_off()
 	if target_flag == "gas":
-		GameState.set_gas_shut_off(new_state)
+		if new_state:
+			GameState.gas_puzzle_requested.emit()
+		else:
+			GameState.set_gas_shut_off(false)
 	elif target_flag == "breaker":
 		GameState.set_breaker_shut_off(new_state)
 

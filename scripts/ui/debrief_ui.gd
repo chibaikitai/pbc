@@ -2,7 +2,8 @@ class_name DebriefUI
 extends Control
 ## Screen 20 (#21): Final Result and Education Review.
 ## Shows a Scoring.FinalResult (computed by the room from GameState) and explains the
-## player's choices. A small Details button opens optional "Learn More" reading.
+## player's choices. A small Details button opens optional "Learn More" reading
+## (LearnMorePanel: safety topics and past earthquakes).
 ## It never reads GameState and never loads scenes: it only reports button presses.
 ## Game Over runs use the same screen with a GAME OVER title and still show both scores
 ## (team decision, 18 Dec 2026).
@@ -22,10 +23,7 @@ signal return_to_title_requested
 @onready var play_again_button: Button = %PlayAgainButton
 @onready var return_title_button: Button = %ReturnTitleButton
 @onready var details_button: Button = %DetailsButton
-@onready var details_panel: Control = %DetailsPanel
-@onready var details_title: Label = %DetailsTitle
-@onready var details_text: RichTextLabel = %DetailsText
-@onready var close_details_button: Button = %CloseDetailsButton
+@onready var learn_more_panel: LearnMorePanel = %LearnMorePanel
 
 
 func _ready() -> void:
@@ -37,15 +35,12 @@ func _ready() -> void:
 	play_again_button.text = ScoreTexts.get_review("review_play_again")
 	return_title_button.text = ScoreTexts.get_review("review_return_title")
 	details_button.text = ScoreTexts.DETAILS_BUTTON
-	details_title.text = ScoreTexts.LEARN_MORE_TITLE
-	close_details_button.text = ScoreTexts.CLOSE_BUTTON
-	details_text.text = build_details_bbcode()
-	details_panel.visible = false
+	learn_more_panel.visible = false
 
 	play_again_button.pressed.connect(_on_play_again_pressed)
 	return_title_button.pressed.connect(_on_return_title_pressed)
 	details_button.pressed.connect(_on_details_pressed)
-	close_details_button.pressed.connect(_on_close_details_pressed)
+	learn_more_panel.closed.connect(_on_learn_more_closed)
 
 
 func show_result(result: Scoring.FinalResult, outcome: ResponseRecord.Outcome) -> void:
@@ -58,7 +53,7 @@ func show_result(result: Scoring.FinalResult, outcome: ResponseRecord.Outcome) -
 	]
 	review_text.text = build_review_bbcode(result)
 	review_text.scroll_to_line(0)
-	details_panel.visible = false
+	learn_more_panel.visible = false
 	play_again_button.grab_focus()
 
 
@@ -92,15 +87,8 @@ static func build_review_bbcode(result: Scoring.FinalResult) -> String:
 	var parts: PackedStringArray = build_review_paragraphs(result)
 	parts.append("[b]%s[/b]\n%s" % [
 		ScoreTexts.BAG_HEADING,
-		"\n".join(PrepResultScreen.build_feedback_lines(result.preparation)),
+		"\n".join(PrepResultScreen.build_feedback_lines(result.preparation, false)),
 	])
-	return "\n\n".join(parts)
-
-
-static func build_details_bbcode() -> String:
-	var parts: PackedStringArray = []
-	for section: Array in ScoreTexts.LEARN_MORE:
-		parts.append("[b]%s[/b]\n%s" % [section[1], section[2]])
 	return "\n\n".join(parts)
 
 
@@ -113,11 +101,8 @@ func _on_return_title_pressed() -> void:
 
 
 func _on_details_pressed() -> void:
-	details_text.scroll_to_line(0)
-	details_panel.visible = true
-	close_details_button.grab_focus()
+	learn_more_panel.open()
 
 
-func _on_close_details_pressed() -> void:
-	details_panel.visible = false
+func _on_learn_more_closed() -> void:
 	details_button.grab_focus()

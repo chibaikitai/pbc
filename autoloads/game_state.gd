@@ -8,6 +8,7 @@ enum Phase {
 	EVACUATION	# run out the exit door, go outside, maybe to the evacuation site
 }
 signal bag_packing_requested
+signal gas_puzzle_requested
 signal evacuation_completed
 signal phase_changed(new_phase: Phase)
 signal state_changed

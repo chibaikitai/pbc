@@ -14,25 +14,30 @@ enum Step {
 	## Screen 07 (#8): Preparation Score after the bag is packed. Not tied to a phase:
 	## the bag can be packed in PREP or MITIGATION, and the phase stays as it was.
 	PREP_RESULT,
+	## Screen 10 (#11): shown once after the earthquake stops (QUAKE -> MITIGATION).
+	SAFETY_CHECK,
 	## Screen 11 (#12): the earthquake alert on the smartphone. Shown in MITIGATION, about a
-	## second after the shaking stops (QUAKE -> MITIGATION). The phase stays MITIGATION.
+	## second after the player continues from Screen 10. The phase stays MITIGATION.
 	PHONE_ALERT,
 }
 
 signal step_changed(step: Step)
 ## The player pressed Next on the Preparation Score screen.
 signal preparation_result_finished
+## The player pressed Continue on the Safety Check screen. Screen 11 (smartphone alert) hooks in here.
+signal safety_check_finished
 
 ## Message text key per step (see ScreenTexts). Steps without an entry have no message screen.
 const STEP_MESSAGE_KEYS: Dictionary = {
 	Step.MISSION1_INTRO: &"mission1_intro",
+	Step.SAFETY_CHECK: &"safety_check",
 }
 
 const NEXT_STEP: Dictionary = {
 	Step.MISSION1_INTRO: Step.EXPLORE_PREP,
 }
 
-## Seconds between the end of the shaking and the phone alert.
+## Seconds between continuing from Screen 10 and the phone alert.
 const PHONE_ALERT_DELAY: float = 1.0
 ## Debug: jump straight to the phone alert (Screen 11).
 const DEBUG_PHONE_ALERT_KEY: Key = KEY_F9
@@ -46,9 +51,9 @@ const DEBUG_PHONE_ALERT_KEY: Key = KEY_F9
 @onready var smartphone: Smartphone = %Smartphone
 
 var current_step: Step = Step.MISSION1_INTRO
-
 var _last_phase: GameState.Phase = GameState.Phase.PREP
-## True from the end of the shaking until the alert is shown.
+var _safety_check_shown: bool = false
+## True from continuing past Screen 10 until the alert is shown.
 var _alert_pending: bool = false
 var _alert_delay_left: float = 0.0
 ## True while the phone is out in free mode (taken out with phone_toggle).
@@ -113,6 +118,13 @@ func _on_prep_result_next() -> void:
 
 
 func _on_message_continued() -> void:
+	if current_step == Step.SAFETY_CHECK:
+		safety_check_finished.emit()
+		_resume_player()
+		# Screen 11: the phone alert arrives about a second later.
+		_alert_pending = true
+		_alert_delay_left = PHONE_ALERT_DELAY
+		return
 	if NEXT_STEP.has(current_step):
 		go_to(NEXT_STEP[current_step])
 	else:
@@ -170,10 +182,11 @@ func _player_is_exploring() -> bool:
 func _on_phase_changed(new_phase: GameState.Phase) -> void:
 	var old_phase: GameState.Phase = _last_phase
 	_last_phase = new_phase
-	if old_phase == GameState.Phase.QUAKE and new_phase == GameState.Phase.MITIGATION:
-		# The shaking has stopped: the alert arrives about a second later.
-		_alert_pending = true
-		_alert_delay_left = PHONE_ALERT_DELAY
+	if old_phase == GameState.Phase.QUAKE and new_phase == GameState.Phase.MITIGATION \
+			and not _safety_check_shown:
+		# The shaking has stopped: Screen 10 first (only once); Screen 11 follows it.
+		_safety_check_shown = true
+		go_to(Step.SAFETY_CHECK)
 	elif new_phase == GameState.Phase.PREP:
 		# reset_run(): a new run must not inherit a pending alert.
 		_alert_pending = false

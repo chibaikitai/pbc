@@ -42,7 +42,8 @@ func close() -> void:
 
 ## The feedback text for a result: summary lines first, then items the player left out
 ## (most important first), then trap items the player packed. Pure, so tests can call it.
-static func build_feedback_lines(result: Scoring.PreparationResult) -> PackedStringArray:
+## With capped = false every item line is returned (Screen 20, which scrolls).
+static func build_feedback_lines(result: Scoring.PreparationResult, capped: bool = true) -> PackedStringArray:
 	var left_out: PackedStringArray = []
 	var traps: PackedStringArray = []
 	for line: Scoring.ScoreLine in result.lines:
@@ -61,6 +62,11 @@ static func build_feedback_lines(result: Scoring.PreparationResult) -> PackedStr
 		lines.append(ScoreTexts.get_summary("item_feedback.no_traps"))
 	else:
 		lines.append(ScoreTexts.get_summary("item_feedback.space_tip"))
+
+	if not capped:
+		lines.append_array(left_out)
+		lines.append_array(traps)
+		return lines
 
 	var left_out_count: int = mini(left_out.size(), MAX_LEFT_OUT_LINES)
 	var trap_count: int = mini(traps.size(), MAX_ITEM_LINES - left_out_count)
