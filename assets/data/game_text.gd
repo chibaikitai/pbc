@@ -68,6 +68,7 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.switch.turn_on": "[E] Turn On %s",
 	"prompt.switch.turn_off": "[E] Turn Off %s",
 	"prompt.switch.no_power": "[Switch] No Power",
+	"prompt.microwave.no_power": "[Microwave] No Power",
 
 	# Autolock buttons
 	"prompt.autolock.unlock": "[E] Unlock Autolock (Room 601 Key)",
