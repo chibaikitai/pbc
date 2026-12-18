@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" uid="uid://dh1umeioetgwb" path="res://scenes/ui/mock_bag_ui.tscn" id="7_u3u0o"]
 [ext_resource type="Script" uid="uid://djuhbywtqqec" path="res://scripts/world/quake_controller.gd" id="8_quake"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debrief_ui.tscn" id="9_debrief"]
-[ext_resource type="PackedScene" path="res://scenes/ui/exploration_ui.tscn" id="40_exploration_ui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screen_flow.tscn" id="41_screen_flow"]
 [ext_resource type="PackedScene" path="res://scenes/props/sliding_glass_door.tscn" id="10_sliding_door"]
 [ext_resource type="PackedScene" path="res://scenes/props/mirror.tscn" id="11_mirror"]
@@ -27,26 +26,29 @@
 [ext_resource type="PackedScene" path="res://scenes/props/toilet_fixture.tscn" id="32_toilet_fixture"]
 [ext_resource type="PackedScene" path="res://scenes/props/bathtub.tscn" id="33_bathtub"]
 [ext_resource type="PackedScene" path="res://scenes/world/ground_lobby.tscn" id="34_ground_lobby"]
-[ext_resource type="Material" path="res://assets/materials/floor_wood.tres" id="90_mat"]
-[ext_resource type="ArrayMesh" path="res://assets/meshes/floor_wood.obj" id="90_mesh"]
-[ext_resource type="Material" path="res://assets/materials/floor_tile.tres" id="91_mat"]
-[ext_resource type="ArrayMesh" path="res://assets/meshes/floor_tile.obj" id="91_mesh"]
-[ext_resource type="Material" path="res://assets/materials/floor_bath.tres" id="92_mat"]
-[ext_resource type="ArrayMesh" path="res://assets/meshes/floor_bath.obj" id="92_mesh"]
-[ext_resource type="Material" path="res://assets/materials/wallpaper_white.tres" id="93_mat"]
-[ext_resource type="ArrayMesh" path="res://assets/meshes/wallpaper.obj" id="93_mesh"]
-[ext_resource type="Material" path="res://assets/materials/bath_wall_stripe.tres" id="94_mat"]
-[ext_resource type="ArrayMesh" path="res://assets/meshes/bath_wall_tile.obj" id="94_mesh"]
-[ext_resource type="PackedScene" path="res://scenes/props/bath_door.tscn" id="95_bath_door"]
-[ext_resource type="PackedScene" path="res://assets/models/bath_door_frame.glb" id="96_bath_door_frame"]
-[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_bottles.glb" id="bp_bottles"]
-[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_ceilinglight.glb" id="bp_ceilinglight"]
-[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_mirror.glb" id="bp_mirror"]
-[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_shelf.glb" id="bp_shelf"]
-[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_shower.glb" id="bp_shower"]
-[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_stool.glb" id="bp_stool"]
-[ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_thermostat.glb" id="bp_thermostat"]
+[ext_resource type="PackedScene" path="res://scenes/ui/exploration_ui.tscn" id="40_exploration_ui"]
 [ext_resource type="PackedScene" path="res://scenes/props/kitchen_run.tscn" id="40_kitchen_run"]
+[ext_resource type="Material" path="res://assets/materials/floor_walnut.tres" id="90_mat"]
+[ext_resource type="ArrayMesh" uid="uid://b502jo0yf2gxm" path="res://assets/meshes/floor_wood.obj" id="90_mesh"]
+[ext_resource type="Material" path="res://assets/materials/floor_tile.tres" id="91_mat"]
+[ext_resource type="ArrayMesh" uid="uid://bqptc6qs2du0g" path="res://assets/meshes/floor_tile.obj" id="91_mesh"]
+[ext_resource type="Material" path="res://assets/materials/floor_bath.tres" id="92_mat"]
+[ext_resource type="ArrayMesh" uid="uid://rydawlkarb4h" path="res://assets/meshes/floor_bath.obj" id="92_mesh"]
+[ext_resource type="Material" path="res://assets/materials/wallpaper_dark.tres" id="93_mat"]
+[ext_resource type="ArrayMesh" uid="uid://dsbhs7mfejnyg" path="res://assets/meshes/wallpaper.obj" id="93_mesh"]
+[ext_resource type="Material" path="res://assets/materials/bath_wall_stripe.tres" id="94_mat"]
+[ext_resource type="ArrayMesh" uid="uid://bl7s3ucmuoyeh" path="res://assets/meshes/bath_wall_tile.obj" id="94_mesh"]
+[ext_resource type="PackedScene" path="res://scenes/props/bath_door.tscn" id="95_bath_door"]
+[ext_resource type="PackedScene" uid="uid://iuc83xysc5w1" path="res://assets/models/bath_door_frame.glb" id="96_bath_door_frame"]
+[ext_resource type="Material" path="res://assets/materials/baseboard_white.tres" id="97_bb_mat"]
+[ext_resource type="ArrayMesh" uid="uid://rucl7655kdwt" path="res://assets/meshes/baseboard.obj" id="97_bb_mesh"]
+[ext_resource type="PackedScene" uid="uid://buxxypfu87f58" path="res://assets/models/bath_props/bath_bottles.glb" id="bp_bottles"]
+[ext_resource type="PackedScene" uid="uid://dihmiylf8eyfn" path="res://assets/models/bath_props/bath_ceilinglight.glb" id="bp_ceilinglight"]
+[ext_resource type="PackedScene" uid="uid://i3ux5vnmtmjw" path="res://assets/models/bath_props/bath_mirror.glb" id="bp_mirror"]
+[ext_resource type="PackedScene" uid="uid://5ri435roq1k" path="res://assets/models/bath_props/bath_shelf.glb" id="bp_shelf"]
+[ext_resource type="PackedScene" uid="uid://dnyutbj11ve2g" path="res://assets/models/bath_props/bath_shower.glb" id="bp_shower"]
+[ext_resource type="PackedScene" uid="uid://diasyq1p532wq" path="res://assets/models/bath_props/bath_stool.glb" id="bp_stool"]
+[ext_resource type="PackedScene" uid="uid://b6u81lk182m74" path="res://assets/models/bath_props/bath_thermostat.glb" id="bp_thermostat"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -61,6 +63,12 @@ _surfaces = [{
 "vertex_count": 599,
 "vertex_data": PackedByteArray("ZmYmwAAAwL+amYnAAAAAvzMzs7+amYnAZmYmwAAAwD+amYnAZmYmwAAAwL+amYnAZmYmwAAAwD+amYnAZmYmwAAAwL80M5O/ZmYmwAAAwL80M5O/ZmYmwAAAwD80M5O/ZmYmwAAAwL+uR6E/AAAAPzMzs7+amYnAZmYmwAAAwL+amYnAZmYmwAAAwL80M5O/ZmYGQAAAwL+amYnAZmYGQAAAwL+amYnAZmYmwAAAwL80M5O/ZmYmwAAAwL+uR6E/ZmYGQAAAwL80M5O/ZmYmwAAAwL+uR6E/ZmYmwAAAwL+amWlA//9/PwAAwL+uR6E/ZmYmwAAAwL+uR6E/ZmYmwAAAwD+amWlAZmYmwAAAwL+amWlA//9/PwAAwL8AAOA///9/PwAAwL+amWlAZmYmwAAAwL+amWlA//9/PwAAwD+amWlA//9/PwAAwL+amWlAAAAAvzIzMz+amYnAZmYmwAAAwD80M5O/AAAAPzIzMz+amYnAZmYGQAAAwD+amYnAZmYmwAAAwD+amYnAZmYGQAAAwD80M5O/ZmYmwAAAwD80M5O/ZmYmwAAAwD+uR6E/ZmYmwAAAwD+uR6E/ZmYmwAAAwD+amWlAZmYmwAAAwD80M5O///9/PwAAwD+uR6E/ZmYmwAAAwD+uR6E/ZmYmwAAAwD+uR6E///9/PwAAwD+amWlAZmYmwAAAwD+amWlA//9/PwAAwD+uR6E///9/PwAAwD8AAOA/ZmYGQAAAwL80M5O/ZmZmQAAAwL80M5O/ZmYGQAAAwL+amYnAZmYGQAAAwL80M5O/ZmYGQAAAwD+amYnAZmYGQAAAwL80M5O/ZmZmQAAAwL80M5O/ZmZmQAAAwD80M5O///9/PwAAwL+uR6E/ZmZmQAAAwL+amZk///9/PwAAwL+uR6E///9/PwAAwL8AAOA/ZmZmQAAAwL+uR6E///9/PwAAwL8AAOA/NDOzPzMzs78AAOA/ZmZmQAAAwL8AAOA/NDOzPzIzMz8AAOA///9/PwAAwL8AAOA///9/PwAAwL+amWlA//9/PwAAwD+amWlAZmZmQAAAwL+uR6E/ZmZmQAAAwL8AAOA/AABAQDMzs78AAOA/ZmZmQAAAwL80M5O/ZmZmQAAAwL+amZk/ZmZmQAAAwD+amZk/ZmZmQAAAwL+amZk/ZmZmQAAAwL+uR6E/ZmZmQAAAwD8AAOA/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AAD/P/////8AAP8/AAAAgP9//n8AAACA/3/+fwAAAID/f/5/AAAAgP9//n8AAACA/3/+fwAAAID/f/5//////wAA/z8AgAAA//8AAACAAAD//wAAAIAAAP//AAD/////AAD/PwCAAAD//wAAAIAAAP//AAAAgAAA//8AAACAAAD//wAAAIAAAP//AAAAgAAA//8AAAAAAID/f/5/AAAAgP9//n8AAACA/3/+fwCAAAD//wAAAIAAAP//AAD/f/9/AAD/P/9//38AAP8//3//fwAA/z//////AAD/PwAAAID/f/5//////wAA/z//////AAD/PwCA/////wAAAID/////AAAAgP////8AAAAAAID/f/5/AAAAgP9//n//f/9/AAD/PwCA/////wAAAID/////AAAAgP////8AAACA/////wAAAID/////AAAAgP////8AAACA/////wAAAID/////AAAAgAAA//8AAACAAAD//wAA//8AgP9//n///wCA/3/+f///AID/f/5//////wAA/z//////AAD/P/////8AAP8/AIAAAP//AAAAgAAA//8AAACAAAD//wAAAIAAAP//AAAAgAAA//8AAP9//38AAP8//3//fwAA/z//f/9/AAD/P/9//38AAP8///8AgP9//n///wCA/3/+f///AID/f/5/AIAAAP//AAAAgAAA//8AAP9//38AAP8///8AgP9//n///wCA/3/+f///AID/f/5///8AgP9//n///wCA/3/+f///AID/f/5///8AgP9//n//f/9/AAD/PwCA/////wAAAID/////AAAAgP////8AAP//AID/f/5//////wAA/z///wCA/3/+fwCA/////wAA/3//fwAA/z///wCA/3/+fwCA/////wAAAID/////AAAAgP////8AAACA/////wAA/3//fwAA/z///wCA/3/+f///AID/f/5/AID/////AAAAgP///////wCA////////AID///////8AgP////////9//v/+/2nb/3/+//7/adv/f/7//v9p2/9//v///2nb/3/+////adv/f/7///9p2wCA////////AID///////8AgP///////wCA////////AID//////v8AgP/////+//9//v/+/5Wk/3/+//7/laT/f/7//v+VpACA//////7/AID//////////wCA/38AgP//AID/fwCA//8AgP9/AID/f/9/AAD/v/9//38AAP+//3//fwAA/7///wCA/38AgP//AID/fwCA//8AgP9/AID//wCA/38AgP//AID/fwCA//8AgP9/AID/f/7//v9p2/9//v///////3/+////////f/7//////wCA////////AID//wAA/v8AgP///////wCA////////AID/////////f/7//v/+//9//v/+//7//3/+//7//v//f/7///////9//v///////3/+////////f/7////+//9//v////7//3/+/////v//f/7//v9p2/9//v/+/2nb/3/+//7/adv/f/7///////9//v//////AID///////8AgP//AAD+/wCA//8AAP7/AID//wAA/v//f/7///////9//v//////AID///////8AgP///////wCA/////////3//fwAA/7//f/9/AAD/v/9//38AAP+/AAAAgP9/AIAAAACA/38AgAAAAID/fwCAAID///////8AgP///////wCA////////AID///////8AgP///////wCA////////AID///////8AgP///////wCA////////AID//////f8AgP////8u+QCA//////////8AgP9/AID//wCA/38AgP//AID/fwCA/////wAA/7//////AAD/v/////8AAP+//3//fwAA/7//f/9/AAD/v/9//38AAP+///8AgP9/AID//wCA/38AgP//AID/fwCA/////wAA/7//////AAD/v/////8AAP+/AID///////8AgP/////+/wCA////////AID///////8AgP//AAD+/wCA//8AAP7/AID///////8AgP///////wCA////////AID///////8AgP///////wCA/////////////wAA/7//////AAD/v/////8AAP+//3//fwAA/7//f/9/AAD/v/9//38AAP+//////wAA/7//////AAD/v/////8AAP+///8AgP9/AID//wCA/38AgP9//38AAP+///8AgP9/AIAAgAAA/////wCAAAD/////AIAAAP////8AgAAA/////wCAAAD/////AIAAAP////8AgAAA/////wCAAAD///7/AIAAAP////8AgAAA/////wCAAABsUv8/AIAAAGxS/z8AgAAAbFL/PwCAAAD///7/AIAAAP///v//f/9/AAD/v/9//38AAP+//3//fwAA/78AgAAA/////wCAAAD/////AIAAAP////8AgAAA/////wCAAAD/////AIAAAP//VT8AgAAA//9VPwCAAAD//1U//3//fwAA/7//////AAD/v///AID/fwCA//8AgP9/AID/////AAD/v/9//38AAP+//3//fwAA/78AgAAA/////wCAAAD/////AIAAAP///v8AgAAA/////wCAAAD/////AIAAAP//////////AAD/vwCAAAD/////AIAAAAAAkvsAgAAA/////wCAAAAAAP7//3//fwAA/7//////AAD/vwCAAAD/////AIAAAP////8AgAAA/////wCAAAD/////AIAAAP////8AgAAA/////wCA////////AID///////8AgP///////wCA////////AID///////8AgP///////wCA////////AID//////v8AgP///////wCA////////AID///////8AgP//AAD+/wCA////////AID///////8AgP///////wCA////////AID///////8AgP///////wCA/////////3//fwAA/7//f/9/AAD/v/9//38AAP+//3//fwAA/7//f/9/AAD/vwAAAID/fwCAAAAAgP9/AIAAAACA/38AgAAAAID/fwCAAAAAgP9/AIAAAACA/38AgP9//38AAP+//3//fwAA/7//f/9/AAD/v/9//38AAP+/AID///////8AgP///////wCA////////AID///////8AgP//////////AID/fwCA//8AgP9/AID//wCA/38AgP////8AAP+//////wAA/7//////AAD/vwAAAID/fwCAAAAAgP9/AIAAAACA/38AgACA////////AID///////8AgP///////wAAAID/fwCAAAAAgP9/AIAAAACA/38AgAAAAID/fwCAAAAAgP9/AIAAAACA/38AgP////8AAP+//////wAA/7//////AAD/v/9//38AAP+/AAAAgP9/AIAAAACA/38AgP9//38AAP+/AIAAAP////8AgAAA/////wCAAAD/////AIAAAP////8AgAAA/////wCAAAD/////AIAAAP////8AgAAA/////wCAAAD/////AIAAAP//////f/9/AAD/v///AID/fwCA/////wAA/78AAACA/38AgACAAAD/////AIAAAP////8AgAAA//////////8AAP+/AAAAgP9/AIAAAACA/38AgACAAAD//////3//fwAA/z//f/9/AAD/P/9//38AAP8//////wAA/z//////AAD/P/////8AAP8///8AgP9//n///wCA/3/+f///AID/f/5///8AgP9//n///wCA/3/+f///AID/f/5//////wAA/z//////AAD/P/////8AAP8//3//fwAA/z//f/9/AAD/P/9//38AAP8/AID/////AAAAgP////8AAACA/////wAA/////wAA/z8AgP////8AAP9//38AAP8///8AgP9//n8AAACA/3/+fwAAAID/f/5/AAAAgP9//n8AAACA/3/+fwAAAID/f/5/AAAAgP9//n///wCA/3/+f///AID/f/5///8AgP9//n8AAACA/3/+fwAAAID/f/5/AAAAgP9//n//f/9/AAD/P/9//38AAP8//3//fwAA/z//////AAD/P/////8AAP8//////wAA/z//////AAD/P/////8AAP8//////wAA/z///wCA/3/+f///AID/f/5///8AgP9//n//f/9/AAD/P/9//38AAP8//3//fwAA/z///wCA/3/+f///AID/f/5///8AgP9//n///wCA/3/+f///AID/f/5///8AgP9//n8AAACA/3/+fwAAAID/f/5/AAAAgP9//n//////AAD/P/9//38AAP8///8AgP9//n8AAACA/3/+fwAAAID/f/5/AAAAgP9//n///wCA/3/+f/9//38AAP8/AAAAgP9//n8AAACA/3/+fwAAAID/f/5//3//fwAA/z//f/9/AAD/P/9//38AAP8//////wAA/z//////AAD/P/9//38AAP8///8AgP9//n///wCA/3/+fwAAAID/f/5///8AgP9//n8AAACA/3/+fwAAAID/f/5/AAAAgP9//n8AAACA/3/+fwAAAID/f/5//3//fwAA/z//f/9/AAD/PwAAAID/f/5///8AgP9//n///wCA/3/+f///AID/f/5/AAAAgP9//n8AAACA/3/+fwAAAID/f/5/AAAAgP9//n///wCA/3/+f///AID/f/5///8AgP9//n//f/9/AAD/P/9//38AAP8//3//fwAA/z//////AAD/P/////8AAP8//////wAA/z///wCA/3/+f///AID/f/5///8AgP9//n8AAACA/3/+fwAAAID/f/5/AAAAgP9//n//////AAD/P/////8AAP8//////wAA/z///wCA/3/+f///AID/f/5//////wAA/z//f/9/AAD/PwAAAID/f/5///8AgP9//n//////AAD/P/9//38AAP8//3/+////////f/7///////9//v///////3/+//7/////f/7//v////9//v/+/////3/+//7/////f/7//v8AgP9//v/+/wCA/3/+//7/AIAAgP///v8AgACA///+/wCAAID///7/AID/f/7///////9//v///////3/+//////8AgP///////wCA////////AID///////8AgP//////////AID/fwCA//8AgP9/AID//wCA/38AgP9//38AAP+//3//fwAA/7//f/9/AAD/v///AID/fwCA/////wAA/7//////AAD/v/////8AAP+/AID///////8AgP///////wCA////////AID///////8AgP//////////AID/fwCA//8AgP9/AID//wCA/38AgP//AID/fwCAAID///////8AgP////+pCQCA/////6kJAID/////qQkAgP///////wCA////////AID///////8AgP///////wCA////////AID///////8AgP///////wAAAID/fwCAAAAAgP9/AIAAAACA/38AgP9//38AAP+//3//fwAA/7//f/9/AAD/vwAAAID/fwCA/3//fwAA/7//////AAD/v/////8AAP+//////wAA/7//////AAD/v/9//38AAP+/AIAAAP////8AgAAA/////wCAAAD/////AIAAAP//////////AAD/vwCAAAD/////AIAAAP////8AgAAA/////wCAAAD/////AIAAAP////8AgAAAAAC8/wCAAAD/////AIAAAP////8AgAAAAABl/ACAAAAAAGH8AIAAAP////8AgAAA/////wCAAAD/////AIAAAP////8AgP///////wCA////////AID///////8AgP///////wCA////////AID///////8AgP///////wCA////////AAAAgP9/AIAAAACA/38AgAAAAID/fwCA/3//fwAA/7//f/9/AAD/v/9//38AAP+/AAAAgP9/AID/f/9/AAD/v/////8AAP+//////wAA/7//////AAD/v/////8AAP+/AID///////8AgP///////wCA//////////8AgP9/AID//wCA/38AgP//AID/fwCA//8AgP9/AIAAgP///////wAAAID/fwCAAAAAgP9/AIAAAACA/38AgAAAAID/fwCAAIAAAP////8AgAAA/////wCAAAD/////AIAAAP////8AgAAA/////wCAAAD/////AIAAAP////8AgAAA/////w==")
 }]
+
+[sub_resource type="BoxMesh" id="BoxMesh_bathfloor"]
+size = Vector3(1.64, 0.05, 2.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bathfloor"]
+size = Vector3(1.64, 0.05, 2.3)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 size = Vector2(400, 400)
@@ -106,12 +114,6 @@ fog_density = 0.004
 top_radius = 0.18
 bottom_radius = 0.18
 height = 0.04
-
-[sub_resource type="BoxMesh" id="BoxMesh_bathfloor"]
-size = Vector3(1.64, 0.05, 2.3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_bathfloor"]
-size = Vector3(1.64, 0.05, 2.3)
 
 [node name="Apartment1K" type="Node3D" unique_id=1503814404]
 script = ExtResource("1_cy37o")
@@ -410,49 +412,54 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0006444752, 1.5, 0.00034049
 mesh = SubResource("ArrayMesh_prbg3")
 surface_material_override/0 = ExtResource("20_wall_mat")
 
-[node name="Floor_Wood" type="MeshInstance3D" parent="Geometry"]
+[node name="Floor_Wood" type="MeshInstance3D" parent="Geometry" unique_id=903742885]
+material_override = ExtResource("90_mat")
 gi_mode = 2
 mesh = ExtResource("90_mesh")
-material_override = ExtResource("90_mat")
 
-[node name="Floor_WashroomTile" type="MeshInstance3D" parent="Geometry"]
+[node name="Floor_WashroomTile" type="MeshInstance3D" parent="Geometry" unique_id=1686057416]
+material_override = ExtResource("91_mat")
 gi_mode = 2
 mesh = ExtResource("91_mesh")
-material_override = ExtResource("91_mat")
 
-[node name="Floor_BathTile" type="MeshInstance3D" parent="Geometry"]
+[node name="Floor_BathTile" type="MeshInstance3D" parent="Geometry" unique_id=1213124249]
+material_override = ExtResource("92_mat")
 gi_mode = 2
 mesh = ExtResource("92_mesh")
-material_override = ExtResource("92_mat")
 
-[node name="WallPaper" type="MeshInstance3D" parent="Geometry"]
+[node name="WallPaper" type="MeshInstance3D" parent="Geometry" unique_id=758244318]
+material_override = ExtResource("93_mat")
 gi_mode = 2
 mesh = ExtResource("93_mesh")
-material_override = ExtResource("93_mat")
 
-[node name="BathWallTile" type="MeshInstance3D" parent="Geometry"]
+[node name="Baseboard" type="MeshInstance3D" parent="Geometry" unique_id=1861960646]
+material_override = ExtResource("97_bb_mat")
+gi_mode = 2
+mesh = ExtResource("97_bb_mesh")
+
+[node name="BathWallTile" type="MeshInstance3D" parent="Geometry" unique_id=1134465585]
+material_override = ExtResource("94_mat")
 gi_mode = 2
 mesh = ExtResource("94_mesh")
-material_override = ExtResource("94_mat")
 
-[node name="BathFloorRaised" type="StaticBody3D" parent="Geometry"]
+[node name="BathFloorRaised" type="StaticBody3D" parent="Geometry" unique_id=1340071276]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.125, 2.4)
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/BathFloorRaised"]
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/BathFloorRaised" unique_id=1112428862]
+material_override = ExtResource("92_mat")
 gi_mode = 2
 mesh = SubResource("BoxMesh_bathfloor")
-material_override = ExtResource("92_mat")
 
-[node name="Collision" type="CollisionShape3D" parent="Geometry/BathFloorRaised"]
+[node name="Collision" type="CollisionShape3D" parent="Geometry/BathFloorRaised" unique_id=103018056]
 shape = SubResource("BoxShape3D_bathfloor")
 
 [node name="KitchenPartitionWall" type="CSGBox3D" parent="Geometry" unique_id=2070068940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.16, 1.5, -0.98)
 use_collision = true
 size = Vector3(0.68, 2.8, 0.08)
-material = ExtResource("20_wall_mat")
+material = ExtResource("93_mat")
 
-[node name="GroundLobby" parent="Geometry" instance=ExtResource("34_ground_lobby")]
+[node name="GroundLobby" parent="Geometry" unique_id=1761009912 instance=ExtResource("34_ground_lobby")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14.9, 0)
 
 [node name="DistantCity" type="Node3D" parent="Geometry" unique_id=1160665799]
@@ -529,7 +536,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.1, 1.2)
 [node name="ShowerDoor" parent="Props/InteriorDoors" unique_id=1875763061 instance=ExtResource("95_bath_door")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.8, 0.15, 1.85)
 
-[node name="ShowerDoorFrame" parent="Props/InteriorDoors" instance=ExtResource("96_bath_door_frame")]
+[node name="ShowerDoorFrame" parent="Props/InteriorDoors" unique_id=435142466 instance=ExtResource("96_bath_door_frame")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.8, 0.1, 1.85)
 
 [node name="Washroom" type="Node3D" parent="Props" unique_id=946349371]
@@ -559,7 +566,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.1, 0.013719171)
 
 [node name="Kitchen" type="Node3D" parent="Props" unique_id=1871224734]
 
-[node name="KitchenRun" parent="Props/Kitchen" instance=ExtResource("40_kitchen_run")]
+[node name="KitchenRun" parent="Props/Kitchen" unique_id=222579697 instance=ExtResource("40_kitchen_run")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0.1, -2.08)
 
 [node name="Toilet" type="Node3D" parent="Props" unique_id=301849644]
@@ -572,28 +579,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.1, -2.85)
 [node name="Bathtub" parent="Props/Shower" unique_id=1652042969 instance=ExtResource("33_bathtub")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.15, 3.05)
 
-[node name="BathProps" type="Node3D" parent="Props"]
+[node name="BathProps" type="Node3D" parent="Props" unique_id=597981199]
 
-[node name="Shelf" parent="Props/BathProps" instance=ExtResource("bp_shelf")]
+[node name="Shelf" parent="Props/BathProps" unique_id=1965661611 instance=ExtResource("bp_shelf")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 0.896, 1.3, 1.385)
 
-[node name="Bottles" parent="Props/BathProps" instance=ExtResource("bp_bottles")]
+[node name="Bottles" parent="Props/BathProps" unique_id=1049283745 instance=ExtResource("bp_bottles")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 0.836, 1.099, 1.385)
 
-[node name="ShowerHead" parent="Props/BathProps" instance=ExtResource("bp_shower")]
+[node name="ShowerHead" parent="Props/BathProps" unique_id=279325932 instance=ExtResource("bp_shower")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 0.896, 1.85, 1.64)
 
-[node name="Mirror" parent="Props/BathProps" instance=ExtResource("bp_mirror")]
+[node name="Mirror" parent="Props/BathProps" unique_id=2112012927 instance=ExtResource("bp_mirror")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 0.896, 1.62, 1.9)
 
-[node name="Thermostat" parent="Props/BathProps" instance=ExtResource("bp_thermostat")]
+[node name="Thermostat" parent="Props/BathProps" unique_id=300686740 instance=ExtResource("bp_thermostat")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 0.896, 1.042, 1.9)
 
-[node name="Stool" parent="Props/BathProps" instance=ExtResource("bp_stool")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.52, 0.15, 1.9)
+[node name="Stool" parent="Props/BathProps" unique_id=540712424 instance=ExtResource("bp_stool")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.15, 1.9)
 
-[node name="CeilingLight" parent="Props/BathProps" instance=ExtResource("bp_ceilinglight")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.05, 2.9, 2.4)
+[node name="CeilingLight" parent="Props/BathProps" unique_id=782381889 instance=ExtResource("bp_ceilinglight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 2.9, 2.4)
 
 [node name="Interactables" type="Node3D" parent="." unique_id=304633572]
 
@@ -760,8 +767,8 @@ omni_range = 2.6
 omni_attenuation = 1.2
 
 [node name="Fixture" type="MeshInstance3D" parent="Lighting/Lights/ShowerLight" unique_id=1890874324]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+visible = false
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_light_fixture")
 surface_material_override/0 = ExtResource("21_light_glow_mat")
@@ -790,7 +797,7 @@ unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="ExplorationUI" parent="." node_paths=PackedStringArray("player") instance=ExtResource("40_exploration_ui")]
+[node name="ExplorationUI" parent="." unique_id=1028738142 node_paths=PackedStringArray("player") instance=ExtResource("40_exploration_ui")]
 player = NodePath("../Player")
 
 [node name="ScreenFlow" parent="." node_paths=PackedStringArray("player") instance=ExtResource("41_screen_flow")]
