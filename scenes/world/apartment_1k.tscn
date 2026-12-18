@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://3s7oqoc00ilt" path="res://scenes/player/player.tscn" id="2_ytumw"]
 [ext_resource type="PackedScene" uid="uid://3tnin7w3uk5x" path="res://scenes/props/circuit_breaker.tscn" id="3_fc6vu"]
 [ext_resource type="PackedScene" uid="uid://dux4y1wvgxafi" path="res://scenes/props/emergency_bag.tscn" id="4_0u7lr"]
-[ext_resource type="PackedScene" uid="uid://cbwgjw7rl5kx5" path="res://scenes/props/gas_valve.tscn" id="5_u3u0o"]
 [ext_resource type="PackedScene" uid="uid://dh1umeioetgwb" path="res://scenes/ui/mock_bag_ui.tscn" id="7_u3u0o"]
 [ext_resource type="Script" uid="uid://djuhbywtqqec" path="res://scripts/world/quake_controller.gd" id="8_quake"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debrief_ui.tscn" id="9_debrief"]
@@ -24,8 +23,6 @@
 [ext_resource type="PackedScene" path="res://scenes/props/washing_machine.tscn" id="27_washing_machine"]
 [ext_resource type="PackedScene" path="res://scenes/props/bed.tscn" id="28_bed"]
 [ext_resource type="PackedScene" path="res://scenes/props/desk.tscn" id="29_desk"]
-[ext_resource type="PackedScene" path="res://scenes/props/fridge.tscn" id="30_fridge"]
-[ext_resource type="PackedScene" path="res://scenes/props/kitchen_unit.tscn" id="31_kitchen_unit"]
 [ext_resource type="PackedScene" path="res://scenes/props/toilet_fixture.tscn" id="32_toilet_fixture"]
 [ext_resource type="PackedScene" path="res://scenes/props/bathtub.tscn" id="33_bathtub"]
 [ext_resource type="PackedScene" path="res://scenes/world/ground_lobby.tscn" id="34_ground_lobby"]
@@ -48,6 +45,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_shower.glb" id="bp_shower"]
 [ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_stool.glb" id="bp_stool"]
 [ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_thermostat.glb" id="bp_thermostat"]
+[ext_resource type="PackedScene" path="res://scenes/props/kitchen_run.tscn" id="40_kitchen_run"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -560,11 +558,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.1, 0.013719171)
 
 [node name="Kitchen" type="Node3D" parent="Props" unique_id=1871224734]
 
-[node name="Fridge" parent="Props/Kitchen" unique_id=1038197264 instance=ExtResource("30_fridge")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.1, -0.64048445)
-
-[node name="KitchenCounter" parent="Props/Kitchen" unique_id=2012181372 instance=ExtResource("31_kitchen_unit")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.21, 0.1, -2.08)
+[node name="KitchenRun" parent="Props/Kitchen" instance=ExtResource("40_kitchen_run")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0.1, -2.08)
 
 [node name="Toilet" type="Node3D" parent="Props" unique_id=301849644]
 
@@ -606,9 +601,6 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.65, 1.7, -3.6)
 
 [node name="EmergencyBag" parent="Interactables" unique_id=327391681 instance=ExtResource("4_0u7lr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4092274, 0.1, -0.7)
-
-[node name="GasValve" parent="Interactables" unique_id=1030484297 instance=ExtResource("5_u3u0o")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.4, 1.5, -2.81)
 
 [node name="ExitDoor" parent="Interactables" unique_id=1738700635 instance=ExtResource("2_0u7lr")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.1, -4.22)

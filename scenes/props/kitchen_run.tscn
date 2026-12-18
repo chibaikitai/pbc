@@ -1,0 +1,329 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/kitchen.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/props/cabinet_door.gd" id="2_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/gas_valve.tscn" id="3_gas_valve"]
+[ext_resource type="Script" path="res://scripts/props/light_switch.gd" id="4_light_switch"]
+[ext_resource type="Material" path="res://assets/materials/appliance_grey.tres" id="5_grey"]
+[ext_resource type="Script" path="res://scripts/props/sliding_drawer.gd" id="6_drawer"]
+[ext_resource type="Script" path="res://scripts/props/kitchen_faucet.gd" id="7_faucet"]
+[ext_resource type="Script" path="res://scripts/props/stove_burner.gd" id="8_burner"]
+[ext_resource type="Script" path="res://scripts/props/microwave_control.gd" id="9_mw"]
+[ext_resource type="Script" path="res://scripts/props/door_close_proxy.gd" id="11_proxy"]
+[ext_resource type="Shader" path="res://assets/shaders/water_stream.gdshader" id="10_water"]
+
+[sub_resource type="BoxShape3D" id="Shape_worktop"]
+size = Vector3(1.52, 0.04, 0.58)
+
+[sub_resource type="BoxShape3D" id="Shape_carcass"]
+size = Vector3(0.96, 0.88, 0.56)
+
+[sub_resource type="BoxShape3D" id="Shape_stove_base"]
+size = Vector3(0.56, 0.1, 0.54)
+
+[sub_resource type="BoxShape3D" id="Shape_stove_side"]
+size = Vector3(0.02, 0.88, 0.54)
+
+[sub_resource type="BoxShape3D" id="Shape_stove_back"]
+size = Vector3(0.56, 0.88, 0.02)
+
+[sub_resource type="BoxShape3D" id="Shape_fridge"]
+size = Vector3(0.596, 1.55, 0.54)
+
+[sub_resource type="BoxShape3D" id="Shape_door"]
+size = Vector3(0.548, 0.786, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_tiny_switch"]
+size = Vector3(0.03, 0.02, 0.05)
+
+[sub_resource type="BoxShape3D" id="Shape_tiny_switch"]
+size = Vector3(0.08, 0.08, 0.1)
+
+[sub_resource type="CylinderMesh" id="Mesh_sink_tube"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.5
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="Mat_sink_tube"]
+resource_local_to_scene = true
+albedo_color = Color(0.68, 0.7, 0.72, 1)
+emission = Color(0.98, 1, 1, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="BoxShape3D" id="Shape_drawer"]
+size = Vector3(0.452, 0.26, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_fridge_upper"]
+size = Vector3(0.596, 0.455, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_fridge_lower"]
+size = Vector3(0.596, 1.053, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_mw_door"]
+size = Vector3(0.341, 0.27, 0.04)
+
+[sub_resource type="BoxShape3D" id="Shape_mw_button"]
+size = Vector3(0.09, 0.07, 0.06)
+
+[sub_resource type="BoxShape3D" id="Shape_knob"]
+size = Vector3(0.1, 0.07, 0.07)
+
+[sub_resource type="BoxShape3D" id="Shape_faucet"]
+size = Vector3(0.1, 0.24, 0.22)
+
+[sub_resource type="ShaderMaterial" id="Mat_water"]
+shader = ExtResource("10_water")
+
+[sub_resource type="CylinderMesh" id="Mesh_water"]
+material = SubResource("Mat_water")
+top_radius = 0.006
+bottom_radius = 0.0045
+height = 0.36
+radial_segments = 8
+rings = 4
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="Mat_droplet"]
+shading_mode = 0
+albedo_color = Color(0.8, 0.92, 1, 0.8)
+transparency = 1
+
+[sub_resource type="SphereMesh" id="Mesh_droplet"]
+material = SubResource("Mat_droplet")
+radius = 0.004
+height = 0.008
+radial_segments = 6
+rings = 3
+
+[sub_resource type="BoxShape3D" id="Shape_open_upper"]
+size = Vector3(0.5, 0.4, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape_open_lower"]
+size = Vector3(0.5, 1.0, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape_open_mw"]
+size = Vector3(0.34, 0.26, 0.03)
+
+[node name="KitchenRun" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="WorktopCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.90, 0.29)
+shape = SubResource("Shape_worktop")
+
+[node name="CarcassCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.44, 0.28)
+shape = SubResource("Shape_carcass")
+
+[node name="StoveBaseCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.05, 0.27)
+shape = SubResource("Shape_stove_base")
+
+[node name="StoveLeftCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.44, 0.27)
+shape = SubResource("Shape_stove_side")
+
+[node name="StoveRightCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.51, 0.44, 0.27)
+shape = SubResource("Shape_stove_side")
+
+[node name="StoveBackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.44, 0.01)
+shape = SubResource("Shape_stove_back")
+
+[node name="FridgeCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.775, 0.27)
+shape = SubResource("Shape_fridge")
+
+[node name="DoorBody" type="StaticBody3D" parent="Model/Kitchen/StoveCabinetDoor"]
+collision_layer = 3
+script = ExtResource("2_door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/StoveCabinetDoor/DoorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.274, 0.483, 0.01)
+shape = SubResource("Shape_door")
+
+[node name="GasValve" parent="." instance=ExtResource("3_gas_valve")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.6, 0.08)
+
+[node name="SinkLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.22, 1.36, 0.13)
+visible = false
+light_color = Color(0.92, 0.97, 1, 1)
+light_energy = 0.75
+spot_range = 1.6
+spot_angle = 68.0
+spot_angle_attenuation = 1.8
+
+[node name="LightBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0.04, 1.367, 0.13)
+cast_shadow = 0
+mesh = SubResource("Mesh_sink_tube")
+surface_material_override/0 = SubResource("Mat_sink_tube")
+
+[node name="SinkLightSwitch" type="StaticBody3D" parent="." node_paths=PackedStringArray("target_light", "target_tube")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 1.364, 0.15)
+collision_layer = 3
+script = ExtResource("4_light_switch")
+light_name = "Sink Light"
+target_light = NodePath("../SinkLight")
+target_tube = NodePath("../LightBar")
+
+[node name="Mesh" type="MeshInstance3D" parent="SinkLightSwitch"]
+mesh = SubResource("Mesh_tiny_switch")
+surface_material_override/0 = ExtResource("5_grey")
+
+[node name="Collision" type="CollisionShape3D" parent="SinkLightSwitch"]
+shape = SubResource("Shape_tiny_switch")
+
+[node name="DrawerBody" type="StaticBody3D" parent="Model/Kitchen/Drawer0"]
+collision_layer = 3
+script = ExtResource("6_drawer")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/Drawer0/DrawerBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2203, -0.01)
+shape = SubResource("Shape_drawer")
+
+[node name="DrawerBody" type="StaticBody3D" parent="Model/Kitchen/Drawer1"]
+collision_layer = 3
+script = ExtResource("6_drawer")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/Drawer1/DrawerBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.485, -0.01)
+shape = SubResource("Shape_drawer")
+
+[node name="DrawerBody" type="StaticBody3D" parent="Model/Kitchen/Drawer2"]
+collision_layer = 3
+script = ExtResource("6_drawer")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/Drawer2/DrawerBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7497, -0.01)
+shape = SubResource("Shape_drawer")
+
+[node name="FridgeUpperBody" type="StaticBody3D" parent="Model/Kitchen/FridgeDoorUpper"]
+collision_layer = 3
+script = ExtResource("2_door")
+open_prompt = "[E] Open Freezer"
+close_prompt = "[E] Close Freezer"
+open_angle_deg = -90.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/FridgeDoorUpper/FridgeUpperBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.298, 1.3195, 0.015)
+shape = SubResource("Shape_fridge_upper")
+
+[node name="FridgeLowerBody" type="StaticBody3D" parent="Model/Kitchen/FridgeDoorLower"]
+collision_layer = 3
+script = ExtResource("2_door")
+open_prompt = "[E] Open Fridge"
+close_prompt = "[E] Close Fridge"
+open_angle_deg = -90.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/FridgeDoorLower/FridgeLowerBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.298, 0.5615, 0.015)
+shape = SubResource("Shape_fridge_lower")
+
+[node name="MicrowaveDoorBody" type="StaticBody3D" parent="Model/Kitchen/FridgeRack/Microwave/MicrowaveDoor"]
+collision_layer = 3
+script = ExtResource("2_door")
+open_prompt = "[E] Open Microwave"
+close_prompt = "[E] Close Microwave"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/FridgeRack/Microwave/MicrowaveDoor/MicrowaveDoorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1705, 0.135, 0.0125)
+shape = SubResource("Shape_mw_door")
+
+[node name="GlowLight" type="OmniLight3D" parent="Model/Kitchen/FridgeRack/Microwave/MicrowaveGlow"]
+light_color = Color(1, 0.8, 0.45, 1)
+light_energy = 0.9
+omni_range = 0.7
+
+[node name="MicrowaveStartBody" type="StaticBody3D" parent="." node_paths=PackedStringArray("door", "plate", "glow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.925, 1.651, 0.405)
+collision_layer = 3
+script = ExtResource("9_mw")
+door = NodePath("../Model/Kitchen/FridgeRack/Microwave/MicrowaveDoor/MicrowaveDoorBody")
+plate = NodePath("../Model/Kitchen/FridgeRack/Microwave/MicrowavePlate")
+glow = NodePath("../Model/Kitchen/FridgeRack/Microwave/MicrowaveGlow")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MicrowaveStartBody"]
+shape = SubResource("Shape_mw_button")
+
+[node name="BurnerKnob0" type="StaticBody3D" parent="." node_paths=PackedStringArray("knob_pivot", "flame_anchor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.91, 0.936, 0.565)
+collision_layer = 3
+script = ExtResource("8_burner")
+knob_pivot = NodePath("../Model/Kitchen/GasHob/KnobPivot0")
+flame_anchor = NodePath("../Model/Kitchen/GasHob/Burner0Flame")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BurnerKnob0"]
+shape = SubResource("Shape_knob")
+
+[node name="BurnerKnob1" type="StaticBody3D" parent="." node_paths=PackedStringArray("knob_pivot", "flame_anchor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.936, 0.565)
+collision_layer = 3
+script = ExtResource("8_burner")
+knob_pivot = NodePath("../Model/Kitchen/GasHob/KnobPivot1")
+flame_anchor = NodePath("../Model/Kitchen/GasHob/Burner1Flame")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BurnerKnob1"]
+shape = SubResource("Shape_knob")
+
+[node name="FaucetBody" type="StaticBody3D" parent="." node_paths=PackedStringArray("stream", "splash")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.03, 0.17)
+collision_layer = 3
+script = ExtResource("7_faucet")
+stream = NodePath("WaterStream")
+splash = NodePath("Splash")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FaucetBody"]
+shape = SubResource("Shape_faucet")
+
+[node name="WaterStream" type="MeshInstance3D" parent="FaucetBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.10, 0.095)
+cast_shadow = 0
+mesh = SubResource("Mesh_water")
+
+[node name="Splash" type="CPUParticles3D" parent="FaucetBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0.095)
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 0.45
+mesh = SubResource("Mesh_droplet")
+emission_shape = 1
+emission_sphere_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 55.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.55
+
+[node name="FridgeUpperCloseZone" type="StaticBody3D" parent="." node_paths=PackedStringArray("door")]
+collision_layer = 3
+script = ExtResource("11_proxy")
+door = NodePath("../Model/Kitchen/FridgeDoorUpper/FridgeUpperBody")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FridgeUpperCloseZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 1.3195, 0.555)
+shape = SubResource("Shape_open_upper")
+
+[node name="FridgeLowerCloseZone" type="StaticBody3D" parent="." node_paths=PackedStringArray("door")]
+collision_layer = 3
+script = ExtResource("11_proxy")
+door = NodePath("../Model/Kitchen/FridgeDoorLower/FridgeLowerBody")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FridgeLowerCloseZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.5615, 0.555)
+shape = SubResource("Shape_open_lower")
+
+[node name="MicrowaveCloseZone" type="StaticBody3D" parent="." node_paths=PackedStringArray("door")]
+collision_layer = 3
+script = ExtResource("11_proxy")
+door = NodePath("../Model/Kitchen/FridgeRack/Microwave/MicrowaveDoor/MicrowaveDoorBody")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MicrowaveCloseZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.70, 1.726, 0.395)
+shape = SubResource("Shape_open_mw")
