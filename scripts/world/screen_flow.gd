@@ -30,7 +30,7 @@ signal safety_check_finished
 ## Message text key per step (see ScreenTexts). Steps without an entry have no message screen.
 const STEP_MESSAGE_KEYS: Dictionary = {
 	Step.MISSION1_INTRO: &"mission1_intro",
-	Step.SAFETY_CHECK: &"safety_check",
+	# SAFETY_CHECK has no fixed key: it shows the "well done" or the "hurt" text (see _message_key).
 }
 
 const NEXT_STEP: Dictionary = {
@@ -81,13 +81,21 @@ func go_to(step: Step) -> void:
 	if step == Step.PHONE_ALERT:
 		_show_phone_alert()
 		return
-	var key: StringName = STEP_MESSAGE_KEYS.get(step, &"")
+	var key: StringName = _message_key(step)
 	if key != &"" and ScreenTexts.has_message(key):
 		_put_phone_away()
 		_freeze_player(true)
 		message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key))
 		return
 	_enter_gameplay_step(step)
+
+
+## Screen 10 depends on how the quake went: avoided (took cover) or not.
+## Until the desk exists, "took cover" means the player crouched in the cover zone.
+func _message_key(step: Step) -> StringName:
+	if step == Step.SAFETY_CHECK:
+		return &"quake_avoided" if GameState.took_cover_in_quake else &"quake_hit"
+	return STEP_MESSAGE_KEYS.get(step, &"")
 
 
 func _enter_gameplay_step(step: Step) -> void:
