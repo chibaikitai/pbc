@@ -77,7 +77,7 @@ This guide logs every active rule applied across `disastergame` from our two ins
   - `Layer 1`: `HUD` (top objective banner) and `Player/CanvasLayer` (crosshair & interaction prompt)
   - `Layer 2`: `DebugUI` (top-left phase/status readout)
   - `Layer 5`: `ExplorationUI/OverlayLayer` (Profile / Bag / Guide overlays opened with `profile_toggle`, `bag_toggle`, `guide_toggle`, closed by pressing the same key again)
-  - `Layer 10`: `BagLayer` (bag packing modal UI)
+  - `Layer 10`: `BagLayer` and gas-valve puzzle (mutually exclusive modal interfaces)
   - `Layer 15`: `ScreenFlow/MessageScreen` (full-screen "text + [E] Continue" mission screens) and `ScreenFlow/PrepResultScreen` (Screen 07 Preparation Score; only one is open at a time)
   - `Layer 20`: `DebriefLayer` (Screen 20 Final Result; its Details "Learn More" panel opens inside the same layer)
 - **Container-driven layout:** Wrap HUD labels in `MarginContainer`s using anchor presets (`anchors_preset = 10` top-wide for `HUD/MarginContainer`) rather than hardcoded pixel coordinates so browser canvas resizing works cleanly.
