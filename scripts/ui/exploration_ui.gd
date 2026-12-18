@@ -43,6 +43,8 @@ func _input(event: InputEvent) -> void:
 	for action: StringName in _overlays:
 		if not event.is_action_pressed(action):
 			continue
+		if action == &"bag_toggle" and ShelfItemProp.held != null:
+			continue  # [B] puts the held shelf item in the bag instead
 		if _active_action == action:
 			get_viewport().set_input_as_handled()
 			_overlays[action].close()

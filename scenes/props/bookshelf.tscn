@@ -1,14 +1,61 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/shelf_normal.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/props/bookshelf.gd" id="2_script"]
 
-[sub_resource type="BoxShape3D" id="Shape_shelf"]
-size = Vector3(0.8, 1.36, 0.3)
+[sub_resource type="BoxShape3D" id="Shape_side"]
+size = Vector3(0.024, 1.36, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_top"]
+size = Vector3(0.754, 0.024, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_board"]
+size = Vector3(0.754, 0.024, 0.288)
+
+[sub_resource type="BoxShape3D" id="Shape_plinth"]
+size = Vector3(0.752, 0.032, 0.02)
+
+[sub_resource type="BoxShape3D" id="Shape_back"]
+size = Vector3(0.792, 1.352, 0.012)
 
 [node name="Bookshelf" type="StaticBody3D"]
+script = ExtResource("2_script")
+prompt_text = ""
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
 
-[node name="Collision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
-shape = SubResource("Shape_shelf")
+[node name="SideLeft" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.388, 0.68, 0)
+shape = SubResource("Shape_side")
+
+[node name="SideRight" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.388, 0.68, 0)
+shape = SubResource("Shape_side")
+
+[node name="Top" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.348, 0)
+shape = SubResource("Shape_top")
+
+[node name="Plinth" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.016, 0.128)
+shape = SubResource("Shape_plinth")
+
+[node name="Board0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.044, 0.004)
+shape = SubResource("Shape_board")
+
+[node name="Board1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0.004)
+shape = SubResource("Shape_board")
+
+[node name="Board2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.696, 0.004)
+shape = SubResource("Shape_board")
+
+[node name="Board3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.022, 0.004)
+shape = SubResource("Shape_board")
+
+[node name="Back" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, -0.144)
+shape = SubResource("Shape_back")
