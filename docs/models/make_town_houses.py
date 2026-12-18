@@ -126,6 +126,136 @@ def glass_image(frame, mullion=True, size=256):
     return img
 
 
+GLASS_COLS, GLASS_ROWS = 4, 2
+# Cells of the glass atlas (column, row from the top). Each window box samples one cell.
+DARK, DARK_CURTAIN, LIT_WARM, LIT_LACE, LIT_DIM, PORCH, INTERCOM, PLATE = range(8)
+
+
+def _soft_box(size, x0, y0, x1, y1, blur):
+    """0..1 mask of a rectangle (pixels) with soft edges."""
+    yy, xx = np.mgrid[0:size, 0:size].astype(float)
+    mx = np.clip((xx - x0) / blur, 0, 1) * np.clip((x1 - xx) / blur, 0, 1)
+    my = np.clip((yy - y0) / blur, 0, 1) * np.clip((y1 - yy) / blur, 0, 1)
+    return mx * my
+
+
+def _curtain(size, colour, glow, seed, gap=None, lace=False):
+    """Drawn curtain lit from inside: (base, emission) float arrays, soft gradient.
+
+    The room light is near the ceiling, so the curtain is brightest high up and in the
+    middle, with soft vertical folds. gap = (x0, x1) fraction of a lit gap between the two
+    curtains (the bare room light shows through brighter there)."""
+    r = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:size, 0:size] / size
+    light = 0.55 + 0.45 * np.exp(-((xx - 0.5) / 0.55) ** 2) * np.clip(1.15 - yy * 0.9, 0, 1)
+    folds = 1 + 0.10 * np.sin(xx * np.pi * (14 + 4 * r.random()) + r.random() * 6)
+    if lace:
+        folds += 0.05 * np.sin(xx * 120) * np.sin(yy * 90)
+    k = (light * folds)[..., None]
+    if gap is not None:
+        g = np.exp(-((xx - (gap[0] + gap[1]) / 2) / ((gap[1] - gap[0]) / 2 + 1e-3)) ** 6)[..., None]
+        k = k + g * 0.45
+    base = np.clip(np.array(colour, float) * (0.6 + 0.4 * k), 0, 255)
+    emis = np.clip(np.array(glow, float) * k, 0, 255)
+    return base, emis
+
+
+def glass_atlas(frame, mullion=True, number="1", seed=0):
+    """Glass atlas for one house: base colour and emission (night), 4 x 2 cells of 256 px.
+
+    Row 0: dark glass, dark glass with a closed curtain, warm lit curtain, lit lace curtain.
+    Row 1: dimly lit window, porch light, intercom pad, house-number plate.
+    The emission is black everywhere except the lit parts (frames stay black)."""
+    S = 256
+    base = Image.new("RGB", (S * GLASS_COLS, S * GLASS_ROWS))
+    emis = Image.new("RGB", (S * GLASS_COLS, S * GLASS_ROWS))
+    dark = glass_image(frame, mullion, S)
+    da = np.array(dark, float)
+    # Mask of the glass area inside the frame (1 = pane).
+    b = 11
+    pane = np.zeros((S, S), bool)
+    pane[b:S - b - 1, b:S - b - 1] = True
+    if mullion:
+        pane[:, S // 2 - 7:S // 2 + 7] = False
+    pane3 = pane[..., None]
+
+    def put(cell, img_b, img_e=None):
+        c, r = cell % GLASS_COLS, cell // GLASS_COLS
+        base.paste(Image.fromarray(np.clip(img_b, 0, 255).astype(np.uint8)), (c * S, r * S))
+        if img_e is not None:
+            emis.paste(Image.fromarray(np.clip(img_e, 0, 255).astype(np.uint8)), (c * S, r * S))
+
+    zero = np.zeros((S, S, 3))
+    put(DARK, da, zero)
+    # Closed curtain in a dark room: the glass reflection over a muted curtain.
+    cb, _ = _curtain(S, (120, 112, 100), (0, 0, 0), seed + 1)
+    put(DARK_CURTAIN, np.where(pane3, da * 0.6 + cb * 0.25, da), zero)
+    # Warm lit curtains (beige / cream), each house a slightly different tint.
+    tints = [((214, 190, 150), (255, 178, 98)), ((206, 196, 170), (255, 196, 122)),
+             ((220, 178, 140), (255, 162, 84))]
+    col, glow = tints[seed % 3]
+    cb, ce = _curtain(S, col, glow, seed + 2, gap=(0.46, 0.54) if seed % 2 else None)
+    put(LIT_WARM, np.where(pane3, cb * 0.75 + da * 0.25, da), np.where(pane3, ce, 0))
+    cb, ce = _curtain(S, (236, 226, 204), (255, 206, 140), seed + 3, lace=True)
+    put(LIT_LACE, np.where(pane3, cb * 0.75 + da * 0.25, da), np.where(pane3, ce, 0))
+    cb, ce = _curtain(S, (190, 170, 140), (112, 74, 40), seed + 4)
+    put(LIT_DIM, np.where(pane3, cb * 0.6 + da * 0.4, da), np.where(pane3, ce, 0))
+    # Porch light: frosted warm-white shade on a dark metal base.
+    lamp = np.zeros((S, S, 3)) + (60, 58, 56)
+    m = _soft_box(S, 24, 24, S - 24, S - 24, 40)[..., None]
+    lamp_b = lamp * (1 - m) + np.array((250, 240, 220)) * m
+    lamp_e = np.array((255, 214, 150)) * (0.35 + 0.65 * m)
+    lamp_e[:16] = lamp_e[-16:] = 0
+    lamp_e[:, :16] = lamp_e[:, -16:] = 0
+    put(PORCH, lamp_b, lamp_e)
+    # Intercom: grey pad, camera lens on top, lit call button and a faint name strip.
+    ib = Image.new("RGB", (S, S), (70, 72, 76))
+    ie = Image.new("RGB", (S, S), (0, 0, 0))
+    d, e = ImageDraw.Draw(ib), ImageDraw.Draw(ie)
+    d.rounded_rectangle([14, 14, S - 14, S - 14], radius=24, fill=(196, 198, 200))
+    d.ellipse([S / 2 - 22, 40, S / 2 + 22, 84], fill=(20, 22, 26))
+    for y in range(104, 146, 10):
+        d.line([(80, y), (S - 80, y)], fill=(120, 122, 126), width=4)
+    d.ellipse([S / 2 - 36, 160, S / 2 + 36, 232], fill=(240, 244, 250))
+    e.ellipse([S / 2 - 36, 160, S / 2 + 36, 232], fill=(150, 200, 255))
+    e.ellipse([S / 2 - 26, 170, S / 2 + 26, 222], fill=(220, 240, 255))
+    e.ellipse([S / 2 - 8, 56, S / 2 + 8, 70], fill=(40, 70, 40))     # standby LED
+    put(INTERCOM, np.array(ib, float), np.array(ie, float))
+    # House-number plate: cream plate, dark digits, dimly backlit.
+    pb = Image.new("RGB", (S, S), (64, 60, 56))
+    pe = Image.new("RGB", (S, S), (0, 0, 0))
+    d, e = ImageDraw.Draw(pb), ImageDraw.Draw(pe)
+    d.rectangle([12, 12, S - 12, S - 12], fill=(236, 228, 206))
+    e.rectangle([12, 12, S - 12, S - 12], fill=(120, 104, 76))
+    try:
+        from PIL import ImageFont
+        f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 150)
+    except OSError:
+        f = None
+    for dd in (d, e):
+        l, t, rr, bb = dd.textbbox((0, 0), number, font=f)
+        dd.text(((S - (rr - l)) / 2 - l, (S - (bb - t)) / 2 - t), number, font=f, fill=(40, 34, 30))
+    put(PLATE, np.array(pb, float), np.array(pe, float))
+    return base, emis
+
+
+def atlas_uv(mesh, cell, eps=3.0 / 256):
+    """Point a box's UVs (0..1 per pane) at one cell of the glass atlas."""
+    c, r = cell % GLASS_COLS, cell // GLASS_COLS
+    uv = np.clip(mesh.metadata["uv"], 0, 1) * (1 - 2 * eps) + eps
+    uv[:, 0] = (uv[:, 0] + c) / GLASS_COLS
+    uv[:, 1] = (uv[:, 1] + (GLASS_ROWS - 1 - r)) / GLASS_ROWS
+    mesh.metadata["uv"] = uv
+    return mesh
+
+
+def glass_material(base, emis):
+    m = textured("glass", base, metal=0.2, rough=0.15)
+    m.emissiveTexture = emis.convert("RGB")
+    m.emissiveFactor = [1.0, 1.0, 1.0]
+    return m
+
+
 def block_image(colour=(178, 176, 170), size=256):
     """Concrete block wall: one tile = 1.6 m x 0.8 m (blocks 0.4 x 0.2 m)."""
     img = new_image(size, size // 2, colour)
@@ -158,8 +288,20 @@ class Parts:
     def add(self, key, mesh):
         self.meshes[key].append(mesh)
 
-    def box(self, key, size, center, tile=(1.0, 1.0)):
+    def box(self, key, size, center, tile=(1.0, 1.0), cell=None):
+        if key == "glass":
+            if cell is None:
+                cell = self.next_cell()
+            self.add(key, atlas_uv(box(size, center, tile), cell))
+            return
         self.add(key, box(size, center, tile))
+
+    lit_pattern = None
+
+    def next_cell(self):
+        """Lit or dark for the next window, from the house's own pattern (cycled)."""
+        self._i = getattr(self, "_i", -1) + 1
+        return self.lit_pattern[self._i % len(self.lit_pattern)]
 
     def result(self):
         out = []
@@ -312,7 +454,17 @@ def lot(parts, half_x, gate_x, gate_w, wall_key, cap_key, front_z=4.9, height=1.
         px = gate_x + sx * (gate_w / 2 + 0.15)
         parts.box(cap_key, (0.3, 1.25, 0.3), (px, 0.625, front_z))
     parts.box("metal", (0.28, 0.3, 0.12), (gate_x + gate_w / 2 + 0.15, 0.95, front_z + 0.2))
+    # Night: lit intercom pad and a dimly lit house-number plate on the left post.
+    lx = gate_x - gate_w / 2 - 0.15
+    parts.box("glass", (0.12, 0.18, 0.03), (lx, 0.92, front_z + 0.165), tile=(0.12, 0.18), cell=INTERCOM)
+    parts.box("glass", (0.2, 0.16, 0.02), (lx, 1.14, front_z + 0.16), tile=(0.2, 0.16), cell=PLATE)
     return out
+
+
+def porch_light(parts, x, y, z):
+    """Small warm wall light beside the front door (wall face at z)."""
+    parts.box("metal", (0.12, 0.06, 0.12), (x, y - 0.17, z + 0.06))
+    parts.box("glass", (0.18, 0.26, 0.14), (x, y, z + 0.08), tile=(0.18, 0.26), cell=PORCH)
 
 
 def path(parts, x, z0, z1, w=1.1):
@@ -327,8 +479,9 @@ def ac_unit(parts, x, z, face="right"):
     parts.box("ac", (0.34, 0.1, 0.9), (x, 0.05, z))                 # base blocks
 
 
-def common_mats(parts, glass_img, wall_img):
-    parts.mat("glass", textured("glass", glass_img, metal=0.2, rough=0.15))
+def common_mats(parts, glass_imgs, wall_img, pattern):
+    parts.mat("glass", glass_material(*glass_imgs))
+    parts.lit_pattern = pattern
     parts.mat("blockwall", textured("blockwall", wall_img, rough=0.95))
     parts.mat("ground", plain("lot_gravel", (0.62, 0.60, 0.55), rough=1.0))
     parts.mat("paving", plain("paving", (0.75, 0.73, 0.69), rough=0.9))
@@ -341,7 +494,10 @@ def common_mats(parts, glass_img, wall_img):
 
 def house_a():
     p = Parts()
-    common_mats(p, glass_image((185, 188, 190)), block_image())
+    common_mats(p, glass_atlas((185, 188, 190), number="3", seed=0), block_image(),
+                [LIT_WARM, DARK, DARK_CURTAIN, LIT_LACE,
+                 LIT_DIM, DARK, DARK, LIT_WARM, DARK_CURTAIN, DARK,
+                 LIT_WARM, DARK, DARK, DARK_CURTAIN, LIT_DIM, DARK])
     p.mat("siding", textured("siding_beige", siding_image((222, 206, 178)), rough=0.85))
     p.mat("roof", textured("roof_slate_grey", roof_image((72, 74, 78)), rough=0.8))
     p.mat("trim", plain("trim_grey", (0.55, 0.56, 0.57), rough=0.6))
@@ -381,7 +537,8 @@ def house_a():
     # Door with porch roof and step.
     dx = 2.6
     p.box("door", (0.95, 2.15, 0.08), (dx, 0.4 + 1.075, zf + 0.03))
-    p.box("glass", (0.3, 1.6, 0.06), (dx + 0.65, 0.4 + 1.0, zf + 0.03), tile=(0.3, 1.6))
+    p.box("glass", (0.3, 1.6, 0.06), (dx + 0.65, 0.4 + 1.0, zf + 0.03), tile=(0.3, 1.6), cell=LIT_DIM)
+    porch_light(p, dx - 0.72, 2.25, zf)
     p.box("metal", (0.04, 0.6, 0.06), (dx - 0.33, 1.5, zf + 0.09))
     p.box("trim", (2.0, 0.12, 1.1), (dx + 0.15, 2.85, zf + 0.55))
     p.box("concrete", (1.8, 0.4, 1.1), (dx + 0.15, 0.2, zf + 0.55))
@@ -403,7 +560,10 @@ def house_a():
 
 def house_b():
     p = Parts()
-    common_mats(p, glass_image((88, 64, 48)), block_image((190, 186, 178)))
+    common_mats(p, glass_atlas((88, 64, 48), number="5", seed=1), block_image((190, 186, 178)),
+                [LIT_WARM, DARK_CURTAIN, LIT_DIM, DARK,
+                 DARK, LIT_LACE, LIT_WARM, DARK, DARK, DARK_CURTAIN,
+                 LIT_DIM, DARK, DARK, LIT_WARM, DARK_CURTAIN, DARK])
     p.mat("siding", textured("siding_white", siding_image((238, 236, 230), joint=0.7), rough=0.85))
     p.mat("roof", textured("roof_slate_brown", roof_image((82, 56, 44)), rough=0.8))
     p.mat("trim", plain("trim_brown", (0.30, 0.20, 0.14), rough=0.6))
@@ -430,7 +590,7 @@ def house_b():
     b = Body(p, W, D, cz, "glass", "trim")
     # Bay window (1F front, right).
     bx, bw, bd = 1.3, 2.6, 0.55
-    p.box("glass", (bw, 1.5, bd), (bx, 0.8 + 0.75, zf + bd / 2), tile=(bw / 2, 1.5))
+    p.box("glass", (bw, 1.5, bd), (bx, 0.8 + 0.75, zf + bd / 2), tile=(bw, 1.5))
     p.box("trim", (bw + 0.2, 0.14, bd + 0.12), (bx, 2.37, zf + bd / 2 + 0.03))
     p.box("trim", (bw + 0.1, 0.25, bd + 0.05), (bx, 0.68, zf + bd / 2))
     # 2F front: two windows, small door window.
@@ -447,7 +607,8 @@ def house_b():
     p.box("door", (1.0, 2.2, 0.08), (dx, 0.4 + 1.1, zf + 0.03))
     p.box("trim", (1.25, 2.4, 0.04), (dx, 0.4 + 1.2, zf + 0.01))
     p.box("metal", (0.04, 0.7, 0.06), (dx + 0.35, 1.5, zf + 0.09))
-    p.box("glass", (0.22, 1.7, 0.06), (dx - 0.35, 1.5, zf + 0.08), tile=(0.22, 1.7))
+    p.box("glass", (0.22, 1.7, 0.06), (dx - 0.35, 1.5, zf + 0.08), tile=(0.22, 1.7), cell=LIT_DIM)
+    porch_light(p, dx + 0.82, 2.2, zf)
     p.box("soffit", (1.9, 0.14, 1.0), (dx, 2.95, zf + 0.5))
     p.box("trim", (1.94, 0.06, 1.04), (dx, 3.05, zf + 0.5))
     p.box("concrete", (1.8, 0.36, 1.0), (dx, 0.18, zf + 0.5))
@@ -461,7 +622,10 @@ def house_b():
 
 def house_c():
     p = Parts()
-    common_mats(p, glass_image((40, 40, 42), mullion=False), block_image((150, 150, 148)))
+    common_mats(p, glass_atlas((40, 40, 42), mullion=False, number="8", seed=2), block_image((150, 150, 148)),
+                [LIT_DIM, LIT_WARM, DARK, LIT_LACE,
+                 DARK, DARK_CURTAIN, LIT_WARM, DARK, DARK, LIT_DIM, DARK, DARK_CURTAIN,
+                 DARK, LIT_WARM, DARK, DARK])
     p.mat("siding", textured("siding_charcoal", rib_siding_image((70, 72, 74)), metal=0.3, rough=0.55))
     p.mat("wood", textured("wood_panel", wood_image(), rough=0.7))
     p.mat("trim", plain("trim_black", (0.16, 0.16, 0.17), metal=0.4, rough=0.5))
@@ -509,6 +673,7 @@ def house_c():
     p.box("metal", (0.04, 1.0, 0.06), (dx + 0.38, 1.5, zf + 0.12))
     p.box("trim", (2.2, 0.1, 1.2), (dx + 0.3, 2.85, zf + 0.6))
     p.box("concrete", (1.8, 0.3, 1.1), (dx + 0.2, 0.15, zf + 0.55))
+    porch_light(p, dx - 0.7, 2.2, zf + 0.06)
     # Carport on the right: thin roof on posts, concrete slab.
     c0, c1 = x1 + 0.1, 5.85
     cw = c1 - c0

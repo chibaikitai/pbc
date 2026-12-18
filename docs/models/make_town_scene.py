@@ -40,49 +40,143 @@ COLLISION = {
                           ((1.8, 1.1, 0.5), (2.45, 0.55, 1.85)),
                           ((1.32, 1.04, 0.72), (5.75, 0.52, 1.9)),
                           ((0.7, 1.6, 0.6), (-6.2, 0.8, 1.84))],
+    "shop_ramen": [((7.0, 9.7, 10.0), (0, 4.85, 0))],
+    "shop_pharmacy": [((8.5, 12.5, 11.0), (0, 6.25, 0)), ((8.5, 1.2, 0.9), (0, 0.6, 5.95))],
+    "shop_laundry": [((6.5, 9.7, 10.0), (0, 4.85, 0))],
+    "shop_izakaya": [((7.5, 9.7, 11.0), (0, 4.85, 0))],
+    "shop_closed": [((6.0, 9.7, 9.5), (0, 4.85, 0))],
 }
 PROPS = {
     "street_lamp": [((0.25, 6.0, 0.25), (0, 3.0, 0))],
     "utility_pole": [((0.46, 10.0, 0.46), (0, 5.0, 0))],
     "vending_machine": [((1.0, 1.85, 0.8), (0, 0.925, 0))],
+    "car_kei": [((3.5, 1.7, 1.5), (0, 0.85, 0))],
+    "car_sedan": [((4.7, 1.45, 1.8), (0, 0.72, 0))],
+    "bicycle_rack": [((3.1, 1.0, 1.2), (0, 0.5, 0))],
+    "traffic_light": [((0.25, 5.2, 0.25), (0, 2.6, 0))],
+    "curve_mirror": [((0.12, 2.9, 0.12), (0, 1.45, 0))],
+    "guardrail": [((4.0, 0.8, 0.25), (0, 0.4, -0.03))],
+    "garbage_station": [((2.0, 1.2, 1.0), (0, 0.6, 0))],
 }
+# Fake light pools added to a prop scene: (quad size, centre, colour, strength).
+LIGHT_POOLS = {
+    "street_lamp": ((10.0, 10.0), (0, 0.03, 1.45), (1.0, 0.95, 0.85), 0.6),
+    "vending_machine": ((3.2, 3.2), (0, 0.03, 1.0), (0.8, 0.9, 1.0), 0.4),
+}
+# Models placed straight from the glb: no collision (markings, wires, the far skyline).
+DECOR = ["road_markings_crossing", "power_lines", "skyline_a", "skyline_b", "skyline_c", "skyline_d"]
+
+# Main road z -16.1 .. -23.1. A lot on the apartment side has its front at z = -16.0 and
+# turns 180 (faces -Z); a lot across the road has its front at z = -23.3 (yaw 0).
+NEAR_FRONT, FAR_FRONT = -16.0, -23.3
+DEPTH = {"house_a": 10, "house_b": 10, "house_c": 10, "shop_ramen": 10, "shop_pharmacy": 11,
+         "shop_laundry": 10, "shop_izakaya": 11, "shop_closed": 9.5}
+# Awnings, eaves and goods stands in front of a shop: keep them off the road.
+OVERHANG = {"shop_ramen": 0.9, "shop_pharmacy": 1.0, "shop_laundry": 0.9, "shop_izakaya": 0.9, "shop_closed": 0.9}
+
+
+def near(model, x):
+    """A lot on the apartment side of the main road, front on the road."""
+    return (model, x, NEAR_FRONT + DEPTH[model] / 2 + OVERHANG.get(model, 0.0), 180)
+
+
+def far(model, x):
+    """A lot across the main road, front on the road."""
+    return (model, x, FAR_FRONT - DEPTH[model] / 2 - OVERHANG.get(model, 0.0), 0)
+
 
 # (model, x, z, yaw degrees)
 BUILDINGS = [
-    # The apartment's side of the main road (lots face the road: yaw 180).
-    ("house_a", -13.0, -11.0, 180), ("house_c", -25.0, -11.0, 180),
-    ("house_b", 14.0, -11.0, 180), ("house_a", 25.0, -11.0, 180),
-    # Second row behind them.
-    ("house_c", -14.0, 1.0, 180), ("house_b", -25.0, 1.0, 180),
-    ("house_a", 14.0, 1.0, 180), ("house_c", 25.5, 1.0, 180),
+    # Apartment side of the main road, between the side roads.
+    near("house_a", -13.0), near("shop_laundry", -21.25), near("shop_closed", -28.0),
+    near("house_b", 14.0), near("shop_pharmacy", 23.5),
+    # Across the road: the 1019 store, a little shopping street and houses.
+    ("convenience_store", 1.0, -31.8, 0),
+    far("shop_ramen", -11.0), far("shop_izakaya", -18.5), far("house_a", -28.0),
+    far("house_c", 15.5), far("house_b", 26.5),
+    # The main road beyond the side roads (x = +-36), both sides.
+    near("shop_izakaya", -42.5), near("house_b", -52.0), near("house_c", -63.5), near("house_a", -74.5),
+    far("shop_closed", -42.0), far("shop_laundry", -49.5), far("house_a", -59.5), far("house_b", -70.0),
+    near("shop_ramen", 42.0), near("shop_laundry", 49.5), near("house_a", 59.0), near("house_c", 70.5),
+    far("shop_izakaya", 42.5), far("house_b", 51.5), far("house_c", 62.5), far("shop_pharmacy", 73.0),
+    # Second row on the apartment side.
+    ("house_c", -14.0, 1.5, 180), ("house_b", -25.0, 1.5, 180),
+    ("house_a", 14.0, 1.5, 180), ("house_c", 25.5, 1.5, 180),
+    ("house_a", -62.0, 1.5, 180), ("house_b", 59.0, 1.5, 180),
     # Third row, behind the apartment (seen from the balcony).
     ("house_a", -14.0, 14.0, 0), ("house_b", -2.0, 14.0, 0),
     ("house_c", 10.5, 14.0, 0), ("house_b", 24.0, 14.0, 0),
-    # Across the main road: the 1019 convenience store and houses (yaw 0, face the road).
-    ("convenience_store", 1.0, -31.8, 0),
-    ("house_b", -13.0, -28.3, 0), ("house_a", -24.0, -28.3, 0),
-    ("house_c", 15.0, -28.3, 0), ("house_b", 26.5, -28.3, 0),
-    # Apartment buildings: behind the store row...
+    ("house_c", -62.0, 14.0, 0), ("house_a", 59.0, 14.0, 0),
+    # Apartment buildings behind the store row and further back.
     ("mansion_mid_a", -20.0, -47.0, 0), ("mansion_tall", 4.0, -49.0, 0), ("mansion_mid_b", 25.0, -47.0, 0),
-    # ...beyond the side roads...
-    ("mansion_low", -46.0, 0.0, 90), ("mansion_mid_a", -47.0, 26.0, 90), ("mansion_tall", -48.0, -38.0, 90),
-    ("mansion_mid_b", 47.0, 2.0, -90), ("mansion_tall", 48.0, 28.0, -90), ("mansion_low", 46.0, -36.0, -90),
-    # ...and behind the apartment (the balcony view).
+    ("mansion_low", -52.0, -45.0, 0), ("mansion_mid_a", 54.0, -46.0, 0),
+    ("mansion_mid_b", -22.0, -68.0, 0), ("mansion_low", 0.0, -67.0, 0), ("mansion_mid_a", 22.0, -69.0, 0),
+    ("mansion_tall", 48.0, -70.0, 0), ("mansion_tall", -56.0, -70.0, 0),
+    # Beside the side roads.
+    ("mansion_low", -46.0, 8.0, 90), ("mansion_mid_a", -47.0, 30.0, 90),
+    ("mansion_mid_b", 47.0, 4.0, -90), ("mansion_tall", 48.0, 30.0, -90),
+    # Behind the apartment (the balcony view).
     ("mansion_low", -12.0, 31.0, 180), ("mansion_mid_a", 14.0, 33.0, 180),
-    ("mansion_tall", -2.0, 56.0, 180), ("mansion_mid_b", 24.0, 58.0, 180), ("mansion_mid_a", -26.0, 57.0, 180),
+    ("mansion_tall", -2.0, 56.0, 180), ("mansion_mid_b", 24.0, 58.0, 180), ("mansion_mid_a", -22.0, 57.0, 180),
+    ("mansion_mid_b", -60.0, 50.0, 90), ("mansion_low", 60.0, 52.0, -90),
+    ("mansion_tall", -50.0, 72.0, 180), ("mansion_low", 52.0, 76.0, 180), ("mansion_mid_a", 6.0, 76.0, 180),
 ]
 
 STREET_PROPS = [
     # Street lamps: the arm points +Z, so the apartment side turns 180 to reach over the road.
+    ("street_lamp", -62.0, -16.35, 180), ("street_lamp", -45.0, -16.35, 180),
     ("street_lamp", -28.0, -16.35, 180), ("street_lamp", -11.0, -16.35, 180),
     ("street_lamp", 12.0, -16.35, 180), ("street_lamp", 29.0, -16.35, 180),
-    ("street_lamp", -19.0, -22.85, 0), ("street_lamp", 21.0, -22.85, 0),
-    # Utility poles along the far side of the road.
-    ("utility_pole", -30.0, -22.85, 0), ("utility_pole", -8.5, -22.85, 0), ("utility_pole", 20.0, -22.85, 0),
-    ("utility_pole", -19.5, -16.35, 180), ("utility_pole", 32.0, -16.35, 180),
-    # Vending machines: by the apartment approach and beside the store.
+    ("street_lamp", 46.0, -16.35, 180), ("street_lamp", 63.0, -16.35, 180),
+    ("street_lamp", -62.5, -22.85, 0), ("street_lamp", -19.0, -22.85, 0),
+    ("street_lamp", 13.0, -22.85, 0), ("street_lamp", 56.0, -22.85, 0),
+    # Street lamps along the side roads (arm towards the road).
+    ("street_lamp", -33.3, 6.0, -90), ("street_lamp", -33.3, 26.0, -90), ("street_lamp", -33.3, -40.0, -90),
+    ("street_lamp", 33.3, 6.0, 90), ("street_lamp", 33.3, 26.0, 90), ("street_lamp", 33.3, -40.0, 90),
+    # Utility poles every 25 m on both sides, with wires between them on the far side.
+    ("utility_pole", -55.0, -22.85, 0), ("utility_pole", -30.0, -22.85, 0), ("utility_pole", -5.0, -22.85, 0),
+    ("utility_pole", 20.0, -22.85, 0), ("utility_pole", 45.0, -22.85, 0), ("utility_pole", 70.0, -22.85, 0),
+    ("utility_pole", -42.5, -16.35, 180), ("utility_pole", -17.5, -16.35, 180), ("utility_pole", 7.5, -16.35, 180),
+    ("utility_pole", 32.5, -16.35, 180), ("utility_pole", 57.5, -16.35, 180),
+    # Traffic lights at the two crossings with the side roads, and zebra crossings.
+    ("traffic_light", -33.2, -23.4, 0), ("traffic_light", 38.7, -16.3, 180),
+    # Curve mirrors and guard rails at the crossings.
+    ("curve_mirror", -33.4, -15.6, 225), ("curve_mirror", 33.4, -15.6, 135),
+    ("curve_mirror", -38.7, -23.7, 315), ("curve_mirror", 38.7, -23.7, 45),
+    ("guardrail", -33.35, 10.0, -90), ("guardrail", -33.35, 14.0, -90),
+    ("guardrail", 33.35, 10.0, 90), ("guardrail", 33.35, 14.0, 90),
+    # Vending machines: by the apartment approach, beside the store and by the shops.
     ("vending_machine", -4.9, -15.4, 180), ("vending_machine", -6.9, -25.4, 0),
+    ("vending_machine", -32.3, -15.7, 180), ("vending_machine", 32.8, -24.0, 0),
+    # Bicycles, parked cars and a garbage station.
+    ("bicycle_rack", -4.2, -12.3, 90),
+    ("car_kei", -1.8, -26.8, 90), ("car_sedan", 1.0, -26.8, 90),
+    ("car_sedan", 19.7, -27.5, 90), ("car_kei", -67.7, -11.8, 90),
+    ("car_sedan", 31.0, -11.0, 90),
+    ("garbage_station", 29.8, -15.5, 180),
 ]
+
+DECOR_PLACES = [
+    # Zebra crossings: in front of the apartment and at the two side-road crossings.
+    ("road_markings_crossing", -1.5, -19.6, 0),
+    ("road_markings_crossing", -31.3, -19.6, 0), ("road_markings_crossing", 31.3, -19.6, 180),
+    # Wires between the far-side utility poles (origin = the first pole, span 25 m along +X).
+    ("power_lines", -55.0, -22.85, 0), ("power_lines", -30.0, -22.85, 0), ("power_lines", -5.0, -22.85, 0),
+    ("power_lines", 20.0, -22.85, 0), ("power_lines", 45.0, -22.85, 0),
+    ("power_lines", -42.5, -16.35, 0), ("power_lines", -17.5, -16.35, 0), ("power_lines", 7.5, -16.35, 0),
+    ("power_lines", 32.5, -16.35, 0),
+]
+
+# The far skyline: a ring of cheap towers outside the playable area, facing the town,
+# so there is no empty horizon in any direction.
+SKYLINE_RING = []
+for i in range(22):
+    ang = i * 360.0 / 22 + 7.0
+    r = 100.0 + (i % 3) * 9.0
+    x = r * math.sin(math.radians(ang))
+    z = r * math.cos(math.radians(ang))
+    SKYLINE_RING.append(("skyline_" + "abcd"[(i * 3) % 4], round(x, 1), round(z, 1), round(ang + 180.0, 1)))
+DECOR_PLACES += SKYLINE_RING
 
 BOUNDARY = 75.0      # invisible walls keep the player inside the town
 
@@ -113,9 +207,19 @@ def write(path, text):
 
 
 def body_scene(name, boxes):
-    """StaticBody3D on layer 1 with the glb and its collision boxes."""
+    """StaticBody3D on layer 1 with the glb, its collision boxes and maybe a light pool."""
+    pool = LIGHT_POOLS.get(name)
     lines = ["[gd_scene format=3]", "",
-             '[ext_resource type="PackedScene" path="res://assets/models/town/%s.glb" id="1_model"]' % name, ""]
+             '[ext_resource type="PackedScene" path="res://assets/models/town/%s.glb" id="1_model"]' % name]
+    if pool:
+        lines.append('[ext_resource type="Shader" path="res://assets/shaders/light_pool.gdshader" id="2_pool"]')
+    lines.append("")
+    if pool:
+        (w, d), _, colour, strength = pool
+        lines += ['[sub_resource type="PlaneMesh" id="Pool_mesh"]', "size = Vector2(%g, %g)" % (w, d), "",
+                  '[sub_resource type="ShaderMaterial" id="Pool_mat"]', 'shader = ExtResource("2_pool")',
+                  "shader_parameter/pool_color = Color(%g, %g, %g, 1)" % colour,
+                  "shader_parameter/strength = %g" % strength, ""]
     shapes = []
     for size, _ in boxes:
         if size not in shapes:
@@ -125,6 +229,10 @@ def body_scene(name, boxes):
     root = "".join(p.capitalize() for p in name.split("_"))
     lines += ['[node name="%s" type="StaticBody3D"]' % root, "",
               '[node name="Model" parent="." instance=ExtResource("1_model")]', ""]
+    if pool:
+        lines += ['[node name="LightPool" type="MeshInstance3D" parent="."]',
+                  "transform = %s" % xform(0, *pool[1]), "cast_shadow = 0",
+                  'mesh = SubResource("Pool_mesh")', 'surface_material_override/0 = SubResource("Pool_mat")', ""]
     for i, (size, centre) in enumerate(boxes):
         lines += ['[node name="Collision%d" type="CollisionShape3D" parent="."]' % i,
                   "transform = %s" % xform(0, *centre),
@@ -134,13 +242,14 @@ def body_scene(name, boxes):
 
 def neighborhood(scene_paths):
     used = []
-    for model, *_ in BUILDINGS + STREET_PROPS:
+    for model, *_ in BUILDINGS + STREET_PROPS + DECOR_PLACES:
         if model not in used:
             used.append(model)
     lines = ["[gd_scene format=3]", "",
              '[ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]']
     for i, model in enumerate(used):
-        lines.append('[ext_resource type="PackedScene" path="%s" id="%d_%s"]' % (scene_paths[model], i + 2, model))
+        path = scene_paths.get(model, "res://assets/models/town/%s.glb" % model)
+        lines.append('[ext_resource type="PackedScene" path="%s" id="%d_%s"]' % (path, i + 2, model))
     lines += ["",
               '[sub_resource type="BoxShape3D" id="Box_floor"]', "size = %s" % fmt_v((2 * BOUNDARY + 10, 0.2, 2 * BOUNDARY + 10)), "",
               '[sub_resource type="BoxShape3D" id="Box_wall_x"]', "size = %s" % fmt_v((0.5, 12, 2 * BOUNDARY)), "",
@@ -153,7 +262,7 @@ def neighborhood(scene_paths):
     for i, (shape, x, z) in enumerate([("x", -BOUNDARY, 0), ("x", BOUNDARY, 0), ("z", 0, -BOUNDARY), ("z", 0, BOUNDARY)]):
         lines += ['[node name="Boundary%d" type="CollisionShape3D" parent="GroundBody"]' % i,
                   "transform = %s" % xform(0, x, 6, z), 'shape = SubResource("Box_wall_%s")' % shape, ""]
-    for group, items in (("Buildings", BUILDINGS), ("StreetProps", STREET_PROPS)):
+    for group, items in (("Buildings", BUILDINGS), ("StreetProps", STREET_PROPS), ("Decor", DECOR_PLACES)):
         lines += ['[node name="%s" type="Node3D" parent="."]' % group, ""]
         count = {}
         for model, x, z, yaw in items:

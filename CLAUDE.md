@@ -52,6 +52,7 @@ res://
 - **Light & shadow budget:**
   - Max **1–2 real-time shadow lights per room** (`SunLight` + at most 1 ceiling light per perimeter room; `shadow_enabled = false` on interior/lobby fill lights).
   - WebGL caps each `MeshInstance3D` at **8 OmniLights / 8 SpotLights**—keep `omni_range` tight (`2.2m–4.8m`) so `Geometry/CSGBakedMeshInstance3D` never drops lights.
+  - The game is set at night: `Lighting/SunLight` is the moonlight with shadows **off**, and the town around the apartment (`scenes/world/neighborhood.tscn`) uses emissive textures and `light_pool.gdshader` quads instead of real lights (see `docs/GODOT_RULES.md` §3).
   - The phone flashlight (`PhoneFlashlight`, `scripts/props/phone_flashlight.gd`) is the only light added at runtime: one `SpotLight3D` on the player camera, made on first use, `shadow_enabled = false`, `spot_range` 8 m, `light_bake_mode` disabled. Do not add more runtime lights to the player.
 - **LightmapGI integrity & exterior matching:**
   - Keep `LightmapGI` at `Apartment1K` root. **Never rename or reparent `Geometry/CSGBakedMeshInstance3D`** without rebaking (`apartment_1k.lmbake` binds slices by node path). Only switch to `"forward_plus"` temporarily to click **Bake Lightmaps**, then immediately revert to `"gl_compatibility"`.
