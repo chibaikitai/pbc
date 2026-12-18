@@ -24,10 +24,14 @@ extends RefCounted
 ##   sizes or points change (a test checks it against the bag).
 ##
 ## Response Score (0-100):
-##     Took cover during the quake            +30
+##     Took cover during the quake            +30 down to +10, by how fast (see below)
 ##     Evacuated by the stairs                +40
 ##     Shut off the gas                       +15
 ##     Turned off the breaker                 +15
+##   Cover timing (team decision): the quake lasts until the player protects themselves,
+##   so the faster the better. Cover within COVER_FAST_SECONDS (4 s) gives the full
+##   TOOK_COVER_POINTS (30); it falls in a straight line to COVER_MIN_POINTS (10) at
+##   COVER_SLOW_SECONDS (12 s) and stays there after that. No cover at all gives 0.
 ##   Urgent rule: when the record says urgent_evacuation (fire close, danger),
 ##   leaving immediately is correct, so the gas and breaker points are given
 ##   whether or not the player did them: skipping them is never penalised.
@@ -57,6 +61,9 @@ const PREPARATION_MAX: int = 100
 const PREPARATION_BEST_RAW: int = 94
 
 const TOOK_COVER_POINTS: int = 30
+const COVER_MIN_POINTS: int = 10
+const COVER_FAST_SECONDS: float = 4.0
+const COVER_SLOW_SECONDS: float = 12.0
 const STAIRS_POINTS: int = 40
 const GAS_POINTS: int = 15
 const BREAKER_POINTS: int = 15
@@ -142,12 +149,22 @@ static func calculate_preparation(packed_ids: Array[String]) -> PreparationResul
 	return result
 
 
+## Points for taking cover `seconds` after the quake started (the earlier the better).
+static func cover_points(seconds: float) -> int:
+	if seconds <= COVER_FAST_SECONDS:
+		return TOOK_COVER_POINTS
+	if seconds >= COVER_SLOW_SECONDS:
+		return COVER_MIN_POINTS
+	var t: float = (seconds - COVER_FAST_SECONDS) / (COVER_SLOW_SECONDS - COVER_FAST_SECONDS)
+	return roundi(lerpf(float(TOOK_COVER_POINTS), float(COVER_MIN_POINTS), t))
+
+
 static func calculate_response(record: ResponseRecord) -> ResponseResult:
 	var result: ResponseResult = ResponseResult.new()
 	var lines: Array[ScoreLine] = result.lines
 
 	if record.took_cover:
-		lines.append(ScoreLine.new("took_cover", TOOK_COVER_POINTS, "review_cover_done"))
+		lines.append(ScoreLine.new("took_cover", cover_points(record.cover_time), "review_cover_done"))
 	else:
 		lines.append(ScoreLine.new("took_cover", 0, "review_cover_missed"))
 

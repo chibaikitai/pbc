@@ -2,17 +2,24 @@ class_name BedProp
 extends Interactable
 ## Bed the player can lie down on.
 ##
-## Flow: [E] Sleep -> fade out -> camera moves to the pillow, looking at the ceiling -> fade in
-## -> limited free look -> [E] Get Up -> fade out -> player stands beside the bed -> fade in.
-## Sleeping is only offered in the PREP phase, and an incoming earthquake wakes the player up.
-## Nothing here touches GameState fields; other systems can listen to `sleep_started` / `woke_up`.
+## Flow: [E] Sleep -> fade out -> camera moves to the pillow, looking at the ceiling -> the screen
+## stays black for `black_hold_time` seconds -> `sleep_finished` (QuakeController starts the
+## earthquake) -> fade in, still lying down and looking at the ceiling -> limited free look ->
+## [E] Get Up -> fade out -> player stands beside the bed -> fade in.
+## If the player is still in bed when the shaking stops, they are put beside the bed at once.
+## Sleeping is only offered in the PREP phase.
+## Nothing here touches GameState fields; other systems can listen to the signals.
 
 signal sleep_started
+## The screen has been black for `black_hold_time` seconds: the player is asleep.
+signal sleep_finished
 signal woke_up
 
 @export var sleep_prompt: String = "[E] Sleep"
 @export var wake_prompt: String = "[E] Get Up"
 @export var fade_time: float = 0.6
+## Seconds the screen stays black after lying down, before `sleep_finished`.
+@export var black_hold_time: float = 3.0
 @export var look_yaw_limit_deg: float = 70.0
 @export var look_pitch_min_deg: float = -15.0
 @export var look_pitch_max_deg: float = 85.0
@@ -34,8 +41,14 @@ var _hint_label: Label = null
 
 
 func _ready() -> void:
+	add_to_group(&"bed")
 	_build_overlay()
 	GameState.phase_changed.connect(_on_phase_changed)
+
+
+## True while the player is lying in the bed (including while getting up).
+func is_in_bed() -> bool:
+	return _sleeping
 
 
 func get_prompt() -> String:
@@ -89,9 +102,25 @@ func _enter_sleep_pose() -> void:
 	head.position.y = 0.0
 	head.rotation = Vector3(deg_to_rad(start_pitch_deg), 0.0, 0.0)
 	_sleeping = true
-	_hint_label.text = wake_prompt
-	_hint_label.visible = true
 	sleep_started.emit()
+	# Stay black for a few seconds; the screen fades back in only when the player wakes up.
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_interval(black_hold_time)
+	_tween.tween_callback(_on_slept)
+
+
+func _on_slept() -> void:
+	_busy = false
+	# A listener (the quake) starts here. The player wakes up lying down, looking at the ceiling.
+	sleep_finished.emit()
+	if not _sleeping:
+		return
+	_busy = true
+	_hint_label.text = wake_prompt
+	# During the quake the red instruction already says how to get out of bed.
+	_hint_label.visible = GameState.current_phase != GameState.Phase.QUAKE
 	_fade_to(0.0, fade_time, _end_busy)
 
 
@@ -114,10 +143,11 @@ func _leave_bed() -> void:
 	var head := _player.get_node("Head") as Node3D
 	var spot: Node3D = _find_free_wake_point()
 	_player.global_position = spot.global_position
-	var to_bed: Vector3 = global_position - spot.global_position
-	to_bed.y = 0.0
-	if to_bed.length() > 0.01:
-		_player.global_transform.basis = Basis.looking_at(to_bed.normalized(), Vector3.UP)
+	# Stand beside the bed with the back to it, looking away from the bed.
+	var away_from_bed: Vector3 = spot.global_position - global_position
+	away_from_bed.y = 0.0
+	if away_from_bed.length() > 0.01:
+		_player.global_transform.basis = Basis.looking_at(away_from_bed.normalized(), Vector3.UP)
 	head.position.y = _saved_head_y
 	head.rotation = Vector3(_saved_head_pitch, 0.0, 0.0)
 	_player.velocity = Vector3.ZERO
@@ -131,7 +161,9 @@ func _end_busy() -> void:
 
 
 func _on_phase_changed(new_phase: GameState.Phase) -> void:
-	if _sleeping and new_phase != GameState.Phase.PREP and not _busy:
+	# The quake itself does not move the player: they wake up lying down (see _on_slept).
+	# When the shaking ends and they are still in bed, they are put beside the bed.
+	if _sleeping and new_phase != GameState.Phase.PREP and new_phase != GameState.Phase.QUAKE and not _busy:
 		_start_wake(true)
 
 

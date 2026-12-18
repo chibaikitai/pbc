@@ -89,6 +89,20 @@ func test_response_scores() -> void:
 	check_eq(elevator.lines[3].reason_key, "review_elevator_trap", "elevator reason")
 
 
+func test_cover_points_depend_on_speed() -> void:
+	check_eq(Scoring.cover_points(0.0), 30, "instant")
+	check_eq(Scoring.cover_points(4.0), 30, "within the fast limit")
+	check_eq(Scoring.cover_points(8.0), 20, "halfway")
+	check_eq(Scoring.cover_points(12.0), 10, "at the slow limit")
+	check_eq(Scoring.cover_points(60.0), 10, "very slow still counts")
+	var record: ResponseRecord = ResponseRecord.new()
+	record.took_cover = true
+	record.cover_time = 8.0
+	check_eq(Scoring.calculate_response(record).score, 20, "score follows the cover time")
+	record.took_cover = false
+	check_eq(Scoring.calculate_response(record).score, 0, "no cover, no points")
+
+
 func test_urgent_evacuation_is_not_penalised() -> void:
 	var record: ResponseRecord = ResponseRecord.new()
 	record.took_cover = true
