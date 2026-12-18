@@ -73,7 +73,7 @@ res://
   - `Layer 5`: `ExplorationUI/OverlayLayer` (Profile / Bag / Guide overlays; opened and closed with the same key; the shortcut hint bar sits on Layer 1)
   - `Layer 10`: `BagLayer` (Mochimono Tetris / bag packing UI)
   - `Layer 15`: `ScreenFlow/MessageScreen` (full-screen "text + [E] Continue" mission screens) and `ScreenFlow/PrepResultScreen` (Screen 07 Preparation Score; only one is open at a time)
-  - `Layer 20`: `DebriefLayer` (end-of-run evaluation)
+  - `Layer 20`: `DebriefLayer` (Screen 20 Final Result; its Details "Learn More" panel opens inside the same layer)
 - **Layout & Pointer Lock:** Use `MarginContainer`/containers + anchors (no hardcoded pixel positions). Set `mouse_filter = Control.MOUSE_FILTER_IGNORE` (`2`) on all non-interactive HUD controls so clicks still capture Pointer Lock in WebGL.
 
 ### GDScript 4 & Signals

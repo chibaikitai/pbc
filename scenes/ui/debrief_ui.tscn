@@ -11,33 +11,214 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_debrief")
 
-[node name="PanelContainer" type="PanelContainer" parent="."]
+[node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -100.0
-offset_right = 180.0
-offset_bottom = 100.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.05, 0.07, 0.96)
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="TopBar" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LeftSpacer" type="Control" parent="MarginContainer/VBoxContainer/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="MarginContainer/VBoxContainer/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+
+[node name="RightBox" type="HBoxContainer" parent="MarginContainer/VBoxContainer/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 2
+
+[node name="DetailsButton" type="Button" parent="MarginContainer/VBoxContainer/TopBar/RightBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_font_sizes/font_size = 14
+
+[node name="Scores" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="PreparationBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Scores"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PreparationHeading" type="Label" parent="MarginContainer/VBoxContainer/Scores/PreparationBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="PreparationValue" type="Label" parent="MarginContainer/VBoxContainer/Scores/PreparationBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+
+[node name="ResponseBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Scores"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ResponseHeading" type="Label" parent="MarginContainer/VBoxContainer/Scores/ResponseBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="ResponseValue" type="Label" parent="MarginContainer/VBoxContainer/Scores/ResponseBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+
+[node name="OverallBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Scores"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="OverallHeading" type="Label" parent="MarginContainer/VBoxContainer/Scores/OverallBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="OverallValue" type="Label" parent="MarginContainer/VBoxContainer/Scores/OverallBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+
+[node name="ReviewHeading" type="Label" parent="MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="ReviewText" type="RichTextLabel" parent="MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 17
+theme_override_font_sizes/bold_font_size = 18
+bbcode_enabled = true
+
+[node name="Buttons" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="PlayAgainButton" type="Button" parent="MarginContainer/VBoxContainer/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="ReturnTitleButton" type="Button" parent="MarginContainer/VBoxContainer/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="DetailsPanel" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer"]
+[node name="DetailsDim" type="ColorRect" parent="DetailsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.05, 0.07, 1)
+
+[node name="DetailsMargin" type="MarginContainer" parent="DetailsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 96
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 96
+theme_override_constants/margin_bottom = 32
+
+[node name="DetailsVBox" type="VBoxContainer" parent="DetailsPanel/DetailsMargin"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="TitleLabel" type="Label" parent="PanelContainer/VBoxContainer"]
+[node name="DetailsHeader" type="HBoxContainer" parent="DetailsPanel/DetailsMargin/DetailsVBox"]
 layout_mode = 2
-text = "Evacuation Debrief"
-horizontal_alignment = 1
+mouse_filter = 2
 
-[node name="ResultsLabel" type="Label" parent="PanelContainer/VBoxContainer"]
+[node name="DetailsTitle" type="Label" parent="DetailsPanel/DetailsMargin/DetailsVBox/DetailsHeader"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Results..."
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_font_sizes/font_size = 30
 
-[node name="RestartButton" type="Button" parent="PanelContainer/VBoxContainer"]
+[node name="CloseDetailsButton" type="Button" parent="DetailsPanel/DetailsMargin/DetailsVBox/DetailsHeader"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 40)
 layout_mode = 2
-text = "Restart"
+theme_override_font_sizes/font_size = 18
+
+[node name="DetailsText" type="RichTextLabel" parent="DetailsPanel/DetailsMargin/DetailsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 17
+theme_override_font_sizes/bold_font_size = 19
+bbcode_enabled = true

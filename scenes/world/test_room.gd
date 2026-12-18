@@ -4,7 +4,7 @@ extends Node3D
 @onready var bag_layer: CanvasLayer = $BagLayer
 @onready var bag_ui: Control = $BagLayer/MockBagUI
 @onready var debrief_layer: CanvasLayer = $DebriefLayer
-@onready var debrief_ui: Control = $DebriefLayer/DebriefUI
+@onready var debrief_ui: DebriefUI = $DebriefLayer/DebriefUI
 @onready var screen_flow: ScreenFlow = $ScreenFlow
 @onready var debug_label: Label = %DebugStatusLabel
 @onready var objective_label: Label = %ObjectiveLabel
@@ -17,6 +17,8 @@ func _ready() -> void:
 	GameState.state_changed.connect(_on_state_changed)
 	if is_instance_valid(bag_ui):
 		bag_ui.packing_finished.connect(_on_bag_packing_finished)
+	debrief_ui.play_again_requested.connect(_on_play_again_requested)
+	debrief_ui.return_to_title_requested.connect(_on_return_to_title_requested)
 	_on_state_changed()
 
 
@@ -71,8 +73,25 @@ func _on_bag_packing_finished() -> void:
 
 
 func _on_evacuation_completed() -> void:
-	if is_instance_valid(debrief_ui):
-		debrief_ui.refresh_results()
+	# Screen 20: the scores come from the recorded run data through the shared Scoring code.
+	var packed: Array[String] = GameState.packed_items
+	var record: ResponseRecord = GameState.get_response_record()
+	debrief_ui.show_result(Scoring.calculate_final(packed, record))
 	debrief_layer.visible = true
 	player.can_move = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _on_play_again_requested() -> void:
+	_start_new_run()
+
+
+func _on_return_to_title_requested() -> void:
+	# TODO(#2): open Screen 01 (title) once it exists. Until then, start from the first screen.
+	_start_new_run()
+
+
+func _start_new_run() -> void:
+	# Clear every flag, packed item and route so nothing from this run leaks into the next.
+	GameState.reset_run()
+	get_tree().reload_current_scene()

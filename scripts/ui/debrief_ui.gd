@@ -1,33 +1,111 @@
+class_name DebriefUI
 extends Control
+## Screen 20 (#21): Final Result and Education Review.
+## Shows a Scoring.FinalResult (computed by the room from GameState) and explains the
+## player's choices. A small Details button opens optional "Learn More" reading.
+## It never reads GameState and never loads scenes: it only reports button presses.
 
-@onready var results_label: Label = $PanelContainer/VBoxContainer/ResultsLabel
-@onready var restart_button: Button = $PanelContainer/VBoxContainer/RestartButton
+signal play_again_requested
+signal return_to_title_requested
+
+@onready var title_label: Label = %TitleLabel
+@onready var preparation_heading: Label = %PreparationHeading
+@onready var preparation_value: Label = %PreparationValue
+@onready var response_heading: Label = %ResponseHeading
+@onready var response_value: Label = %ResponseValue
+@onready var overall_heading: Label = %OverallHeading
+@onready var overall_value: Label = %OverallValue
+@onready var review_heading: Label = %ReviewHeading
+@onready var review_text: RichTextLabel = %ReviewText
+@onready var play_again_button: Button = %PlayAgainButton
+@onready var return_title_button: Button = %ReturnTitleButton
+@onready var details_button: Button = %DetailsButton
+@onready var details_panel: Control = %DetailsPanel
+@onready var details_title: Label = %DetailsTitle
+@onready var details_text: RichTextLabel = %DetailsText
+@onready var close_details_button: Button = %CloseDetailsButton
 
 
 func _ready() -> void:
-	restart_button.pressed.connect(_on_restart_pressed)
+	title_label.text = ScoreTexts.get_review("review_title_clear")
+	preparation_heading.text = ScoreTexts.get_review("review_preparation")
+	response_heading.text = ScoreTexts.get_review("review_response")
+	overall_heading.text = ScoreTexts.get_review("review_overall")
+	review_heading.text = ScoreTexts.get_review("review_learn")
+	play_again_button.text = ScoreTexts.get_review("review_play_again")
+	return_title_button.text = ScoreTexts.get_review("review_return_title")
+	details_button.text = ScoreTexts.DETAILS_BUTTON
+	details_title.text = ScoreTexts.LEARN_MORE_TITLE
+	close_details_button.text = ScoreTexts.CLOSE_BUTTON
+	details_text.text = build_details_bbcode()
+	details_panel.visible = false
+
+	play_again_button.pressed.connect(_on_play_again_pressed)
+	return_title_button.pressed.connect(_on_return_title_pressed)
+	details_button.pressed.connect(_on_details_pressed)
+	close_details_button.pressed.connect(_on_close_details_pressed)
 
 
-func refresh_results() -> void:
-	var cover_status := "Yes" if GameState.took_cover_in_quake else "No"
-	var bag_status := "Yes (%s)" % ", ".join(GameState.packed_items) if GameState.bag_packed else "No"
-	var gas_status := "Yes" if GameState.gas_shut_off else "No"
-	var breaker_status := "Yes" if GameState.breaker_shut_off else "No"
-
-	var all_safe : bool = (
-		GameState.took_cover_in_quake
-		and GameState.bag_packed
-		and GameState.gas_shut_off
-		and GameState.breaker_shut_off
-	)
-	var summary := "All safety checks completed!" if all_safe else "Some safety steps were missed."
-
-	results_label.text = (
-		"Took Cover in Quake: %s\nBag Packed: %s\nGas Shut Off: %s\nBreaker Shut Off: %s\n\n%s"
-		% [cover_status, bag_status, gas_status, breaker_status, summary]
-	)
+func show_result(result: Scoring.FinalResult) -> void:
+	preparation_value.text = ScoreTexts.RESULT_SCORE_FORMAT % [result.preparation.score, Scoring.PREPARATION_MAX]
+	response_value.text = ScoreTexts.RESULT_SCORE_FORMAT % [result.response.score, Scoring.RESPONSE_MAX]
+	overall_value.text = "%s\n%s" % [
+		ScoreTexts.RESULT_SCORE_FORMAT % [result.total, Scoring.PREPARATION_MAX + Scoring.RESPONSE_MAX],
+		ScoreTexts.RANK_FORMAT % result.rank,
+	]
+	review_text.text = build_review_bbcode(result)
+	review_text.scroll_to_line(0)
+	details_panel.visible = false
+	play_again_button.grab_focus()
 
 
-func _on_restart_pressed() -> void:
-	GameState.reset_run()
-	get_tree().reload_current_scene()
+## The review paragraphs for the player's own actions, in the order of
+## docs/content/education_review.md, then the bag feedback from Screen 07.
+static func build_review_paragraphs(result: Scoring.FinalResult) -> PackedStringArray:
+	var paragraphs: PackedStringArray = []
+	var seen: Dictionary[String, bool] = {}
+	for line: Scoring.ScoreLine in result.response.lines:
+		var text: String = ScoreTexts.get_review(line.reason_key)
+		if text == "" or seen.has(line.reason_key):
+			continue
+		seen[line.reason_key] = true
+		paragraphs.append(text)
+		# "Do not rush outside" belongs right after taking cover.
+		if line.subject == "took_cover":
+			paragraphs.append(ScoreTexts.get_review("review_no_rush"))
+	return paragraphs
+
+
+static func build_review_bbcode(result: Scoring.FinalResult) -> String:
+	var parts: PackedStringArray = build_review_paragraphs(result)
+	parts.append("[b]%s[/b]\n%s" % [
+		ScoreTexts.BAG_HEADING,
+		"\n".join(PrepResultScreen.build_feedback_lines(result.preparation)),
+	])
+	return "\n\n".join(parts)
+
+
+static func build_details_bbcode() -> String:
+	var parts: PackedStringArray = []
+	for section: Array in ScoreTexts.LEARN_MORE:
+		parts.append("[b]%s[/b]\n%s" % [section[1], section[2]])
+	return "\n\n".join(parts)
+
+
+func _on_play_again_pressed() -> void:
+	play_again_requested.emit()
+
+
+func _on_return_title_pressed() -> void:
+	return_to_title_requested.emit()
+
+
+func _on_details_pressed() -> void:
+	details_text.scroll_to_line(0)
+	details_panel.visible = true
+	close_details_button.grab_focus()
+
+
+func _on_close_details_pressed() -> void:
+	details_panel.visible = false
+	details_button.grab_focus()
