@@ -28,8 +28,8 @@ const TEXT: Dictionary[String, String] = {
 	# Shared screen text. %s is a key name from InputLabels.
 	"screen.continue_prompt": "[%s] Continue",
 	"screen.close_hint": "Press [%s] again to close",
-	# The hint bar during exploration: the Profile, Bag and Guide keys.
-	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide",
+	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
+	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Phone",
 
 	# Guide (How to Play) rows: what each key does.
 	"screen.guide.move": "Move (forward / left / back / right)",
@@ -38,6 +38,7 @@ const TEXT: Dictionary[String, String] = {
 	"screen.guide.profile": "Profile",
 	"screen.guide.bag": "Bag",
 	"screen.guide.guide": "How to Play",
+	"screen.guide.phone": "Phone (arrow keys, Enter, Backspace)",
 
 	# Emergency bag
 	"prompt.bag.pack": "[E] Pack Emergency Bag",

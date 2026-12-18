@@ -52,6 +52,7 @@ res://
 - **Light & shadow budget:**
   - Max **1–2 real-time shadow lights per room** (`SunLight` + at most 1 ceiling light per perimeter room; `shadow_enabled = false` on interior/lobby fill lights).
   - WebGL caps each `MeshInstance3D` at **8 OmniLights / 8 SpotLights**—keep `omni_range` tight (`2.2m–4.8m`) so `Geometry/CSGBakedMeshInstance3D` never drops lights.
+  - The phone flashlight (`PhoneFlashlight`, `scripts/props/phone_flashlight.gd`) is the only light added at runtime: one `SpotLight3D` on the player camera, made on first use, `shadow_enabled = false`, `spot_range` 8 m, `light_bake_mode` disabled. Do not add more runtime lights to the player.
 - **LightmapGI integrity & exterior matching:**
   - Keep `LightmapGI` at `Apartment1K` root. **Never rename or reparent `Geometry/CSGBakedMeshInstance3D`** without rebaking (`apartment_1k.lmbake` binds slices by node path). Only switch to `"forward_plus"` temporarily to click **Bake Lightmaps**, then immediately revert to `"gl_compatibility"`.
   - Keep `WorldEnvironment` ambient light calibrated in linear space to `LightmapGI`'s custom environment color so unbaked exterior CSGs and dynamic props match `CSGBakedMeshInstance3D` seamlessly.
@@ -74,14 +75,14 @@ res://
   - `Layer 2`: `DebugUI`
   - `Layer 5`: `ExplorationUI/OverlayLayer` (Profile / Bag / Guide overlays; opened and closed with the same key; the shortcut hint bar sits on Layer 1)
   - `Layer 10`: `BagLayer` (Mochimono Tetris / bag packing UI)
-  - `Layer 15`: `ScreenFlow/MessageScreen` (full-screen "text + [E] Continue" mission screens) and `ScreenFlow/PrepResultScreen` (Screen 07 Preparation Score; only one is open at a time)
+  - `Layer 15`: `ScreenFlow/MessageScreen` (full-screen "text + [E] Continue" mission screens), `ScreenFlow/PrepResultScreen` (Screen 07 Preparation Score; only one of these two is open at a time) and `ScreenFlow/Smartphone` (Screen 11 phone; it slides up in the bottom-right corner and is put away before any full-screen screen opens)
   - `Layer 20`: `DebriefLayer` (Screen 20 Final Result; its Details "Learn More" panel opens inside the same layer)
 - **Layout & Pointer Lock:** Use `MarginContainer`/containers + anchors (no hardcoded pixel positions). Set `mouse_filter = Control.MOUSE_FILTER_IGNORE` (`2`) on all non-interactive HUD controls so clicks still capture Pointer Lock in WebGL.
 
 ### GDScript 4 & Signals
 - **Strict typing:** Type all vars, params, arrays (`Array[String]`), and return types (`-> void`).
 - **Explicit types for Autoload values:** Never use `:=` when the value reads an Autoload such as `GameState` (e.g. `var lit: bool = is_on and not GameState.breaker_shut_off`, not `var lit := ...`). Autoloads are not loaded during `--import`, so `:=` there fails with `Parse Error: Cannot infer the type of "<var>"`, which breaks the CI headless check.
-- **Godot 4 APIs only:** Zero-arg `move_and_slide()`, `create_tween()` (kill existing `_tween` before starting a new one), `@onready`, `@export_enum`. For debug hotkeys, check both `event.keycode` and `event.physical_keycode` (Japanese IME safety).
+- **Godot 4 APIs only:** Zero-arg `move_and_slide()`, `create_tween()` (kill existing `_tween` before starting a new one), `@onready`, `@export_enum`. For debug hotkeys, check both `event.keycode` and `event.physical_keycode` (Japanese IME safety). Debug keys in use: `F5` force the quake (`QuakeController`), `F9` show the Screen 11 phone alert (`ScreenFlow`).
 - **Autoload signal safety:** Use Godot 4 first-class signals (`.connect()` / `.emit()`). Always connect **named method `Callable`s** (never anonymous lambdas) to `GameState` signals so `get_tree().reload_current_scene()` cleans them up automatically.
 
 ---
@@ -129,6 +130,7 @@ python3 -m http.server 8060 --directory build/web   # then open http://localhost
 
 ### Screen flow and mini-game boundaries
 - Keep screen transitions in a gameplay flow controller or clearly defined state transitions. Screens must not directly load unrelated screens or modify unrelated game state.
+- **Smartphone (Screen 11, #12):** `ScreenFlow/Smartphone` (`scenes/ui/smartphone.tscn`, `class_name Smartphone`) never reads or writes `GameState` and never freezes the player; `ScreenFlow` does both. About 1 s after the phase changes from `QUAKE` to `MITIGATION` (once no other screen is open), `ScreenFlow` freezes the player (mouse stays captured) and calls `show_alert()`; on `alert_closed` it resumes the player and continues the flow. While exploring (player can move, no overlay, bag UI, message or result screen, not `QUAKE`), `phone_toggle` (Up) calls `open_phone()`; the player keeps walking and the phone reacts only to `phone_*` actions (arrow keys move, Enter/Space open, Backspace back / put away). `ScreenFlow` puts the free-mode phone away as soon as the player is frozen by anything else or the quake starts. `flashlight_toggled(on)` drives `PhoneFlashlight` on the player camera.
 - Keep each 2D puzzle in its own scene and controller, with a small interface for starting, completing, cancelling, and retrying.
 - Mini-games report results through named methods or signals. The flow controller updates `GameState` and chooses the next screen.
 - Separate puzzle presentation and input handling from puzzle rules.
