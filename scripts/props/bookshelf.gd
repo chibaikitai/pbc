@@ -53,13 +53,14 @@ func _ready() -> void:
 
 
 func get_prompt() -> String:
-	if ShelfItemProp.held != null and GameState.current_phase == GameState.Phase.PREP:
+	if ShelfItemProp.held != null and GameState.current_phase == GameState.Phase.PREP \
+			and ShelfItemProp.held.can_put_back() and not ShelfItemProp.busy:
 		return put_back_prompt % ShelfItemProp.held.item_name
 	return ""
 
 
 func interact(interactor: Node) -> void:
-	if ShelfItemProp.held != null:
+	if ShelfItemProp.held != null and ShelfItemProp.held.can_put_back():
 		ShelfItemProp.held.return_to_shelf()
 	super.interact(interactor)
 

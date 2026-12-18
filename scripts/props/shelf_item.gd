@@ -21,6 +21,8 @@ const STASH_ANCHOR: Vector3 = Vector3(0.40, -0.62, -0.38)  # camera space, bag i
 const HOLD_TILT_FLAT_DEG: float = 65.0
 const HOLD_YAW_DEG: float = -20.0
 const COLLISION_MARGIN: float = 0.01
+const TAKE_RANGE: float = 0.9  # horizontal metres, camera -> item: the player has to step up to the shelf
+const PUT_BACK_RANGE: float = 1.1  # horizontal metres, camera -> the held item's shelf spot
 const REACH_SECONDS: float = 0.16
 const FLY_SECONDS: float = 0.32
 const BAG_SECONDS: float = 0.3
@@ -45,6 +47,7 @@ var _home_transform: Transform3D = Transform3D.IDENTITY
 var _camera: Camera3D = null
 var _hand: FirstPersonHand = null
 var _hold_basis: Basis = Basis.IDENTITY
+var _hold_offset: Vector3 = Vector3.ZERO  # shifts big items so the hand stays in front of them
 var _attached: bool = false  # true once the item sits in the hand and follows it
 
 
@@ -69,17 +72,26 @@ func setup(mesh: MeshInstance3D, display_name: String, take_text: String, put_ba
 	_shape.position = _aabb.get_center()
 	add_child(_shape)
 	var lying_flat: bool = _aabb.size.y < _aabb.size.z * 0.5
+	var view_height: float = _aabb.size.y
 	if lying_flat:
 		_hold_basis = Basis(Vector3.RIGHT, deg_to_rad(HOLD_TILT_FLAT_DEG))
+		view_height = _aabb.size.z
 	else:
 		_hold_basis = Basis(Vector3.UP, deg_to_rad(HOLD_YAW_DEG))
+	# Hold the item up and to the left of the palm, slightly behind it, so the fingers
+	# are drawn over its edge instead of being buried inside it.
+	_hold_offset = Vector3(-_aabb.size.x * 0.35, view_height * 0.30, -0.04)
 
 
 func get_prompt() -> String:
 	if busy or GameState.current_phase != GameState.Phase.PREP:
 		return ""
 	if held != null:
+		if not held.can_put_back():
+			return ""
 		return put_back_prompt % held.item_name
+	if not _in_take_range():
+		return ""
 	return take_prompt % item_name
 
 
@@ -87,7 +99,10 @@ func interact(interactor: Node) -> void:
 	if busy or GameState.current_phase != GameState.Phase.PREP:
 		return
 	if held != null:
-		held.return_to_shelf()
+		if held.can_put_back():
+			held.return_to_shelf()
+		return
+	if not _in_take_range():
 		return
 	_take(interactor)
 	super.interact(interactor)
@@ -105,6 +120,27 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if held == self and _attached and _camera != null:
 		position = _anchor_local()  # follow the hand
+
+
+## True when the camera is close enough to the held item's shelf spot to put it back.
+func can_put_back() -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null or not is_instance_valid(_home_parent):
+		return true
+	var home_centre: Vector3 = (_home_parent.global_transform * _home_transform) * _aabb.get_center()
+	return _flat_distance(camera.global_position, home_centre) <= PUT_BACK_RANGE
+
+
+## Distance ignoring height (the eyes are far above the low shelves).
+func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+func _in_take_range() -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return true
+	return _flat_distance(camera.global_position, global_transform * _aabb.get_center()) <= TAKE_RANGE
 
 
 func is_held() -> bool:
@@ -241,7 +277,7 @@ static func clear_bag() -> void:
 ## The carried item's centre in camera space: the palm anchor, or a fixed spot with no hand.
 func _anchor_local() -> Vector3:
 	if _hand != null:
-		return _camera.global_transform.affine_inverse() * _hand.anchor_position()
+		return _camera.global_transform.affine_inverse() * _hand.anchor_position() + _hold_offset
 	return FALLBACK_ANCHOR
 
 
