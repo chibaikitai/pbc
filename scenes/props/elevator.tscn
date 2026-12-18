@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/elevator_panel_inside.tscn" id="7_panel_in"]
 [ext_resource type="PackedScene" path="res://scenes/props/mirror.tscn" id="8_mirror"]
 [ext_resource type="PackedScene" path="res://scenes/props/elevator_shaft.tscn" id="9_shaft"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSans-Bold.ttf" id="f_symbols"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_elevator_door"]
 size = Vector3(0.88, 2.1, 0.05)
@@ -84,6 +85,7 @@ surface_material_override/0 = ExtResource("4_dark_mat")
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, -0.02)
 pixel_size = 0.0018
 text = "6F"
+font = ExtResource("f_symbols")
 font_size = 34
 modulate = Color(1, 0.68, 0.25, 1)
 
@@ -110,6 +112,7 @@ surface_material_override/0 = ExtResource("4_dark_mat")
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, -0.02)
 pixel_size = 0.0018
 text = "6F"
+font = ExtResource("f_symbols")
 font_size = 34
 modulate = Color(1, 0.68, 0.25, 1)
 
@@ -183,6 +186,7 @@ surface_material_override/0 = ExtResource("4_dark_mat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
 pixel_size = 0.0018
 text = "6F"
+font = ExtResource("f_symbols")
 font_size = 34
 modulate = Color(1, 0.68, 0.25, 1)
 

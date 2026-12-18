@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/props/elevator_button.gd" id="1_btn"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSans-Bold.ttf" id="f_symbols"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_plate"]
 size = Vector3(0.22, 0.48, 0.02)
@@ -173,6 +174,7 @@ shape = SubResource("BoxShape3D_door_btn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
 pixel_size = 0.001
 text = "◀|▶"
+font = ExtResource("f_symbols")
 font_size = 24
 modulate = Color(0.98, 0.98, 0.98, 1)
 
@@ -193,6 +195,7 @@ shape = SubResource("BoxShape3D_door_btn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
 pixel_size = 0.001
 text = "▶|◀"
+font = ExtResource("f_symbols")
 font_size = 24
 modulate = Color(0.98, 0.98, 0.98, 1)
 
