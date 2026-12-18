@@ -45,6 +45,27 @@ COLLISION = {
     "shop_laundry": [((6.5, 9.7, 10.0), (0, 4.85, 0))],
     "shop_izakaya": [((7.5, 9.7, 11.0), (0, 4.85, 0))],
     "shop_closed": [((6.0, 9.7, 9.5), (0, 4.85, 0))],
+    # Evacuation guide signs and the area map (docs/models/make_town_evac.py).
+    "evac_sign_left": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
+    "evac_sign_right": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
+    "evac_sign_up": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
+    # The primary school (docs/models/make_town_school.py). The gym's collision front is at
+    # z = 9.1 so the player can walk under the canopy up to the open doors.
+    "school_gym": [((26.0, 11.5, 18.1), (0, 5.75, -0.05)),
+                   ((0.14, 2.8, 0.14), (-2.85, 1.4, 11.85)), ((0.14, 2.8, 0.14), (2.85, 1.4, 11.85))],
+    "school_gate": [((0.6, 1.8, 0.6), (-2.3, 0.9, 0)), ((0.6, 1.8, 0.6), (2.3, 0.9, 0)),
+                    ((4.1, 1.45, 0.12), (4.72, 0.725, -0.5))],
+    "school_fence": [((10.0, 2.0, 0.2), (0, 1.0, 0))],
+    # The main building and the school ground equipment (docs/models/make_town_school_grounds.py).
+    "school_main": [((40.0, 15.6, 10.0), (0, 7.8, 0)), ((8.0, 18.6, 10.6), (0, 9.3, 0))],
+    "school_goal": [((0.1, 2.0, 0.1), (-2.5, 1.0, 0.75)), ((0.1, 2.0, 0.1), (2.5, 1.0, 0.75)),
+                    ((5.1, 2.0, 0.7), (0, 1.0, -0.4))],
+    "school_tetsubo": [((4.6, 1.4, 0.12), (0, 0.7, 0))],
+    "school_choreidai": [((2.0, 1.25, 1.2), (0, 0.625, 0.5)), ((0.9, 1.0, 1.0), (0, 0.5, -0.6))],
+    "school_flagpole": [((0.8, 0.25, 0.8), (0, 0.125, 0)), ((0.14, 9.2, 0.14), (0, 4.6, 0))],
+    "school_junglegym": [((3.1, 2.55, 3.1), (0, 1.275, 0))],
+    "evac_map_board": [((0.08, 2.2, 0.08), (-0.93, 1.1, 0)), ((0.08, 2.2, 0.08), (0.93, 1.1, 0)),
+                       ((1.9, 1.3, 0.12), (0, 1.5, 0.03))],
 }
 PROPS = {
     "street_lamp": [((0.25, 6.0, 0.25), (0, 3.0, 0))],
@@ -85,6 +106,15 @@ def far(model, x):
     return (model, x, FAR_FRONT - DEPTH[model] / 2 - OVERHANG.get(model, 0.0), 0)
 
 
+# The school gym, the evacuation shelter, turned -90 so its doors face west onto the
+# school ground (the gym's +Z front becomes world -X).
+SHELTER_X, SHELTER_Z = 23.0, 61.5
+# The end of the game: an Area3D "ShelterGoal" (scripts/world/shelter_goal.gd) fills the
+# space under the gym canopy in front of the open doors (the canopy reaches 12.3 m in
+# front of the gym's centre, the wall collision 9.1 m). Walking in after the quake is
+# a Game Clear.
+SHELTER_GOAL = ((SHELTER_X - 10.7, 1.25, SHELTER_Z), (2.8, 2.5, 5.0))   # centre, size
+
 # (model, x, z, yaw degrees)
 BUILDINGS = [
     # Apartment side of the main road, between the side roads.
@@ -117,10 +147,68 @@ BUILDINGS = [
     ("mansion_mid_b", 47.0, 4.0, -90), ("mansion_tall", 48.0, 30.0, -90),
     # Behind the apartment (the balcony view).
     ("mansion_low", -12.0, 31.0, 180), ("mansion_mid_a", 14.0, 33.0, 180),
-    ("mansion_tall", -2.0, 56.0, 180), ("mansion_mid_b", 24.0, 58.0, 180), ("mansion_mid_a", -22.0, 57.0, 180),
     ("mansion_mid_b", -60.0, 50.0, 90), ("mansion_low", 60.0, 52.0, -90),
-    ("mansion_tall", -50.0, 72.0, 180), ("mansion_low", 52.0, 76.0, 180), ("mansion_mid_a", 6.0, 76.0, 180),
+    ("mansion_tall", -50.0, 72.0, 180), ("mansion_low", 52.0, 76.0, 180),
+    # Sakura Elementary School (the school ground fills x -33.3 .. 33.3, z 47 .. 85
+    # between the side roads, see make_town_ground.py): the main building at the back
+    # facing the ground, the gym on the east side with its doors towards the ground,
+    # and the gate on the back street (z 40 .. 45).
+    ("school_main", -11.5, 76.0, 180),
+    ("school_gym", SHELTER_X, SHELTER_Z, -90), ("school_gate", 12.0, 47.0, 180),
+    ("school_choreidai", -11.0, 67.3, 180), ("school_flagpole", -17.0, 68.0, 0),
+    ("school_goal", -29.0, 57.0, 90), ("school_goal", 3.0, 57.0, -90),
+    ("school_tetsubo", -25.0, 50.0, 0), ("school_junglegym", -3.0, 50.5, 0),
 ]
+# The school fence: 10 m segments along the back street (with the gate opening at
+# x 10 .. 14) and down both side roads. Where a run does not divide into 10 m, the
+# last segment overlaps the one before and sits 4 cm back so the two never z-fight.
+FENCE_RUNS = [((-33.3, 10.0), 47.0, 0), ((14.0, 33.3), 47.0, 0),
+              ((47.0, 77.0), -33.0, 90), ((47.0, 77.0), 33.0, 90)]
+for (a, b), line, yaw in FENCE_RUNS:
+    starts = [a + 10.0 * i for i in range(int((b - a) // 10.0))]
+    if not starts or starts[-1] + 10.0 < b - 0.01:
+        starts.append(b - 10.0)
+    for i, start in enumerate(starts):
+        back = 0.04 if i and start < starts[i - 1] + 10.0 - 0.01 else 0.0
+        centre = start + 5.0
+        if yaw == 0:
+            BUILDINGS.append(("school_fence", centre, line + back, 0))
+        else:
+            BUILDINGS.append(("school_fence", line - back * (1 if line > 0 else -1), centre, 90))
+
+# The evacuation route from the entrance to the school gym, about 170 m with three turns:
+# west along the main road, north up the west side road (x = -36), east along the back
+# street (z 40 .. 45) and in through the school gate at x = 12. The guide signs face the
+# player coming along the route; the arrow is chosen from the sign's yaw and the way on
+# (see sign_arrow), so a sign keeps pointing the right way if it is moved or turned.
+# (x, z, yaw, the way on as a world direction (dx, dz))
+EVAC_SIGNS = [
+    (-21.5, -16.45, 90, (-1, 0)),    # first sign, a short walk west of the entrance
+    (17.0, -22.75, 0, (-1, 0)),      # across the road to the east: turn back west
+    (-33.0, -14.7, 90, (0, 1)),      # corner of the west side road: turn north
+    (-33.2, 20.0, 180, (0, 1)),      # half way up the side road: straight on
+    (-33.0, 38.3, 180, (1, 0)),      # corner of the back street: turn east
+    (15.2, 46.0, -90, (0, 1)),       # at the school gate: turn in
+]
+EVAC_MAP_BOARD = (-24.5, -16.6, 180)   # area map on the sidewalk, facing the main road
+
+
+def sign_arrow(yaw, way):
+    """The arrow a sign must show: the way on in the sign's own frame (viewer at +Z)."""
+    a = math.radians(yaw)
+    right = (math.cos(a), -math.sin(a))      # model +X in world (x, z)
+    front = (math.sin(a), math.cos(a))       # model +Z in world
+    lx = way[0] * right[0] + way[1] * right[1]
+    lz = way[0] * front[0] + way[1] * front[1]
+    if abs(lx) >= abs(lz):
+        return "evac_sign_right" if lx > 0 else "evac_sign_left"
+    if lz < 0:
+        return "evac_sign_up"
+    raise ValueError("a sign cannot point back at the viewer: turn it")
+
+
+BUILDINGS += [(sign_arrow(yaw, way), x, z, yaw) for x, z, yaw, way in EVAC_SIGNS]
+BUILDINGS.append(("evac_map_board",) + EVAC_MAP_BOARD)
 
 STREET_PROPS = [
     # Street lamps: the arm points +Z, so the apartment side turns 180 to reach over the road.
@@ -132,6 +220,8 @@ STREET_PROPS = [
     ("street_lamp", 13.0, -22.85, 0), ("street_lamp", 56.0, -22.85, 0),
     # Street lamps along the side roads (arm towards the road).
     ("street_lamp", -33.3, 6.0, -90), ("street_lamp", -33.3, 26.0, -90), ("street_lamp", -33.3, -40.0, -90),
+    ("street_lamp", -22.0, 39.65, 0), ("street_lamp", -6.0, 45.35, 180),
+    ("street_lamp", 8.0, 39.65, 0), ("street_lamp", 24.0, 45.35, 180),
     ("street_lamp", 33.3, 6.0, 90), ("street_lamp", 33.3, 26.0, 90), ("street_lamp", 33.3, -40.0, 90),
     # Utility poles every 25 m on both sides, with wires between them on the far side.
     ("utility_pole", -55.0, -22.85, 0), ("utility_pole", -30.0, -22.85, 0), ("utility_pole", -5.0, -22.85, 0),
@@ -246,11 +336,13 @@ def neighborhood(scene_paths):
         if model not in used:
             used.append(model)
     lines = ["[gd_scene format=3]", "",
-             '[ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]']
+             '[ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]',
+             '[ext_resource type="Script" path="res://scripts/world/shelter_goal.gd" id="1_shelter_goal"]']
     for i, model in enumerate(used):
         path = scene_paths.get(model, "res://assets/models/town/%s.glb" % model)
         lines.append('[ext_resource type="PackedScene" path="%s" id="%d_%s"]' % (path, i + 2, model))
     lines += ["",
+              '[sub_resource type="BoxShape3D" id="Box_shelter_goal"]', "size = %s" % fmt_v(SHELTER_GOAL[1]), "",
               '[sub_resource type="BoxShape3D" id="Box_floor"]', "size = %s" % fmt_v((2 * BOUNDARY + 10, 0.2, 2 * BOUNDARY + 10)), "",
               '[sub_resource type="BoxShape3D" id="Box_wall_x"]', "size = %s" % fmt_v((0.5, 12, 2 * BOUNDARY)), "",
               '[sub_resource type="BoxShape3D" id="Box_wall_z"]', "size = %s" % fmt_v((2 * BOUNDARY, 12, 0.5)), "",
@@ -262,6 +354,11 @@ def neighborhood(scene_paths):
     for i, (shape, x, z) in enumerate([("x", -BOUNDARY, 0), ("x", BOUNDARY, 0), ("z", 0, -BOUNDARY), ("z", 0, BOUNDARY)]):
         lines += ['[node name="Boundary%d" type="CollisionShape3D" parent="GroundBody"]' % i,
                   "transform = %s" % xform(0, x, 6, z), 'shape = SubResource("Box_wall_%s")' % shape, ""]
+    lines += ['[node name="ShelterGoal" type="Area3D" parent="."]',
+              "transform = %s" % xform(0, *SHELTER_GOAL[0]), "collision_layer = 0", "collision_mask = 1",
+              'script = ExtResource("1_shelter_goal")', "",
+              '[node name="Collision" type="CollisionShape3D" parent="ShelterGoal"]',
+              'shape = SubResource("Box_shelter_goal")', ""]
     for group, items in (("Buildings", BUILDINGS), ("StreetProps", STREET_PROPS), ("Decor", DECOR_PLACES)):
         lines += ['[node name="%s" type="Node3D" parent="."]' % group, ""]
         count = {}
