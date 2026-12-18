@@ -97,3 +97,4 @@ This guide logs every active rule applied across `disastergame` from our two ins
     & "C:\Users\aalaa\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe" --headless --path "c:\Users\aalaa\Documents\disastergame" --quit-after 60
     ```
   - Always inspect stdout/stderr for zero `SCRIPT ERROR`, `Parse Error`, `ERROR:`, or broken resource UIDs/paths.
+  - CI (`.github/workflows/godot-check.yml`) repeats this import + headless run on every PR and push to `main` and fails on any of these patterns; download the `godot-logs` artifact from the run to see the full output.
