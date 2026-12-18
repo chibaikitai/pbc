@@ -24,11 +24,11 @@ func _ready() -> void:
 	}
 	for overlay: OverlayScreen in _overlays.values():
 		overlay.closed.connect(_on_overlay_closed)
-	shortcut_label.text = "[%s] Profile    [%s] Bag    [%s] Guide" % [
+	shortcut_label.text = GameText.format("screen.shortcut_bar", [
 		InputLabels.for_action(&"profile_toggle"),
 		InputLabels.for_action(&"bag_toggle"),
 		InputLabels.for_action(&"guide_toggle"),
-	]
+	])
 
 
 func _process(_delta: float) -> void:

@@ -14,7 +14,7 @@ func _ready() -> void:
 
 
 func get_prompt() -> String:
-	return "[E] Close Sliding Door" if is_open else "[E] Open Sliding Door"
+	return GameText.get_text("prompt.sliding_door.close" if is_open else "prompt.sliding_door.open")
 
 
 func interact(interactor: Node) -> void:

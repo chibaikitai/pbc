@@ -7,5 +7,5 @@ func interact(interactor: Node) -> void:
 	
 func get_prompt() -> String:
 	if GameState.bag_packed:
-		return "[E] Repack Emergency Bag"
-	return "[E] Pack Emergency Bag"
+		return GameText.get_text("prompt.bag.repack")
+	return GameText.get_text("prompt.bag.pack")

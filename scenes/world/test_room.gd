@@ -45,15 +45,15 @@ func _on_state_changed() -> void:
 func _get_objective_text() -> String:
 	match GameState.current_phase:
 		GameState.Phase.PREP:
-			return "Prepare for an earthquake (pack your bag or explore)"
+			return GameText.get_text("objective.prep")
 		GameState.Phase.QUAKE:
 			if GameState.took_cover_in_quake:
-				return "Stay under cover until the shaking stops!"
-			return "EARTHQUAKE! Crouch [C] and take cover under the table!"
+				return GameText.get_text("objective.quake_in_cover")
+			return GameText.get_text("objective.quake_take_cover")
 		GameState.Phase.MITIGATION:
-			return "Shut off gas & breaker, pack your bag, then head to the exit"
+			return GameText.get_text("objective.mitigation")
 		GameState.Phase.EVACUATION:
-			return "All safety checks done — evacuate through the exit door!"
+			return GameText.get_text("objective.evacuation")
 	return ""
 
 

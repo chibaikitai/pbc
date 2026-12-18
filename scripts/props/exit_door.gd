@@ -27,12 +27,12 @@ func get_prompt() -> String:
 	if trigger_evacuation:
 		match GameState.current_phase:
 			GameState.Phase.PREP:
-				return "[Door] Complete preparation first"
+				return GameText.get_text("prompt.door.prep_first")
 			GameState.Phase.QUAKE:
-				return "[Door] Take cover! Do not exit during quake"
+				return GameText.get_text("prompt.door.no_exit_quake")
 			_:
-				return "[E] Evacuate Apartment"
-	return "[E] Close Door" if is_open else "[E] Open Door"
+				return GameText.get_text("prompt.door.evacuate")
+	return GameText.get_text("prompt.door.close" if is_open else "prompt.door.open")
 
 
 func interact(interactor: Node) -> void:

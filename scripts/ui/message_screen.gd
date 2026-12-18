@@ -12,7 +12,7 @@ signal continued
 
 func _ready() -> void:
 	visible = false
-	prompt_label.text = "[%s] Continue" % InputLabels.for_action(&"interact")
+	prompt_label.text = GameText.format("screen.continue_prompt", [InputLabels.for_action(&"interact")])
 
 
 func show_message(title: String, body: String) -> void:
