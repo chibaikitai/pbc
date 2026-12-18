@@ -57,6 +57,8 @@ res://
   - Keep `WorldEnvironment` ambient light calibrated in linear space to `LightmapGI`'s custom environment color so unbaked exterior CSGs and dynamic props match `CSGBakedMeshInstance3D` seamlessly.
 - **Per-instance safety:** Set `resource_local_to_scene = true` on any `ShaderMaterial`, dynamic mesh, or runtime-toggled emissive `StandardMaterial3D` inside reusable props (`mirror.tscn`, `kitchen_unit.tscn`, `autolock_door.tscn`, etc.).
 - **Materials & Camera:** Reuse `.tres` files in `res://assets/materials/` with `texture_filter = 2` (`NEAREST_WITH_MIPMAPS`). Keep `Camera3D` at `near = 0.05`, `far = 150.0`. Separate translucent glass panes by `>= 0.03m`.
+- **Web export preset:** Export only with the shared `Web` preset in `export_presets.cfg` (thread support **off**, VRAM texture compression for desktop **and** mobile). Mobile compression requires `textures/vram_compression/import_etc2_astc=true` in `project.godot`; commit the re-imported `.import` sidecars when textures change. Exports go to `build/web/` (git-ignored), never into the repo.
+- **Text glyphs in the web build:** Player-facing text (Labels, `Label3D`, prompts) may only use characters in Godot's built-in font: plain Latin letters, digits and common punctuation. Arrows, symbols such as `▲ ▼ ◀ ▶ ↑ →`, emoji and CJK work on desktop (system font fallback) but render as empty boxes in the browser and log `Parameter "fd" is null` errors, unless a font that contains them is bundled.
 
 ### Scene Modularity & Physics Layers
 - **No inline props:** Every piece of furniture, fixture, appliance, door, switch, or interactable MUST be a standalone `.tscn` in `res://scenes/props/` instanced into level scenes. Only architectural shells/backdrops stay under `Geometry/`.
@@ -103,7 +105,15 @@ Godot exits with code `0` even on runtime/script errors—always read stdout/std
 
 *(Note: `--check-only --script` works for standalone scripts, but scripts referencing the `GameState` Autoload must be verified via the full headless run above.)*
 
-**CI:** `.github/workflows/godot-check.yml` runs the same import + headless run (Linux Godot 4.8) on every PR and push to `main`, and fails if the output contains `SCRIPT ERROR`, `Parse Error`, `ERROR:`, `invalid UID` or `Failed to load`. Download `godot-logs` from the run to see the full output. Keep it green; still run the checks locally before pushing.
+**CI:** `.github/workflows/godot-check.yml` runs the same import + headless run (Linux Godot 4.8) and a web export on every PR and push to `main`, and fails if the output contains `SCRIPT ERROR`, `Parse Error`, `ERROR:`, `invalid UID` or `Failed to load`. Download `godot-logs` from the run to see the full output. Keep it green; still run the checks locally before pushing.
+
+**Web build:** before merging UI, input, audio or rendering changes, export and play the web build (CI also uploads it as the `web-build` artifact on every PR; see `docs/GODOT_RULES.md` §6):
+
+```bash
+mkdir -p build/web
+"<GODOT>" --headless --path . --export-release "Web" build/web/index.html
+python3 -m http.server 8060 --directory build/web   # then open http://localhost:8060
+```
 
 ---
 
