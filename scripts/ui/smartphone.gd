@@ -20,7 +20,12 @@ signal phone_closed
 signal flashlight_toggled(on: bool)
 
 ## The phone's height as a share of the viewport height, and its width / height ratio.
-const HEIGHT_SHARE: float = 0.46
+const HEIGHT_SHARE: float = 0.56
+## In alert mode the phone is held up larger, so the whole alert fits without scrolling (#12).
+const ALERT_HEIGHT_SHARE: float = 0.82
+## Alert line text size (in phone units) for each mode.
+const ALERT_LINE_UNITS: float = 3.6
+const ALERT_LINE_UNITS_ALERT_MODE: float = 2.6
 const MIN_HEIGHT: float = 220.0
 const ASPECT: float = 0.54
 ## Gap to the screen edges as a share of the viewport height.
@@ -83,6 +88,7 @@ var _phone_size: Vector2 = Vector2.ZERO
 
 var _players: Dictionary[String, AudioStreamPlayer] = {}
 var _fonts: Dictionary[Control, float] = {}
+var _alert_lines: Array[Label] = []
 var _tiles: Array[PanelContainer] = []
 var _icon_slots: Array[Control] = []
 var _pages: Dictionary[String, Control] = {}
@@ -152,6 +158,7 @@ func show_alert() -> void:
 	_open = true
 	_alert_mode = true
 	_interactive = false
+	_layout()
 	home.reset_navigation()
 	_show_current_page()
 	_set_banner(true)
@@ -176,6 +183,7 @@ func open_phone() -> void:
 	_open = true
 	_alert_mode = false
 	_interactive = true
+	_layout()
 	home.current_app = ""
 	_set_banner(false)
 	_show_current_page()
@@ -328,6 +336,7 @@ func _on_closed() -> void:
 	_set_shake(1.0)
 	var was_alert: bool = _alert_mode
 	_alert_mode = false
+	_layout()
 	home.current_app = ""
 	if was_alert:
 		alert_closed.emit()
@@ -653,7 +662,8 @@ func _build_alerts_page() -> VBoxContainer:
 		accent.color = ALERT_ORANGE
 		row.add_child(accent)
 		_alert_accents.append(accent)
-		var line: Label = _label(GameText.get_text(key), 4.2)
+		var line: Label = _label(GameText.get_text(key), ALERT_LINE_UNITS)
+		_alert_lines.append(line)
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(line)
@@ -777,7 +787,10 @@ func _on_viewport_size_changed() -> void:
 
 func _layout() -> void:
 	var view: Vector2 = _view_size()
-	var height: float = maxf(view.y * HEIGHT_SHARE, MIN_HEIGHT)
+	var share: float = ALERT_HEIGHT_SHARE if _alert_mode else HEIGHT_SHARE
+	var height: float = maxf(view.y * share, MIN_HEIGHT)
+	for line: Label in _alert_lines:
+		_fonts[line] = ALERT_LINE_UNITS_ALERT_MODE if _alert_mode else ALERT_LINE_UNITS
 	_u = height / 100.0
 	_phone_size = Vector2(roundf(height * ASPECT), roundf(height))
 	phone.pivot_offset = _phone_size * 0.5
