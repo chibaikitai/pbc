@@ -170,6 +170,15 @@ const TEXT: Dictionary[String, String] = {
 	"phone.clips.quake.user": "tokyo.now",
 	"phone.clips.quake.caption": "Did everyone just feel that?? Stuff fell off my shelves. Check the official alerts and stay safe. #earthquake",
 	"phone.clips.quake.music": "original sound - tokyo.now",
+
+	# Nearby-fire announcement (Screen 12, #13): one subtitle per line, shown in order
+	# (docs/content/fire_announcement.md). The recorded audio is Japanese; these subtitles are English.
+	"screen.fire_announcement.1": "(Alarm sounds)",
+	"screen.fire_announcement.2": "Attention, please. This is an emergency announcement.",
+	"screen.fire_announcement.3": "A fire has broken out in a building near this apartment.",
+	"screen.fire_announcement.4": "The fire may spread.",
+	"screen.fire_announcement.5": "All residents, please prepare to evacuate now.",
+	"screen.fire_announcement.6": "Stay calm and follow instructions.",
 }
 
 

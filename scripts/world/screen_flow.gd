@@ -6,6 +6,7 @@ extends Node
 ##
 ## It also owns the smartphone (Screen 11, #12): the automatic alert after the shaking stops,
 ## taking the phone out with phone_toggle while exploring, and the phone flashlight.
+## It also runs Screen 12 (#13), the nearby-fire announcement, right after the alert is closed.
 ## The phone itself never reads GameState and never freezes the player; this node does both.
 
 enum Step {
@@ -19,6 +20,9 @@ enum Step {
 	## Screen 11 (#12): the earthquake alert on the smartphone. Shown in MITIGATION, about a
 	## second after the player continues from Screen 10. The phase stays MITIGATION.
 	PHONE_ALERT,
+	## Screen 12 (#13): the nearby-fire announcement (subtitles) while the window glows red.
+	## Shown in MITIGATION after the player closes the phone alert. The phase stays MITIGATION.
+	FIRE_ANNOUNCEMENT,
 }
 
 signal step_changed(step: Step)
@@ -26,6 +30,8 @@ signal step_changed(step: Step)
 signal preparation_result_finished
 ## The player pressed Continue on the Safety Check screen. Screen 11 (smartphone alert) hooks in here.
 signal safety_check_finished
+## The nearby-fire announcement ended. Screen 13 (Mission 2 intro) hooks in here.
+signal fire_announcement_finished
 
 ## Message text key per step (see ScreenTexts). Steps without an entry have no message screen.
 const STEP_MESSAGE_KEYS: Dictionary = {
@@ -41,6 +47,8 @@ const NEXT_STEP: Dictionary = {
 const PHONE_ALERT_DELAY: float = 1.0
 ## Debug: jump straight to the phone alert (Screen 11).
 const DEBUG_PHONE_ALERT_KEY: Key = KEY_F9
+## Debug: jump straight to the fire announcement (Screen 12).
+const DEBUG_FIRE_KEY: Key = KEY_F10
 
 @export var player: CharacterBody3D
 ## Where to begin. Change it to test later screens when running the apartment scene directly (F6).
@@ -49,6 +57,7 @@ const DEBUG_PHONE_ALERT_KEY: Key = KEY_F9
 @onready var message_screen: MessageScreen = %MessageScreen
 @onready var prep_result_screen: PrepResultScreen = %PrepResultScreen
 @onready var smartphone: Smartphone = %Smartphone
+@onready var fire_announcement_screen: FireAnnouncementScreen = %FireAnnouncementScreen
 
 var current_step: Step = Step.MISSION1_INTRO
 var _last_phase: GameState.Phase = GameState.Phase.PREP
@@ -66,6 +75,7 @@ func _ready() -> void:
 	smartphone.alert_closed.connect(_on_phone_alert_closed)
 	smartphone.phone_closed.connect(_on_phone_closed)
 	smartphone.flashlight_toggled.connect(_on_flashlight_toggled)
+	fire_announcement_screen.finished.connect(_on_fire_announcement_finished)
 	_last_phase = GameState.current_phase
 	GameState.phase_changed.connect(_on_phase_changed)
 	go_to(start_step)
@@ -80,6 +90,9 @@ func go_to(step: Step) -> void:
 		return
 	if step == Step.PHONE_ALERT:
 		_show_phone_alert()
+		return
+	if step == Step.FIRE_ANNOUNCEMENT:
+		_show_fire_announcement()
 		return
 	var key: StringName = _message_key(step)
 	if key != &"" and ScreenTexts.has_message(key):
@@ -163,6 +176,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			go_to(Step.PHONE_ALERT)
 		return
+	if event is InputEventKey and event.pressed \
+			and (event.keycode == DEBUG_FIRE_KEY or event.physical_keycode == DEBUG_FIRE_KEY):
+		if _player_is_exploring() and not smartphone.is_open():
+			get_viewport().set_input_as_handled()
+			go_to(Step.FIRE_ANNOUNCEMENT)
+		return
 	# The Smartphone is our child, so while it is open it gets (and handles) the key first.
 	if event.is_action_pressed(&"phone_toggle") and _can_open_phone():
 		# Handled, so the same Up press does not also move the phone's selection.
@@ -181,7 +200,7 @@ func _can_open_phone() -> bool:
 func _player_is_exploring() -> bool:
 	if not is_instance_valid(player) or not player.can_move:
 		return false
-	if message_screen.visible or prep_result_screen.visible:
+	if message_screen.visible or prep_result_screen.visible or fire_announcement_screen.visible:
 		return false
 	var phase: GameState.Phase = GameState.current_phase
 	return phase != GameState.Phase.QUAKE
@@ -196,8 +215,9 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		_safety_check_shown = true
 		go_to(Step.SAFETY_CHECK)
 	elif new_phase == GameState.Phase.PREP:
-		# reset_run(): a new run must not inherit a pending alert.
+		# reset_run(): a new run must not inherit a pending alert or the fire glow.
 		_alert_pending = false
+		get_tree().call_group(FireGlow.GROUP, &"stop")
 
 
 func _show_phone_alert() -> void:
@@ -209,8 +229,26 @@ func _show_phone_alert() -> void:
 
 
 func _on_phone_alert_closed() -> void:
+	# Screen 12 follows at once; the player stays frozen until it ends.
+	go_to(Step.FIRE_ANNOUNCEMENT)
+
+
+# --- Nearby-fire announcement (Screen 12, #13) -----------------------------------------------
+
+
+func _show_fire_announcement() -> void:
+	_put_phone_away()
+	_freeze_player(true)
+	# The window glows red from the moment the fire breaks out.
+	get_tree().call_group(FireGlow.GROUP, &"start")
+	fire_announcement_screen.start()
+
+
+func _on_fire_announcement_finished() -> void:
+	fire_announcement_finished.emit()
+	# TODO(#14): open Screen 13 (Mission 2 intro) here. The red glow stays on. Until Screen 13
+	# exists, return to the room so the game stays playable.
 	_resume_player()
-	# TODO(#13): open Screen 12 (nearby fire alarm) here
 
 
 func _on_phone_closed() -> void:
