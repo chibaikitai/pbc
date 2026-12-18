@@ -34,6 +34,8 @@
 [ext_resource type="ArrayMesh" path="res://assets/meshes/floor_bath.obj" id="92_mesh"]
 [ext_resource type="Material" path="res://assets/materials/wallpaper_white.tres" id="93_mat"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/wallpaper.obj" id="93_mesh"]
+[ext_resource type="Material" path="res://assets/materials/baseboard_white.tres" id="97_bb_mat"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/baseboard.obj" id="97_bb_mesh"]
 [ext_resource type="Material" path="res://assets/materials/bath_wall_stripe.tres" id="94_mat"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/bath_wall_tile.obj" id="94_mesh"]
 [ext_resource type="PackedScene" path="res://scenes/props/bath_door.tscn" id="95_bath_door"]
@@ -428,6 +430,11 @@ material_override = ExtResource("92_mat")
 gi_mode = 2
 mesh = ExtResource("93_mesh")
 material_override = ExtResource("93_mat")
+
+[node name="Baseboard" type="MeshInstance3D" parent="Geometry"]
+gi_mode = 2
+mesh = ExtResource("97_bb_mesh")
+material_override = ExtResource("97_bb_mat")
 
 [node name="BathWallTile" type="MeshInstance3D" parent="Geometry"]
 gi_mode = 2
