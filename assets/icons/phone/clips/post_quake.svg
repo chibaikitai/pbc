@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#CBB79E"/>
+      <stop offset="1" stop-color="#9E8670"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8E6344"/>
+      <stop offset="0.45" stop-color="#5C3C28"/>
+      <stop offset="1" stop-color="#1B120D"/>
+    </linearGradient>
+    <radialGradient id="lampglow" cx="212" cy="176" r="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE3A3" stop-opacity="0.6"/>
+      <stop offset="0.5" stop-color="#FFC977" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#FFC977" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="170" cy="260" r="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0.5" stop-color="#1A1210" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1A1210" stop-opacity="0.55"/>
+    </radialGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4E8C7E"/>
+      <stop offset="1" stop-color="#2F5F55"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C08A5C"/>
+      <stop offset="1" stop-color="#9A6A42"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="360" height="640" fill="url(#wall)"/>
+  <rect x="0" y="0" width="360" height="46" fill="#8C7764"/>
+  <rect x="0" y="44" width="360" height="4" fill="#E4D4BE" opacity="0.6"/>
+  <rect x="0" y="0" width="360" height="640" fill="url(#lampglow)"/>
+
+  <!-- floor -->
+  <rect x="0" y="400" width="360" height="240" fill="url(#floor)"/>
+  <rect x="0" y="396" width="360" height="6" fill="#6E5644"/>
+  <path d="M0 440 L360 440 M0 490 L360 490 M0 550 L360 550" stroke="#2A1A12" stroke-width="2" opacity="0.3"/>
+
+  <!-- tilted picture frame -->
+  <circle cx="92" cy="160" r="3" fill="#5A4636"/>
+  <path d="M92 160 L64 180 M92 160 L118 186" stroke="#5A4636" stroke-width="1.5" opacity="0.7"/>
+  <g transform="translate(92 206) rotate(-6)" opacity="0.3">
+    <rect x="-38" y="-30" width="76" height="60" rx="3" fill="none" stroke="#5A4030" stroke-width="3"/>
+  </g>
+  <g transform="translate(94 208) rotate(15)">
+    <rect x="-38" y="-30" width="76" height="60" rx="3" fill="#7A5236"/>
+    <rect x="-31" y="-23" width="62" height="46" fill="#BFE0E8"/>
+    <circle cx="14" cy="-8" r="7" fill="#FFD27A"/>
+    <path d="M-31 23 L-12 -4 L2 12 L12 2 L31 23 Z" fill="#6FAE8E"/>
+    <path d="M-38 -30 L38 -30" stroke="#FFFFFF" stroke-width="2" opacity="0.25"/>
+  </g>
+  <path d="M40 186 L32 190 M44 240 L36 246 M150 196 L158 192 M146 248 L154 252" stroke="#5A4030" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+
+  <!-- low cabinet (left) with shake outline -->
+  <rect x="26" y="322" width="96" height="78" rx="4" fill="none" stroke="#3E2E22" stroke-width="3" opacity="0.22"/>
+  <rect x="18" y="318" width="96" height="80" rx="4" fill="url(#wood)"/>
+  <rect x="18" y="318" width="96" height="8" rx="3" fill="#D39C6C"/>
+  <rect x="26" y="334" width="38" height="56" rx="2" fill="#A97448"/>
+  <rect x="68" y="334" width="38" height="56" rx="2" fill="#A97448"/>
+  <circle cx="58" cy="362" r="2.5" fill="#5A3A26"/>
+  <circle cx="74" cy="362" r="2.5" fill="#5A3A26"/>
+  <rect x="12" y="314" width="96" height="80" rx="4" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.25"/>
+  <!-- tipped plant on cabinet -->
+  <g transform="translate(74 312) rotate(-72)">
+    <path d="M-10 0 L10 0 L8 -20 L-8 -20 Z" fill="#E07A5F"/>
+    <path d="M0 -20 Q-14 -40 -6 -50 Q2 -36 0 -20 M0 -20 Q14 -38 10 -50 Q2 -36 0 -20" fill="#5FA67A"/>
+  </g>
+  <ellipse cx="102" cy="317" rx="12" ry="3" fill="#4A3020" opacity="0.6"/>
+
+  <!-- bookshelf (right) with shake outline -->
+  <rect x="204" y="222" width="86" height="178" rx="3" fill="none" stroke="#3E2E22" stroke-width="3" opacity="0.22"/>
+  <rect x="196" y="218" width="86" height="182" rx="3" fill="#8A5E3C"/>
+  <rect x="202" y="224" width="74" height="170" fill="#5E3E28"/>
+  <rect x="196" y="276" width="86" height="6" fill="#8A5E3C"/>
+  <rect x="196" y="336" width="86" height="6" fill="#8A5E3C"/>
+  <rect x="206" y="238" width="10" height="38" fill="#D9534F"/>
+  <rect x="217" y="244" width="9" height="32" fill="#F2C14E"/>
+  <rect x="236" y="244" width="10" height="34" fill="#4A90C2" transform="rotate(-24 241 276)"/>
+  <rect x="254" y="250" width="12" height="26" fill="#6FB38A" transform="rotate(-62 266 276)"/>
+  <rect x="206" y="300" width="11" height="36" fill="#7E6BC4"/>
+  <rect x="220" y="304" width="9" height="32" fill="#E8915A" transform="rotate(18 220 336)"/>
+  <rect x="258" y="298" width="12" height="38" fill="#D9534F"/>
+  <rect x="210" y="372" width="56" height="10" fill="#4A90C2"/>
+  <rect x="214" y="362" width="48" height="10" fill="#F2C14E"/>
+  <rect x="190" y="214" width="86" height="182" rx="3" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.25"/>
+  <path d="M184 240 L178 238 M184 300 L176 300 M184 360 L178 362 M296 250 L302 248 M296 330 L304 330" stroke="#3E2E22" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- swinging ceiling lamp -->
+  <g opacity="0.18">
+    <path d="M180 46 L164.4 136.6" stroke="#2E2420" stroke-width="2"/>
+    <g transform="translate(164.4 136.6) rotate(10)">
+      <path d="M-32 30 Q-30 0 0 0 Q30 0 32 30 Z" fill="#2F5F55"/>
+    </g>
+  </g>
+  <rect x="172" y="44" width="16" height="6" rx="2" fill="#4A3C34"/>
+  <path d="M180 48 L212 138" stroke="#2E2420" stroke-width="2.5"/>
+  <g transform="translate(212 138) rotate(-19.6)">
+    <circle cx="0" cy="34" r="16" fill="#FFF1C8" opacity="0.5"/>
+    <circle cx="0" cy="30" r="8" fill="#FFF6DA"/>
+    <path d="M-32 30 Q-30 0 0 0 Q30 0 32 30 Z" fill="url(#shade)"/>
+    <path d="M-32 30 L32 30" stroke="#24493F" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-18 10 Q-8 4 4 5" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.35"/>
+    <rect x="-5" y="-4" width="10" height="6" rx="2" fill="#24493F"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7">
+    <path d="M244 172 A132 132 0 0 0 262 160"/>
+    <path d="M258 184 A148 148 0 0 0 280 168" opacity="0.6"/>
+    <path d="M136 156 A132 132 0 0 1 124 146" opacity="0.6"/>
+    <path d="M124 168 A148 148 0 0 1 110 154" opacity="0.4"/>
+  </g>
+
+  <!-- fallen items on floor -->
+  <ellipse cx="140" cy="446" rx="110" ry="12" fill="#120B08" opacity="0.18"/>
+  <g transform="translate(64 432) rotate(-18)">
+    <rect x="-20" y="-6" width="40" height="12" rx="2" fill="#D9534F"/>
+    <rect x="-18" y="-4" width="36" height="3" fill="#FFFFFF" opacity="0.5"/>
+  </g>
+  <g transform="translate(106 452) rotate(12)">
+    <rect x="-18" y="-6" width="36" height="11" rx="2" fill="#4A90C2"/>
+    <rect x="-16" y="-4" width="32" height="3" fill="#FFFFFF" opacity="0.5"/>
+  </g>
+  <g transform="translate(92 424) rotate(28)">
+    <rect x="-15" y="-5" width="30" height="10" rx="2" fill="#F2C14E"/>
+  </g>
+  <!-- open book face down -->
+  <g transform="translate(160 428) rotate(-8)">
+    <path d="M-30 6 L0 -4 L0 8 L-28 14 Z" fill="#7E6BC4"/>
+    <path d="M30 6 L0 -4 L0 8 L28 14 Z" fill="#6A58B0"/>
+    <path d="M-28 14 L0 8 L28 14" fill="none" stroke="#F4EBDD" stroke-width="2"/>
+  </g>
+  <!-- cup on its side with spill -->
+  <ellipse cx="226" cy="448" rx="34" ry="7" fill="#5A3218" opacity="0.75"/>
+  <ellipse cx="220" cy="447" rx="18" ry="4" fill="#8A5A34" opacity="0.6"/>
+  <g transform="translate(196 436) rotate(-84)">
+    <path d="M-11 -12 L11 -12 L9 12 L-9 12 Z" fill="#F4EFE8"/>
+    <path d="M11 -6 Q20 -4 18 4 Q16 8 10 6" fill="none" stroke="#F4EFE8" stroke-width="3.5"/>
+    <ellipse cx="0" cy="12" rx="9" ry="3" fill="#CFC6BA"/>
+    <rect x="-11" y="-4" width="21" height="5" fill="#E07A5F"/>
+  </g>
+  <!-- dust specks -->
+  <g fill="#FFF4E0" opacity="0.6">
+    <circle cx="150" cy="300" r="1.8"/>
+    <circle cx="176" cy="250" r="1.4"/>
+    <circle cx="130" cy="350" r="1.6"/>
+    <circle cx="240" cy="200" r="1.2"/>
+    <circle cx="168" cy="380" r="1.5"/>
+    <circle cx="60" cy="280" r="1.3"/>
+  </g>
+  <rect x="0" y="0" width="360" height="640" fill="url(#vignette)"/>
+  <rect x="0" y="480" width="360" height="160" fill="#120B08" opacity="0.25"/>
+</svg>

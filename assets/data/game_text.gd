@@ -11,6 +11,7 @@ extends RefCounted
 ##   prompt.*     interaction prompts shown at the crosshair; prompt.<prop>.<state>
 ##   sign.*       text written on in-world signs and displays (autolock LCD)
 ##   screen.*     shared text of full-screen and overlay UI
+##   phone.*      the in-game smartphone (Screen 11, #12): app names, app pages, key hints
 ##   debrief.*, edu.*  reserved for result and learning text. For now that text is in
 ##                ScreenTexts (assets/data/screen_texts.gd) and ScoreTexts (the score
 ##                screens, #8/#21); it moves here once those PRs are merged.
@@ -30,8 +31,8 @@ const TEXT: Dictionary[String, String] = {
 	# Shared screen text. %s is a key name from InputLabels.
 	"screen.continue_prompt": "[%s] Continue",
 	"screen.close_hint": "Press [%s] again to close",
-	# The hint bar during exploration: the Profile, Bag and Guide keys.
-	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide",
+	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
+	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Phone",
 
 	# Guide (How to Play) rows: what each key does.
 	"screen.guide.move": "Move (forward / left / back / right)",
@@ -40,6 +41,7 @@ const TEXT: Dictionary[String, String] = {
 	"screen.guide.profile": "Profile",
 	"screen.guide.bag": "Bag",
 	"screen.guide.guide": "How to Play",
+	"screen.guide.phone": "Phone (arrow keys, Enter, Backspace)",
 
 	# Emergency bag
 	"prompt.bag.pack": "[E] Pack Emergency Bag",
@@ -85,6 +87,83 @@ const TEXT: Dictionary[String, String] = {
 	"sign.autolock.lcd_unlocked": "601 OK\nUNLOCKED",
 	"sign.autolock.status_locked": "AUTOLOCK",
 	"sign.autolock.status_unlocked": "UNLOCKED",
+
+	# Smartphone (Screen 11, #12). App names on the home screen.
+	"phone.app.alerts": "Alerts",
+	"phone.app.shindo": "Shindo",
+	"phone.app.flashlight": "Flashlight",
+	"phone.app.controls": "Controls",
+	"phone.app.clips": "Clips",
+	# Alerts app: the earthquake alert (docs/content/smartphone_alert.md, verbatim).
+	"phone.alert.title": "EARTHQUAKE INFORMATION",
+	"phone.alert.line_occurred": "An earthquake has occurred.",
+	"phone.alert.line_intensity": "Seismic intensity in your area: 5 Upper (Japanese: shindo 5-kyo)",
+	"phone.alert.line_evacuation": "Evacuation area: None designated in this message.",
+	"phone.alert.line_tsunami": "Tsunami: There is no risk of a tsunami from this earthquake.",
+	"phone.alert.line_official": "Check official information and stay calm.",
+	# The small banner shown while the phone vibrates, before the Alerts app opens.
+	"phone.alert.banner_label": "Emergency alert",
+	# Before the earthquake (no alert received yet).
+	"phone.alert.none_title": "No alerts",
+	"phone.alert.none_body": "There are no emergency alerts right now. Earthquake alerts will appear here.",
+	# Shindo app
+	"phone.shindo.title": "What 5 Upper means",
+	"phone.shindo.badge": "5 Upper",
+	"phone.shindo.title_general": "The shindo scale",
+	"phone.shindo.none": "No earthquake has been reported in your area.",
+	"phone.shindo.scale_caption": "Shindo scale 0 - 7",
+	"phone.shindo.scale": "Japan measures shaking with a scale from 0 to 7, called shindo.",
+	"phone.shindo.move": "At 5 Upper, many people find it hard to move without holding onto something.",
+	"phone.shindo.falls": "Things fall from shelves, and furniture that is not fixed may fall over.",
+	# Flashlight app
+	"phone.flashlight.on": "ON",
+	"phone.flashlight.off": "OFF",
+	"phone.flashlight.state_on": "The light is on",
+	"phone.flashlight.state_off": "The light is off",
+	# Controls app: what each phone key does.
+	"phone.controls.take_out": "Take out the phone",
+	"phone.controls.move": "Move the selection / scroll",
+	"phone.controls.open": "Open an app / switch / like a clip",
+	"phone.controls.back": "Back / put the phone away",
+	# Key hints at the bottom of the phone. %s is a key name from InputLabels.
+	"phone.hint.open": "[%s] Open",
+	"phone.hint.back": "[%s] Back",
+	"phone.hint.toggle": "[%s] Switch",
+	"phone.hint.close": "[%s] Close",
+	"phone.hint.like": "[%s] Like",
+	"phone.hint.next": "[%s] Next",
+	# Clips app (a made-up short-video feed; creators and numbers are not real).
+	"phone.clips.tab_following": "Following",
+	"phone.clips.tab_for_you": "For You",
+	"phone.clips.handle": "@%s",
+	"phone.clips.live": "LIVE",
+	"phone.clips.ramen.user": "noodle.nomad",
+	"phone.clips.ramen.caption": "3 a.m. ramen hits different. Tonkotsu, extra garlic, zero regrets. #ramen #tokyonights",
+	"phone.clips.ramen.music": "Rainy Window - lofi beats",
+	"phone.clips.bag.user": "prepared.pia",
+	"phone.clips.bag.caption": "Packed my emergency bag in 10 minutes: water, light, radio, snacks, first aid. Do yours this weekend! #bousai #gobag",
+	"phone.clips.bag.music": "Ready Set Go - original sound",
+	"phone.clips.cat.user": "mochi.the.cat",
+	"phone.clips.cat.caption": "We bought him a 20,000 yen cat tower. He chose the box. #catsofjapan",
+	"phone.clips.cat.music": "Box Life - mochi.the.cat",
+	"phone.clips.dance.user": "rina.moves",
+	"phone.clips.dance.caption": "Learning the new dance in my tiny 1K. Sorry, downstairs neighbours. #dance #1Klife",
+	"phone.clips.dance.music": "Neon Steps - Kirari",
+	"phone.clips.shelf.user": "diy.daichi",
+	"phone.clips.shelf.caption": "POV: you finally strapped your bookshelf to the wall. 5 minutes, 800 yen, way less worry. #DIY #earthquakeprep",
+	"phone.clips.shelf.music": "Tighten Up - original sound",
+	"phone.clips.onigiri.user": "snack.ranker",
+	"phone.clips.onigiri.caption": "Ranking every onigiri at the konbini. Tuna mayo is still number one. Fight me. #konbini",
+	"phone.clips.onigiri.music": "Snack Attack - 8-bit mix",
+	"phone.clips.skyline.user": "city.lights",
+	"phone.clips.skyline.caption": "Golden hour from the 6th floor balcony. Never gets old. #tokyosunset",
+	"phone.clips.skyline.music": "Afterglow - Hana Strings",
+	"phone.clips.drill.user": "safety.sensei",
+	"phone.clips.drill.caption": "Earthquake drill at work today: Drop, Cover, Hold On. Stay away from windows! #drill #staysafe",
+	"phone.clips.drill.music": "Calm Voice - safety.sensei",
+	"phone.clips.quake.user": "tokyo.now",
+	"phone.clips.quake.caption": "Did everyone just feel that?? Stuff fell off my shelves. Check the official alerts and stay safe. #earthquake",
+	"phone.clips.quake.music": "original sound - tokyo.now",
 }
 
 

@@ -28,6 +28,7 @@ func _ready() -> void:
 		InputLabels.for_action(&"profile_toggle"),
 		InputLabels.for_action(&"bag_toggle"),
 		InputLabels.for_action(&"guide_toggle"),
+		InputLabels.for_action(&"phone_toggle"),
 	])
 
 
