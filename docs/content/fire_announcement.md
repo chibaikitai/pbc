@@ -10,13 +10,12 @@ The audio, if recorded, should say the same words.
 | 3 | `fire_announcement_3` | A fire has broken out in a building near this apartment. |
 | 4 | `fire_announcement_4` | The fire may spread. |
 | 5 | `fire_announcement_5` | All residents, please prepare to evacuate now. |
-| 6 | `fire_announcement_6` | Elevators may stop. Use the stairs. |
-| 7 | `fire_announcement_7` | Stay calm and follow instructions. |
+| 6 | `fire_announcement_6` | Stay calm and follow instructions. |
 
 Notes:
-- Keep each subtitle on screen long enough to read: about 3 seconds per line, longer for line 6.
-- Line 6 gives a hint about the stairs. If the team wants the elevator choice to be a test
-  with no hint, remove line 6, and the review (Screen 20) will still explain it.
+- Keep each subtitle on screen long enough to read: about 3 seconds per line.
+- The announcement deliberately gives no hint about the elevator or the stairs, so that choice
+  stays a test (team decision). The review (Screen 20) explains why to use the stairs.
 - Audio must start from a user action (WebGL rule in CLAUDE.md), for example the
   "Continue" key on the previous screen.
 
@@ -24,10 +23,6 @@ Notes:
 
 Accessed 2026-12-18.
 
-- JMA, "Tables explaining the JMA Seismic Intensity Scale": at about intensity 5 Lower or more,
-  elevators with earthquake control devices stop automatically, and service may stay stopped
-  until safety is confirmed.
-  https://www.jma.go.jp/jma/en/Activities/inttable.html
 - TMG, 「地震発生時の行動から生活再建までのポイント」: when a large fire threatens the area and
   you feel in danger, evacuate.
   https://www.bousai.metro.tokyo.lg.jp/bousai/1000026/1005642.html
