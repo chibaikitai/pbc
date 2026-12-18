@@ -23,7 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/washroom_vanity.tscn" id="26_washroom_vanity"]
 [ext_resource type="PackedScene" path="res://scenes/props/washing_machine.tscn" id="27_washing_machine"]
 [ext_resource type="PackedScene" path="res://scenes/props/bed.tscn" id="28_bed"]
-[ext_resource type="PackedScene" path="res://scenes/props/desk.tscn" id="29_desk"]
+[ext_resource type="PackedScene" path="res://scenes/props/study_desk.tscn" id="29_desk"]
 [ext_resource type="PackedScene" path="res://scenes/props/toilet_fixture.tscn" id="32_toilet_fixture"]
 [ext_resource type="PackedScene" path="res://scenes/props/bathtub.tscn" id="33_bathtub"]
 [ext_resource type="PackedScene" path="res://scenes/world/ground_lobby.tscn" id="34_ground_lobby"]
@@ -552,7 +552,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0.1, 3.15)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.3592274, 0.1, 0.08)
 
 [node name="Desk" parent="Props/MainRoom" unique_id=33041291 instance=ExtResource("29_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.14, 0.1, 0.57)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.49, 0.1, 0.1)
 
 [node name="CoverTable" parent="Props/MainRoom" unique_id=417659622 instance=ExtResource("17_cover_table")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.1, 0.013719171)
