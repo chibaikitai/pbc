@@ -6,6 +6,8 @@ extends Interactable
 @export var door: CabinetDoor
 @export var plate: Node3D
 @export var glow: Node3D
+## The green front display; it goes dark while the breaker is off (#89).
+@export var display: MeshInstance3D
 @export var heat_seconds: float = 8.0
 @export var start_prompt: String = "[E] Start Microwave"
 @export var stop_prompt: String = "[E] Stop Microwave"
@@ -17,6 +19,9 @@ var running: bool = false
 var _remaining: float = 0.0
 var _hum: AudioStreamPlayer3D = null
 var _ding: AudioStreamPlayer3D = null
+## Own copy of the display material, so the shared kitchen.glb material is not changed.
+var _display_material: StandardMaterial3D = null
+var _display_albedo: Color = Color.WHITE
 
 
 func _ready() -> void:
@@ -27,6 +32,7 @@ func _ready() -> void:
 	if is_instance_valid(door):
 		door.opened.connect(_on_door_opened)
 	GameState.state_changed.connect(_on_state_changed)
+	_setup_display()
 	set_process(false)
 
 
@@ -77,6 +83,27 @@ func _no_power() -> bool:
 func _on_state_changed() -> void:
 	if running and _no_power():
 		_stop(false)
+	_sync_display()
+
+
+func _setup_display() -> void:
+	if not is_instance_valid(display):
+		return
+	var shared: StandardMaterial3D = display.get_active_material(0) as StandardMaterial3D
+	if shared == null:
+		return
+	_display_material = shared.duplicate() as StandardMaterial3D
+	_display_albedo = _display_material.albedo_color
+	display.set_surface_override_material(0, _display_material)
+	_sync_display()
+
+
+func _sync_display() -> void:
+	if _display_material == null:
+		return
+	var powered: bool = not _no_power()
+	_display_material.emission_enabled = powered
+	_display_material.albedo_color = _display_albedo if powered else _display_albedo.darkened(0.75)
 
 
 func _on_door_opened() -> void:

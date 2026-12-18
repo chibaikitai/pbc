@@ -612,10 +612,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.82, 1.25, 1.27)
 light_name = "Washroom Light"
 target_light = NodePath("../../../Lighting/Lights/WashroomLight")
 
-[node name="ShowerLightSwitch" parent="Interactables/LightSwitches" unique_id=967403530 node_paths=PackedStringArray("target_light") instance=ExtResource("24_wall_switch")]
+[node name="ShowerLightSwitch" parent="Interactables/LightSwitches" unique_id=967403530 node_paths=PackedStringArray("target_light", "target_tube") instance=ExtResource("24_wall_switch")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.87, 1.25, 1.38)
 light_name = "Shower Light"
 target_light = NodePath("../../../Lighting/Lights/ShowerLight")
+target_tube = NodePath("../../../Props/BathProps/CeilingLight/Bath_CeilingLight/Dome")
 
 [node name="Lighting" type="Node3D" parent="." unique_id=771792564]
 
