@@ -3,6 +3,10 @@ extends Node
 ## Tracks which screen of the mission is active and moves to the next one.
 ## Screens only report "finished"; this node decides what comes next.
 ## Steps map onto the existing GameState phases; they never replace them.
+##
+## It also owns the smartphone (Screen 11, #12): the automatic alert after the shaking stops,
+## taking the phone out with phone_toggle while exploring, and the phone flashlight.
+## The phone itself never reads GameState and never freezes the player; this node does both.
 
 enum Step {
 	MISSION1_INTRO,
@@ -12,6 +16,9 @@ enum Step {
 	PREP_RESULT,
 	## Screen 10 (#11): shown once after the earthquake stops (QUAKE -> MITIGATION).
 	SAFETY_CHECK,
+	## Screen 11 (#12): the earthquake alert on the smartphone. Shown in MITIGATION, about a
+	## second after the player continues from Screen 10. The phase stays MITIGATION.
+	PHONE_ALERT,
 }
 
 signal step_changed(step: Step)
@@ -30,21 +37,35 @@ const NEXT_STEP: Dictionary = {
 	Step.MISSION1_INTRO: Step.EXPLORE_PREP,
 }
 
+## Seconds between continuing from Screen 10 and the phone alert.
+const PHONE_ALERT_DELAY: float = 1.0
+## Debug: jump straight to the phone alert (Screen 11).
+const DEBUG_PHONE_ALERT_KEY: Key = KEY_F9
+
 @export var player: CharacterBody3D
 ## Where to begin. Change it to test later screens when running the apartment scene directly (F6).
 @export var start_step: Step = Step.MISSION1_INTRO
 
 @onready var message_screen: MessageScreen = %MessageScreen
 @onready var prep_result_screen: PrepResultScreen = %PrepResultScreen
+@onready var smartphone: Smartphone = %Smartphone
 
 var current_step: Step = Step.MISSION1_INTRO
-var _last_phase: int = 0
+var _last_phase: GameState.Phase = GameState.Phase.PREP
 var _safety_check_shown: bool = false
+## True from continuing past Screen 10 until the alert is shown.
+var _alert_pending: bool = false
+var _alert_delay_left: float = 0.0
+## True while the phone is out in free mode (taken out with phone_toggle).
+var _free_phone_out: bool = false
 
 
 func _ready() -> void:
 	message_screen.continued.connect(_on_message_continued)
 	prep_result_screen.next_pressed.connect(_on_prep_result_next)
+	smartphone.alert_closed.connect(_on_phone_alert_closed)
+	smartphone.phone_closed.connect(_on_phone_closed)
+	smartphone.flashlight_toggled.connect(_on_flashlight_toggled)
 	_last_phase = GameState.current_phase
 	GameState.phase_changed.connect(_on_phase_changed)
 	go_to(start_step)
@@ -54,10 +75,15 @@ func go_to(step: Step) -> void:
 	current_step = step
 	step_changed.emit(step)
 	if step == Step.PREP_RESULT:
+		_put_phone_away()
 		_show_prep_result()
+		return
+	if step == Step.PHONE_ALERT:
+		_show_phone_alert()
 		return
 	var key: StringName = _message_key(step)
 	if key != &"" and ScreenTexts.has_message(key):
+		_put_phone_away()
 		_freeze_player(true)
 		message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key))
 		return
@@ -99,27 +125,109 @@ func _on_prep_result_next() -> void:
 	_resume_player()
 
 
-## Screen 10 appears only once, right after the quake ends (QUAKE -> MITIGATION).
-func _on_phase_changed(new_phase: int) -> void:
-	var previous_phase: int = _last_phase
-	_last_phase = new_phase
-	if previous_phase == GameState.Phase.QUAKE \
-			and new_phase == GameState.Phase.MITIGATION \
-			and not _safety_check_shown:
-		_safety_check_shown = true
-		go_to(Step.SAFETY_CHECK)
-
-
 func _on_message_continued() -> void:
 	if current_step == Step.SAFETY_CHECK:
-		# TODO(#12): open Screen 11 (smartphone alert) here once it exists.
 		safety_check_finished.emit()
 		_resume_player()
+		# Screen 11: the phone alert arrives about a second later.
+		_alert_pending = true
+		_alert_delay_left = PHONE_ALERT_DELAY
 		return
 	if NEXT_STEP.has(current_step):
 		go_to(NEXT_STEP[current_step])
 	else:
 		_resume_player()
+
+
+# --- Smartphone (Screen 11, #12) -------------------------------------------------------------
+
+
+func _process(delta: float) -> void:
+	# The free-mode phone is only out while the player explores: an overlay, the bag UI, a
+	# message screen, the debrief (they all freeze the player) or a new quake put it away.
+	if _free_phone_out and not _player_is_exploring():
+		_put_phone_away()
+	if _alert_pending:
+		_alert_delay_left -= delta
+		# Wait for the delay, and until no other screen is open, so the alert never stacks on one.
+		if _alert_delay_left <= 0.0 and _player_is_exploring():
+			go_to(Step.PHONE_ALERT)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.echo:
+		return
+	if event is InputEventKey and event.pressed \
+			and (event.keycode == DEBUG_PHONE_ALERT_KEY or event.physical_keycode == DEBUG_PHONE_ALERT_KEY):
+		if _player_is_exploring() and not smartphone.is_open():
+			get_viewport().set_input_as_handled()
+			go_to(Step.PHONE_ALERT)
+		return
+	# The Smartphone is our child, so while it is open it gets (and handles) the key first.
+	if event.is_action_pressed(&"phone_toggle") and _can_open_phone():
+		# Handled, so the same Up press does not also move the phone's selection.
+		get_viewport().set_input_as_handled()
+		_free_phone_out = true
+		smartphone.open_phone()
+
+
+## Free mode: Up takes the phone out while exploring. Same rule as ExplorationUI's
+## _can_open_overlay (can_move is false while an overlay, the bag UI, a message screen,
+## the Preparation Score or the debrief is up), plus no phone already out or alert on its way.
+func _can_open_phone() -> bool:
+	return _player_is_exploring() and not _alert_pending and not smartphone.is_open()
+
+
+func _player_is_exploring() -> bool:
+	if not is_instance_valid(player) or not player.can_move:
+		return false
+	if message_screen.visible or prep_result_screen.visible:
+		return false
+	var phase: GameState.Phase = GameState.current_phase
+	return phase != GameState.Phase.QUAKE
+
+
+func _on_phase_changed(new_phase: GameState.Phase) -> void:
+	var old_phase: GameState.Phase = _last_phase
+	_last_phase = new_phase
+	if old_phase == GameState.Phase.QUAKE and new_phase == GameState.Phase.MITIGATION \
+			and not _safety_check_shown:
+		# The shaking has stopped: Screen 10 first (only once); Screen 11 follows it.
+		_safety_check_shown = true
+		go_to(Step.SAFETY_CHECK)
+	elif new_phase == GameState.Phase.PREP:
+		# reset_run(): a new run must not inherit a pending alert.
+		_alert_pending = false
+
+
+func _show_phone_alert() -> void:
+	_alert_pending = false
+	_free_phone_out = false
+	# The phone has no mouse input, so the mouse stays captured.
+	_freeze_player(true)
+	smartphone.show_alert()
+
+
+func _on_phone_alert_closed() -> void:
+	_resume_player()
+	# TODO(#13): open Screen 12 (nearby fire alarm) here
+
+
+func _on_phone_closed() -> void:
+	_free_phone_out = false
+
+
+func _put_phone_away() -> void:
+	if not _free_phone_out:
+		return
+	_free_phone_out = false
+	smartphone.close_phone()
+
+
+func _on_flashlight_toggled(on: bool) -> void:
+	if not is_instance_valid(player) or not "camera" in player:
+		return
+	PhoneFlashlight.set_on(player.camera as Camera3D, on)
 
 
 func _freeze_player(frozen: bool) -> void:

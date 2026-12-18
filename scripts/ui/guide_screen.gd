@@ -15,6 +15,7 @@ const ROWS: Array = [
 	[[&"profile_toggle"], "screen.guide.profile"],
 	[[&"bag_toggle"], "screen.guide.bag"],
 	[[&"guide_toggle"], "screen.guide.guide"],
+	[[&"phone_toggle"], "screen.guide.phone"],
 ]
 
 @onready var title_label: Label = %TitleLabel

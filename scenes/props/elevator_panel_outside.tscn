@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/props/elevator_call_panel.gd" id="1_panel"]
 [ext_resource type="Script" path="res://scripts/props/elevator_button.gd" id="2_btn"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSans-Bold.ttf" id="f_symbols"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_plate"]
 size = Vector3(0.14, 0.22, 0.02)
@@ -45,6 +46,7 @@ shape = SubResource("BoxShape3D_btn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
 pixel_size = 0.0012
 text = "▲"
+font = ExtResource("f_symbols")
 font_size = 26
 modulate = Color(0.95, 0.95, 0.95, 1)
 
@@ -65,5 +67,6 @@ shape = SubResource("BoxShape3D_btn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
 pixel_size = 0.0012
 text = "▼"
+font = ExtResource("f_symbols")
 font_size = 26
 modulate = Color(0.95, 0.95, 0.95, 1)

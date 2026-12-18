@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/props/elevator_button.gd" id="1_btn"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSans-Bold.ttf" id="f_symbols"]
+[ext_resource type="Texture2D" path="res://assets/icons/alarm_bell.svg" id="t_bell"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_plate"]
 size = Vector3(0.22, 0.48, 0.02)
@@ -173,6 +175,7 @@ shape = SubResource("BoxShape3D_door_btn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
 pixel_size = 0.001
 text = "◀|▶"
+font = ExtResource("f_symbols")
 font_size = 24
 modulate = Color(0.98, 0.98, 0.98, 1)
 
@@ -193,6 +196,7 @@ shape = SubResource("BoxShape3D_door_btn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
 pixel_size = 0.001
 text = "▶|◀"
+font = ExtResource("f_symbols")
 font_size = 24
 modulate = Color(0.98, 0.98, 0.98, 1)
 
@@ -201,9 +205,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.175, 0.015)
 mesh = SubResource("BoxMesh_square_btn")
 surface_material_override/0 = SubResource("StandardMaterial3D_alarm_btn")
 
-[node name="Label3D" type="Label3D" parent="AlarmButton"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
-pixel_size = 0.0012
-text = "A"
-font_size = 26
-modulate = Color(0.1, 0.1, 0.1, 1)
+[node name="BellIcon" type="Sprite3D" parent="AlarmButton"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0085)
+pixel_size = 0.0003
+alpha_cut = 1
+texture = ExtResource("t_bell")

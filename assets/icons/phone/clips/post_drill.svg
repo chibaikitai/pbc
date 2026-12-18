@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E3E9F1"/>
+      <stop offset="1" stop-color="#B4C0D0"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7A879C"/>
+      <stop offset="0.4" stop-color="#4C576B"/>
+      <stop offset="1" stop-color="#151A24"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#BFE3F7"/>
+      <stop offset="1" stop-color="#7FB2D6"/>
+    </linearGradient>
+    <radialGradient id="redglow" cx="82" cy="180" r="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF4A4A" stop-opacity="0.32"/>
+      <stop offset="0.6" stop-color="#FF4A4A" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FF4A4A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9A16C"/>
+      <stop offset="1" stop-color="#B57A47"/>
+    </linearGradient>
+    <linearGradient id="under" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E2433" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#1E2433" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3FA39F"/>
+      <stop offset="1" stop-color="#2A7472"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4B6FD8"/>
+      <stop offset="1" stop-color="#2D3F8F"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="360" height="640" fill="url(#wall)"/>
+  <!-- ceiling panel light -->
+  <rect x="140" y="56" width="140" height="10" rx="3" fill="#FFFFFF"/>
+  <rect x="150" y="66" width="120" height="16" fill="#FFFFFF" opacity="0.25"/>
+
+  <!-- window with stay-away warning -->
+  <rect x="0" y="40" width="200" height="300" fill="url(#redglow)"/>
+  <rect x="24" y="94" width="116" height="170" rx="4" fill="#8794A6"/>
+  <rect x="30" y="100" width="104" height="158" fill="url(#glass)"/>
+  <path d="M30 220 L40 200 L58 210 L66 180 L84 186 L92 160 L112 168 L118 150 L134 154 L134 258 L30 258 Z" fill="#9DB3C9" opacity="0.8"/>
+  <rect x="80" y="100" width="4" height="158" fill="#8794A6"/>
+  <path d="M30 150 L80 100 L96 100 L30 166 Z M30 212 L134 108 L134 124 L30 228 Z M60 258 L134 184 L134 200 L76 258 Z" fill="#FF3B3B" opacity="0.22"/>
+  <path d="M38 116 L60 108 M90 122 L120 112" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+  <rect x="20" y="90" width="124" height="178" rx="6" fill="none" stroke="#FFC83A" stroke-width="6"/>
+  <rect x="20" y="90" width="124" height="178" rx="6" fill="none" stroke="#2B2B33" stroke-width="6" stroke-dasharray="9 11" opacity="0.85"/>
+  <rect x="20" y="268" width="124" height="8" rx="3" fill="#97A3B4"/>
+
+  <!-- wall clock (no numerals) -->
+  <circle cx="240" cy="130" r="22" fill="#FFFFFF" stroke="#6E7B8F" stroke-width="4"/>
+  <path d="M240 130 L240 116 M240 130 L250 136" stroke="#2E3548" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="240" cy="130" r="2.5" fill="#E24A4A"/>
+
+  <!-- floor -->
+  <rect x="0" y="392" width="360" height="248" fill="url(#floor)"/>
+  <rect x="0" y="388" width="360" height="6" fill="#8D99AB"/>
+
+  <!-- desk -->
+  <rect x="120" y="262" width="168" height="74" fill="#8B94A4"/>
+  <rect x="120" y="262" width="168" height="160" fill="url(#under)"/>
+  <ellipse cx="204" cy="430" rx="100" ry="10" fill="#0E121A" opacity="0.35"/>
+  <rect x="116" y="262" width="13" height="168" rx="3" fill="#5D6779"/>
+  <rect x="119" y="262" width="4" height="168" fill="#8A95A8" opacity="0.7"/>
+  <rect x="279" y="262" width="13" height="168" rx="3" fill="#5D6779"/>
+  <rect x="110" y="424" width="26" height="8" rx="3" fill="#3F4757"/>
+  <rect x="272" y="424" width="26" height="8" rx="3" fill="#3F4757"/>
+  <rect x="104" y="246" width="200" height="18" rx="4" fill="url(#desk)"/>
+  <rect x="104" y="258" width="200" height="6" rx="2" fill="#8E5A30"/>
+  <rect x="106" y="247" width="196" height="3" fill="#FFFFFF" opacity="0.35"/>
+
+  <!-- desk items -->
+  <rect x="220" y="236" width="40" height="10" rx="2" fill="#4A5366"/>
+  <rect x="235" y="220" width="10" height="18" fill="#4A5366"/>
+  <rect x="196" y="164" width="88" height="60" rx="5" fill="#2E3548"/>
+  <rect x="201" y="169" width="78" height="50" rx="2" fill="url(#screen)"/>
+  <rect x="208" y="177" width="40" height="5" rx="2" fill="#FFFFFF" opacity="0.6"/>
+  <rect x="208" y="187" width="60" height="4" rx="2" fill="#FFFFFF" opacity="0.3"/>
+  <rect x="208" y="195" width="52" height="4" rx="2" fill="#FFFFFF" opacity="0.3"/>
+  <circle cx="264" cy="207" r="6" fill="#FFC83A"/>
+  <path d="M130 244 L176 240 L178 246 L132 248 Z" fill="#FFFFFF"/>
+  <path d="M134 240 L174 236 L176 242 L136 244 Z" fill="#F1F4F8"/>
+  <rect x="180" y="226" width="14" height="20" rx="3" fill="#E8735A"/>
+  <path d="M194 231 Q201 233 194 241" fill="none" stroke="#E8735A" stroke-width="3"/>
+
+  <!-- crouching person, facing left, holding desk leg -->
+  <g>
+    <ellipse cx="236" cy="424" rx="16" ry="6" fill="#1E2230"/>
+    <ellipse cx="190" cy="426" rx="17" ry="6" fill="#1E2230"/>
+    <path d="M244 392 L206 366 L200 420" fill="none" stroke="#2E3548" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M246 388 L228 410 L236 420" fill="none" stroke="#283043" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M258 396 Q268 344 230 312 Q208 296 184 310 Q180 336 196 350 Q226 364 230 398 Z" fill="url(#jacket)"/>
+    <path d="M250 368 Q256 340 236 318" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.25"/>
+    <!-- lanyard badge -->
+    <path d="M200 334 L206 356" stroke="#E24A4A" stroke-width="2.5"/>
+    <rect x="200" y="354" width="12" height="15" rx="2" fill="#FFFFFF" transform="rotate(-14 206 361)"/>
+    <!-- arm to desk leg -->
+    <path d="M200 334 L164 356 L136 344" fill="none" stroke="#2F8C88" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="132" cy="343" r="8" fill="#EDBB94"/>
+    <path d="M126 338 L136 338 M126 345 L136 345" stroke="#C98F6A" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- head tucked down -->
+    <circle cx="182" cy="316" r="19" fill="#EDBB94"/>
+    <path d="M166 306 Q172 290 192 294 Q206 300 202 318 Q196 304 182 304 Q172 304 166 306 Z" fill="#2B2230"/>
+    <path d="M196 300 Q206 308 202 322 Q200 312 194 306 Z" fill="#2B2230"/>
+    <path d="M169 314 Q173 317 177 314" fill="none" stroke="#3A2A2A" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M170 326 L176 325" stroke="#9A5A4A" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="181" cy="322" r="3.5" fill="#FF8A8A" opacity="0.4"/>
+    <!-- arm covering head -->
+    <path d="M222 316 Q206 282 176 292" fill="none" stroke="#3FA39F" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="172" cy="294" r="8" fill="#EDBB94"/>
+  </g>
+
+  <!-- office chair rolled aside -->
+  <g transform="rotate(-8 60 380)">
+    <rect x="30" y="268" width="56" height="64" rx="14" fill="#3D4558"/>
+    <rect x="36" y="274" width="44" height="50" rx="10" fill="#4E5870"/>
+    <rect x="54" y="330" width="8" height="18" fill="#2B3140"/>
+    <rect x="22" y="342" width="76" height="16" rx="8" fill="#3D4558"/>
+    <rect x="55" y="358" width="6" height="34" fill="#9AA3B2"/>
+    <path d="M58 392 L24 404 M58 392 L92 404 M58 392 L44 412 M58 392 L74 412" stroke="#2B3140" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="24" cy="406" r="5" fill="#1E2230"/>
+    <circle cx="92" cy="406" r="5" fill="#1E2230"/>
+    <circle cx="44" cy="414" r="5" fill="#1E2230"/>
+    <circle cx="74" cy="414" r="5" fill="#1E2230"/>
+  </g>
+  <g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.55">
+    <path d="M100 368 L112 368"/>
+    <path d="M98 386 L110 386"/>
+    <path d="M102 402 L110 402"/>
+  </g>
+
+  <path d="M0 440 L360 440 M0 500 L360 500 M0 570 L360 570 M60 392 L30 640 M180 392 L180 640 M300 392 L330 640" stroke="#FFFFFF" stroke-width="1.5" opacity="0.06"/>
+  <!-- calmer lower area -->
+  <rect x="0" y="470" width="360" height="170" fill="#0F131C" opacity="0.25"/>
+</svg>
