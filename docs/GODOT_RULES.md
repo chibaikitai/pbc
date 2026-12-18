@@ -98,3 +98,13 @@ This guide logs every active rule applied across `disastergame` from our two ins
     & "C:\Users\aalaa\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe" --headless --path "c:\Users\aalaa\Documents\disastergame" --quit-after 60
     ```
   - Always inspect stdout/stderr for zero `SCRIPT ERROR`, `Parse Error`, `ERROR:`, or broken resource UIDs/paths.
+
+---
+
+## 6. Item Data & Scoring (Screens 06, 07, 20)
+
+- **Single source of truth:** Item facts (ID, English name, grid size, hidden category) live in `res://assets/data/item_catalog.gd` (`ItemCatalog` → `ItemDefinition`). `GameState.packed_items` stores these IDs.
+- **Pure scoring:** `res://scripts/core/scoring.gd` (`Scoring`) holds every score weight and rank threshold and computes results from item IDs and a `Scoring.ResponseRecord`. It never reads UI text, node names, or the `GameState` Autoload (result screens copy `GameState` flags into the record), so it stays testable headless.
+- **Text separate from rules:** Player-facing feedback lives in `res://assets/data/score_texts.gd` (`ScoreTexts`), keyed by item ID or feedback key.
+- **Hidden priority:** Never show an item's category in the packing UI (Screen 06).
+- Full tables: `docs/SCORING.md`.
