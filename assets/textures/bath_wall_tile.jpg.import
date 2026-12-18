@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3xavgogb6dx2"
 path.s3tc="res://.godot/imported/bath_wall_tile.jpg-5612a4321bbb8d2c639d32852f2780a7.s3tc.ctex"
+path.etc2="res://.godot/imported/bath_wall_tile.jpg-5612a4321bbb8d2c639d32852f2780a7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/bath_wall_tile.jpg"
-dest_files=["res://.godot/imported/bath_wall_tile.jpg-5612a4321bbb8d2c639d32852f2780a7.s3tc.ctex"]
+dest_files=["res://.godot/imported/bath_wall_tile.jpg-5612a4321bbb8d2c639d32852f2780a7.s3tc.ctex", "res://.godot/imported/bath_wall_tile.jpg-5612a4321bbb8d2c639d32852f2780a7.etc2.ctex"]
 
 [params]
 

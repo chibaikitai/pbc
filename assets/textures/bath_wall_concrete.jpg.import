@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://drp7x620l6bhs"
 path.s3tc="res://.godot/imported/bath_wall_concrete.jpg-9c36f1c7b5cce08b0a66891783ca89de.s3tc.ctex"
+path.etc2="res://.godot/imported/bath_wall_concrete.jpg-9c36f1c7b5cce08b0a66891783ca89de.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/bath_wall_concrete.jpg"
-dest_files=["res://.godot/imported/bath_wall_concrete.jpg-9c36f1c7b5cce08b0a66891783ca89de.s3tc.ctex"]
+dest_files=["res://.godot/imported/bath_wall_concrete.jpg-9c36f1c7b5cce08b0a66891783ca89de.s3tc.ctex", "res://.godot/imported/bath_wall_concrete.jpg-9c36f1c7b5cce08b0a66891783ca89de.etc2.ctex"]
 
 [params]
 
