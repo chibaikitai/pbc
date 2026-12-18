@@ -5,7 +5,10 @@ extends CanvasLayer
 
 signal continued
 
+const DEFAULT_TITLE_SIZE: int = 36
+
 @onready var title_label: Label = %TitleLabel
+@onready var heading_label: Label = %HeadingLabel
 @onready var body_label: Label = %BodyLabel
 @onready var prompt_label: Label = %PromptLabel
 
@@ -16,9 +19,18 @@ func _ready() -> void:
 
 
 ## prompt_key: GameText key of the prompt line; it takes the interact key name as %s.
-func show_message(title: String, body: String, prompt_key: String = "screen.continue_prompt") -> void:
+## style (optional, see ScreenTexts): "heading" is a second line under the title,
+## "title_color" and "title_size" make the title stand out (e.g. GAME OVER).
+func show_message(title: String, body: String, prompt_key: String = "screen.continue_prompt",
+		style: Dictionary = {}) -> void:
 	prompt_label.text = GameText.format(prompt_key, [InputLabels.for_action(&"interact")])
 	title_label.text = title
+	title_label.add_theme_color_override("font_color", style.get("title_color", Color.WHITE) as Color)
+	title_label.add_theme_font_size_override("font_size", int(style.get("title_size", DEFAULT_TITLE_SIZE)))
+	title_label.add_theme_constant_override("outline_size", int(style.get("title_outline", 0)))
+	title_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	heading_label.text = str(style.get("heading", ""))
+	heading_label.visible = heading_label.text != ""
 	body_label.text = body
 	visible = true
 
