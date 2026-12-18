@@ -77,6 +77,15 @@ Shown on the final result screen. Each section is shown when it applies to the p
 > If you are ever in an elevator when shaking starts, press all the floor buttons and
 > get off at the first floor where it stops. If you are trapped, use the intercom to call for help.
 
+## Warm clothes — key `review_coat_on`
+
+Shown only when the player took the coat from the clothes rack and put it on. It gives
+no points, so a player who skipped it is not told off.
+
+> You put on a coat before you left. Good thinking.
+> After an earthquake you may wait outside or in a cold shelter for a long time, and
+> long sleeves also protect your arms from broken glass.
+
 ## Moving through smoke — key `review_smoke`
 
 > Smoke from fires often kills.

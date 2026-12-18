@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/coat_pickup.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/coat_hanging.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_coat"]
+size = Vector3(0.16, 0.98, 0.58)
+
+[node name="CoatPickup" type="StaticBody3D"]
+collision_layer = 3
+script = ExtResource("1_script")
+prompt_text = "[E] Put On Coat"
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49, 0)
+shape = SubResource("Shape_coat")
