@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/ui/exploration_ui.gd" id="1_expl"]
 [ext_resource type="PackedScene" path="res://scenes/ui/placeholder_overlay.tscn" id="2_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/ui/profile_screen.tscn" id="3_profile"]
+[ext_resource type="PackedScene" path="res://scenes/ui/guide_screen.tscn" id="4_guide"]
 
 [node name="ExplorationUI" type="Node"]
 script = ExtResource("1_expl")
@@ -32,11 +34,8 @@ vertical_alignment = 2
 [node name="OverlayLayer" type="CanvasLayer" parent="."]
 layer = 5
 
-[node name="ProfileOverlay" parent="OverlayLayer" instance=ExtResource("2_overlay")]
+[node name="ProfileOverlay" parent="OverlayLayer" instance=ExtResource("3_profile")]
 unique_name_in_owner = true
-title = "Profile"
-body = "International student living alone in Tokyo. (Placeholder)"
-toggle_action = &"profile_toggle"
 
 [node name="BagOverlay" parent="OverlayLayer" instance=ExtResource("2_overlay")]
 unique_name_in_owner = true
@@ -44,8 +43,5 @@ title = "Bag"
 body = "Emergency bag packing. (Placeholder)"
 toggle_action = &"bag_toggle"
 
-[node name="GuideOverlay" parent="OverlayLayer" instance=ExtResource("2_overlay")]
+[node name="GuideOverlay" parent="OverlayLayer" instance=ExtResource("4_guide")]
 unique_name_in_owner = true
-title = "How to Play"
-body = "WASD: move    E: interact    C: crouch. (Placeholder)"
-toggle_action = &"guide_toggle"
