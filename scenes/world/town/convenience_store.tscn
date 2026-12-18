@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/town/convenience_store.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(14, 4.5, 10)
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(0.3, 6.1, 0.3)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(1.8, 1.1, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(1.32, 1.04, 0.72)
+
+[sub_resource type="BoxShape3D" id="Box_4"]
+size = Vector3(0.7, 1.6, 0.6)
+
+[node name="ConvenienceStore" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -3.5)
+shape = SubResource("Box_0")
+
+[node name="Collision1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 3.05, 7.9)
+shape = SubResource("Box_1")
+
+[node name="Collision2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0.55, 1.85)
+shape = SubResource("Box_2")
+
+[node name="Collision3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 0.52, 1.9)
+shape = SubResource("Box_3")
+
+[node name="Collision4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0.8, 1.84)
+shape = SubResource("Box_4")
