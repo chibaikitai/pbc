@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/study_desk.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_desk"]
+size = Vector3(1.2, 0.72, 0.6)
+
+[sub_resource type="CylinderShape3D" id="Shape_chair"]
+height = 0.95
+radius = 0.27
+
+[node name="StudyDesk" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="DeskCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0.3)
+shape = SubResource("Shape_desk")
+
+[node name="ChairCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.475, 0.78)
+shape = SubResource("Shape_chair")
