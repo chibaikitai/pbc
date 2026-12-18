@@ -23,7 +23,7 @@ func _ready() -> void:
 	mission_heading.text = ScreenTexts.PROFILE["mission_heading"]
 	area_heading.text = ScreenTexts.PROFILE["area_heading"]
 	area_label.text = ScreenTexts.PROFILE["area"]
-	hint_label.text = "Press [%s] again to close" % InputLabels.for_action(toggle_action)
+	hint_label.text = GameText.format("screen.close_hint", [InputLabels.for_action(toggle_action)])
 
 
 func _on_opening() -> void:

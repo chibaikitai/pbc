@@ -14,8 +14,8 @@ func _ready() -> void:
 
 func get_prompt() -> String:
 	if GameState.breaker_shut_off:
-		return "[Switch] No Power"
-	return "[E] Turn Off %s" % light_name if is_on else "[E] Turn On %s" % light_name
+		return GameText.get_text("prompt.switch.no_power")
+	return GameText.format("prompt.switch.turn_off" if is_on else "prompt.switch.turn_on", [light_name])
 
 
 func interact(interactor: Node) -> void:

@@ -8,6 +8,7 @@ Shown on the final result screen. Each section is shown when it applies to the p
 | Key | Text |
 |---|---|
 | `review_title_clear` | GAME CLEAR! |
+| `review_title_game_over` | GAME OVER |
 | `review_preparation` | Preparation Score |
 | `review_response` | Response Score |
 | `review_overall` | Overall Evaluation |
@@ -76,14 +77,11 @@ Shown on the final result screen. Each section is shown when it applies to the p
 > If you are ever in an elevator when shaking starts, press all the floor buttons and
 > get off at the first floor where it stops. If you are trapped, use the intercom to call for help.
 
-## Moving through smoke — key `review_smoke` **[SOURCE NEEDED]**
+## Moving through smoke — key `review_smoke`
 
-> Smoke rises and is dangerous to breathe.
-> Stay low, and cover your nose and mouth with a cloth.
-
-This section matches common fire-safety advice and the low posture used on Screen 19, but
-it was **not checked** against an official page: the Tokyo Fire Department and FDMA pages
-that cover it could not be reached. Check it before release, or remove it.
+> Smoke from fires often kills.
+> If there is smoke, cover your mouth and nose with a handkerchief or towel.
+> Keep low as you move, because smoke rises.
 
 ## Where to go — key `review_where_to_go`
 
@@ -112,5 +110,15 @@ Accessed 2026-12-18.
 - TMG, 「外出時の行動シミュレーション」: in an elevator, press all the floor buttons and get off at
   the first floor where it stops; if trapped, report it with the intercom.
   https://www.bousai.metro.tokyo.lg.jp/bousai/1000026/1000280.html
+- FDMA, Earthquake Disaster Manual, "When a fire breaks out": "The smoke from fires often kills";
+  cover your mouth and nose with a handkerchief or towel, and keep low as you move (smoke rises).
+  https://www.fdma.go.jp/relocation/bousai_manual/e/lat/later32.html
+- FDMA, Earthquake Disaster Manual, "When leaving your house": turn off the power breaker and
+  close the main gas valve before leaving the house.
+  https://www.fdma.go.jp/relocation/bousai_manual/e/lat/later31.html
+- FDMA, Earthquake Disaster Manual, "Elevators": press the buttons for all floors and get off at
+  the first floor where it stops; many people may be trapped and rescue may not be immediate;
+  use the emergency call button.
+  https://www.fdma.go.jp/relocation/bousai_manual/e/occ/occurrence180.html
 - TMG, 「避難所及び避難場所」: the Tokyo Disaster Prevention Map for finding evacuation sites.
   https://www.bousai.metro.tokyo.lg.jp/bousai/1000026/1000316.html
