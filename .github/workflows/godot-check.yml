@@ -50,11 +50,17 @@ jobs:
           set -o pipefail
           timeout 300 ~/godot/godot --headless --path . --quit-after 120 2>&1 | tee run.log
 
+      - name: Run unit tests
+        # tests/run_tests.gd exits 1 when any test fails, which fails this step.
+        run: |
+          set -o pipefail
+          timeout 300 ~/godot/godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee tests.log
+
       - name: Scan Godot output for errors
         run: |
           pattern='SCRIPT ERROR|Parse Error|ERROR:|invalid UID|Failed to load|Cannot open file|Resource file not found'
           status=0
-          for log in import.log run.log; do
+          for log in import.log run.log tests.log; do
             if grep -nE "$pattern" "$log"; then
               echo "::error::Godot reported errors in $log (see lines above)"
               status=1
@@ -73,4 +79,5 @@ jobs:
           path: |
             import.log
             run.log
+            tests.log
           if-no-files-found: ignore

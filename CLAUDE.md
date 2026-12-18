@@ -103,7 +103,15 @@ Godot exits with code `0` even on runtime/script errors—always read stdout/std
 
 *(Note: `--check-only --script` works for standalone scripts, but scripts referencing the `GameState` Autoload must be verified via the full headless run above.)*
 
-**CI:** `.github/workflows/godot-check.yml` runs the same import + headless run (Linux Godot 4.8) on every PR and push to `main`, and fails if the output contains `SCRIPT ERROR`, `Parse Error`, `ERROR:`, `invalid UID` or `Failed to load`. Download `godot-logs` from the run to see the full output. Keep it green; still run the checks locally before pushing.
+**Unit tests:** `tests/run_tests.gd` runs every `tests/test_*.gd` file headless and exits 1 if any test fails. Run it after the import step:
+
+```bash
+"<GODOT>" --headless --path . --script res://tests/run_tests.gd
+```
+
+A test file extends `res://tests/unit_test_base.gd`; each `test_*` method is one test and uses `check()` / `check_eq()`. Autoloads are not loaded in `--script` mode, so tests that need `GameState` create their own instance from `res://autoloads/game_state.gd`. Add tests with any change to `scripts/data/` or `GameState`.
+
+**CI:** `.github/workflows/godot-check.yml` runs the same import + headless run + unit tests (Linux Godot 4.8) on every PR and push to `main`, and fails if a unit test fails or the output contains `SCRIPT ERROR`, `Parse Error`, `ERROR:`, `invalid UID` or `Failed to load`. Download `godot-logs` from the run to see the full output. Keep it green; still run the checks locally before pushing.
 
 ---
 
