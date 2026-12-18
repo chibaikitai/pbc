@@ -3,6 +3,9 @@ extends Node
 @export var player: CharacterBody3D
 @export var quake_duration: float = 4.0
 @export var shake_intensity: float = 0.08
+## There is no desk in the room yet, so crouching alone counts as taking cover.
+## Turn this on once the desk (with its CoverZone) exists.
+@export var require_cover_zone: bool = false
 
 var _elapsed: float = 0.0
 var _is_shaking: bool = false
@@ -29,8 +32,9 @@ func _process(delta: float) -> void:
 	if is_instance_valid(player):
 		if player.has_method("apply_camera_shake"):
 			player.apply_camera_shake(shake_intensity)
-		if "in_cover_zone" in player and "is_crouching" in player:
-			if player.in_cover_zone and player.is_crouching:
+		if "is_crouching" in player and player.is_crouching:
+			var in_zone: bool = "in_cover_zone" in player and player.in_cover_zone
+			if in_zone or not require_cover_zone:
 				GameState.set_took_cover_in_quake(true)
 
 	if _elapsed >= quake_duration:

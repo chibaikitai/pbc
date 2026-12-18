@@ -8,9 +8,15 @@ const MESSAGES: Dictionary = {
 		"title": "Mission 1: Prepare",
 		"body": "You live alone in a small apartment in Tokyo.\nSearch the room for disaster supplies and prepare your emergency bag.",
 	},
-	&"safety_check": {
-		"title": "Safety Check",
-		"body": "The shaking has stopped.\nYou appear to be uninjured.",
+	# Screen 10 (#11): the result of the quake. Which one shows depends on whether the
+	# player took cover (ScreenFlow._message_key).
+	&"quake_avoided": {
+		"title": "Well done",
+		"body": "You appear to be uninjured.",
+	},
+	&"quake_hit": {
+		"title": "Minor injury",
+		"body": "You were hit by something.\nYou appear to be slightly injured.",
 	},
 }
 

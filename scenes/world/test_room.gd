@@ -47,10 +47,26 @@ func _on_state_changed() -> void:
 		GameState.breaker_shut_off
 	]
 	objective_label.text = _get_objective_text()
+	_style_objective_label()
 
 	for light in get_tree().get_nodes_in_group("apartment_lights"):
 		if light is Node3D:
 			light.visible = not GameState.breaker_shut_off
+
+
+## During the quake the instruction is shown large and red so it cannot be missed.
+func _style_objective_label() -> void:
+	var urgent: bool = GameState.current_phase == GameState.Phase.QUAKE and not GameState.took_cover_in_quake
+	if urgent:
+		objective_label.add_theme_color_override("font_color", Color(1.0, 0.15, 0.15))
+		objective_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+		objective_label.add_theme_constant_override("outline_size", 10)
+		objective_label.add_theme_font_size_override("font_size", 36)
+	else:
+		objective_label.remove_theme_color_override("font_color")
+		objective_label.remove_theme_color_override("font_outline_color")
+		objective_label.remove_theme_constant_override("outline_size")
+		objective_label.remove_theme_font_size_override("font_size")
 
 
 func _get_objective_text() -> String:
