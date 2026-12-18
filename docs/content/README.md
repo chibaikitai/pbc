@@ -49,5 +49,7 @@ Accessed 2026-12-18.
   https://www.bousai.metro.tokyo.lg.jp/bousai/1000027/1000286.html
 - **[TMG-Condo]** TMG, 「マンション防災」 (Disaster preparedness for apartment buildings).
   https://www.bousai.metro.tokyo.lg.jp/kyojyo/1023239/index.html
+- **[FDMA]** Fire and Disaster Management Agency, Earthquake Disaster Manual (English and Japanese)
+  and its check sheets. https://www.fdma.go.jp/relocation/bousai_manual/e/index.html
 - **[Team items]** The team's 29-item list (`docs/ITEMS.md`), whose correct items come from
   the Asobi Bosai Project emergency bag checklist.

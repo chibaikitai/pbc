@@ -1,0 +1,77 @@
+extends "res://tests/unit_test_base.gd"
+## GameText, the central text table (#33).
+
+## The exact strings the scripts showed before #33. Moving text into GameText must not
+## change what the player sees.
+const BEFORE_33: Dictionary[String, String] = {
+	"objective.prep": "Prepare for an earthquake (pack your bag or explore)",
+	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
+	"objective.quake_take_cover": "EARTHQUAKE! Crouch [C] and take cover under the table!",
+	"objective.mitigation": "Shut off gas & breaker, pack your bag, then head to the exit",
+	"objective.evacuation": "All safety checks done — evacuate through the exit door!",
+	"prompt.bag.pack": "[E] Pack Emergency Bag",
+	"prompt.bag.repack": "[E] Repack Emergency Bag",
+	"prompt.door.open": "[E] Open Door",
+	"prompt.door.close": "[E] Close Door",
+	"prompt.door.evacuate": "[E] Evacuate Apartment",
+	"prompt.door.prep_first": "[Door] Complete preparation first",
+	"prompt.door.no_exit_quake": "[Door] Take cover! Do not exit during quake",
+	"prompt.sliding_door.open": "[E] Open Sliding Door",
+	"prompt.sliding_door.close": "[E] Close Sliding Door",
+	"prompt.switch.no_power": "[Switch] No Power",
+	"prompt.autolock.unlock": "[E] Unlock Autolock (Room 601 Key)",
+	"prompt.autolock.open_exit": "[E] Open Autolock Door (Exit)",
+	"prompt.autolock.door_open": "[Autolock] Door Open",
+	"prompt.elevator.seismic_stop": "[Elevator] Seismic Stop Active",
+	"prompt.elevator.open_doors_button": "[E] Open Elevator (< >)",
+	"prompt.elevator.close_doors_button": "[E] Close Elevator (> <)",
+	"prompt.elevator.floor_lobby": "1F (Autolock Lobby)",
+	"prompt.elevator.open": "[E] Open Elevator",
+	"prompt.elevator.close": "[E] Close Elevator",
+	"prompt.elevator.call": "[E] Call Elevator",
+	"sign.autolock.lcd_idle": "AUTOLOCK\nKEY / PIN",
+	"sign.autolock.lcd_unlocked": "601 OK\nUNLOCKED",
+	"sign.autolock.status_locked": "AUTOLOCK",
+	"sign.autolock.status_unlocked": "UNLOCKED",
+	"screen.guide.move": "Move (forward / left / back / right)",
+	"screen.guide.interact": "Interact / Continue",
+	"screen.guide.crouch": "Crouch (hold)",
+	"screen.guide.profile": "Profile",
+	"screen.guide.bag": "Bag",
+	"screen.guide.guide": "How to Play",
+}
+
+const GROUPS: Array[String] = ["objective", "prompt", "sign", "screen", "debrief", "edu"]
+
+
+func test_text_is_unchanged() -> void:
+	for key: String in BEFORE_33:
+		check_eq(GameText.get_text(key), BEFORE_33[key], key)
+
+
+func test_formatted_text_is_unchanged() -> void:
+	check_eq(GameText.format("screen.continue_prompt", ["E"]), "[E] Continue", "continue")
+	check_eq(GameText.format("screen.close_hint", ["B"]), "Press [B] again to close", "close hint")
+	check_eq(GameText.format("screen.shortcut_bar", ["P", "B", "G"]), "[P] Profile    [B] Bag    [G] Guide", "shortcut bar")
+	check_eq(GameText.format("prompt.switch.turn_on", ["Ceiling Light"]), "[E] Turn On Ceiling Light", "switch on")
+	check_eq(GameText.format("prompt.switch.turn_off", ["Ceiling Light"]), "[E] Turn Off Ceiling Light", "switch off")
+	check_eq(GameText.format("prompt.elevator.moving", [3]), "[Elevator] Moving... (3F)", "moving")
+	check_eq(GameText.format("prompt.elevator.current_floor", [6]), "[6F] Current Floor", "current floor")
+	check_eq(GameText.format("prompt.elevator.floor_apartment", [6]), "6F (Apartment)", "apartment floor")
+	check_eq(GameText.format("prompt.elevator.go_to", ["1F (Autolock Lobby)"]), "[E] Go to 1F (Autolock Lobby)", "go to")
+	check_eq(GameText.format("prompt.elevator.call_to", [6]), "[E] Call Elevator to 6F", "call to")
+
+
+func test_missing_key_is_visible() -> void:
+	check(not GameText.has_text("prompt.no_such_key"), "key is missing")
+	check_eq(GameText.get_text("prompt.no_such_key"), "[[prompt.no_such_key]]", "get_text marker")
+	check_eq(GameText.format("prompt.no_such_key", [1]), "[[prompt.no_such_key]]", "format marker")
+
+
+func test_keys_are_grouped() -> void:
+	for key: String in GameText.TEXT:
+		var parts: PackedStringArray = key.split(".")
+		check(parts.size() >= 2, "%s has a group" % key)
+		check(GROUPS.has(parts[0]), "%s uses a documented group" % key)
+		check(key == key.to_lower() and not key.contains(" "), "%s is lower case with no spaces" % key)
+		check(GameText.TEXT[key] != "", "%s has text" % key)

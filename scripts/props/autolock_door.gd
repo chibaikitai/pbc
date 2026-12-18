@@ -80,5 +80,5 @@ func _update_status_visuals() -> void:
 			mat.albedo_color = col
 			mat.emission = col
 	if is_instance_valid(status_label):
-		status_label.text = "UNLOCKED" if is_unlocked else "AUTOLOCK"
+		status_label.text = GameText.get_text("sign.autolock.status_unlocked" if is_unlocked else "sign.autolock.status_locked")
 		status_label.modulate = Color(0.45, 1.0, 0.55, 1.0) if is_unlocked else Color(1.0, 0.55, 0.45, 1.0)
