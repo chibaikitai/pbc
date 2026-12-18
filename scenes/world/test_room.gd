@@ -9,6 +9,7 @@ extends Node3D
 @onready var debug_label: Label = %DebugStatusLabel
 @onready var objective_label: Label = %ObjectiveLabel
 var gas_puzzle: Control
+var quake_alert: Label
 
 
 func _ready() -> void:
@@ -47,10 +48,32 @@ func _on_state_changed() -> void:
 		GameState.breaker_shut_off
 	]
 	objective_label.text = _get_objective_text()
+	_update_quake_alert()
 
 	for light in get_tree().get_nodes_in_group("apartment_lights"):
 		if light is Node3D:
 			light.visible = not GameState.breaker_shut_off
+
+
+## During the quake the instruction is shown large and red in the middle of the screen
+## (until the player takes cover), so it cannot be missed. The top banner hides meanwhile.
+func _update_quake_alert() -> void:
+	var urgent: bool = GameState.current_phase == GameState.Phase.QUAKE and not GameState.took_cover_in_quake
+	if quake_alert == null:
+		quake_alert = Label.new()
+		quake_alert.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		quake_alert.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		quake_alert.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		quake_alert.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		quake_alert.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		quake_alert.add_theme_color_override("font_color", Color(1.0, 0.15, 0.15))
+		quake_alert.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+		quake_alert.add_theme_constant_override("outline_size", 12)
+		quake_alert.add_theme_font_size_override("font_size", 44)
+		$HUD.add_child(quake_alert)
+	quake_alert.text = GameText.get_text("objective.quake_take_cover")
+	quake_alert.visible = urgent
+	objective_label.visible = not urgent
 
 
 func _get_objective_text() -> String:

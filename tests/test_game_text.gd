@@ -6,7 +6,6 @@ extends "res://tests/unit_test_base.gd"
 const BEFORE_33: Dictionary[String, String] = {
 	"objective.prep": "Prepare for an earthquake (pack your bag or explore)",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
-	"objective.quake_take_cover": "EARTHQUAKE! Crouch [C] and take cover under the table!",
 	"objective.mitigation": "Shut off gas & breaker, pack your bag, then head to the exit",
 	"objective.evacuation": "All safety checks done — evacuate through the exit door!",
 	"prompt.bag.pack": "[E] Pack Emergency Bag",
@@ -47,6 +46,11 @@ const GROUPS: Array[String] = ["objective", "prompt", "sign", "screen", "debrief
 func test_text_is_unchanged() -> void:
 	for key: String in BEFORE_33:
 		check_eq(GameText.get_text(key), BEFORE_33[key], key)
+
+
+func test_quake_instruction() -> void:
+	# Changed on purpose after #33: the player is told to get under the desk.
+	check_eq(GameText.get_text("objective.quake_take_cover"), "EARTHQUAKE! Get under the desk and protect yourself! Crouch [C]", "quake instruction")
 
 
 func test_formatted_text_is_unchanged() -> void:
