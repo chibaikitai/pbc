@@ -10,6 +10,7 @@ player can walk anywhere without steps.
 Layout (x along the main road, -z away from the apartment entrance):
   main road   z -16.1 .. -23.1 (7 m), x -80 .. 80
   side roads  x = -36 and x = +36 (5 m wide), z -80 .. 80
+  back street z = 40 .. 45 between the side roads; the school ground x -10 .. 34, z 47 .. 74
 """
 
 import os
@@ -26,6 +27,8 @@ RNG = np.random.default_rng(3)
 MAIN_Z0, MAIN_Z1 = -23.1, -16.1
 SIDE_X = (-36.0, 36.0)
 SIDE_W = 5.0
+BACK_Z0, BACK_Z1 = 40.0, 45.0   # the back street behind the apartment, between the side roads
+YARD = (-10.0, 47.0, 34.0, 74.0)  # the primary school's ground (x0, z0, x1, z1), dirt
 EXTENT = 80.0
 GROUND_Y = -0.06   # the ground sits under the roads (gap avoids z-fighting far away)
 ROAD_Y = 0.0
@@ -76,6 +79,12 @@ def crossing_texture():
     return asphalt(256)
 
 
+def yard_texture():
+    """School ground: packed light-brown dirt, 4 m per tile."""
+    img = new_image(256, 256, (150, 128, 98))
+    return speckle(img, 1.0, 14).filter(ImageFilter.GaussianBlur(1.0))
+
+
 def ground_texture():
     """Paved ground between buildings: worn concrete slabs, 2 m per tile."""
     s = 256
@@ -113,7 +122,8 @@ def main():
 
     side_roads = []
     for x in SIDE_X:
-        for z0, z1 in ((-EXTENT, MAIN_Z0), (MAIN_Z1, EXTENT)):
+        crossings.append(box((SIDE_W, 0.02, BACK_Z1 - BACK_Z0), (x, ROAD_Y - 0.01, (BACK_Z0 + BACK_Z1) / 2), tile=(4, 4)))
+        for z0, z1 in ((-EXTENT, MAIN_Z0), (MAIN_Z1, BACK_Z0), (BACK_Z1, EXTENT)):
             b = box((SIDE_W, 0.02, z1 - z0), (x, ROAD_Y - 0.01, (z0 + z1) / 2), tile=(SIDE_W, 5.0))
             uv = b.metadata["uv"]
             top = slice(16, 20)
@@ -122,12 +132,26 @@ def main():
             uv[top, 1] = verts[:, 2] / 5.0
             side_roads.append(b)
 
+    # The back street (same 5 m road as the side roads, running along X).
+    x0, x1 = SIDE_X[0] + SIDE_W / 2, SIDE_X[1] - SIDE_W / 2
+    back = box((x1 - x0, 0.02, BACK_Z1 - BACK_Z0), (0, ROAD_Y - 0.01, (BACK_Z0 + BACK_Z1) / 2), tile=(SIDE_W, 5.0))
+    uv = back.metadata["uv"]
+    top = slice(16, 20)
+    verts = back.vertices[top]
+    uv[top, 0] = (verts[:, 2] - BACK_Z0) / SIDE_W
+    uv[top, 1] = verts[:, 0] / 5.0
+    side_roads.append(back)
+
+    yx0, yz0, yx1, yz1 = YARD
+    yard = box((yx1 - yx0, 0.02, yz1 - yz0), ((yx0 + yx1) / 2, -0.04, (yz0 + yz1) / 2), tile=(4.0, 4.0))
+
     ground = box((2 * EXTENT, 0.02, 2 * EXTENT), (0, GROUND_Y - 0.01, 0), tile=(2.0, 2.0))
 
     parts = [
         ("MainRoad", with_material(merge(main_road), textured("MainRoad", main_road_texture(), rough=0.95))),
         ("SideRoads", with_material(merge(side_roads), textured("SideRoad", side_road_texture(), rough=0.95))),
         ("Crossings", with_material(merge(crossings), textured("Crossing", crossing_texture(), rough=0.95))),
+        ("SchoolYard", with_material(yard, textured("SchoolYard", yard_texture(), rough=1.0))),
         ("Ground", with_material(ground, textured("Ground", ground_texture(), rough=0.95))),
     ]
     export(parts, "town_ground")

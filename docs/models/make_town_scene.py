@@ -45,6 +45,19 @@ COLLISION = {
     "shop_laundry": [((6.5, 9.7, 10.0), (0, 4.85, 0))],
     "shop_izakaya": [((7.5, 9.7, 11.0), (0, 4.85, 0))],
     "shop_closed": [((6.0, 9.7, 9.5), (0, 4.85, 0))],
+    # Evacuation guide signs and the area map (docs/models/make_town_evac.py).
+    "evac_sign_left": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
+    "evac_sign_right": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
+    "evac_sign_up": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
+    # The primary school (docs/models/make_town_school.py). The gym's collision front is at
+    # z = 9.1 so the player can walk under the canopy up to the open doors.
+    "school_gym": [((26.0, 11.5, 18.1), (0, 5.75, -0.05)),
+                   ((0.14, 2.8, 0.14), (-2.85, 1.4, 11.85)), ((0.14, 2.8, 0.14), (2.85, 1.4, 11.85))],
+    "school_gate": [((0.6, 1.8, 0.6), (-2.3, 0.9, 0)), ((0.6, 1.8, 0.6), (2.3, 0.9, 0)),
+                    ((4.1, 1.45, 0.12), (4.72, 0.725, -0.5))],
+    "school_fence": [((10.0, 2.0, 0.2), (0, 1.0, 0))],
+    "evac_map_board": [((0.08, 2.2, 0.08), (-0.93, 1.1, 0)), ((0.08, 2.2, 0.08), (0.93, 1.1, 0)),
+                       ((1.9, 1.3, 0.12), (0, 1.5, 0.03))],
 }
 PROPS = {
     "street_lamp": [((0.25, 6.0, 0.25), (0, 3.0, 0))],
@@ -85,6 +98,12 @@ def far(model, x):
     return (model, x, FAR_FRONT - DEPTH[model] / 2 - OVERHANG.get(model, 0.0), 0)
 
 
+# The school gym, the evacuation shelter: x = 12, front (canopy) towards the back street.
+SHELTER_Z = 63.5
+# In front of the gym's open doors, under the canopy (the gym model's (0, 0, 10)): a
+# Marker3D "ShelterEntrance" is put here for a later "reached the shelter" trigger.
+SHELTER_ENTRANCE = (12.0, 0.0, SHELTER_Z - 10.0)
+
 # (model, x, z, yaw degrees)
 BUILDINGS = [
     # Apartment side of the main road, between the side roads.
@@ -117,10 +136,52 @@ BUILDINGS = [
     ("mansion_mid_b", 47.0, 4.0, -90), ("mansion_tall", 48.0, 30.0, -90),
     # Behind the apartment (the balcony view).
     ("mansion_low", -12.0, 31.0, 180), ("mansion_mid_a", 14.0, 33.0, 180),
-    ("mansion_tall", -2.0, 56.0, 180), ("mansion_mid_b", 24.0, 58.0, 180), ("mansion_mid_a", -22.0, 57.0, 180),
+    ("mansion_mid_a", -22.0, 57.0, 180),
     ("mansion_mid_b", -60.0, 50.0, 90), ("mansion_low", 60.0, 52.0, -90),
-    ("mansion_tall", -50.0, 72.0, 180), ("mansion_low", 52.0, 76.0, 180), ("mansion_mid_a", 6.0, 76.0, 180),
+    ("mansion_tall", -50.0, 72.0, 180), ("mansion_low", 52.0, 76.0, 180),
+    ("house_b", -27.5, 69.0, 180), ("house_a", -16.5, 69.0, 180),
+    # The primary school, the evacuation shelter (lot x -10 .. 34, z 47 .. 74, see
+    # make_town_ground.py): the gym faces the gate on the back street (z 40 .. 45).
+    ("school_gym", 12.0, SHELTER_Z, 180), ("school_gate", 12.0, 47.0, 180),
+    ("school_fence", -5.0, 47.0, 0), ("school_fence", 5.0, 47.0, 0),
+    ("school_fence", 19.0, 47.0, 0), ("school_fence", 28.3, 47.04, 0),
+    ("school_fence", -10.0, 52.0, 90), ("school_fence", -10.0, 62.0, 90), ("school_fence", -10.0, 72.0, 90),
+    ("school_fence", 33.3, 52.0, 90), ("school_fence", 33.3, 62.0, 90), ("school_fence", 33.3, 72.0, 90),
 ]
+
+# The evacuation route from the entrance to the school gym, about 170 m with three turns:
+# west along the main road, north up the west side road (x = -36), east along the back
+# street (z 40 .. 45) and in through the school gate at x = 12. The guide signs face the
+# player coming along the route; the arrow is chosen from the sign's yaw and the way on
+# (see sign_arrow), so a sign keeps pointing the right way if it is moved or turned.
+# (x, z, yaw, the way on as a world direction (dx, dz))
+EVAC_SIGNS = [
+    (-21.5, -16.45, 90, (-1, 0)),    # first sign, a short walk west of the entrance
+    (17.0, -22.75, 0, (-1, 0)),      # across the road to the east: turn back west
+    (-33.0, -14.7, 90, (0, 1)),      # corner of the west side road: turn north
+    (-33.2, 20.0, 180, (0, 1)),      # half way up the side road: straight on
+    (-33.0, 38.3, 180, (1, 0)),      # corner of the back street: turn east
+    (15.2, 46.0, -90, (0, 1)),       # at the school gate: turn in
+]
+EVAC_MAP_BOARD = (-24.5, -16.6, 180)   # area map on the sidewalk, facing the main road
+
+
+def sign_arrow(yaw, way):
+    """The arrow a sign must show: the way on in the sign's own frame (viewer at +Z)."""
+    a = math.radians(yaw)
+    right = (math.cos(a), -math.sin(a))      # model +X in world (x, z)
+    front = (math.sin(a), math.cos(a))       # model +Z in world
+    lx = way[0] * right[0] + way[1] * right[1]
+    lz = way[0] * front[0] + way[1] * front[1]
+    if abs(lx) >= abs(lz):
+        return "evac_sign_right" if lx > 0 else "evac_sign_left"
+    if lz < 0:
+        return "evac_sign_up"
+    raise ValueError("a sign cannot point back at the viewer: turn it")
+
+
+BUILDINGS += [(sign_arrow(yaw, way), x, z, yaw) for x, z, yaw, way in EVAC_SIGNS]
+BUILDINGS.append(("evac_map_board",) + EVAC_MAP_BOARD)
 
 STREET_PROPS = [
     # Street lamps: the arm points +Z, so the apartment side turns 180 to reach over the road.
@@ -132,6 +193,8 @@ STREET_PROPS = [
     ("street_lamp", 13.0, -22.85, 0), ("street_lamp", 56.0, -22.85, 0),
     # Street lamps along the side roads (arm towards the road).
     ("street_lamp", -33.3, 6.0, -90), ("street_lamp", -33.3, 26.0, -90), ("street_lamp", -33.3, -40.0, -90),
+    ("street_lamp", -22.0, 39.65, 0), ("street_lamp", -6.0, 45.35, 180),
+    ("street_lamp", 8.0, 39.65, 0), ("street_lamp", 24.0, 45.35, 180),
     ("street_lamp", 33.3, 6.0, 90), ("street_lamp", 33.3, 26.0, 90), ("street_lamp", 33.3, -40.0, 90),
     # Utility poles every 25 m on both sides, with wires between them on the far side.
     ("utility_pole", -55.0, -22.85, 0), ("utility_pole", -30.0, -22.85, 0), ("utility_pole", -5.0, -22.85, 0),
@@ -262,6 +325,8 @@ def neighborhood(scene_paths):
     for i, (shape, x, z) in enumerate([("x", -BOUNDARY, 0), ("x", BOUNDARY, 0), ("z", 0, -BOUNDARY), ("z", 0, BOUNDARY)]):
         lines += ['[node name="Boundary%d" type="CollisionShape3D" parent="GroundBody"]' % i,
                   "transform = %s" % xform(0, x, 6, z), 'shape = SubResource("Box_wall_%s")' % shape, ""]
+    lines += ['[node name="ShelterEntrance" type="Marker3D" parent="."]',
+              "transform = %s" % xform(0, *SHELTER_ENTRANCE), ""]
     for group, items in (("Buildings", BUILDINGS), ("StreetProps", STREET_PROPS), ("Decor", DECOR_PLACES)):
         lines += ['[node name="%s" type="Node3D" parent="."]' % group, ""]
         count = {}
