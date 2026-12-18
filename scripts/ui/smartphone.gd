@@ -1,0 +1,1005 @@
+class_name Smartphone
+extends CanvasLayer
+## The in-game smartphone (Screen 11, #12). It slides up from the bottom-right corner.
+## Free mode (open_phone): a home screen with four apps; the arrow keys move the
+## selection, Enter opens an app, Backspace goes back or puts the phone away.
+## Alert mode (show_alert): the phone vibrates and rings, rises on its own and opens the
+## Alerts app; E (or Enter / Space / Backspace) closes it.
+##
+## The phone only reports what happened (alert_closed, phone_closed, flashlight_toggled).
+## It never reads or writes GameState and never freezes the player: ScreenFlow does that,
+## and ScreenFlow also opens the phone when Up is pressed while it is closed.
+## The rules (selection, open app, flashlight state) live in PhoneHome.
+##
+## Everything is sized from the viewport: one unit is 1/100 of the phone's height, so the
+## phone keeps its look at any window size. Sounds and icons are optional files, loaded
+## with ResourceLoader.exists() guards; a missing icon falls back to a drawn one.
+
+signal alert_closed
+signal phone_closed
+signal flashlight_toggled(on: bool)
+
+## The phone's height as a share of the viewport height, and its width / height ratio.
+const HEIGHT_SHARE: float = 0.46
+const MIN_HEIGHT: float = 220.0
+const ASPECT: float = 0.54
+## Gap to the screen edges as a share of the viewport height.
+const EDGE_SHARE: float = 0.03
+
+const SLIDE_IN_TIME: float = 0.32
+const SLIDE_OUT_TIME: float = 0.24
+const VIBRATE_TIME: float = 1.5
+const CLOCK_INTERVAL: float = 1.0
+
+const ICON_DIR: String = "res://assets/icons/phone/"
+const SOUND_DIR: String = "res://assets/audio/phone/"
+const SOUND_NAMES: Array[String] = ["alert", "vibrate", "open", "close", "nav", "select", "back"]
+
+## Each app's accent colour: its fallback icon and its page header.
+const APP_COLORS: Dictionary[String, Color] = {
+	PhoneHome.APP_ALERTS: Color(0.89, 0.25, 0.16),
+	PhoneHome.APP_SHINDO: Color(0.23, 0.48, 0.93),
+	PhoneHome.APP_FLASHLIGHT: Color(0.96, 0.7, 0.08),
+	PhoneHome.APP_CONTROLS: Color(0.36, 0.42, 0.52),
+}
+const ALERT_LINE_KEYS: Array[String] = [
+	"phone.alert.line_occurred",
+	"phone.alert.line_intensity",
+	"phone.alert.line_evacuation",
+	"phone.alert.line_tsunami",
+	"phone.alert.line_official",
+]
+const SHINDO_TEXT_KEYS: Array[String] = ["phone.shindo.scale", "phone.shindo.move", "phone.shindo.falls"]
+## The ten shindo levels (0, 1, 2, 3, 4, 5 Lower, 5 Upper, 6 Lower, 6 Upper, 7); 5 Upper is index 6.
+const SHINDO_LEVELS: int = 10
+const SHINDO_HIGHLIGHT: int = 6
+
+const BODY_COLOR: Color = Color(0.07, 0.075, 0.09)
+const BEZEL_COLOR: Color = Color(0.32, 0.34, 0.39)
+const TEXT_COLOR: Color = Color(0.95, 0.96, 0.98)
+const MUTED_COLOR: Color = Color(0.72, 0.75, 0.8)
+const ALERT_RED: Color = Color(0.82, 0.16, 0.1)
+const ALERT_ORANGE: Color = Color(1.0, 0.55, 0.15)
+const LIGHT_ON_COLOR: Color = Color(1.0, 0.85, 0.35)
+
+## Off in unit tests and screenshots: every transition then happens at once.
+@export var animate: bool = true
+
+var home: PhoneHome = PhoneHome.new()
+
+var _open: bool = false
+var _alert_mode: bool = false
+## False while the phone rings before the Alerts app opens, and while it slides away.
+var _interactive: bool = false
+## 0 = hidden below the screen, 1 = fully up.
+var _slide: float = 0.0
+var _shake_offset: Vector2 = Vector2.ZERO
+var _tween: Tween
+var _vibrating: bool = false
+var _clock_time: float = 0.0
+## One unit = 1/100 of the phone's height.
+var _u: float = 2.5
+var _phone_size: Vector2 = Vector2.ZERO
+
+var _players: Dictionary[String, AudioStreamPlayer] = {}
+var _fonts: Dictionary[Control, float] = {}
+var _tiles: Array[PanelContainer] = []
+var _icon_slots: Array[Control] = []
+var _pages: Dictionary[String, Control] = {}
+var _flashlight_button: PanelContainer
+var _flashlight_label: Label
+var _flashlight_state: Label
+var _shindo_bar: Control
+var _key_caps: Array[PanelContainer] = []
+var _cap_rows: Array[HFlowContainer] = []
+var _alert_accents: Array[ColorRect] = []
+
+@onready var root_control: Control = $Root
+@onready var phone: Panel = %Phone
+@onready var bezel: MarginContainer = %Bezel
+@onready var screen: Panel = %Screen
+@onready var wallpaper: TextureRect = %Wallpaper
+@onready var shade: ColorRect = %Shade
+@onready var layout: MarginContainer = %Layout
+@onready var column: VBoxContainer = %Column
+@onready var status_bar: HBoxContainer = %StatusBar
+@onready var clock_label: Label = %ClockLabel
+@onready var signal_slot: Control = %SignalSlot
+@onready var battery_slot: Control = %BatterySlot
+@onready var home_page: VBoxContainer = %HomePage
+@onready var big_clock: Label = %BigClock
+@onready var banner: PanelContainer = %Banner
+@onready var banner_label: Label = %BannerLabel
+@onready var banner_title: Label = %BannerTitle
+@onready var app_grid: GridContainer = %AppGrid
+@onready var app_page: VBoxContainer = %AppPage
+@onready var app_header: PanelContainer = %AppHeader
+@onready var header_row: HBoxContainer = %HeaderRow
+@onready var header_icon: Control = %HeaderIcon
+@onready var header_title: Label = %HeaderTitle
+@onready var app_scroll: ScrollContainer = %AppScroll
+@onready var app_body: VBoxContainer = %AppBody
+@onready var footer: VBoxContainer = %Footer
+@onready var hint_left: Label = %HintLeft
+@onready var hint_right: Label = %HintRight
+@onready var close_pill: PanelContainer = %ClosePill
+@onready var close_label: Label = %CloseLabel
+@onready var notch: Panel = %Notch
+
+
+func _ready() -> void:
+	visible = false
+	_create_sound_players()
+	_build_status_icons()
+	_build_tiles()
+	_build_pages()
+	_register_fonts()
+	_fill_static_text()
+	if is_inside_tree():
+		get_viewport().size_changed.connect(_on_viewport_size_changed)
+	_layout()
+	_update_clock()
+	_show_current_page()
+	set_process(false)
+
+
+# --- Public API -------------------------------------------------------------------
+
+## Alert mode: ring and vibrate, rise, then open the Alerts app. Closing emits alert_closed.
+func show_alert() -> void:
+	if _open and _alert_mode:
+		return
+	_open = true
+	_alert_mode = true
+	_interactive = false
+	home.reset_navigation()
+	_show_current_page()
+	_set_banner(true)
+	_show_phone()
+	_play(&"alert")
+	_start_vibrating()
+	if not _can_animate():
+		_finish_alert_intro()
+		return
+	_kill_tween()
+	_tween = create_tween()
+	_tween.set_parallel(true)
+	_tween.tween_method(_set_slide, _slide, 1.0, SLIDE_IN_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.tween_method(_set_shake, 0.0, 1.0, VIBRATE_TIME)
+	_tween.chain().tween_callback(_finish_alert_intro)
+
+
+## Free mode: take the phone out on the home screen. Closing emits phone_closed.
+func open_phone() -> void:
+	if _open:
+		return
+	_open = true
+	_alert_mode = false
+	_interactive = true
+	home.current_app = ""
+	_set_banner(false)
+	_show_current_page()
+	_show_phone()
+	_play(&"open")
+	_slide_to(1.0, SLIDE_IN_TIME, Callable())
+
+
+## Puts the phone away. Emits phone_closed (free mode) or alert_closed (alert mode)
+## once it has slid off the screen.
+func close_phone() -> void:
+	if not _open:
+		return
+	_open = false
+	_interactive = false
+	_stop_vibrating()
+	_play(&"close")
+	_slide_to(0.0, SLIDE_OUT_TIME, _on_closed)
+
+
+func is_open() -> bool:
+	return _open
+
+
+func is_alert_mode() -> bool:
+	return _alert_mode
+
+
+# --- Input --------------------------------------------------------------------------
+
+const NAV_ACTIONS: Array[StringName] = [&"phone_up", &"phone_down", &"phone_left", &"phone_right"]
+const BUTTON_ACTIONS: Array[StringName] = [&"phone_select", &"phone_back"]
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _open:
+		return
+	var action: StringName = _action_for(event)
+	if action == &"":
+		return
+	get_viewport().set_input_as_handled()
+	# Holding a direction repeats; Enter, Backspace and E act once per press.
+	if event.is_echo() and not NAV_ACTIONS.has(action):
+		return
+	handle_action(action)
+
+
+func _action_for(event: InputEvent) -> StringName:
+	for action: StringName in NAV_ACTIONS + BUTTON_ACTIONS:
+		if event.is_action_pressed(action, true):
+			return action
+	# In free mode E stays with the world (the player can still interact).
+	if _alert_mode and event.is_action_pressed(&"interact"):
+		return &"interact"
+	return &""
+
+
+## Applies one phone action (phone_up/down/left/right, phone_select, phone_back, interact).
+## Called by _unhandled_input; tests call it directly.
+func handle_action(action: StringName) -> void:
+	if not _open or not _interactive:
+		return
+	if _alert_mode:
+		match action:
+			&"phone_up":
+				_scroll(-1)
+			&"phone_down":
+				_scroll(1)
+			&"interact", &"phone_select", &"phone_back":
+				close_phone()
+		return
+	if home.is_home():
+		_handle_home_action(action)
+	else:
+		_handle_app_action(action)
+
+
+func _handle_home_action(action: StringName) -> void:
+	var moved: bool = false
+	match action:
+		&"phone_up":
+			moved = home.move(0, -1)
+		&"phone_down":
+			moved = home.move(0, 1)
+		&"phone_left":
+			moved = home.move(-1, 0)
+		&"phone_right":
+			moved = home.move(1, 0)
+		&"phone_select":
+			home.open_selected()
+			_play(&"select")
+			_show_current_page()
+		&"phone_back":
+			close_phone()
+	if moved:
+		_play(&"nav")
+		_refresh_selection()
+
+
+func _handle_app_action(action: StringName) -> void:
+	match action:
+		&"phone_up":
+			_scroll(-1)
+		&"phone_down":
+			_scroll(1)
+		&"phone_select":
+			if home.current_app == PhoneHome.APP_FLASHLIGHT:
+				var on: bool = home.toggle_flashlight()
+				_play(&"select")
+				_refresh_flashlight()
+				flashlight_toggled.emit(on)
+		&"phone_back":
+			home.go_back()
+			_play(&"back")
+			_show_current_page()
+
+
+func _scroll(direction: int) -> void:
+	app_scroll.scroll_vertical += roundi(direction * 14.0 * _u)
+
+
+# --- Opening, closing, animation ----------------------------------------------------
+
+func _show_phone() -> void:
+	visible = true
+	_update_clock()
+	_clock_time = 0.0
+	set_process(true)
+
+
+func _finish_alert_intro() -> void:
+	_stop_vibrating()
+	_set_shake(1.0)
+	_set_slide(1.0)
+	_set_banner(false)
+	home.open_app(PhoneHome.APP_ALERTS)
+	_show_current_page()
+	_interactive = true
+
+
+## While the phone rings, the alert banner takes the big clock's place.
+func _set_banner(on: bool) -> void:
+	banner.visible = on
+	big_clock.visible = not on
+
+
+func _on_closed() -> void:
+	visible = false
+	set_process(false)
+	_set_shake(1.0)
+	var was_alert: bool = _alert_mode
+	_alert_mode = false
+	home.current_app = ""
+	if was_alert:
+		alert_closed.emit()
+	else:
+		phone_closed.emit()
+
+
+func _can_animate() -> bool:
+	return animate and is_inside_tree()
+
+
+func _kill_tween() -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_tween = null
+
+
+## Slides to `target` (0 hidden, 1 up), then calls `done` if it is valid.
+func _slide_to(target: float, duration: float, done: Callable) -> void:
+	_kill_tween()
+	if not _can_animate():
+		_set_slide(target)
+		if done.is_valid():
+			done.call()
+		return
+	_tween = create_tween()
+	var step: MethodTweener = _tween.tween_method(_set_slide, _slide, target, duration)
+	if target > _slide:
+		step.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		step.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	if done.is_valid():
+		_tween.tween_callback(done)
+
+
+func _set_slide(value: float) -> void:
+	_slide = value
+	_place_phone()
+
+
+## Vibration: a fast side-to-side buzz in short pulses that fades out as `t` goes 0 -> 1.
+func _set_shake(t: float) -> void:
+	if t >= 1.0:
+		_shake_offset = Vector2.ZERO
+		phone.rotation = 0.0
+	else:
+		var pulse: float = 1.0 if fmod(t * VIBRATE_TIME, 0.5) < 0.38 else 0.15
+		var strength: float = pulse * (1.0 - t * 0.6) * _u
+		var phase: float = t * VIBRATE_TIME * TAU * 22.0
+		_shake_offset = Vector2(sin(phase) * 1.6 * strength, cos(phase * 1.3) * 0.5 * strength)
+		phone.rotation = sin(phase * 0.5) * 0.012 * pulse
+	_place_phone()
+
+
+func _start_vibrating() -> void:
+	_vibrating = true
+	_play(&"vibrate")
+
+
+func _stop_vibrating() -> void:
+	_vibrating = false
+	var player: AudioStreamPlayer = _players.get("vibrate")
+	if player != null:
+		player.stop()
+
+
+## The buzz sound replays until the vibration ends (works whether or not the file loops).
+func _on_vibrate_finished() -> void:
+	if _vibrating:
+		_play(&"vibrate")
+
+
+func _process(delta: float) -> void:
+	_clock_time += delta
+	if _clock_time >= CLOCK_INTERVAL:
+		_clock_time = 0.0
+		_update_clock()
+
+
+func _update_clock() -> void:
+	var now: Dictionary = Time.get_time_dict_from_system()
+	var text: String = "%02d:%02d" % [now["hour"], now["minute"]]
+	clock_label.text = text
+	big_clock.text = text
+
+
+# --- Pages ---------------------------------------------------------------------------
+
+func _show_current_page() -> void:
+	var app_id: String = home.current_app
+	home_page.visible = app_id == ""
+	app_page.visible = app_id != ""
+	shade.color.a = 0.0 if app_id == "" else 0.72
+	for id: String in _pages:
+		_pages[id].visible = id == app_id
+	if app_id != "":
+		header_title.text = _header_text(app_id)
+		_set_icon(header_icon, app_id)
+		app_scroll.scroll_vertical = 0
+	_refresh_selection()
+	_refresh_flashlight()
+	_refresh_hints()
+	_apply_header_style()
+
+
+func _header_text(app_id: String) -> String:
+	if app_id == PhoneHome.APP_ALERTS:
+		return GameText.get_text("phone.alert.title")
+	return GameText.get_text("phone.app." + app_id)
+
+
+func _refresh_hints() -> void:
+	var in_alert: bool = _alert_mode and home.current_app == PhoneHome.APP_ALERTS
+	# Alert mode shows only the close prompt, and nothing while the phone still rings.
+	footer.visible = not _alert_mode
+	close_pill.visible = in_alert
+	close_label.text = GameText.format("phone.hint.close", [InputLabels.for_action(&"interact")])
+	var select_key: String = InputLabels.for_action(&"phone_select")
+	var back_key: String = InputLabels.for_action(&"phone_back")
+	if home.is_home():
+		hint_left.text = GameText.format("phone.hint.open", [select_key])
+		hint_right.text = GameText.format("phone.hint.close", [back_key])
+	elif home.current_app == PhoneHome.APP_FLASHLIGHT:
+		hint_left.text = GameText.format("phone.hint.toggle", [select_key])
+		hint_right.text = GameText.format("phone.hint.back", [back_key])
+	else:
+		hint_left.text = GameText.format("phone.hint.back", [back_key])
+		hint_right.text = ""
+	hint_right.visible = hint_right.text != ""
+
+
+func _refresh_selection() -> void:
+	for i: int in _tiles.size():
+		var selected: bool = i == home.selected_index
+		_tiles[i].add_theme_stylebox_override("panel", _tile_style(selected))
+		var name_label: Label = _tiles[i].get_node("Column/Name")
+		name_label.add_theme_color_override("font_color", TEXT_COLOR if selected else MUTED_COLOR.lightened(0.1))
+
+
+func _refresh_flashlight() -> void:
+	if _flashlight_button == null:
+		return
+	var on: bool = home.flashlight_on
+	_flashlight_label.text = GameText.get_text("phone.flashlight.on" if on else "phone.flashlight.off")
+	_flashlight_label.add_theme_color_override("font_color", Color(0.25, 0.17, 0.0) if on else MUTED_COLOR)
+	_flashlight_state.text = GameText.get_text("phone.flashlight.state_on" if on else "phone.flashlight.state_off")
+	_flashlight_state.add_theme_color_override("font_color", LIGHT_ON_COLOR if on else MUTED_COLOR)
+	var style: StyleBoxFlat = _box(LIGHT_ON_COLOR if on else Color(0.16, 0.18, 0.22), 50.0)
+	style.set_border_width_all(maxi(1, roundi(0.9 * _u)))
+	style.border_color = Color(1.0, 0.95, 0.75) if on else Color(0.38, 0.41, 0.48)
+	if on:
+		style.shadow_color = Color(1.0, 0.8, 0.25, 0.55)
+		style.shadow_size = roundi(5.0 * _u)
+	_flashlight_button.add_theme_stylebox_override("panel", style)
+
+
+# --- Building -------------------------------------------------------------------------
+
+func _create_sound_players() -> void:
+	for sound_name: String in SOUND_NAMES:
+		var path: String = SOUND_DIR + sound_name + ".wav"
+		if not ResourceLoader.exists(path):
+			continue
+		var stream: AudioStream = load(path) as AudioStream
+		if stream == null:
+			continue
+		var player: AudioStreamPlayer = AudioStreamPlayer.new()
+		player.name = "Sound_" + sound_name
+		player.stream = stream
+		add_child(player)
+		_players[sound_name] = player
+	var vibrate: AudioStreamPlayer = _players.get("vibrate")
+	if vibrate != null:
+		# The buzz sits under the alarm.
+		vibrate.volume_db = -3.0
+		vibrate.finished.connect(_on_vibrate_finished)
+
+
+func _play(sound_name: StringName) -> void:
+	var player: AudioStreamPlayer = _players.get(String(sound_name))
+	if player != null and player.is_inside_tree():
+		player.play()
+
+
+func _load_icon(file_name: String) -> Texture2D:
+	var path: String = ICON_DIR + file_name
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+
+func _build_status_icons() -> void:
+	for slot: Control in [signal_slot, battery_slot]:
+		var file_name: String = "status_signal.svg" if slot == signal_slot else "status_battery.svg"
+		var texture: Texture2D = _load_icon(file_name)
+		if texture != null:
+			var rect: TextureRect = _texture_rect(texture)
+			slot.add_child(rect)
+		elif slot == signal_slot:
+			slot.draw.connect(_draw_signal_fallback.bind(slot))
+		else:
+			slot.draw.connect(_draw_battery_fallback.bind(slot))
+	var wall: Texture2D = _load_icon("wallpaper.svg")
+	wallpaper.texture = wall if wall != null else _fallback_wallpaper()
+	wallpaper.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+func _fallback_wallpaper() -> Texture2D:
+	var gradient: Gradient = Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	gradient.colors = PackedColorArray([Color(0.13, 0.2, 0.42), Color(0.2, 0.13, 0.36), Color(0.05, 0.06, 0.12)])
+	var texture: GradientTexture2D = GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 64
+	texture.height = 128
+	texture.fill_from = Vector2(0.1, 0.0)
+	texture.fill_to = Vector2(0.9, 1.0)
+	return texture
+
+
+func _texture_rect(texture: Texture2D) -> TextureRect:
+	var rect: TextureRect = TextureRect.new()
+	rect.texture = texture
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# The SVGs import at 128-256 px and are drawn at 20-70 px: smooth them.
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return rect
+
+
+func _build_tiles() -> void:
+	for app_id: String in PhoneHome.APP_IDS:
+		var tile: PanelContainer = PanelContainer.new()
+		tile.name = "Tile_" + app_id
+		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var tile_column: VBoxContainer = VBoxContainer.new()
+		tile_column.name = "Column"
+		tile_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile_column.alignment = BoxContainer.ALIGNMENT_CENTER
+		tile.add_child(tile_column)
+		var slot: Control = Control.new()
+		slot.name = "Icon"
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		tile_column.add_child(slot)
+		_set_icon(slot, app_id)
+		_icon_slots.append(slot)
+		var name_label: Label = _label(GameText.get_text("phone.app." + app_id), 3.5)
+		name_label.name = "Name"
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.clip_text = true
+		tile_column.add_child(name_label)
+		app_grid.add_child(tile)
+		_tiles.append(tile)
+
+
+## Puts an app icon into `slot`: the SVG, or a coloured rounded square with the first letter.
+func _set_icon(slot: Control, app_id: String) -> void:
+	for child: Node in slot.get_children():
+		slot.remove_child(child)
+		child.queue_free()
+	var texture: Texture2D = _load_icon("app_%s.svg" % app_id)
+	if texture != null:
+		slot.add_child(_texture_rect(texture))
+		return
+	var square: Panel = Panel.new()
+	square.name = "Fallback"
+	square.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	square.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	square.set_meta("app_color", APP_COLORS.get(app_id, MUTED_COLOR))
+	slot.add_child(square)
+	var letter: Label = Label.new()
+	letter.text = GameText.get_text("phone.app." + app_id).left(1)
+	letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	letter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	letter.add_theme_color_override("font_color", Color.WHITE)
+	square.add_child(letter)
+	_style_fallback_icon(slot)
+
+
+func _style_fallback_icon(slot: Control) -> void:
+	var square: Panel = slot.get_node_or_null("Fallback")
+	if square == null:
+		return
+	var color: Color = square.get_meta("app_color")
+	var style: StyleBoxFlat = _box(color, 4.0)
+	style.border_width_bottom = maxi(1, roundi(0.6 * _u))
+	style.border_color = color.darkened(0.3)
+	square.add_theme_stylebox_override("panel", style)
+	var letter: Label = square.get_child(0)
+	letter.add_theme_font_size_override("font_size", maxi(8, roundi(slot.custom_minimum_size.y * 0.55)))
+
+
+func _build_pages() -> void:
+	_pages[PhoneHome.APP_ALERTS] = _build_alerts_page()
+	_pages[PhoneHome.APP_SHINDO] = _build_shindo_page()
+	_pages[PhoneHome.APP_FLASHLIGHT] = _build_flashlight_page()
+	_pages[PhoneHome.APP_CONTROLS] = _build_controls_page()
+	for app_id: String in _pages:
+		_pages[app_id].name = "Page_" + app_id
+		app_body.add_child(_pages[app_id])
+
+
+func _page_column() -> VBoxContainer:
+	var page: VBoxContainer = VBoxContainer.new()
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return page
+
+
+func _build_alerts_page() -> VBoxContainer:
+	var page: VBoxContainer = _page_column()
+	for key: String in ALERT_LINE_KEYS:
+		var row: HBoxContainer = HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var accent: ColorRect = ColorRect.new()
+		accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		accent.color = ALERT_ORANGE
+		row.add_child(accent)
+		_alert_accents.append(accent)
+		var line: Label = _label(GameText.get_text(key), 4.2)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(line)
+		page.add_child(row)
+	return page
+
+
+func _build_shindo_page() -> VBoxContainer:
+	var page: VBoxContainer = _page_column()
+	var title: Label = _label(GameText.get_text("phone.shindo.title"), 4.6)
+	title.add_theme_color_override("font_color", Color(0.62, 0.78, 1.0))
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(title)
+	var badge: Label = _label(GameText.get_text("phone.shindo.badge"), 7.0)
+	badge.add_theme_color_override("font_color", ALERT_ORANGE)
+	page.add_child(badge)
+	_shindo_bar = Control.new()
+	_shindo_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shindo_bar.draw.connect(_draw_shindo_bar)
+	page.add_child(_shindo_bar)
+	var caption: Label = _label(GameText.get_text("phone.shindo.scale_caption"), 3.3)
+	caption.add_theme_color_override("font_color", MUTED_COLOR)
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(caption)
+	for key: String in SHINDO_TEXT_KEYS:
+		var paragraph: Label = _label(GameText.get_text(key), 4.2)
+		paragraph.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		page.add_child(paragraph)
+	return page
+
+
+func _build_flashlight_page() -> VBoxContainer:
+	var page: VBoxContainer = _page_column()
+	page.alignment = BoxContainer.ALIGNMENT_CENTER
+	var top_gap: Control = Control.new()
+	top_gap.name = "TopGap"
+	top_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(top_gap)
+	_flashlight_button = PanelContainer.new()
+	_flashlight_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flashlight_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	page.add_child(_flashlight_button)
+	_flashlight_label = _label("", 8.0)
+	_flashlight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_flashlight_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_flashlight_button.add_child(_flashlight_label)
+	_flashlight_state = _label("", 4.0)
+	_flashlight_state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	page.add_child(_flashlight_state)
+	return page
+
+
+func _build_controls_page() -> VBoxContainer:
+	var page: VBoxContainer = _page_column()
+	var rows: Array[Array] = [
+		[[&"phone_toggle"], "phone.controls.take_out"],
+		[[&"phone_up", &"phone_down", &"phone_left", &"phone_right"], "phone.controls.move"],
+		[[&"phone_select"], "phone.controls.open"],
+		[[&"phone_back"], "phone.controls.back"],
+	]
+	for row: Array in rows:
+		# One key cap per key; the caps wrap onto a second line on a narrow phone.
+		var entry: VBoxContainer = VBoxContainer.new()
+		entry.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		page.add_child(entry)
+		var caps: HFlowContainer = HFlowContainer.new()
+		caps.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		entry.add_child(caps)
+		_cap_rows.append(caps)
+		for action: StringName in row[0]:
+			var cap: PanelContainer = PanelContainer.new()
+			cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cap.add_child(_label(InputLabels.for_action(action), 3.7))
+			caps.add_child(cap)
+			_key_caps.append(cap)
+		var what: Label = _label(GameText.get_text(row[1]), 4.0)
+		what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		what.add_theme_color_override("font_color", MUTED_COLOR.lightened(0.15))
+		entry.add_child(what)
+	return page
+
+
+## A label that ignores the mouse and whose font size is `size_units` phone units.
+func _label(text: String, size_units: float) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_color_override("font_color", TEXT_COLOR)
+	_fonts[label] = size_units
+	return label
+
+
+func _register_fonts() -> void:
+	_fonts[clock_label] = 3.8
+	_fonts[big_clock] = 13.0
+	_fonts[banner_label] = 3.2
+	_fonts[banner_title] = 3.9
+	_fonts[header_title] = 4.4
+	_fonts[hint_left] = 3.4
+	_fonts[hint_right] = 3.4
+	_fonts[close_label] = 4.4
+	for label: Control in [clock_label, big_clock, banner_label, banner_title, header_title,
+			hint_left, hint_right, close_label]:
+		label.add_theme_color_override("font_color", TEXT_COLOR)
+	hint_left.add_theme_color_override("font_color", MUTED_COLOR)
+	hint_right.add_theme_color_override("font_color", MUTED_COLOR)
+	banner_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.75))
+	big_clock.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.35))
+
+
+func _fill_static_text() -> void:
+	banner_label.text = GameText.get_text("phone.alert.banner_label")
+	banner_title.text = GameText.get_text("phone.alert.title")
+
+
+# --- Layout and style (all sizes in phone units) ----------------------------------------
+
+func _on_viewport_size_changed() -> void:
+	_layout()
+
+
+func _layout() -> void:
+	var view: Vector2 = _view_size()
+	var height: float = maxf(view.y * HEIGHT_SHARE, MIN_HEIGHT)
+	_u = height / 100.0
+	_phone_size = Vector2(roundf(height * ASPECT), roundf(height))
+	phone.pivot_offset = _phone_size * 0.5
+	_place_phone()
+	_apply_style()
+
+
+## The visible viewport in canvas units (the base size outside the tree, e.g. in unit tests).
+func _view_size() -> Vector2:
+	if not is_inside_tree():
+		return Vector2(1152, 648)
+	return get_viewport().get_visible_rect().size
+
+
+## Anchored to the bottom-right corner; slides down by its own height plus the edge gap.
+func _place_phone() -> void:
+	if phone == null:
+		return
+	var view: Vector2 = _view_size()
+	var edge: float = roundf(view.y * EDGE_SHARE)
+	var hidden_shift: float = (1.0 - _slide) * (_phone_size.y + edge + 8.0 * _u)
+	phone.offset_left = -edge - _phone_size.x + _shake_offset.x
+	phone.offset_right = -edge + _shake_offset.x
+	phone.offset_top = -edge - _phone_size.y + hidden_shift + _shake_offset.y
+	phone.offset_bottom = -edge + hidden_shift + _shake_offset.y
+
+
+func _box(color: Color, radius_units: float) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(roundi(radius_units * _u))
+	style.anti_aliasing = true
+	return style
+
+
+func _px(units: float) -> int:
+	return maxi(1, roundi(units * _u))
+
+
+func _apply_style() -> void:
+	for control: Control in _fonts:
+		control.add_theme_font_size_override("font_size", maxi(8, roundi(_fonts[control] * _u)))
+
+	# Body: dark metal with a thin lighter rim and a soft shadow.
+	var body: StyleBoxFlat = _box(BODY_COLOR, 9.0)
+	body.set_border_width_all(_px(0.55))
+	body.border_color = BEZEL_COLOR
+	body.shadow_color = Color(0, 0, 0, 0.45)
+	body.shadow_size = _px(3.0)
+	body.shadow_offset = Vector2(0, _px(1.0))
+	phone.add_theme_stylebox_override("panel", body)
+	for side: String in ["left", "right", "top", "bottom"]:
+		bezel.add_theme_constant_override("margin_" + side, _px(2.0))
+	screen.add_theme_stylebox_override("panel", _box(Color.BLACK, 7.2))
+
+	# Camera pill at the top centre of the screen.
+	var notch_size: Vector2 = Vector2(_px(13.0), _px(3.4))
+	notch.offset_left = -notch_size.x * 0.5
+	notch.offset_right = notch_size.x * 0.5
+	notch.offset_top = _px(1.6)
+	notch.offset_bottom = _px(1.6) + notch_size.y
+	notch.add_theme_stylebox_override("panel", _box(Color(0.02, 0.02, 0.03), 2.0))
+
+	layout.add_theme_constant_override("margin_left", _px(3.6))
+	layout.add_theme_constant_override("margin_right", _px(3.6))
+	layout.add_theme_constant_override("margin_top", _px(1.4))
+	layout.add_theme_constant_override("margin_bottom", _px(2.6))
+	column.add_theme_constant_override("separation", _px(1.6))
+	footer.add_theme_constant_override("separation", 0)
+	status_bar.add_theme_constant_override("separation", _px(1.2))
+	status_bar.custom_minimum_size.y = _px(6.0)
+	signal_slot.custom_minimum_size = Vector2(_px(5.2), _px(4.4))
+	battery_slot.custom_minimum_size = Vector2(_px(6.4), _px(4.4))
+	signal_slot.queue_redraw()
+	battery_slot.queue_redraw()
+
+	home_page.add_theme_constant_override("separation", _px(1.5))
+	var banner_style: StyleBoxFlat = _box(Color(0.55, 0.08, 0.06), 3.0)
+	banner_style.border_width_left = _px(1.1)
+	banner_style.border_color = ALERT_ORANGE
+	banner_style.set_content_margin_all(_px(2.2))
+	banner.add_theme_stylebox_override("panel", banner_style)
+
+	app_grid.add_theme_constant_override("h_separation", _px(2.0))
+	app_grid.add_theme_constant_override("v_separation", _px(2.0))
+	for slot: Control in _icon_slots:
+		slot.custom_minimum_size = Vector2(_px(14.5), _px(14.5))
+		_style_fallback_icon(slot)
+	for tile: PanelContainer in _tiles:
+		var tile_column: VBoxContainer = tile.get_node("Column")
+		tile_column.add_theme_constant_override("separation", _px(0.6))
+	_refresh_selection()
+
+	header_row.add_theme_constant_override("separation", _px(2.0))
+	# Tighter lines for the two-line headings.
+	header_title.add_theme_constant_override("line_spacing", -_px(1.0))
+	banner_title.add_theme_constant_override("line_spacing", -_px(1.0))
+	header_icon.custom_minimum_size = Vector2(_px(7.5), _px(7.5))
+	_style_fallback_icon(header_icon)
+	_apply_header_style()
+	app_body.add_theme_constant_override("separation", _px(2.0))
+	_style_scroll_bar()
+	for page: Control in _pages.values():
+		page.add_theme_constant_override("separation", _px(2.2))
+	for accent: ColorRect in _alert_accents:
+		accent.custom_minimum_size.x = _px(0.8)
+		accent.get_parent().add_theme_constant_override("separation", _px(1.8))
+	if _shindo_bar != null:
+		_shindo_bar.custom_minimum_size.y = _px(7.0)
+		_shindo_bar.queue_redraw()
+	if _flashlight_button != null:
+		var diameter: int = _px(34.0)
+		_flashlight_button.custom_minimum_size = Vector2(diameter, diameter)
+		var top_gap: Control = _pages[PhoneHome.APP_FLASHLIGHT].get_node("TopGap")
+		top_gap.custom_minimum_size.y = _px(7.0)
+		_refresh_flashlight()
+	for caps: HFlowContainer in _cap_rows:
+		caps.add_theme_constant_override("h_separation", _px(1.2))
+		caps.add_theme_constant_override("v_separation", _px(1.0))
+		caps.get_parent().add_theme_constant_override("separation", _px(0.6))
+	for cap: PanelContainer in _key_caps:
+		var cap_style: StyleBoxFlat = _box(Color(1, 1, 1, 0.1), 1.4)
+		cap_style.set_border_width_all(_px(0.3))
+		cap_style.border_width_bottom = _px(0.8)
+		cap_style.border_color = Color(1, 1, 1, 0.35)
+		cap_style.content_margin_left = _px(2.0)
+		cap_style.content_margin_right = _px(2.0)
+		cap_style.content_margin_top = _px(0.4)
+		cap_style.content_margin_bottom = _px(0.4)
+		cap.add_theme_stylebox_override("panel", cap_style)
+
+	var pill: StyleBoxFlat = _box(ALERT_RED, 4.0)
+	pill.set_border_width_all(_px(0.4))
+	pill.border_color = ALERT_ORANGE
+	pill.content_margin_left = _px(5.0)
+	pill.content_margin_right = _px(5.0)
+	pill.content_margin_top = _px(1.0)
+	pill.content_margin_bottom = _px(1.0)
+	close_pill.add_theme_stylebox_override("panel", pill)
+
+
+## A thin bar that only shows when the page is longer than the screen.
+func _style_scroll_bar() -> void:
+	var bar: VScrollBar = app_scroll.get_v_scroll_bar()
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var track: StyleBoxFlat = _box(Color(1, 1, 1, 0.08), 1.0)
+	track.content_margin_left = _px(0.5)
+	track.content_margin_right = _px(0.5)
+	var grabber: StyleBoxFlat = _box(Color(1, 1, 1, 0.55), 1.0)
+	bar.add_theme_stylebox_override("scroll", track)
+	bar.add_theme_stylebox_override("scroll_focus", track)
+	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		bar.add_theme_stylebox_override(state, grabber)
+	app_scroll.add_theme_constant_override("scrollbar_h_separation", _px(1.2))
+
+
+func _apply_header_style() -> void:
+	if app_header == null:
+		return
+	var app_id: String = home.current_app
+	var style: StyleBoxFlat
+	if app_id == PhoneHome.APP_ALERTS:
+		style = _box(ALERT_RED, 3.0)
+		style.border_width_bottom = _px(1.0)
+		style.border_color = ALERT_ORANGE
+		header_title.add_theme_font_size_override("font_size", maxi(8, roundi(4.0 * _u)))
+	else:
+		style = _box(Color(0.13, 0.14, 0.19, 0.95), 3.0)
+		style.border_width_bottom = _px(0.6)
+		style.border_color = APP_COLORS.get(app_id, MUTED_COLOR)
+		header_title.add_theme_font_size_override("font_size", maxi(8, roundi(_fonts[header_title] * _u)))
+	style.set_content_margin_all(_px(1.8))
+	app_header.add_theme_stylebox_override("panel", style)
+
+
+func _tile_style(selected: bool) -> StyleBoxFlat:
+	var style: StyleBoxFlat = _box(Color(1, 1, 1, 0.2) if selected else Color(0, 0, 0, 0.18), 4.0)
+	style.set_border_width_all(_px(0.6))
+	style.border_color = Color(1, 1, 1, 0.9) if selected else Color(1, 1, 1, 0.06)
+	style.set_content_margin_all(_px(1.8))
+	if selected:
+		style.shadow_color = Color(1, 1, 1, 0.18)
+		style.shadow_size = _px(1.5)
+	return style
+
+
+# --- Drawn fallbacks and decorations ----------------------------------------------------
+
+func _draw_signal_fallback(slot: Control) -> void:
+	var bars: int = 4
+	var gap: float = slot.size.x * 0.08
+	var bar_width: float = (slot.size.x - gap * (bars - 1)) / bars
+	for i: int in bars:
+		var bar_height: float = slot.size.y * (0.35 + 0.65 * float(i) / (bars - 1))
+		var rect: Rect2 = Rect2(i * (bar_width + gap), slot.size.y - bar_height, bar_width, bar_height)
+		slot.draw_rect(rect, TEXT_COLOR)
+
+
+func _draw_battery_fallback(slot: Control) -> void:
+	var tip: float = slot.size.x * 0.1
+	var body: Rect2 = Rect2(0, slot.size.y * 0.1, slot.size.x - tip, slot.size.y * 0.8)
+	var line: float = maxf(1.0, 0.3 * _u)
+	slot.draw_rect(body, TEXT_COLOR, false, line)
+	slot.draw_rect(Rect2(body.end.x, slot.size.y * 0.35, tip, slot.size.y * 0.3), TEXT_COLOR)
+	var inner: Rect2 = body.grow(-line * 1.6)
+	inner.size.x *= 0.78
+	slot.draw_rect(inner, Color(0.45, 0.9, 0.5))
+
+
+## The shindo scale 0 - 7 as ten blocks from calm green to red; 5 Upper is raised and outlined.
+func _draw_shindo_bar() -> void:
+	var bar: Control = _shindo_bar
+	var gap: float = maxf(1.0, 0.5 * _u)
+	var block: float = (bar.size.x - gap * (SHINDO_LEVELS - 1)) / SHINDO_LEVELS
+	for i: int in SHINDO_LEVELS:
+		var t: float = float(i) / (SHINDO_LEVELS - 1)
+		var color: Color = Color(0.3, 0.75, 0.45).lerp(Color(0.95, 0.75, 0.2), minf(t * 1.6, 1.0))
+		color = color.lerp(Color(0.88, 0.2, 0.15), clampf((t - 0.55) * 2.2, 0.0, 1.0))
+		var height: float = bar.size.y * (0.55 if i != SHINDO_HIGHLIGHT else 1.0)
+		var rect: Rect2 = Rect2(i * (block + gap), bar.size.y - height, block, height)
+		if i != SHINDO_HIGHLIGHT:
+			color.a = 0.55
+		bar.draw_rect(rect, color)
+		if i == SHINDO_HIGHLIGHT:
+			bar.draw_rect(rect, Color.WHITE, false, maxf(1.0, 0.4 * _u))
