@@ -23,6 +23,9 @@ enum Step {
 	## Screen 12 (#13): the nearby-fire announcement (subtitles) while the window glows red.
 	## Shown in MITIGATION after the player closes the phone alert. The phase stays MITIGATION.
 	FIRE_ANNOUNCEMENT,
+	## Screen 13 (#14): the Mission 2 briefing after the fire announcement. Continue opens
+	## Screen 14 (#15), the evacuation exploration. The phase stays MITIGATION (no new phase).
+	MISSION2_INTRO,
 }
 
 signal step_changed(step: Step)
@@ -30,12 +33,13 @@ signal step_changed(step: Step)
 signal preparation_result_finished
 ## The player pressed Continue on the Safety Check screen. Screen 11 (smartphone alert) hooks in here.
 signal safety_check_finished
-## The nearby-fire announcement ended. Screen 13 (Mission 2 intro) hooks in here.
+## The nearby-fire announcement ended. Screen 13 (Mission 2 intro) follows it.
 signal fire_announcement_finished
 
 ## Message text key per step (see ScreenTexts). Steps without an entry have no message screen.
 const STEP_MESSAGE_KEYS: Dictionary = {
 	Step.MISSION1_INTRO: &"mission1_intro",
+	Step.MISSION2_INTRO: &"mission2_intro",
 	# SAFETY_CHECK has no fixed key: it shows the "well done" or the "hurt" text (see _message_key).
 }
 
@@ -98,7 +102,8 @@ func go_to(step: Step) -> void:
 	if key != &"" and ScreenTexts.has_message(key):
 		_put_phone_away()
 		_freeze_player(true)
-		message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key))
+		message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key),
+				ScreenTexts.get_prompt_key(key))
 		return
 	_enter_gameplay_step(step)
 
@@ -246,9 +251,9 @@ func _show_fire_announcement() -> void:
 
 func _on_fire_announcement_finished() -> void:
 	fire_announcement_finished.emit()
-	# TODO(#14): open Screen 13 (Mission 2 intro) here. The red glow stays on. Until Screen 13
-	# exists, return to the room so the game stays playable.
-	_resume_player()
+	# Screen 13 comes next and does not skip the briefing; the red glow stays on. The player
+	# stays frozen until the message is continued.
+	go_to(Step.MISSION2_INTRO)
 
 
 func _on_phone_closed() -> void:
