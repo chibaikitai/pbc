@@ -1,6 +1,8 @@
 # Item Feedback (Screen 07, #8; also Screen 20) — keys `item_feedback.<item_id>`
 
-One short explanation for each of the 29 items, shown **after** packing.
+One short explanation for 28 of the 29 items, shown **after** packing.
+`toilet_paper` has **no feedback line** on purpose (team decision): no official source could be
+found for it, so show nothing for it.
 
 - For a useful item the player left out, show the line with **"You left out:"** before it.
 - For a trap item the player packed, show it with **"You packed:"** before it.
@@ -26,7 +28,6 @@ IDs match `scripts/data/item_catalog.gd` and `docs/ITEMS.md`.
 | `portable_radio` | Radio: it gives you official news even when the internet and power are down. |
 | `work_gloves` | Work gloves: they protect your hands from broken glass and sharp debris. |
 | `toiletries` | Toiletries: you may not be able to take a bath. Wet wipes help you stay clean. |
-| `toilet_paper` | Toilet paper: shelters and stores may run out. |
 | `towel` | Towel: in smoke, cover your mouth and nose with it. It also keeps you dry and warm. |
 | `whistle` | Whistle: if you are trapped, a whistle lets people know where you are. |
 | `pen_notebook` | Pen and notebook: write down important information and leave messages when phones do not work. |
@@ -99,4 +100,3 @@ Accessed 2026-12-18.
 - FDMA, Earthquake Disaster Manual, "When a fire breaks out": cover your mouth and nose with a
   handkerchief or towel in smoke (towel).
   https://www.fdma.go.jp/relocation/bousai_manual/e/lat/later32.html
-- **[SOURCE NEEDED]** Toilet paper: not on the official checklists that could be reached.
