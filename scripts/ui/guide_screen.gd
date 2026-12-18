@@ -8,7 +8,7 @@ extends OverlayScreen
 
 ## Each row: the input actions to show, and what they do. Key names come from the InputMap.
 const ROWS: Array = [
-	[[&"move_forward", &"move_left", &"move_back", &"move_right"], "Move   ↑ ← ↓ →   (forward / left / back / right)"],
+	[[&"move_forward", &"move_left", &"move_back", &"move_right"], "Move (forward / left / back / right)"],
 	[[&"interact"], "Interact / Continue"],
 	[[&"crouch"], "Crouch (hold)"],
 	[[&"profile_toggle"], "Profile"],

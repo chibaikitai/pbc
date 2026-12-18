@@ -2,5 +2,8 @@
 .godot/
 /android/
 
+# Export output (web builds are made locally and by CI, never committed)
+/build/
+
 # macOS
 .DS_Store
