@@ -92,7 +92,7 @@ static func build_review_bbcode(result: Scoring.FinalResult) -> String:
 	var parts: PackedStringArray = build_review_paragraphs(result)
 	parts.append("[b]%s[/b]\n%s" % [
 		ScoreTexts.BAG_HEADING,
-		"\n".join(PrepResultScreen.build_feedback_lines(result.preparation)),
+		"\n".join(PrepResultScreen.build_feedback_lines(result.preparation, false)),
 	])
 	return "\n\n".join(parts)
 
