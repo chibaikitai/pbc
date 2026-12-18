@@ -1,8 +1,8 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
 [resource]
-render_priority = 1
+render_priority = 2
 no_depth_test = true
-albedo_color = Color(0.17, 0.24, 0.42, 1)
-roughness = 0.9
+albedo_color = Color(0.17, 0.17, 0.19, 1)
+roughness = 0.95
 texture_filter = 2

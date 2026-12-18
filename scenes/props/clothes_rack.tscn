@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/clothes_rack.glb" id="1_model"]
-[ext_resource type="PackedScene" path="res://scenes/props/jacket_pickup.tscn" id="2_jacket"]
+[ext_resource type="PackedScene" path="res://scenes/props/coat_pickup.tscn" id="2_coat"]
 
 [sub_resource type="BoxShape3D" id="Shape_side"]
 size = Vector3(0.06, 1.54, 0.5)
@@ -32,5 +32,5 @@ shape = SubResource("Shape_shelf")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
 shape = SubResource("Shape_clothes")
 
-[node name="JacketPickup" parent="." instance=ExtResource("2_jacket")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 1.52, 0)
+[node name="CoatPickup" parent="." instance=ExtResource("2_coat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.52, 0)

@@ -25,8 +25,8 @@ var outcome: Outcome = Outcome.IN_PROGRESS
 ## True when the scenario required leaving immediately (fire close, danger), so
 ## skipping the gas and breaker is the correct choice.
 var urgent_evacuation: bool = false
-## The player put on the jacket from the clothes rack (optional, review text only).
-var wore_jacket: bool = false
+## The player put on the coat from the clothes rack (optional, review text only).
+var wore_coat: bool = false
 
 
 ## True if the player got through the quake without being hit by the hazard.

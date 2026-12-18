@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/jacket_sleeves.gd" id="1_script"]
-[ext_resource type="Material" path="res://assets/materials/jacket_sleeve.tres" id="2_sleeve"]
-[ext_resource type="Material" path="res://assets/materials/jacket_cuff.tres" id="3_cuff"]
+[ext_resource type="Script" path="res://scripts/ui/coat_sleeves.gd" id="1_script"]
+[ext_resource type="Material" path="res://assets/materials/coat_sleeve.tres" id="2_sleeve"]
+[ext_resource type="Material" path="res://assets/materials/coat_cuff.tres" id="3_cuff"]
 
 [sub_resource type="CapsuleMesh" id="Mesh_sleeve"]
 radius = 0.058
@@ -19,7 +19,7 @@ rings = 1
 cap_top = false
 cap_bottom = false
 
-[node name="JacketSleeves" type="Node3D"]
+[node name="CoatSleeves" type="Node3D"]
 script = ExtResource("1_script")
 
 [node name="RightSleeve" type="Node3D" parent="."]

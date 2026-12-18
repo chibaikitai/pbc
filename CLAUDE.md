@@ -40,7 +40,7 @@ res://
 - **`GameState` Autoload (`autoloads/game_state.gd`):**
   - **Phases:** `GameState.Phase.{PREP, QUAKE, MITIGATION, EVACUATION}`
   - **Signals:** `phase_changed(new_phase)`, `state_changed`, `bag_packing_requested`, `evacuation_completed`
-  - **Flags:** `took_cover_in_quake`, `bag_packed`, `gas_shut_off`, `breaker_shut_off`, `packed_items: Array[String]`, `wore_jacket`
+  - **Flags:** `took_cover_in_quake`, `bag_packed`, `gas_shut_off`, `breaker_shut_off`, `packed_items: Array[String]`, `wore_coat`
 
 ---
 

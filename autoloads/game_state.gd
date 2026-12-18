@@ -26,9 +26,9 @@ var run_outcome: ResponseRecord.Outcome = ResponseRecord.Outcome.IN_PROGRESS
 ## True only in a scenario where leaving immediately is correct (skip gas/breaker).
 ## The nearby-fire scenario is NOT urgent: the player should do the gas and breaker.
 var urgent_evacuation: bool = false
-## True once the player has taken the jacket from the clothes rack and put it on.
+## True once the player has taken the coat from the clothes rack and put it on.
 ## Optional: it adds a line to the final review and gives no points.
-var wore_jacket: bool = false
+var wore_coat: bool = false
 
 
 func reset_run() -> void:
@@ -41,7 +41,7 @@ func reset_run() -> void:
 	evacuation_route = ResponseRecord.Route.NONE
 	run_outcome = ResponseRecord.Outcome.IN_PROGRESS
 	urgent_evacuation = false
-	wore_jacket = false
+	wore_coat = false
 	phase_changed.emit(current_phase)
 	state_changed.emit()
 
@@ -108,11 +108,11 @@ func set_urgent_evacuation(value: bool) -> void:
 	state_changed.emit()
 
 
-## The player takes the jacket from the clothes rack and puts it on.
-func put_on_jacket() -> void:
-	if wore_jacket:
+## The player takes the coat from the clothes rack and puts it on.
+func put_on_coat() -> void:
+	if wore_coat:
 		return
-	wore_jacket = true
+	wore_coat = true
 	state_changed.emit()
 
 
@@ -125,5 +125,5 @@ func get_response_record() -> ResponseRecord:
 	record.route = evacuation_route
 	record.outcome = run_outcome
 	record.urgent_evacuation = urgent_evacuation
-	record.wore_jacket = wore_jacket
+	record.wore_coat = wore_coat
 	return record

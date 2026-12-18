@@ -1,28 +1,28 @@
-class_name JacketPickup
+class_name CoatPickup
 extends Interactable
-## The navy jacket on the clothes rack. The player takes it and puts it on:
+## The charcoal coat on the clothes rack. The player takes it and puts it on:
 ## it leaves the rack, the first-person sleeves appear under the camera and
 ## GameState records it (review text only, no points).
 
-const SLEEVES_SCENE: PackedScene = preload("res://scenes/player/jacket_sleeves.tscn")
-const SLEEVES_NODE_NAME: String = "JacketSleeves"
+const SLEEVES_SCENE: PackedScene = preload("res://scenes/player/coat_sleeves.tscn")
+const SLEEVES_NODE_NAME: String = "CoatSleeves"
 
 
 func _ready() -> void:
-	var worn: bool = GameState.wore_jacket
+	var worn: bool = GameState.wore_coat
 	if worn:
 		_remove_from_rack()
 
 
 func get_prompt() -> String:
-	return GameText.get_text("prompt.jacket.wear")
+	return GameText.get_text("prompt.coat.wear")
 
 
 func interact(interactor: Node) -> void:
-	var worn: bool = GameState.wore_jacket
+	var worn: bool = GameState.wore_coat
 	if worn:
 		return
-	GameState.put_on_jacket()
+	GameState.put_on_coat()
 	_remove_from_rack()
 	_attach_sleeves()
 	super.interact(interactor)

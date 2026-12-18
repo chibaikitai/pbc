@@ -94,7 +94,7 @@ const REVIEW: Dictionary[String, String] = {
 	"review_urgent": "Your life comes first. If a fire is coming close, or you feel you are in danger, do not stop for the gas or breaker. Leave right away and go to a safe place.",
 	"review_stairs_done": "You used the stairs. Well done. In strong shaking, elevators stop automatically, and they may stay stopped until they are checked. People can be trapped inside.",
 	"review_elevator_trap": "You were trapped in the elevator. In strong shaking, elevators stop automatically, and they may stay stopped until they are checked. Use the stairs when you evacuate. If you are ever in an elevator when shaking starts, press all the floor buttons and get off at the first floor where it stops. If you are trapped, use the intercom to call for help.",
-	"review_jacket_on": "You put on a jacket before you left. Good thinking. After an earthquake you may wait outside or in a cold shelter for a long time, and long sleeves also protect your arms from broken glass.",
+	"review_coat_on": "You put on a coat before you left. Good thinking. After an earthquake you may wait outside or in a cold shelter for a long time, and long sleeves also protect your arms from broken glass.",
 }
 
 ## Details panel sections, in order: [key, title, body].

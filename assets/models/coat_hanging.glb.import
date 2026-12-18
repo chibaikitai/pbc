@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c85jw17bftxpx"
-path="res://.godot/imported/jacket_hanging.glb-33881388482426172f70cd27b9b82c26.scn"
+uid="uid://bk3o85imdcnvj"
+path="res://.godot/imported/coat_hanging.glb-b46b6a0a53fcb0f13a2ce4f5084819cf.scn"
 
 [deps]
 
-source_file="res://assets/models/jacket_hanging.glb"
-dest_files=["res://.godot/imported/jacket_hanging.glb-33881388482426172f70cd27b9b82c26.scn"]
+source_file="res://assets/models/coat_hanging.glb"
+dest_files=["res://.godot/imported/coat_hanging.glb-b46b6a0a53fcb0f13a2ce4f5084819cf.scn"]
 
 [params]
 

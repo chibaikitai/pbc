@@ -4,15 +4,15 @@
     python3 docs/models/make_clothes_rack.py
 
 Writes:
-  assets/models/clothes_rack.glb   - black A-frame rack, hangers, seven hanging
-                                     clothes (not takeable) and items on the shelf
-  assets/models/jacket_hanging.glb - the navy padded jacket on its hanger, which the
-                                     player can take and put on (a separate model so the
-                                     game can hide it)
+  assets/models/clothes_rack.glb - black A-frame rack, hangers, six hanging clothes
+                                   (not takeable) and items on the shelf
+  assets/models/coat_hanging.glb - the long charcoal coat on its hanger (rightmost
+                                   slot), which the player can take and put on (a
+                                   separate model so the game can hide it)
 
 Units are metres. The rack stands on y = 0, its bar runs along X and its front faces
-+Z. The jacket's origin is the centre of the rack bar, so the scene places it at the
-bar height (RACK_BAR_Y) and its slot position along X (JACKET_X).
++Z. The coat's origin is the centre of the rack bar, so the scene places it at the
+bar height (RACK_BAR_Y) and its slot position along X (COAT_X). Slot 5 is left empty.
 Clothes are signed distance shapes turned into meshes with marching cubes.
 """
 
@@ -32,8 +32,9 @@ RACK_FOOT_Z = 0.24     # legs reach the floor at z = +-0.24 (A-frame)
 TUBE_R = 0.011
 SHELF_Y = 0.13
 SLOT_X = np.linspace(-0.35, 0.35, 8)
-JACKET_SLOT = 5
-JACKET_X = float(SLOT_X[JACKET_SLOT])
+EMPTY_SLOT = 5
+COAT_SLOT = 7
+COAT_X = float(SLOT_X[COAT_SLOT])
 
 
 def srgb(r, g, b, a=1.0):
@@ -269,12 +270,11 @@ GARMENTS = [
     dict(name="BlueShirt", colour=srgb(0.62, 0.71, 0.82), length=0.56, half_w=0.2, sleeve=0.5, t0=0.012, t1=0.012),
     dict(name="CreamKnit", colour=srgb(0.90, 0.86, 0.78), tex=KNIT, length=0.6, half_w=0.2, sleeve=0.5, t0=0.016, t1=0.016),
     dict(name="GreyShirt", colour=srgb(0.60, 0.60, 0.63), length=0.74, half_w=0.2, sleeve=0.55, t0=0.012, t1=0.012),
-    None,  # the jacket slot
+    None,  # empty slot
     dict(name="LongWhiteShirt", colour=srgb(0.90, 0.89, 0.86), length=0.95, half_w=0.2, sleeve=0.58, t0=0.012, t1=0.014),
-    dict(name="CharcoalCoat", colour=srgb(0.27, 0.28, 0.30), length=0.92, half_w=0.22, sleeve=0.6, t0=0.02, t1=0.02),
+    None,  # the coat slot (coat_hanging.glb)
 ]
-JACKET = dict(name="NavyPaddedJacket", colour=srgb(0.17, 0.24, 0.42), length=0.6, half_w=0.22,
-              sleeve=0.52, t0=0.034, t1=0.03, quilt=True)
+COAT = dict(name="CharcoalCoat", colour=srgb(0.27, 0.28, 0.30), length=0.92, half_w=0.22, sleeve=0.6, t0=0.02, t1=0.02)
 YAWS = [8, -6, 10, -9, 5, -4, 7, -5]
 
 
@@ -405,7 +405,7 @@ def main():
     parts = [("Frame", with_material(rack_frame(), black))]
     hangers = []
     for i, g in enumerate(GARMENTS):
-        if i != JACKET_SLOT:
+        if i not in (EMPTY_SLOT, COAT_SLOT):
             hangers.append(place(hanger(), SLOT_X[i], YAWS[i]))
     parts.append(("Hangers", with_material(trimesh.util.concatenate(hangers), white)))
     for i, g in enumerate(GARMENTS):
@@ -422,17 +422,18 @@ def main():
         parts.append(("FoldedClothes%d" % i, with_material(b, fabric("Folded%d" % i, col, KNIT), 0.04)))
     export(parts, "assets/models/clothes_rack.glb")
 
-    # The jacket: origin at the bar centre (the scene moves it to the slot).
-    m, vn = garment_mesh(JACKET, keep=0.045)
-    yaw = YAWS[JACKET_SLOT]
+    # The coat: origin at the bar centre (the scene moves it to the slot).
+    COAT["phase"] = 1.3 * COAT_SLOT
+    m, vn = garment_mesh(COAT)
+    yaw = YAWS[COAT_SLOT]
     R = trimesh.transformations.rotation_matrix(np.radians(yaw), [0, 1, 0])
     m.apply_transform(R)
     vn = rotate_normals(vn, yaw)
     h = hanger()
     h.apply_transform(R)
-    export([("Jacket", with_material(m, fabric("JacketFabric", JACKET["colour"]), 0.05, vn)),
-            ("Hanger", with_material(h, white))], "assets/models/jacket_hanging.glb")
-    print("jacket slot x = %.3f, bar y = %.2f" % (JACKET_X, RACK_BAR_Y))
+    export([("Coat", with_material(m, fabric("CoatFabric", COAT["colour"]), 0.05, vn)),
+            ("Hanger", with_material(h, white))], "assets/models/coat_hanging.glb")
+    print("coat slot x = %.3f, bar y = %.2f" % (COAT_X, RACK_BAR_Y))
 
 
 if __name__ == "__main__":

@@ -46,9 +46,9 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.bag.pack": "[E] Pack Emergency Bag",
 	"prompt.bag.repack": "[E] Repack Emergency Bag",
 
-	# Clothes rack jacket
-	"prompt.jacket.wear": "[E] Put On Jacket",
-	"notice.jacket.worn": "You put on the jacket.",
+	# Clothes rack coat
+	"prompt.coat.wear": "[E] Put On Coat",
+	"notice.coat.worn": "You put on the coat.",
 
 	# Apartment exit door
 	"prompt.door.open": "[E] Open Door",

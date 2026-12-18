@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1u00p00ownjh"
-path="res://.godot/imported/jacket_hanging_0.png-51f836aa112b4fdfcb639125f34c386a.ctex"
+uid="uid://cb2qirmyi2lwa"
+path="res://.godot/imported/coat_hanging_0.png-ff527b65d64dd6fdea55b7edb8e53ddc.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/jacket_hanging_0.png"
-dest_files=["res://.godot/imported/jacket_hanging_0.png-51f836aa112b4fdfcb639125f34c386a.ctex"]
+source_file="res://assets/models/coat_hanging_0.png"
+dest_files=["res://.godot/imported/coat_hanging_0.png-ff527b65d64dd6fdea55b7edb8e53ddc.ctex"]
 
 [params]
 

@@ -1,6 +1,6 @@
-class_name JacketSleeves
+class_name CoatSleeves
 extends Node3D
-## First-person sleeves of the jacket the player has put on. JacketPickup adds this
+## First-person sleeves of the coat the player has put on. CoatPickup adds this
 ## scene as a child of the current Camera3D. The sleeves come in from the bottom
 ## corners of the screen; their material skips the depth test so they never clip
 ## into walls. A short notice fades out at the bottom of the screen.
@@ -22,7 +22,7 @@ var _tween: Tween
 func _ready() -> void:
 	_aim(right_sleeve, CUFF, ELBOW)
 	_aim(left_sleeve, Vector3(-CUFF.x, CUFF.y, CUFF.z), Vector3(-ELBOW.x, ELBOW.y, ELBOW.z))
-	notice_label.text = GameText.get_text("notice.jacket.worn")
+	notice_label.text = GameText.get_text("notice.coat.worn")
 	if _tween:
 		_tween.kill()
 	_tween = create_tween()
