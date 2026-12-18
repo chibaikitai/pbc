@@ -3,12 +3,15 @@ extends Interactable
 ## One small object on the bookshelf (plush, photo frame, a book...) that the player can take out.
 ##
 ## [E] Take Out -> the object is held in front of the camera. Aim at the shelf (or another item)
-## and press [E] again to put it back exactly where it was. Only one item is held at a time.
+## and press [E] again to put it back exactly where it was; press [B] to put it in the bag, which
+## removes it from the world for good. Only one item is held at a time.
+## Bagged items are only recorded in `bagged_ids` for now (the bag screen is still a placeholder).
 ## Items are built at runtime by `BookshelfProp` from the shelf model; nothing here touches
 ## GameState fields.
 
 signal taken
 signal put_back
+signal bagged
 
 const HOLD_POSITION: Vector3 = Vector3(0.2, -0.16, -0.6)
 const HOLD_TILT_FLAT_DEG: float = 65.0
@@ -16,6 +19,8 @@ const HOLD_YAW_DEG: float = -20.0
 const COLLISION_MARGIN: float = 0.01
 
 static var held: ShelfItemProp = null
+## IDs (snake_case of the display name, e.g. "dinosaur_plush") of everything put in the bag.
+static var bagged_ids: Array[String] = []
 
 var item_name: String = "Item"
 var take_prompt: String = "[E] Take Out %s"
@@ -66,6 +71,24 @@ func interact(interactor: Node) -> void:
 		return
 	_take(interactor)
 	super.interact(interactor)
+
+
+func _input(event: InputEvent) -> void:
+	if held != self or not event.is_action_pressed("bag_toggle") or event.is_echo():
+		return
+	if GameState.current_phase != GameState.Phase.PREP:
+		return
+	get_viewport().set_input_as_handled()
+	put_in_bag()
+
+
+## Removes the held item from the world and records it as packed in the bag.
+func put_in_bag() -> void:
+	if held != self:
+		return
+	bagged_ids.append(item_name.to_lower().replace(" ", "_"))
+	bagged.emit()
+	queue_free()  # _exit_tree clears `held`
 
 
 func is_held() -> bool:

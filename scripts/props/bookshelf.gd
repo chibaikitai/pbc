@@ -23,9 +23,19 @@ extends Interactable
 @export var take_prompt: String = "[E] Take Out %s"
 @export var put_back_prompt: String = "[E] Put Back %s"
 @export var model_path: NodePath = ^"Model"
+@export var holding_hint: String = "[%s] Put in Bag   [%s] Put Back (aim at the shelf)"
+@export var bagged_toast: String = "Put %s in the bag"
+@export var toast_seconds: float = 2.0
+
+const HINT_LAYER: int = 3  # above the HUD, below the fade (5) and the bag UI (10)
+
+var _hint: Label = null
+var _toast_tween: Tween = null
 
 
 func _ready() -> void:
+	ShelfItemProp.bagged_ids.clear()  # a fresh apartment is a fresh run
+	_build_hint()
 	var model: Node = get_node_or_null(model_path)
 	if model == null:
 		return
@@ -36,6 +46,9 @@ func _ready() -> void:
 			continue
 		var item := ShelfItemProp.new()
 		item.setup(mesh, pickable_items[node_name], take_prompt, put_back_prompt)
+		item.taken.connect(_on_item_taken)
+		item.put_back.connect(_hide_hint)
+		item.bagged.connect(_on_item_bagged.bind(item.item_name))
 	GameState.phase_changed.connect(_on_phase_changed)
 
 
@@ -54,3 +67,48 @@ func interact(interactor: Node) -> void:
 func _on_phase_changed(_new_phase: GameState.Phase) -> void:
 	if ShelfItemProp.held != null:
 		ShelfItemProp.held.return_to_shelf()
+
+
+func _build_hint() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = HINT_LAYER
+	add_child(layer)
+	_hint = Label.new()
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hint.offset_bottom = -90.0
+	_hint.add_theme_font_size_override("font_size", 20)
+	_hint.add_theme_color_override("font_outline_color", Color.BLACK)
+	_hint.add_theme_constant_override("outline_size", 6)
+	_hint.visible = false
+	layer.add_child(_hint)
+
+
+func _on_item_taken() -> void:
+	_kill_toast()
+	_hint.text = holding_hint % [
+		InputLabels.for_action(&"bag_toggle"), InputLabels.for_action(&"interact")]
+	_hint.modulate.a = 1.0
+	_hint.visible = true
+
+
+func _hide_hint() -> void:
+	_kill_toast()
+	_hint.visible = false
+
+
+func _on_item_bagged(item_name: String) -> void:
+	_kill_toast()
+	_hint.text = bagged_toast % item_name
+	_hint.modulate.a = 1.0
+	_hint.visible = true
+	_toast_tween = create_tween()
+	_toast_tween.tween_interval(toast_seconds)
+	_toast_tween.tween_property(_hint, "modulate:a", 0.0, 0.4)
+	_toast_tween.tween_callback(_hint.hide)
+
+
+func _kill_toast() -> void:
+	if _toast_tween != null and _toast_tween.is_valid():
+		_toast_tween.kill()
