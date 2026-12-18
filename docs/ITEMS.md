@@ -1,0 +1,74 @@
+# Candidate Items (29) — Room Exploration & Bag Packing
+
+Team specification for the items found during room exploration (Screen 04) and packed in the
+bag puzzle (Screen 06), and scored on Screens 07 and 20.
+
+- **Code:** `scripts/data/item_catalog.gd` (`ItemCatalog`) builds `ItemDefinition` resources
+  (`scripts/data/item_definition.gd`). Keep this table and `ITEM_TABLE` in sync.
+- **Bag:** 5 columns × 6 rows = 30 cells.
+- **Size** is width × height in cells, as `Vector2i(width, height)`.
+- **Priority is hidden:** never show it, or the reasons below, in the exploration or packing UI.
+- **IDs are stable:** `GameState.packed_items` stores them, so never rename one.
+- The correct items were selected from the essential emergency bag checklist by the Asobi Bosai Project.
+
+## Scoring draft
+
+Idea: start from 100 points and deduct for missing essential items and packed trap items.
+The exact values are **still under discussion** (see the scoring issue). The draft points below
+are for reference only and are not used by the item data.
+
+## Correct ①: Top Priority (`TOP_PRIORITY`) — 6 items, 10 pts each = 60 pts
+
+| # | ID | Name | Size | Pts |
+|---|---|---|---|---|
+| 1 | `water_500ml` | Water (500 ml plastic bottle) | 1×2 | 10 |
+| 2 | `no_cook_food` | Food (no-cook items like energy bars, pull-tab cans) | 1×2 | 10 |
+| 3 | `flashlight` | Flashlight | 1×2 | 10 |
+| 4 | `power_bank` | Portable charger (power bank) | 1×1 | 10 |
+| 5 | `portable_toilet` | Portable toilet (with black trash bag set) | 1×2 | 10 |
+| 6 | `valuables` | Valuables (cash: coins & 1,000-yen bills, ID) | 1×2 | 10 |
+
+## Correct ②: Semi-Essential (`SEMI_ESSENTIAL`) — 11 items, 3–4 pts each = 40 pts
+
+| # | ID | Name | Size | Pts |
+|---|---|---|---|---|
+| 7 | `first_aid` | First aid kit | 1×2 | 4 |
+| 8 | `regular_medication` | Regular medication | 1×1 | 4 |
+| 9 | `clothing` | Clothing (underwear, socks) | 2×2 | 4 |
+| 10 | `rain_cold_gear` | Rain & cold gear (emergency foil blanket, hand warmers, etc.) | 2×2 | 4 |
+| 11 | `portable_radio` | Portable radio | 1×2 | 4 |
+| 12 | `work_gloves` | Work gloves | 1×2 | 4 |
+| 13 | `toiletries` | Toiletries (toothbrush, wet wipes) | 1×2 | 4 |
+| 14 | `toilet_paper` | Toilet paper | 2×2 | 3 |
+| 15 | `towel` | Towel | 1×2 | 3 |
+| 16 | `whistle` | Whistle | 1×1 | 3 |
+| 17 | `pen_notebook` | Pen & notebook | 1×1 | 3 |
+
+## Incorrect: Point Deduction / Traps (`TRAP`) — 12 items
+
+| # | ID | Name | Size | Why it is a trap |
+|---|---|---|---|---|
+| 18 | `cashless_card_case` | Cashless card case | 1×1 | Credit cards and e-money won't work during blackouts |
+| 19 | `canned_food_needs_opener` | Canned food requiring a can opener | 1×2 | Can't be opened without a can opener |
+| 20 | `microwave_rice` | Microwavable rice pack / uncooked rice | 1×2 | Can't be heated with power and gas out |
+| 21 | `charging_cables` | Bundle of charging cables only | 1×1 | No power bank included |
+| 22 | `cup_noodles` | Cup noodles *(deceptively useful)* | 2×2 | Can't boil water |
+| 23 | `water_2l` | Case of 2 L water bottles *(deceptively useful)* | 2×3 | Too heavy to carry while evacuating |
+| 24 | `scented_candles` | Scented candles *(deceptively useful)* | 1×1 | Fire hazard if knocked over by aftershocks |
+| 25 | `guitar` | Guitar *(bulky / personal)* | 2×3 | Too huge; essential items won't fit |
+| 26 | `game_console` | Home game console *(bulky / personal)* | 2×2 | Useless in a blackout and heavy |
+| 27 | `manga_stack` | Stack of thick manga *(bulky / personal)* | 2×2 | Heavy and slows down evacuation |
+| 28 | `glass_mug` | Glass mug *(bulky / personal)* | 1×2 | Dangerous if it shatters while moving |
+| 29 | `photo_album` | Thick graduation photo album *(bulky / personal)* | 2×2 | Paper stacks are extremely heavy |
+
+## Space check
+
+All 17 correct items together need **36 cells** (Top Priority 11 + Semi-Essential 25), more than
+the bag's 30, so the player must leave some Semi-Essential items out.
+
+## ID notes
+
+- `flashlight` and `first_aid` keep the IDs already used by `scripts/ui/mock_bag_ui.gd`.
+- `water_2l` also keeps its existing ID, but under this spec a 2 L case is **item 23 (a trap)**.
+  The drinking water to pack is `water_500ml`. The mock bag still packs `water_2l` until the real
+  packing UI replaces it.
