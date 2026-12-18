@@ -53,6 +53,10 @@ func test_quake_instruction() -> void:
 	check_eq(GameText.get_text("objective.quake_take_cover"), "EARTHQUAKE! Protect yourself!", "quake instruction")
 
 
+func test_quake_crouch_hint() -> void:
+	check_eq(GameText.format("objective.quake_crouch_hint", ["C"]), "[C] Crouch", "crouch hint")
+
+
 func test_formatted_text_is_unchanged() -> void:
 	check_eq(GameText.format("screen.continue_prompt", ["E"]), "[E] Continue", "continue")
 	check_eq(GameText.format("screen.close_hint", ["B"]), "Press [B] again to close", "close hint")

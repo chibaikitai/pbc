@@ -22,6 +22,8 @@ const TEXT: Dictionary[String, String] = {
 	"objective.prep": "Prepare for an earthquake (pack your bag or explore)",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
 	"objective.quake_take_cover": "EARTHQUAKE! Protect yourself!",
+	# Small hint under it. %s is the crouch key name from InputLabels.
+	"objective.quake_crouch_hint": "[%s] Crouch",
 	"objective.mitigation": "Shut off gas & breaker, pack your bag, then head to the exit",
 	"objective.evacuation": "All safety checks done — evacuate through the exit door!",
 
