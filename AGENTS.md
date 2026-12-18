@@ -12,7 +12,7 @@ First-person Japanese apartment (1K) earthquake survival simulation built in **G
 - **Branch & merge hygiene:** Do feature work on dedicated branches (`feat/<area>`) to avoid `.tscn` merge conflicts across the 5-person team. Never commit `.godot/` cache files, and discard accidental Godot Editor `unique_id`-only churn when staging.
 - **Open Godot Editor warning:** If the Godot Editor is open while an agent edits `.tscn` files on disk, use **Project → Reload Current Project** (do **not** save stale in-memory tabs over disk changes).
 - **Keep the demo playable:** Never break the core 4-phase loop (`PREP` → `QUAKE` → `MITIGATION` → `EVACUATION`), `GameState` signal wiring, raycast interaction, or WebGL exportability.
-- **Preserve `.uid` files:** Godot 4.4+ tracks resources via `.uid` sidecars. When moving or renaming `.gd`, `.tscn`, `.tres`, or assets, move/update their `.uid` files and `res://` references together—never leave orphaned `.uid` files or broken `ext_resource` paths.
+- **Preserve `.uid` & `.import` sidecars:** Godot 4.4+ tracks scripts/shaders via `.uid` sidecars and assets (`.glb`, `.obj`, `.jpg`, `.png`, `.wav`, etc.) via `.import` sidecars. Always commit generated `assets/**/*.import` and `.uid` files alongside new, moved, or renamed assets/scripts (updating `res://` references together) so teammates don't hit fresh first-time GUI import crashes on `git pull`. Keep non-game documentation images (PR screenshots, diagrams) inside `docs/` (excluded from Godot via `docs/.gdignore`).
 - **Safe `.tscn` editing:** Keep edits to `.tscn` files targeted and minimal—**never** overwrite `apartment_1k.tscn` wholesale (it contains an embedded ~70 KB baked UV2 `ArrayMesh` subresource). When adding typed `@export` node references by hand in `.tscn`, always include `node_paths=PackedStringArray(...)`.
 - **Single-threaded WebGL only:** Pure GDScript only (no C#, no `Thread` / `WorkerThreadPool`). Any audio or Pointer Lock capture must trigger from a direct user gesture (click/keypress) for Safari/Chrome WebGL compatibility.
 
@@ -70,6 +70,7 @@ res://
 - **Strict layer ordering:**
   - `Layer 1`: `HUD` (objective banner) & `Player/CanvasLayer` (crosshair, prompt)
   - `Layer 2`: `DebugUI`
+  - `Layer 5`: `ExplorationUI/OverlayLayer` (Profile / Bag / Guide overlays; opened and closed with the same key; the shortcut hint bar sits on Layer 1)
   - `Layer 10`: `BagLayer` (Mochimono Tetris / bag packing UI)
   - `Layer 20`: `DebriefLayer` (end-of-run evaluation)
 - **Layout & Pointer Lock:** Use `MarginContainer`/containers + anchors (no hardcoded pixel positions). Set `mouse_filter = Control.MOUSE_FILTER_IGNORE` (`2`) on all non-interactive HUD controls so clicks still capture Pointer Lock in WebGL.
@@ -92,15 +93,67 @@ Godot exits with code `0` even on runtime/script errors—always read stdout/std
 ```
 
 ```bash
-# macOS / Linux
-godot --headless --path . --import
-godot --headless --path . --quit-after 60
+# macOS — replace <GODOT> with your local binary, e.g. /Applications/Godot.app/Contents/MacOS/Godot
+# (Linux: usually just `godot` if it is on your PATH)
+"<GODOT>" --headless --path . --import
+"<GODOT>" --headless --path . --quit-after 60
 ```
 
 *(Note: `--check-only --script` works for standalone scripts, but scripts referencing the `GameState` Autoload must be verified via the full headless run above.)*
 
 ---
 
-## 5. Keeping Docs Synced
+## 5. Gameplay Architecture Guidelines
+
+### Screen flow and mini-game boundaries
+- Keep screen transitions in a gameplay flow controller or clearly defined state transitions. Screens must not directly load unrelated screens or modify unrelated game state.
+- Keep each 2D puzzle in its own scene and controller, with a small interface for starting, completing, cancelling, and retrying.
+- Mini-games report results through named methods or signals. The flow controller updates `GameState` and chooses the next screen.
+- Separate puzzle presentation and input handling from puzzle rules.
+- Map screens to the existing `PREP`, `QUAKE`, `MITIGATION`, and `EVACUATION` phases; do not create a phase for every screen.
+
+### 5×6 inventory data
+- Represent each item as typed data: stable ID, English display name, grid width and height, priority category. Keep item definitions separate from UI and packing logic.
+- Represent the bag as a 5-column × 6-row grid with one source of truth for occupied cells and item placements.
+- Validate that placements are in bounds and do not overlap; total occupied area must not exceed 30 cells.
+- Keep priority data available to scoring, but do not show priority labels in the packing UI unless the specification changes.
+- Store selected item IDs in `GameState.packed_items`. Derive usage count and score from placements and item definitions.
+
+### English UI and text management
+- All player-facing text (prompts, labels, alerts, learning explanations) must be in English.
+- Keep player-facing strings in a central text resource, not scattered across scripts. Use stable keys for shared text and keep text out of gameplay logic.
+
+### Game Over, Clear, and scoring
+- Route terminal outcomes through explicit Game Over and Game Clear states or screens so a finished run cannot continue the mission.
+- Define outcome triggers centrally: earthquake hazard impact and elevator entrapment cause Game Over; successful staircase evacuation causes Game Clear.
+- Calculate `Preparation Score` from packed items and `Response Score` from recorded response actions. Document weights and outcome rules next to the score code.
+- Keep score calculation separate from result-screen presentation. Record score-relevant actions in a typed data structure; never derive results from UI text or node names.
+- Explain when optional gas or breaker actions should be skipped in favor of immediate evacuation.
+
+---
+
+## 6. Team Assignments & Git Workflow
+
+Issues #2–#21 in `chibaikitai/pbc` map to Screens 01–20 (issue number = screen number + 1). See the issue list on GitHub for details.
+
+| Member (GitHub) | Role | Issues (Screens) |
+|---|---|---|
+| AIDAN (`ai-davinci`) | Mini Game Lead | #2 (01), #16 (15), #17 (16) |
+| KONATSU (`tunamayo55`) | Gameplay Flow Designer | #3–#6 (02–05), #10–#15 (09–14) |
+| HARU (`kiyomiyahf364-cell`) | Content QA Specialist | #7 (06), #8 (07), #21 (20) |
+| SANAKO (`mentaiko375`) | Visual Design | #9 (08), #18 (17), #19 (18), #20 (19) |
+| ANDY (`aardv44rk`) | QA Tester | none assigned yet |
+
+Roles are the general focus of each member; issue assignments can cross roles.
+
+- Do not push directly to `main`. Work on `feat/<area>` (or `docs/<topic>`) branches and open a Pull Request; push to your fork if you lack write access.
+- Only one person edits `apartment_1k.tscn` or rebakes the lightmap at a time; announce it first. Build new props as their own `scenes/props/*.tscn`.
+- Ask before adding fields to `GameState`; several screens depend on it.
+- `.gitignore` lists some files that are already tracked (`game_state.gd.uid`, `player.gd.uid`, `test_room.gd.uid`, `apartment_1k.lmbake`, `apartment_1k.exr`); the ignore has no effect on them. Do not delete or regenerate them casually.
+- Run `git pull` with the Godot editor closed to avoid local `.tscn` conflicts.
+
+---
+
+## 7. Keeping Docs Synced
 
 When you introduce a new architectural pattern, physics layer, `CanvasLayer`, or WebGL constraint, update `docs/GODOT_RULES.md` (and `CLAUDE.md` / `AGENTS.md` if it is a hard guardrail) in the same commit.
