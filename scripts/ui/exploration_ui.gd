@@ -12,12 +12,6 @@ extends Node
 @onready var guide_overlay: PlaceholderOverlay = %GuideOverlay
 
 var _overlays: Dictionary = {}
-const OVERLAY_NAMES: Dictionary = {
-	&"profile_toggle": "Profile",
-	&"bag_toggle": "Bag",
-	&"guide_toggle": "Guide",
-}
-
 var _active_action: StringName = &""
 var _switching: bool = false
 
@@ -30,7 +24,6 @@ func _ready() -> void:
 	}
 	for overlay: PlaceholderOverlay in _overlays.values():
 		overlay.closed.connect(_on_overlay_closed)
-	_update_overlay_hints()
 	shortcut_label.text = "[%s] Profile    [%s] Bag    [%s] Guide" % [
 		InputLabels.for_action(&"profile_toggle"),
 		InputLabels.for_action(&"bag_toggle"),
@@ -65,6 +58,12 @@ func _input(event: InputEvent) -> void:
 		return
 
 
+## Closes the open overlay, if any (used when another screen takes over).
+func close_active_overlay() -> void:
+	if _active_action != &"":
+		_overlays[_active_action].close()
+
+
 func _can_open_overlay() -> bool:
 	if not is_instance_valid(player):
 		return false
@@ -77,15 +76,6 @@ func _open(action: StringName) -> void:
 	player.can_move = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_overlays[action].open()
-
-
-func _update_overlay_hints() -> void:
-	for action: StringName in _overlays:
-		var parts: PackedStringArray = ["Press [%s] again to close" % InputLabels.for_action(action)]
-		for other: StringName in OVERLAY_NAMES:
-			if other != action:
-				parts.append("[%s] %s" % [InputLabels.for_action(other), OVERLAY_NAMES[other]])
-		_overlays[action].set_hint("    ".join(parts))
 
 
 func _on_overlay_closed() -> void:

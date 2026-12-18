@@ -793,8 +793,13 @@ horizontal_alignment = 1
 [node name="ExplorationUI" parent="." node_paths=PackedStringArray("player") instance=ExtResource("40_exploration_ui")]
 player = NodePath("../Player")
 
-[node name="ScreenFlow" parent="." node_paths=PackedStringArray("player") instance=ExtResource("41_screen_flow")]
+[node name="ScreenFlow" parent="." node_paths=PackedStringArray("player", "exploration_ui", "bag_layer", "quake_controller") instance=ExtResource("41_screen_flow")]
 player = NodePath("../Player")
+exploration_ui = NodePath("../ExplorationUI")
+bag_layer = NodePath("../BagLayer")
+quake_controller = NodePath("../QuakeController")
+prep_duration_seconds = 30.0
+prep_warning_seconds = 10.0
 
 [node name="DebugUI" type="CanvasLayer" parent="." unique_id=709690889]
 layer = 2
