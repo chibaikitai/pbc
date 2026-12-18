@@ -15,9 +15,12 @@ extends RefCounted
 ##     SEMI_ESSENTIAL  +4 each, except toilet_paper, towel, whistle, pen_notebook +3
 ##                     (11 items = 40)
 ##     TRAP            -5 each (TRAP_PENALTY)
-##   The total is clamped to 0..100. Unknown and duplicate IDs score nothing.
-##   Note: all 17 correct items need 36 cells but the bag has 30, so the best
-##   possible bag scores 94 (all top items, leaving out toilet_paper and towel).
+##   Unknown and duplicate IDs score nothing.
+##   Scaling (team decision): all 17 correct items need 36 cells but the bag has
+##   30, so the best possible bag is worth 94 raw points (all top items, leaving out
+##   toilet_paper and towel). The score is raw * 100 / 94, rounded and clamped to
+##   0..100, so a best-possible bag scores 100. Update PREPARATION_BEST_RAW if item
+##   sizes or points change (a test checks it against the bag).
 ##
 ## Response Score (0-100):
 ##     Took cover during the quake            +30
@@ -27,6 +30,9 @@ extends RefCounted
 ##   Urgent rule: when the record says urgent_evacuation (fire close, danger),
 ##   leaving immediately is correct, so the gas and breaker points are given
 ##   whether or not the player did them: skipping them is never penalised.
+##   Team decision: the nearby-fire scenario is NOT urgent (the player should
+##   shut off the gas and breaker, then leave), so GameState.urgent_evacuation
+##   stays false there.
 ##   Game Over by the elevator earns no stairs points; Game Over by the hazard
 ##   ends the run before the gas, breaker and stairs.
 ##
@@ -44,6 +50,8 @@ const SEMI_ESSENTIAL_LOW_POINTS: Dictionary[String, int] = {
 }
 const TRAP_PENALTY: int = 5
 const PREPARATION_MAX: int = 100
+## Highest raw total any bag that fits in 5 x 6 can reach.
+const PREPARATION_BEST_RAW: int = 94
 
 const TOOK_COVER_POINTS: int = 30
 const STAIRS_POINTS: int = 40
@@ -77,7 +85,10 @@ class ScoreLine:
 
 class PreparationResult:
 	extends RefCounted
+	## Scaled 0-100 score to show the player.
 	var score: int = 0
+	## Unscaled sum of the line points.
+	var raw_score: int = 0
 	## Every packed item, then every useful item left out (0 points, for feedback).
 	var lines: Array[ScoreLine] = []
 
@@ -123,7 +134,8 @@ static func calculate_preparation(packed_ids: Array[String]) -> PreparationResul
 	for item: ItemDefinition in ItemCatalog.all_items():
 		if item.priority != ItemDefinition.Priority.TRAP and not counted.has(item.id):
 			result.lines.append(ScoreLine.new(item.id, 0, REASON_MISSED_USEFUL))
-	result.score = clampi(raw, 0, PREPARATION_MAX)
+	result.raw_score = raw
+	result.score = clampi(roundi(raw * float(PREPARATION_MAX) / PREPARATION_BEST_RAW), 0, PREPARATION_MAX)
 	return result
 
 

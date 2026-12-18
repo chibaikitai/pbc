@@ -18,6 +18,13 @@ var current_phase: Phase = Phase.PREP
 var gas_shut_off: bool = false
 var packed_items: Array[String] = []
 var took_cover_in_quake: bool = false
+## Response actions for scoring (#31). Enums live in ResponseRecord so Scoring and
+## GameState share them.
+var evacuation_route: ResponseRecord.Route = ResponseRecord.Route.NONE
+var run_outcome: ResponseRecord.Outcome = ResponseRecord.Outcome.IN_PROGRESS
+## True only in a scenario where leaving immediately is correct (skip gas/breaker).
+## The nearby-fire scenario is NOT urgent: the player should do the gas and breaker.
+var urgent_evacuation: bool = false
 
 
 func reset_run() -> void:
@@ -26,7 +33,10 @@ func reset_run() -> void:
 	gas_shut_off = false
 	breaker_shut_off = false
 	took_cover_in_quake = false
-	packed_items.clear()
+	packed_items = []
+	evacuation_route = ResponseRecord.Route.NONE
+	run_outcome = ResponseRecord.Outcome.IN_PROGRESS
+	urgent_evacuation = false
 	phase_changed.emit(current_phase)
 	state_changed.emit()
 
@@ -58,7 +68,8 @@ func set_took_cover_in_quake(value: bool) -> void:
 
 
 func complete_bag_packing(items: Array[String]) -> void:
-	packed_items = items
+	# Copy, so the caller's array and this run's data never share storage.
+	packed_items = items.duplicate()
 	bag_packed = true
 	state_changed.emit()
 	# TODO: add pickup logic for the bag when finished
@@ -67,3 +78,38 @@ func complete_bag_packing(items: Array[String]) -> void:
 func complete_evacuation() -> void:
 	evacuation_completed.emit()
 	state_changed.emit()
+
+
+## Records the corridor choice. Only the first choice of a run counts.
+func choose_evacuation_route(route: ResponseRecord.Route) -> void:
+	if evacuation_route != ResponseRecord.Route.NONE or route == ResponseRecord.Route.NONE:
+		return
+	evacuation_route = route
+	state_changed.emit()
+
+
+## Ends the run once: only an IN_PROGRESS run can end, so a finished run cannot continue.
+func end_run(outcome: ResponseRecord.Outcome) -> void:
+	if run_outcome != ResponseRecord.Outcome.IN_PROGRESS or outcome == ResponseRecord.Outcome.IN_PROGRESS:
+		return
+	run_outcome = outcome
+	state_changed.emit()
+
+
+func set_urgent_evacuation(value: bool) -> void:
+	if urgent_evacuation == value:
+		return
+	urgent_evacuation = value
+	state_changed.emit()
+
+
+## A typed snapshot of this run's response actions, for Scoring.
+func get_response_record() -> ResponseRecord:
+	var record: ResponseRecord = ResponseRecord.new()
+	record.took_cover = took_cover_in_quake
+	record.gas_shut_off = gas_shut_off
+	record.breaker_shut_off = breaker_shut_off
+	record.route = evacuation_route
+	record.outcome = run_outcome
+	record.urgent_evacuation = urgent_evacuation
+	return record
