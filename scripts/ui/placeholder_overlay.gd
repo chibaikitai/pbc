@@ -17,4 +17,4 @@ func _ready() -> void:
 	visible = false
 	title_label.text = title
 	body_label.text = body
-	hint_label.text = "Press [%s] again to close" % InputLabels.for_action(toggle_action)
+	hint_label.text = GameText.format("screen.close_hint", [InputLabels.for_action(toggle_action)])

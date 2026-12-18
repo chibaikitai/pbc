@@ -144,6 +144,7 @@ python3 -m http.server 8060 --directory build/web   # then open http://localhost
 ### English UI and text management
 - All player-facing text (prompts, labels, alerts, learning explanations) must be in English.
 - Keep player-facing strings in a central text resource, not scattered across scripts. Use stable keys for shared text and keep text out of gameplay logic.
+- Script text goes in `GameText` (`assets/data/game_text.gd`): `GameText.get_text("prompt.door.open")`, or `GameText.format(key, [args])` for `%s` / `%d` slots. Keys are lower case and grouped by area (`objective.*`, `prompt.<prop>.<state>`, `sign.*`, `screen.*`; `debrief.*` / `edu.*` reserved). A missing key shows `[[key]]` and logs a warning. It is a static class, not an autoload, so data scripts and unit tests can use it.
 
 ### Game Over, Clear, and scoring
 - Route terminal outcomes through explicit Game Over and Game Clear states or screens so a finished run cannot continue the mission.
