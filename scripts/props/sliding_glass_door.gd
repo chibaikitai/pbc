@@ -10,6 +10,8 @@ var _tween: Tween = null
 
 
 func _ready() -> void:
+	# The bed closes every room door when the player falls asleep.
+	add_to_group(&"room_door")
 	_closed_x = position.x
 
 
@@ -18,10 +20,16 @@ func get_prompt() -> String:
 
 
 func interact(interactor: Node) -> void:
-	is_open = not is_open
+	set_open(not is_open)
+	super.interact(interactor)
+
+
+func set_open(open: bool) -> void:
+	if is_open == open:
+		return
+	is_open = open
 	if _tween and _tween.is_running():
 		_tween.kill()
 	var target_x := _closed_x + slide_distance if is_open else _closed_x
 	_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_property(self, "position:x", target_x, slide_duration)
-	super.interact(interactor)

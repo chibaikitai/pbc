@@ -7,7 +7,8 @@ extends Interactable
 ## earthquake) -> fade in, still lying down and looking at the ceiling -> limited free look ->
 ## [E] Get Up -> fade out -> player stands beside the bed -> fade in.
 ## If the player is still in bed when the shaking stops, they are put beside the bed at once.
-## Sleeping is only offered in the PREP phase.
+## Sleeping is only offered in the PREP phase. Every door in the "room_door" group closes
+## while the screen is black.
 ## Nothing here touches GameState fields; other systems can listen to the signals.
 
 signal sleep_started
@@ -102,6 +103,8 @@ func _enter_sleep_pose() -> void:
 	head.position.y = 0.0
 	head.rotation = Vector3(deg_to_rad(start_pitch_deg), 0.0, 0.0)
 	_sleeping = true
+	# While the screen is black, every room door (hinged and sliding) swings shut.
+	get_tree().call_group(&"room_door", &"set_open", false)
 	sleep_started.emit()
 	# Stay black for a few seconds; the screen fades back in only when the player wakes up.
 	if _tween != null and _tween.is_valid():

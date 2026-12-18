@@ -33,7 +33,8 @@ const EDGE_SHARE: float = 0.03
 
 const SLIDE_IN_TIME: float = 0.32
 const SLIDE_OUT_TIME: float = 0.24
-const VIBRATE_TIME: float = 1.5
+## How long the alert vibrates and rings before the phone opens the Alerts app (seconds).
+const VIBRATE_TIME: float = 4.0
 const CLOCK_INTERVAL: float = 1.0
 
 const ICON_DIR: String = "res://assets/icons/phone/"
