@@ -11,11 +11,11 @@ bag puzzle (Screen 06), and scored on Screens 07 and 20.
 - **IDs are stable:** `GameState.packed_items` stores them, so never rename one.
 - The correct items were selected from the essential emergency bag checklist by the Asobi Bosai Project.
 
-## Scoring draft
+## Scoring
 
-Idea: start from 100 points and deduct for missing essential items and packed trap items.
-The exact values are **still under discussion** (see the scoring issue). The draft points below
-are for reference only and are not used by the item data.
+The points below are final (team decision), including **-5 for each trap item**.
+The item data does not store points: the rules and the scaling to 100 live in
+`scripts/data/scoring.gd`, which is the source of truth if this table and the code ever differ.
 
 ## Correct ①: Top Priority (`TOP_PRIORITY`) — 6 items, 10 pts each = 60 pts
 
