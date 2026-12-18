@@ -10,6 +10,10 @@ signal closed
 @export var close_prompt: String = "[E] Close Cabinet"
 @export var open_angle_deg: float = -105.0
 @export var swing_time: float = 0.45
+## An open door normally does not block the player: the kitchen walkway is narrow, and a solid
+## open fridge or cabinet door would close it (#68). The door body then only answers the
+## interaction ray (collision layer 2), so the player can walk past, or through, an open door.
+@export var blocks_player: bool = false
 
 var is_open: bool = false
 var _pivot: Node3D = null
@@ -18,6 +22,8 @@ var _tween: Tween = null
 
 func _ready() -> void:
 	_pivot = get_parent() as Node3D
+	if not blocks_player:
+		collision_layer &= ~1
 
 
 func get_prompt() -> String:

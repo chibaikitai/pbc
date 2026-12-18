@@ -26,6 +26,9 @@ enum Step {
 	## Screen 13 (#14): the Mission 2 briefing after the fire announcement. Continue opens
 	## Screen 14 (#15), the evacuation exploration. The phase stays MITIGATION (no new phase).
 	MISSION2_INTRO,
+	## Screen 18 (#19): the elevator stopped with the player inside (Game Over). Continue opens
+	## the final result. The phase stays as it was; the run has already ended.
+	ELEVATOR_TRAP,
 }
 
 signal step_changed(step: Step)
@@ -35,11 +38,14 @@ signal preparation_result_finished
 signal safety_check_finished
 ## The nearby-fire announcement ended. Screen 13 (Mission 2 intro) follows it.
 signal fire_announcement_finished
+## The player continued past the elevator-trap Game Over screen. The final result follows.
+signal elevator_trap_finished
 
 ## Message text key per step (see ScreenTexts). Steps without an entry have no message screen.
 const STEP_MESSAGE_KEYS: Dictionary = {
 	Step.MISSION1_INTRO: &"mission1_intro",
 	Step.MISSION2_INTRO: &"mission2_intro",
+	Step.ELEVATOR_TRAP: &"elevator_trap",
 	# SAFETY_CHECK has no fixed key: it shows the "well done" or the "hurt" text (see _message_key).
 }
 
@@ -103,7 +109,7 @@ func go_to(step: Step) -> void:
 		_put_phone_away()
 		_freeze_player(true)
 		message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key),
-				ScreenTexts.get_prompt_key(key))
+				ScreenTexts.get_prompt_key(key), ScreenTexts.get_style(key))
 		return
 	_enter_gameplay_step(step)
 
@@ -120,6 +126,11 @@ func _enter_gameplay_step(step: Step) -> void:
 	if step == Step.EXPLORE_PREP:
 		GameState.set_phase(GameState.Phase.PREP)
 	_resume_player()
+
+
+## Call when the elevator has trapped the player (Screen 18). The run must already be ended.
+func show_elevator_trap() -> void:
+	go_to(Step.ELEVATOR_TRAP)
 
 
 ## Call when the bag packing screen closes (Screen 06 -> Screen 07).
@@ -150,6 +161,10 @@ func _on_message_continued() -> void:
 		# Screen 11: the phone alert arrives about a second later.
 		_alert_pending = true
 		_alert_delay_left = PHONE_ALERT_DELAY
+		return
+	if current_step == Step.ELEVATOR_TRAP:
+		# Game Over is terminal: the player stays frozen and goes on to the result screen.
+		elevator_trap_finished.emit()
 		return
 	if NEXT_STEP.has(current_step):
 		go_to(NEXT_STEP[current_step])

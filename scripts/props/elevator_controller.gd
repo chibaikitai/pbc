@@ -2,6 +2,8 @@ class_name ElevatorController
 extends Node3D
 
 signal floor_changed(floor_num: int)
+## The doors closed on the player's trip to the lobby and the elevator stopped for good (#19).
+signal entrapment_triggered
 
 const FLOOR_HEIGHT: float = 3.0
 const TOP_FLOOR: int = 6
@@ -17,15 +19,21 @@ const FLOOR_Y: Dictionary = {
 @export var slide_offset: Vector3 = Vector3(0.86, 0, 0)
 @export var slide_duration: float = 0.7
 @export var travel_speed: float = 3.4
+## After the earthquake, going down to the lobby always ends in entrapment (Screen 18, #19).
+@export var entrapment_enabled: bool = true
+## Seconds the cab seems to start moving before it jolts to a stop.
+@export var trap_stall_seconds: float = 1.2
 
 var current_floor: int = 6
 var display_floor: int = 6
 var is_open: bool = false
 var is_moving: bool = false
+var is_trapped: bool = false
 
 var _target_floor: int = 6
 var _target_y: float = 0.0
 var _pending_travel: bool = false
+var _pending_trap: bool = false
 var _cab_door_closed_pos: Vector3 = Vector3.ZERO
 var _landing_6f_closed_pos: Vector3 = Vector3.ZERO
 var _landing_1f_closed_pos: Vector3 = Vector3.ZERO
@@ -62,13 +70,13 @@ func register_external_panel(panel: Node) -> void:
 
 
 func toggle_doors() -> void:
-	if is_moving:
+	if is_moving or is_trapped:
 		return
 	set_open(not is_open)
 
 
 func call_to_floor(floor_num: int) -> void:
-	if is_moving or not FLOOR_Y.has(floor_num):
+	if is_moving or is_trapped or not FLOOR_Y.has(floor_num):
 		return
 	if current_floor == floor_num:
 		set_open(not is_open)
@@ -77,10 +85,13 @@ func call_to_floor(floor_num: int) -> void:
 
 
 func go_to_floor(floor_num: int) -> void:
-	if is_moving or not FLOOR_Y.has(floor_num):
+	if is_moving or is_trapped or not FLOOR_Y.has(floor_num):
 		return
 	if current_floor == floor_num:
 		set_open(true)
+		return
+	if _should_trap(floor_num):
+		_begin_entrapment()
 		return
 	_target_floor = floor_num
 	_target_y = FLOOR_Y[floor_num]
@@ -92,7 +103,7 @@ func go_to_floor(floor_num: int) -> void:
 
 
 func set_open(open: bool) -> void:
-	if is_moving:
+	if is_moving or is_trapped:
 		return
 	if is_open == open:
 		return
@@ -114,6 +125,55 @@ func set_open(open: bool) -> void:
 
 	if not is_open and _pending_travel:
 		_door_tween.chain().tween_callback(_start_travel)
+	elif not is_open and _pending_trap:
+		_door_tween.chain().tween_callback(_run_entrapment)
+
+
+## True when this trip is the player's choice to take the elevator down after the quake.
+func _should_trap(floor_num: int) -> bool:
+	if not entrapment_enabled or floor_num >= current_floor:
+		return false
+	var phase: GameState.Phase = GameState.current_phase
+	if phase != GameState.Phase.MITIGATION and phase != GameState.Phase.EVACUATION:
+		return false
+	return GameState.run_outcome == ResponseRecord.Outcome.IN_PROGRESS
+
+
+## The player chose the lobby button: the doors close first, then the cab stalls.
+func _begin_entrapment() -> void:
+	_pending_trap = true
+	if is_open:
+		set_open(false)
+	else:
+		_run_entrapment()
+
+
+func _run_entrapment() -> void:
+	_pending_trap = false
+	is_trapped = true
+	# The cab seems to start going down ("6F v"), then jolts to a stop between floors.
+	_target_floor = 1
+	is_moving = true
+	_update_floor_displays(current_floor)
+	is_moving = false
+	var timer: SceneTreeTimer = get_tree().create_timer(trap_stall_seconds)
+	timer.timeout.connect(_on_cab_stalled)
+
+
+func _on_cab_stalled() -> void:
+	for lbl in _indicator_labels:
+		if is_instance_valid(lbl):
+			lbl.text = "--"
+	var light := get_node_or_null("Cab/ElevatorLight") as Light3D
+	if is_instance_valid(light):
+		light.light_energy = light.light_energy * 0.25
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var node: Node = camera
+	while node != null and not node.has_method("apply_camera_shake"):
+		node = node.get_parent()
+	if node != null:
+		node.call("apply_camera_shake", 0.05)
+	entrapment_triggered.emit()
 
 
 func _start_travel() -> void:

@@ -10,6 +10,8 @@ signal closed
 @export var close_prompt: String = "[E] Close Drawer"
 @export var slide_distance: float = 0.34
 @export var slide_time: float = 0.35
+## An open drawer normally does not block the player (see CabinetDoor.blocks_player, #68).
+@export var blocks_player: bool = false
 
 var is_open: bool = false
 var _pivot: Node3D = null
@@ -19,6 +21,8 @@ var _tween: Tween = null
 
 func _ready() -> void:
 	_pivot = get_parent() as Node3D
+	if not blocks_player:
+		collision_layer &= ~1
 	if _pivot != null:
 		_closed_z = _pivot.position.z
 

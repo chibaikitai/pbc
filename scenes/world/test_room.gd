@@ -21,6 +21,10 @@ func _ready() -> void:
 	GameState.state_changed.connect(_on_state_changed)
 	if is_instance_valid(bag_ui):
 		bag_ui.packing_finished.connect(_on_bag_packing_finished)
+	screen_flow.elevator_trap_finished.connect(_show_debrief)
+	var elevator: Node = get_node_or_null("Props/Exterior/Elevator")
+	if elevator != null and elevator.has_signal(&"entrapment_triggered"):
+		elevator.connect(&"entrapment_triggered", _on_elevator_trapped)
 	debrief_ui.play_again_requested.connect(_on_play_again_requested)
 	debrief_ui.return_to_title_requested.connect(_on_return_to_title_requested)
 	# Beds are ready before this node: the hint under the quake text depends on being in bed.
@@ -154,8 +158,24 @@ func _on_bag_packing_finished() -> void:
 
 
 func _on_evacuation_completed() -> void:
+	# A finished run (e.g. Game Over in the elevator) cannot continue or be cleared.
+	if GameState.run_outcome != ResponseRecord.Outcome.IN_PROGRESS:
+		return
 	# Reaching the exit ends the run as a Game Clear, so the finished run cannot continue.
 	GameState.end_run(ResponseRecord.Outcome.GAME_CLEAR)
+	_show_debrief()
+
+
+## Screen 18 (#19): the elevator stopped with the player inside. The choice and the Game Over
+## are recorded first, so Screen 20 and the scoring see them.
+func _on_elevator_trapped() -> void:
+	GameState.choose_evacuation_route(ResponseRecord.Route.ELEVATOR)
+	GameState.end_run(ResponseRecord.Outcome.GAME_OVER_ELEVATOR)
+	player.can_move = false
+	screen_flow.show_elevator_trap()
+
+
+func _show_debrief() -> void:
 	# Screen 20: the scores come from the recorded run data through the shared Scoring code.
 	var packed: Array[String] = GameState.packed_items
 	var record: ResponseRecord = GameState.get_response_record()

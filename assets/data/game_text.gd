@@ -33,6 +33,8 @@ const TEXT: Dictionary[String, String] = {
 	# Shared screen text. %s is a key name from InputLabels.
 	"screen.continue_prompt": "[%s] Continue",
 	"screen.start_prompt": "[%s] Start",
+	"screen.goal_heading": "YOUR GOAL",
+	"screen.results_prompt": "[%s] See Results",
 	"screen.close_hint": "Press [%s] again to close",
 	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
 	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Phone",
@@ -78,6 +80,7 @@ const TEXT: Dictionary[String, String] = {
 
 	# Elevator buttons. %d is a floor number; %s is a floor label.
 	"prompt.elevator.seismic_stop": "[Elevator] Seismic Stop Active",
+	"prompt.elevator.stopped": "[Elevator] Stopped. The doors will not open.",
 	"prompt.elevator.moving": "[Elevator] Moving... (%dF)",
 	"prompt.elevator.open_doors_button": "[E] Open Elevator (< >)",
 	"prompt.elevator.close_doors_button": "[E] Close Elevator (> <)",

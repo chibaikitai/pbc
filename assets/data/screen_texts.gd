@@ -5,15 +5,30 @@ extends RefCounted
 
 const MESSAGES: Dictionary = {
 	&"mission1_intro": {
-		"title": "Mission 1: Prepare",
+		"label": "MISSION 1",
+		"title": "Prepare",
 		"body": "You live alone in a small apartment in Tokyo.\nSearch the room for disaster supplies and prepare your emergency bag.",
+		"goal": "Pack your emergency bag.",
 	},
 	# Screen 13 (#14): the Mission 2 briefing after the fire announcement. Its prompt says
 	# "Start" (docs/content/missions.md); Continue opens Screen 14, the evacuation exploration.
 	&"mission2_intro": {
-		"title": "Mission 2: Prepare to Evacuate",
+		"label": "MISSION 2",
+		"title": "Prepare to Evacuate",
 		"body": "A fire has started near your building.\nIt is not safe to stay here.\nGet ready to leave your apartment, and find a safe way out of the building.\nTake your emergency bag with you.",
+		"goal": "Get out of the building.",
 		"prompt_key": "screen.start_prompt",
+	},
+	# Screen 18 (#19): the player took the elevator down after the quake. Its prompt opens the
+	# final result (Screen 20).
+	&"elevator_trap": {
+		"title": "GAME OVER",
+		"heading": "TRAPPED IN ELEVATOR!",
+		"title_color": Color(1.0, 0.18, 0.18),
+		"title_size": 120,
+		"title_outline": 10,
+		"body": "The shaking stopped the elevator between floors.\nThe doors will not open.",
+		"prompt_key": "screen.results_prompt",
 	},
 	# Screen 10 (#11): the result of the quake. Which one shows depends on whether the
 	# player took cover (ScreenFlow._message_key).
@@ -37,8 +52,28 @@ static func get_prompt_key(key: StringName) -> String:
 	return str(MESSAGES.get(key, {}).get("prompt_key", "screen.continue_prompt"))
 
 
+## Small heading above the title ("MISSION 2"), or "" when the message has none.
+static func get_label(key: StringName) -> String:
+	return str(MESSAGES.get(key, {}).get("label", ""))
+
+
+## The one thing to do, shown in a highlighted box, or "" when the message has none.
+static func get_goal(key: StringName) -> String:
+	return str(MESSAGES.get(key, {}).get("goal", ""))
+
+
 static func get_title(key: StringName) -> String:
 	return str(MESSAGES.get(key, {}).get("title", ""))
+
+
+## Optional look of a message (label, goal, heading line, title colour/size/outline); empty if it has none.
+static func get_style(key: StringName) -> Dictionary:
+	var data: Dictionary = MESSAGES.get(key, {})
+	var style: Dictionary = {}
+	for name: String in ["label", "goal", "heading", "title_color", "title_size", "title_outline"]:
+		if data.has(name):
+			style[name] = data[name]
+	return style
 
 
 static func get_body(key: StringName) -> String:

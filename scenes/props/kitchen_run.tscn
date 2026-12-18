@@ -240,13 +240,14 @@ light_color = Color(1, 0.8, 0.45, 1)
 light_energy = 0.9
 omni_range = 0.7
 
-[node name="MicrowaveStartBody" type="StaticBody3D" parent="." node_paths=PackedStringArray("door", "plate", "glow")]
+[node name="MicrowaveStartBody" type="StaticBody3D" parent="." node_paths=PackedStringArray("door", "plate", "glow", "display")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.925, 1.651, 0.405)
 collision_layer = 3
 script = ExtResource("9_mw")
 door = NodePath("../Model/Kitchen/FridgeRack/Microwave/MicrowaveDoor/MicrowaveDoorBody")
 plate = NodePath("../Model/Kitchen/FridgeRack/Microwave/MicrowavePlate")
 glow = NodePath("../Model/Kitchen/FridgeRack/Microwave/MicrowaveGlow")
+display = NodePath("../Model/Kitchen/FridgeRack/Microwave/MWDisplay")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="MicrowaveStartBody"]
 shape = SubResource("Shape_mw_button")
