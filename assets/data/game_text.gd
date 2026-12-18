@@ -11,6 +11,7 @@ extends RefCounted
 ##   prompt.*     interaction prompts shown at the crosshair; prompt.<prop>.<state>
 ##   sign.*       text written on in-world signs and displays (autolock LCD)
 ##   screen.*     shared text of full-screen and overlay UI
+##   phone.*      the in-game smartphone (Screen 11, #12): app names, app pages, key hints
 ##   debrief.*, edu.*  reserved for result and learning text. For now that text is in
 ##                ScreenTexts (assets/data/screen_texts.gd) and ScoreTexts (the score
 ##                screens, #8/#21); it moves here once those PRs are merged.
@@ -84,6 +85,43 @@ const TEXT: Dictionary[String, String] = {
 	"sign.autolock.lcd_unlocked": "601 OK\nUNLOCKED",
 	"sign.autolock.status_locked": "AUTOLOCK",
 	"sign.autolock.status_unlocked": "UNLOCKED",
+
+	# Smartphone (Screen 11, #12). App names on the home screen.
+	"phone.app.alerts": "Alerts",
+	"phone.app.shindo": "Shindo",
+	"phone.app.flashlight": "Flashlight",
+	"phone.app.controls": "Controls",
+	# Alerts app: the earthquake alert (docs/content/smartphone_alert.md, verbatim).
+	"phone.alert.title": "EARTHQUAKE INFORMATION",
+	"phone.alert.line_occurred": "An earthquake has occurred.",
+	"phone.alert.line_intensity": "Seismic intensity in your area: 5 Upper (Japanese: shindo 5-kyo)",
+	"phone.alert.line_evacuation": "Evacuation area: None designated in this message.",
+	"phone.alert.line_tsunami": "Tsunami: There is no risk of a tsunami from this earthquake.",
+	"phone.alert.line_official": "Check official information and stay calm.",
+	# The small banner shown while the phone vibrates, before the Alerts app opens.
+	"phone.alert.banner_label": "Emergency alert",
+	# Shindo app
+	"phone.shindo.title": "What 5 Upper means",
+	"phone.shindo.badge": "5 Upper",
+	"phone.shindo.scale_caption": "Shindo scale 0 - 7",
+	"phone.shindo.scale": "Japan measures shaking with a scale from 0 to 7, called shindo.",
+	"phone.shindo.move": "At 5 Upper, many people find it hard to move without holding onto something.",
+	"phone.shindo.falls": "Things fall from shelves, and furniture that is not fixed may fall over.",
+	# Flashlight app
+	"phone.flashlight.on": "ON",
+	"phone.flashlight.off": "OFF",
+	"phone.flashlight.state_on": "The light is on",
+	"phone.flashlight.state_off": "The light is off",
+	# Controls app: what each phone key does.
+	"phone.controls.take_out": "Take out the phone",
+	"phone.controls.move": "Move the selection / scroll",
+	"phone.controls.open": "Open an app / switch",
+	"phone.controls.back": "Back / put the phone away",
+	# Key hints at the bottom of the phone. %s is a key name from InputLabels.
+	"phone.hint.open": "[%s] Open",
+	"phone.hint.back": "[%s] Back",
+	"phone.hint.toggle": "[%s] Switch",
+	"phone.hint.close": "[%s] Close",
 }
 
 

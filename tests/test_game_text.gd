@@ -41,7 +41,7 @@ const BEFORE_33: Dictionary[String, String] = {
 	"screen.guide.guide": "How to Play",
 }
 
-const GROUPS: Array[String] = ["objective", "prompt", "sign", "screen", "debrief", "edu"]
+const GROUPS: Array[String] = ["objective", "prompt", "sign", "screen", "phone", "debrief", "edu"]
 
 
 func test_text_is_unchanged() -> void:
