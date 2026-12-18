@@ -1,0 +1,123 @@
+extends "res://tests/unit_test_base.gd"
+## Scoring and ResponseRecord (#31).
+
+const ALL_TOP: Array = ["water_500ml", "no_cook_food", "flashlight", "power_bank", "portable_toilet", "valuables"]
+## The best bag: every correct item except toilet_paper and towel (94 raw points).
+const BEST_BAG: Array = ALL_TOP + ["first_aid", "regular_medication", "clothing", "rain_cold_gear", "portable_radio", "work_gloves", "toiletries", "whistle", "pen_notebook"]
+
+
+func test_empty_bag_scores_zero() -> void:
+	var result: Scoring.PreparationResult = Scoring.calculate_preparation(ids([]))
+	check_eq(result.score, 0, "score")
+	check_eq(result.lines.size(), 17, "one 'left out' line per useful item")
+
+
+func test_known_bags() -> void:
+	var top: Scoring.PreparationResult = Scoring.calculate_preparation(ids(ALL_TOP))
+	check_eq(top.raw_score, 60, "all top raw")
+	check_eq(top.score, 64, "all top scaled")
+	check_eq(Scoring.calculate_preparation(ids(["whistle", "first_aid"])).score, 7, "3 + 4 raw")
+	check_eq(Scoring.calculate_preparation(ids(["guitar", "water_2l"])).score, 0, "traps clamp at 0")
+
+
+func test_duplicates_and_unknown_ids_are_ignored() -> void:
+	var result: Scoring.PreparationResult = Scoring.calculate_preparation(ids(["flashlight", "guitar", "flashlight", "bogus"]))
+	check_eq(result.raw_score, 5, "10 - 5")
+	var packed: Array[String] = []
+	for line: Scoring.ScoreLine in result.lines:
+		if line.reason_key != Scoring.REASON_MISSED_USEFUL:
+			packed.append("%s:%d:%s" % [line.subject, line.points, line.reason_key])
+	check_eq(packed, ids(["flashlight:10:packed_useful", "guitar:-5:packed_trap"]), "packed lines")
+
+
+func test_correct_items_sum_to_100() -> void:
+	var total: int = 0
+	for item: ItemDefinition in ItemCatalog.all_items():
+		if item.priority != ItemDefinition.Priority.TRAP:
+			total += Scoring.item_points(item)
+	check_eq(total, 100, "sum of correct item points")
+
+
+func test_best_raw_constant_matches_the_bag() -> void:
+	# 0/1 knapsack over the correct items with the bag's 30 cells.
+	var best: Array[int] = []
+	best.resize(BagGrid.CAPACITY + 1)
+	best.fill(0)
+	for item: ItemDefinition in ItemCatalog.all_items():
+		if item.priority == ItemDefinition.Priority.TRAP:
+			continue
+		for cells: int in range(BagGrid.CAPACITY, item.get_area() - 1, -1):
+			best[cells] = maxi(best[cells], best[cells - item.get_area()] + Scoring.item_points(item))
+	check_eq(best[BagGrid.CAPACITY], Scoring.PREPARATION_BEST_RAW, "PREPARATION_BEST_RAW")
+
+
+func test_best_bag_fits_and_scores_100() -> void:
+	var bag: BagGrid = BagGrid.new()
+	var order: Array[String] = ids(BEST_BAG)
+	order.sort_custom(_bigger_first)
+	for id: String in order:
+		var placed: bool = false
+		for y: int in BagGrid.ROWS:
+			for x: int in BagGrid.COLUMNS:
+				for rotated: bool in [false, true]:
+					if not placed and bag.place(ItemCatalog.get_item(id), Vector2i(x, y), rotated):
+						placed = true
+	check_eq(bag.packed_item_ids().size(), BEST_BAG.size(), "every best-bag item fits")
+	check_eq(Scoring.calculate_preparation(bag.packed_item_ids()).score, 100, "best bag score")
+
+
+func _bigger_first(a: String, b: String) -> bool:
+	return ItemCatalog.get_item(a).get_area() > ItemCatalog.get_item(b).get_area()
+
+
+func test_response_scores() -> void:
+	var record: ResponseRecord = ResponseRecord.new()
+	check_eq(Scoring.calculate_response(record).score, 0, "nothing done")
+	record.took_cover = true
+	record.gas_shut_off = true
+	record.breaker_shut_off = true
+	record.route = ResponseRecord.Route.STAIRS
+	check_eq(Scoring.calculate_response(record).score, 100, "everything done")
+	record.gas_shut_off = false
+	var missed_gas: Scoring.ResponseResult = Scoring.calculate_response(record)
+	check_eq(missed_gas.score, 85, "gas missed")
+	check_eq(missed_gas.lines[1].reason_key, "review_gas_breaker_missed", "gas reason")
+	record.gas_shut_off = true
+	record.route = ResponseRecord.Route.ELEVATOR
+	var elevator: Scoring.ResponseResult = Scoring.calculate_response(record)
+	check_eq(elevator.score, 60, "elevator: no stairs points")
+	check_eq(elevator.lines[3].reason_key, "review_elevator_trap", "elevator reason")
+
+
+func test_urgent_evacuation_is_not_penalised() -> void:
+	var record: ResponseRecord = ResponseRecord.new()
+	record.took_cover = true
+	record.route = ResponseRecord.Route.STAIRS
+	record.urgent_evacuation = true
+	check_eq(Scoring.calculate_response(record).score, 100, "urgent, skipped gas and breaker")
+	record.gas_shut_off = true
+	check_eq(Scoring.calculate_response(record).score, 100, "urgent, did the gas anyway")
+
+
+func test_avoided_hazard() -> void:
+	var record: ResponseRecord = ResponseRecord.new()
+	check(record.avoided_hazard(), "in progress counts as avoided")
+	record.outcome = ResponseRecord.Outcome.GAME_OVER_HAZARD
+	check(not record.avoided_hazard(), "hit by the hazard")
+
+
+func test_final_and_ranks() -> void:
+	var record: ResponseRecord = ResponseRecord.new()
+	record.took_cover = true
+	record.gas_shut_off = true
+	record.breaker_shut_off = true
+	record.route = ResponseRecord.Route.STAIRS
+	var final_result: Scoring.FinalResult = Scoring.calculate_final(ids(BEST_BAG), record)
+	check_eq(final_result.total, 200, "total")
+	check_eq(final_result.rank, "S", "rank")
+	check_eq(Scoring.get_rank(180), "S", "180")
+	check_eq(Scoring.get_rank(179), "A", "179")
+	check_eq(Scoring.get_rank(140), "A", "140")
+	check_eq(Scoring.get_rank(139), "B", "139")
+	check_eq(Scoring.get_rank(100), "B", "100")
+	check_eq(Scoring.get_rank(99), "C", "99")
