@@ -4,6 +4,8 @@ extends Control
 ## Shows a Scoring.FinalResult (computed by the room from GameState) and explains the
 ## player's choices. A small Details button opens optional "Learn More" reading.
 ## It never reads GameState and never loads scenes: it only reports button presses.
+## Game Over runs use the same screen with a GAME OVER title and still show both scores
+## (team decision, 18 Dec 2026).
 
 signal play_again_requested
 signal return_to_title_requested
@@ -46,7 +48,8 @@ func _ready() -> void:
 	close_details_button.pressed.connect(_on_close_details_pressed)
 
 
-func show_result(result: Scoring.FinalResult) -> void:
+func show_result(result: Scoring.FinalResult, outcome: ResponseRecord.Outcome) -> void:
+	title_label.text = ScoreTexts.get_review(title_key(outcome))
 	preparation_value.text = ScoreTexts.RESULT_SCORE_FORMAT % [result.preparation.score, Scoring.PREPARATION_MAX]
 	response_value.text = ScoreTexts.RESULT_SCORE_FORMAT % [result.response.score, Scoring.RESPONSE_MAX]
 	overall_value.text = "%s\n%s" % [
@@ -57,6 +60,15 @@ func show_result(result: Scoring.FinalResult) -> void:
 	review_text.scroll_to_line(0)
 	details_panel.visible = false
 	play_again_button.grab_focus()
+
+
+## The title text key for how the run ended.
+static func title_key(outcome: ResponseRecord.Outcome) -> String:
+	match outcome:
+		ResponseRecord.Outcome.GAME_OVER_HAZARD, ResponseRecord.Outcome.GAME_OVER_ELEVATOR:
+			return "review_title_game_over"
+		_:
+			return "review_title_clear"
 
 
 ## The review paragraphs for the player's own actions, in the order of

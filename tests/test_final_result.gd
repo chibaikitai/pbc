@@ -22,7 +22,7 @@ func _paragraphs(record: ResponseRecord) -> PackedStringArray:
 func test_every_review_key_used_by_scoring_has_text() -> void:
 	for key: String in ["review_cover_done", "review_cover_missed", "review_gas_breaker_done",
 			"review_gas_breaker_missed", "review_urgent", "review_stairs_done", "review_elevator_trap",
-			"review_no_rush", "review_title_clear", "review_preparation", "review_response",
+			"review_no_rush", "review_title_clear", "review_title_game_over", "review_preparation", "review_response",
 			"review_overall", "review_learn", "review_play_again", "review_return_title"]:
 		check(ScoreTexts.get_review(key) != "", "text for %s" % key)
 
@@ -99,4 +99,19 @@ func test_new_run_starts_clean() -> void:
 	check_eq(record.route, ResponseRecord.Route.NONE, "route reset")
 	check_eq(record.outcome, ResponseRecord.Outcome.IN_PROGRESS, "outcome reset")
 	check(not record.urgent_evacuation, "urgent reset")
+	state.free()
+
+
+func test_title_follows_outcome() -> void:
+	check_eq(DebriefUIScript.title_key(ResponseRecord.Outcome.GAME_CLEAR), "review_title_clear", "clear title")
+	check_eq(DebriefUIScript.title_key(ResponseRecord.Outcome.GAME_OVER_ELEVATOR), "review_title_game_over", "elevator title")
+	check_eq(DebriefUIScript.title_key(ResponseRecord.Outcome.GAME_OVER_HAZARD), "review_title_game_over", "hazard title")
+
+
+func test_reaching_the_exit_ends_the_run_as_game_clear() -> void:
+	var state: Node = GameStateScript.new()
+	state.end_run(ResponseRecord.Outcome.GAME_CLEAR)
+	check_eq(state.get_response_record().outcome, ResponseRecord.Outcome.GAME_CLEAR, "outcome recorded")
+	state.end_run(ResponseRecord.Outcome.GAME_OVER_ELEVATOR)
+	check_eq(state.run_outcome, ResponseRecord.Outcome.GAME_CLEAR, "a finished run cannot change its outcome")
 	state.free()

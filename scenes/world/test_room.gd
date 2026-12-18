@@ -73,10 +73,12 @@ func _on_bag_packing_finished() -> void:
 
 
 func _on_evacuation_completed() -> void:
+	# Reaching the exit ends the run as a Game Clear, so the finished run cannot continue.
+	GameState.end_run(ResponseRecord.Outcome.GAME_CLEAR)
 	# Screen 20: the scores come from the recorded run data through the shared Scoring code.
 	var packed: Array[String] = GameState.packed_items
 	var record: ResponseRecord = GameState.get_response_record()
-	debrief_ui.show_result(Scoring.calculate_final(packed, record))
+	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome)
 	debrief_layer.visible = true
 	player.can_move = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

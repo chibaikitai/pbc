@@ -8,6 +8,7 @@ Shown on the final result screen. Each section is shown when it applies to the p
 | Key | Text |
 |---|---|
 | `review_title_clear` | GAME CLEAR! |
+| `review_title_game_over` | GAME OVER |
 | `review_preparation` | Preparation Score |
 | `review_response` | Response Score |
 | `review_overall` | Overall Evaluation |

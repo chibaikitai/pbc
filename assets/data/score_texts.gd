@@ -79,6 +79,7 @@ const BAG_HEADING: String = "Your emergency bag"
 
 const REVIEW: Dictionary[String, String] = {
 	"review_title_clear": "GAME CLEAR!",
+	"review_title_game_over": "GAME OVER",
 	"review_preparation": "Preparation Score",
 	"review_response": "Response Score",
 	"review_overall": "Overall Evaluation",
