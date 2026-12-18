@@ -8,6 +8,10 @@ const MESSAGES: Dictionary = {
 		"title": "Mission 1: Prepare",
 		"body": "You live alone in a small apartment in Tokyo.\nSearch the room for disaster supplies and prepare your emergency bag.",
 	},
+	&"safety_check": {
+		"title": "Safety Check",
+		"body": "The shaking has stopped.\nYou appear to be uninjured.",
+	},
 }
 
 
