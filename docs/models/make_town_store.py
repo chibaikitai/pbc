@@ -79,6 +79,20 @@ def lit(name, image, strength=0.3, rough=0.4):
     return m
 
 
+def glow(name, image, emission, strength=1.0, rough=0.4):
+    """Textured material with its own emission image (black = no glow)."""
+    m = textured(name, image, rough=rough)
+    m.emissiveTexture = emission.convert("RGB")
+    m.emissiveFactor = [strength] * 3
+    return m
+
+
+def uv_to(mesh, u, v):
+    """Pin every UV of a mesh to one texel (a flat colour taken from an atlas)."""
+    mesh.metadata["uv"] = np.tile([u, v], (len(mesh.vertices), 1)).astype(float)
+    return mesh
+
+
 def cyl(r0, r1, h, center=(0, 0, 0), n=8, caps=True, tile=(1.0, 1.0)):
     """Tapered cylinder along Y with UVs (u around, v up), smooth sides, flat caps.
 
@@ -256,7 +270,15 @@ def tex_lot():
         x = int((0.75 + i * 2.5) * pxm)
         d.line([x, Y(1.3), x, Y(6.2)], fill=(240, 240, 236), width=4)
     d.line([int(0.75 * pxm), Y(6.2), int(13.25 * pxm), Y(6.2)], fill=(240, 240, 236), width=3)
-    return img
+    # Night: light from the shop spills onto the apron and the front of the lot.
+    yy, xx = np.mgrid[0:H, 0:W]
+    z = (H - yy) / pxm                                  # metres from the shop front
+    x = xx / pxm
+    fall = np.exp(-z / 2.2) * np.clip(np.minimum(x - 0.3, 13.7 - x) / 1.2, 0, 1)
+    tint = np.array([1.0, 1.0, 0.95])
+    em = np.array(img, float) * (fall[..., None] * 0.9) * tint + fall[..., None] * np.array([28, 30, 30])
+    em[-4:] = 0     # the texture repeats: keep the bright apron from bleeding onto the far edge
+    return img, Image.fromarray(np.clip(em, 0, 255).astype(np.uint8))
 
 
 def tex_vending():
@@ -288,7 +310,22 @@ def tex_vending():
     d.rectangle([14, 176, 90, 204], fill=(25, 30, 40))
     d.rectangle([98, 176, 120, 194], fill=(20, 25, 30))
     d.rectangle([0, 226, W, H], fill=(40, 44, 50))
-    return img
+    # Night glow: the drinks display, header and buttons are lit, the rest stays dark.
+    e = Image.new("RGB", (W, H), (0, 0, 0))
+    a = np.array(img, float)
+    em = np.zeros_like(a)
+    em[0:158] = a[0:158] * 0.8                       # the whole upper front is backlit
+    em[0:27] = a[0:27]                               # header
+    em[30:151, 8:93] = a[30:151, 8:93]               # display window with drinks
+    em[34:47, 98:123] = a[34:47, 98:123] * 0.6       # small screen
+    em[96:121, 98:123] = a[96:121, 98:123] * 0.8     # side panel
+    em[158:226] = a[158:226] * 0.3                  # lower panel, dim
+    em[176:205, 14:91] = 0                           # pickup slot
+    em[176:195, 98:121] = 0
+    btn = (a[..., 0] < 100) & (a[..., 1] > 180) & (a[..., 2] > 240)   # selection buttons
+    em[btn] = (150, 230, 255)
+    e = Image.fromarray(np.clip(em, 0, 255).astype(np.uint8))
+    return img, e
 
 
 def tex_guard():
@@ -334,7 +371,7 @@ def convenience_store():
     # wide spans -7..7 so the door sits at x 3.1..4.9.
     gy0, gy1 = 0.25, 3.05
     glass = box((BW - 0.02, gy1 - gy0, 0.04), (0, (gy0 + gy1) / 2, ZF + 0.02), tile=(BW - 0.02, gy1 - gy0))
-    parts.append(("shop_window", with_material(glass, lit("store_interior", tex_interior(), 0.35, 0.15))))
+    parts.append(("shop_window", with_material(glass, lit("store_interior", tex_interior(), 0.95, 0.15))))
 
     # Window frame: mullions, transom, door frame, sill.
     fz = ZF + 0.07
@@ -356,15 +393,23 @@ def convenience_store():
         # Little eave under the band.
         box((BW + 0.2, 0.08, 0.9), (0, band_y0 - 0.04, ZF + 0.4))]))
     face = box((BW + 0.2, bh, 0.02), (0, (band_y0 + band_y1) / 2, ZF + 0.46), tile=(BW + 0.2, bh))
-    parts.append(("sign_band", with_material(face, lit("store_sign", tex_sign_band(BW + 0.2, bh), 0.35, 0.3))))
+    parts.append(("sign_band", with_material(face, lit("store_sign", tex_sign_band(BW + 0.2, bh), 1.0, 0.3))))
 
     # Side sign on the right (+X) wall, and the pole sign at the front-left of the lot.
     sq = tex_square_sign()
-    sign_mat = lit("store_logo", sq, 0.35, 0.3)
+    sign_mat = lit("store_logo", sq, 1.0, 0.3)
     side = box((0.12, 1.6, 1.6), (BW / 2 + 0.06, 3.1, -1.2), tile=(1.6, 1.6))
     px, pz = -6.4, 7.9
     pole_faces = [box((1.8, 1.8, 0.02), (px, 5.1, pz + s * 0.17), tile=(1.8, 1.8)) for s in (1, -1)]
-    parts.append(("logo_signs", with_material(merge([side] + pole_faces), sign_mat)))
+    # Night: a lit downlight strip under the little eave over the glass front, a 1019
+    # label on the ice chest and the kiosk screen. They share the logo material (the strip
+    # samples the sign's white border, so it glows white): no extra draw call.
+    strip = [uv_to(box((BW - 0.2, 0.02, 0.1), (0, band_y0 - 0.09, ZF + 0.62)), 0.02, 0.5),
+             uv_to(box((BW - 0.2, 0.02, 0.06), (0, band_y0 - 0.09, ZF + 0.2)), 0.02, 0.5)]
+    label = box((0.5, 0.5, 0.02), (5.75, 0.5, ZF + 0.76), tile=(0.5, 0.5))
+    bin_labels = [box((0.3, 0.3, 0.02), (1.85 + i * 0.6, 0.72, ZF + 0.61), tile=(0.3, 0.3)) for i in range(3)]
+    screen = box((0.5, 0.45, 0.02), (-6.2, 1.25, ZF + 0.6), tile=(0.5, 0.45))
+    parts.append(("logo_signs", with_material(merge([side] + pole_faces + strip + [label, screen] + bin_labels), sign_mat)))
     parts.append(solid("pole", (0.62, 0.64, 0.66), [
         box((0.28, 4.2, 0.28), (px, 2.1, pz)),
         box((1.9, 0.12, 0.46), (px, 6.06, pz)),
@@ -374,7 +419,10 @@ def convenience_store():
 
     # Parking lot: 14 x 7 m from the shop front.
     lot = box((BW, 0.04, 7.0), (0, 0.02, ZF + 3.5), tile=(BW, 7.0))
-    parts.append(("parking_lot", with_material(lot, textured("store_lot", tex_lot(), rough=0.95))))
+    # Plan-view UVs on every face, so the thin edges take the colour of the lot beside
+    # them (the street-side edge stays dark at night instead of a bright line).
+    lot.metadata["uv"] = np.c_[(lot.vertices[:, 0] + BW / 2) / BW, (lot.vertices[:, 2] - ZF) / 7.0]
+    parts.append(("parking_lot", with_material(lot, glow("store_lot", *tex_lot(), 1.0, 0.95))))
     stops = [box((1.6, 0.12, 0.18), (-5.0 + i * 2.5, 0.1, ZF + 1.9)) for i in range(5)]
     parts.append(solid("wheel_stops", (0.78, 0.77, 0.74), stops))
 
@@ -388,7 +436,6 @@ def convenience_store():
     parts.append(solid("ice_lid", (0.2, 0.5, 0.85), [box((1.32, 0.12, 0.72), (5.75, 0.98, ZF + 0.4))]))
     parts.append(solid("kiosk", (0.45, 0.48, 0.52), [box((0.7, 1.6, 0.55), (-6.2, 0.82, ZF + 0.32))],
                        metal=0.4, rough=0.5))
-    parts.append(solid("kiosk_screen", (0.3, 0.75, 0.95), [box((0.5, 0.45, 0.02), (-6.2, 1.25, ZF + 0.6))]))
     # Door mat.
     parts.append(solid("door_mat", (0.2, 0.22, 0.24), [box((1.8, 0.02, 1.0), (4.0, 0.05, ZF + 0.5))]))
     return parts
@@ -402,9 +449,11 @@ def street_lamp():
     # Tilted arm end and head.
     head = box((0.3, 0.12, 0.7), (0, 5.85, 1.45))
     lens = box((0.24, 0.02, 0.6), (0, 5.78, 1.45))
+    lens_mat = plain("lamp_lens", (0.95, 0.96, 0.92), 0.0, 0.2)
+    lens_mat.emissiveFactor = [1.0, 1.0, 0.96]       # LED: bright white at night
     return [("pole", with_material(merge(pole), plain("lamp_pole", grey, 0.6, 0.4))),
             ("head", with_material(head, plain("lamp_head", (0.5, 0.52, 0.54), 0.5, 0.4))),
-            ("lens", with_material(lens, plain("lamp_lens", (0.95, 0.96, 0.92), 0.0, 0.2)))]
+            ("lens", with_material(lens, lens_mat))]
 
 
 def utility_pole():
@@ -434,7 +483,7 @@ def vending_machine():
     front = box((W - 0.02, H - 0.1, 0.04), (0, 0.05 + (H - 0.1) / 2, D / 2 - 0.02), tile=(W - 0.02, H - 0.1))
     return [("body", with_material(merge([body, top]), plain("vend_body", (0.92, 0.94, 0.96), 0.2, 0.4))),
             ("base", with_material(base, plain("vend_base", (0.15, 0.16, 0.18)))),
-            ("front", with_material(front, lit("vend_front", tex_vending(), 0.25, 0.3)))]
+            ("front", with_material(front, glow("vend_front", *tex_vending(), 1.0, 0.3)))]
 
 
 if __name__ == "__main__":

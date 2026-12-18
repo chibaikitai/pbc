@@ -1,6 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/town/street_lamp.glb" id="1_model"]
+[ext_resource type="Shader" path="res://assets/shaders/light_pool.gdshader" id="2_pool"]
+
+[sub_resource type="PlaneMesh" id="Pool_mesh"]
+size = Vector2(10, 10)
+
+[sub_resource type="ShaderMaterial" id="Pool_mat"]
+shader = ExtResource("2_pool")
+shader_parameter/pool_color = Color(1, 0.95, 0.85, 1)
+shader_parameter/strength = 0.6
 
 [sub_resource type="BoxShape3D" id="Box_0"]
 size = Vector3(0.25, 6, 0.25)
@@ -8,6 +17,12 @@ size = Vector3(0.25, 6, 0.25)
 [node name="StreetLamp" type="StaticBody3D"]
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="LightPool" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 1.45)
+cast_shadow = 0
+mesh = SubResource("Pool_mesh")
+surface_material_override/0 = SubResource("Pool_mat")
 
 [node name="Collision0" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)

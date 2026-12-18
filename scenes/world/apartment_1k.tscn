@@ -29,6 +29,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/bathtub.tscn" id="33_bathtub"]
 [ext_resource type="PackedScene" path="res://scenes/world/ground_lobby.tscn" id="34_ground_lobby"]
 [ext_resource type="PackedScene" path="res://scenes/world/neighborhood.tscn" id="98_neighborhood"]
+[ext_resource type="Shader" path="res://assets/shaders/night_sky.gdshader" id="99_night_sky"]
 [ext_resource type="Material" path="res://assets/materials/floor_walnut.tres" id="90_mat"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/floor_wood.obj" id="90_mesh"]
 [ext_resource type="Material" path="res://assets/materials/floor_tile.tres" id="91_mat"]
@@ -71,27 +72,27 @@ size = Vector2(400, 400)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
 albedo_color = Color(0.32, 0.33, 0.35, 1)
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_mf4mk"]
-sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
-ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_night_sky"]
+shader = ExtResource("99_night_sky")
 
 [sub_resource type="Sky" id="Sky_37kl0"]
-sky_material = SubResource("ProceduralSkyMaterial_mf4mk")
+sky_material = SubResource("ShaderMaterial_night_sky")
 
 [sub_resource type="Environment" id="Environment_8uh7m"]
 background_mode = 2
 sky = SubResource("Sky_37kl0")
 ambient_light_source = 2
-ambient_light_color = Color(0.821, 0.852, 0.889, 1)
-ambient_light_energy = 0.35
+ambient_light_color = Color(0.3, 0.36, 0.52, 1)
+ambient_light_energy = 0.22
 tonemap_mode = 2
 glow_enabled = true
-glow_intensity = 0.25
-glow_bloom = 0.08
-glow_hdr_threshold = 1.3
+glow_intensity = 0.55
+glow_bloom = 0.05
+glow_hdr_threshold = 1.0
 fog_enabled = true
-fog_light_color = Color(0.72, 0.75, 0.78, 1)
-fog_density = 0.004
+fog_light_color = Color(0.05, 0.06, 0.1, 1)
+fog_density = 0.005
+fog_sky_affect = 0.0
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_light_fixture"]
 top_radius = 0.18
@@ -623,12 +624,10 @@ target_light = NodePath("../../../Lighting/Lights/ShowerLight")
 environment = SubResource("Environment_8uh7m")
 
 [node name="SunLight" type="DirectionalLight3D" parent="Lighting" unique_id=1530127683]
-transform = Transform3D(0.8660254, -0.35355338, 0.35355338, 0, 0.70710677, 0.70710677, -0.5, -0.6123724, 0.6123724, 0, 10, 0)
-light_color = Color(1, 0.94, 0.82, 1)
-light_energy = 0.125
+transform = Transform3D(0.887755, -0.184821, 0.421584, 0, 0.915855, 0.401508, -0.460317, -0.356441, 0.813055, 0, 10, 0)
+light_color = Color(0.62, 0.72, 1, 1)
+light_energy = 0.14
 light_bake_mode = 1
-shadow_enabled = true
-shadow_blur = 2.5
 
 [node name="Lights" type="Node3D" parent="Lighting" unique_id=1384079687]
 
