@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/screen_flow.gd" id="1_flow"]
+[ext_resource type="PackedScene" path="res://scenes/ui/message_screen.tscn" id="2_msg"]
+
+[node name="ScreenFlow" type="Node"]
+script = ExtResource("1_flow")
+
+[node name="MessageScreen" parent="." instance=ExtResource("2_msg")]
+unique_name_in_owner = true
