@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://3s7oqoc00ilt"]
 
 [ext_resource type="Script" uid="uid://b1yaeojbyywec" path="res://scenes/player/player.gd" id="1_8afob"]
+[ext_resource type="PackedScene" path="res://scenes/player/first_person_hand.tscn" id="2_hand"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dym13"]
 radius = 0.35
@@ -20,6 +21,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 current = true
 near = 0.05
 far = 150.0
+
+[node name="FirstPersonHand" parent="Head/Camera3D" instance=ExtResource("2_hand")]
 
 [node name="RayCast3D" type="RayCast3D" parent="Head" unique_id=1898522930]
 target_position = Vector3(0, 0, -2.5)

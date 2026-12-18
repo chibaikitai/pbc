@@ -2,9 +2,11 @@ class_name ShelfItemProp
 extends Interactable
 ## One small object on the bookshelf (plush, photo frame, a book...) that the player can take out.
 ##
-## [E] Take Out -> the object is held in front of the camera. Aim at the shelf (or another item)
-## and press [E] again to put it back exactly where it was; press [B] to put it in the bag, which
-## removes it from the world for good. Only one item is held at a time.
+## [E] Take Out -> the player's hand reaches out and the object flies into it and is carried in
+## front of the camera. Aim at the shelf (or another item) and press [E] again to put it back
+## exactly where it was; press [B] to put it in the bag, which removes it from the world for good.
+## Only one item is held at a time. The hand is the player's `FirstPersonHand`; without one the
+## item still works, it just floats at a fixed spot.
 ## Bagged items are only recorded in `bagged_ids` for now (the bag screen is still a placeholder).
 ## Items are built at runtime by `BookshelfProp` from the shelf model; nothing here touches
 ## GameState fields.
@@ -13,12 +15,18 @@ signal taken
 signal put_back
 signal bagged
 
-const HOLD_POSITION: Vector3 = Vector3(0.2, -0.16, -0.6)
+const FALLBACK_ANCHOR: Vector3 = Vector3(0.2, -0.16, -0.6)  # camera space, no hand
+const STASH_ANCHOR: Vector3 = Vector3(0.40, -0.62, -0.38)  # camera space, bag is below the screen
 const HOLD_TILT_FLAT_DEG: float = 65.0
 const HOLD_YAW_DEG: float = -20.0
 const COLLISION_MARGIN: float = 0.01
+const REACH_SECONDS: float = 0.16
+const FLY_SECONDS: float = 0.32
+const BAG_SECONDS: float = 0.3
 
 static var held: ShelfItemProp = null
+## True while an item is flying between the shelf, the hand and the bag.
+static var busy: bool = false
 ## IDs (snake_case of the display name, e.g. "dinosaur_plush") of everything put in the bag.
 static var bagged_ids: Array[String] = []
 
@@ -31,6 +39,10 @@ var _shape: CollisionShape3D = null
 var _aabb: AABB = AABB()
 var _home_parent: Node = null
 var _home_transform: Transform3D = Transform3D.IDENTITY
+var _camera: Camera3D = null
+var _hand: FirstPersonHand = null
+var _hold_basis: Basis = Basis.IDENTITY
+var _attached: bool = false  # true once the item sits in the hand and follows it
 
 
 ## Wraps `mesh` (already a child of the shelf model) so it can be targeted and taken.
@@ -53,10 +65,15 @@ func setup(mesh: MeshInstance3D, display_name: String, take_text: String, put_ba
 	_shape.shape = box
 	_shape.position = _aabb.get_center()
 	add_child(_shape)
+	var lying_flat: bool = _aabb.size.y < _aabb.size.z * 0.5
+	if lying_flat:
+		_hold_basis = Basis(Vector3.RIGHT, deg_to_rad(HOLD_TILT_FLAT_DEG))
+	else:
+		_hold_basis = Basis(Vector3.UP, deg_to_rad(HOLD_YAW_DEG))
 
 
 func get_prompt() -> String:
-	if GameState.current_phase != GameState.Phase.PREP:
+	if busy or GameState.current_phase != GameState.Phase.PREP:
 		return ""
 	if held != null:
 		return put_back_prompt % held.item_name
@@ -64,7 +81,7 @@ func get_prompt() -> String:
 
 
 func interact(interactor: Node) -> void:
-	if GameState.current_phase != GameState.Phase.PREP:
+	if busy or GameState.current_phase != GameState.Phase.PREP:
 		return
 	if held != null:
 		held.return_to_shelf()
@@ -74,7 +91,7 @@ func interact(interactor: Node) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if held != self or not event.is_action_pressed("bag_toggle") or event.is_echo():
+	if held != self or busy or not event.is_action_pressed("bag_toggle") or event.is_echo():
 		return
 	if GameState.current_phase != GameState.Phase.PREP:
 		return
@@ -82,13 +99,9 @@ func _input(event: InputEvent) -> void:
 	put_in_bag()
 
 
-## Removes the held item from the world and records it as packed in the bag.
-func put_in_bag() -> void:
-	if held != self:
-		return
-	bagged_ids.append(item_name.to_lower().replace(" ", "_"))
-	bagged.emit()
-	queue_free()  # _exit_tree clears `held`
+func _process(_delta: float) -> void:
+	if held == self and _attached and _camera != null:
+		position = _anchor_local()  # follow the hand
 
 
 func is_held() -> bool:
@@ -97,39 +110,108 @@ func is_held() -> bool:
 
 ## Puts the held item back on its shelf spot (also used when the phase changes).
 func return_to_shelf() -> void:
-	if held != self:
+	if held != self or busy:
 		return
-	held = null
-	if is_instance_valid(_home_parent):
-		get_parent().remove_child(self)
-		_home_parent.add_child(self)
-		transform = _home_transform
-	_mesh.position = Vector3.ZERO
-	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	_shape.disabled = false
-	put_back.emit()
+	busy = true
+	_attached = false
+	if _hand != null:
+		_hand.go(&"reach", REACH_SECONDS)
+	var start: Transform3D = transform
+	var tween: Tween = create_tween()
+	tween.tween_method(func(t: float) -> void:
+		transform = start.interpolate_with(_home_in_camera_space(), t), 0.0, 1.0, FLY_SECONDS) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(_finish_return)
+
+
+## Removes the held item from the world and records it as packed in the bag.
+func put_in_bag() -> void:
+	if held != self or busy:
+		return
+	busy = true
+	_attached = false
+	bagged_ids.append(item_name.to_lower().replace(" ", "_"))
+	if _hand != null:
+		_hand.go(&"stash", BAG_SECONDS)
+	var start: Transform3D = transform
+	var target: Transform3D = Transform3D(_hold_basis.scaled(Vector3.ONE * 0.2), STASH_ANCHOR)
+	var tween: Tween = create_tween()
+	tween.tween_method(func(t: float) -> void:
+		transform = start.interpolate_with(target, t), 0.0, 1.0, BAG_SECONDS) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tween.tween_callback(_finish_bag)
 
 
 func _take(interactor: Node) -> void:
-	var camera: Camera3D = interactor.get("camera") as Camera3D
-	if camera == null:
+	_camera = interactor.get("camera") as Camera3D
+	if _camera == null:
 		return
+	_hand = _camera.get_node_or_null("FirstPersonHand") as FirstPersonHand
+	busy = true
+	_attached = false
 	_shape.disabled = true
 	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_mesh.position = -_aabb.get_center()  # centre the model on the hold point
+	# Move the origin to the model's centre without moving the picture, then into camera space.
+	var centre: Vector3 = _aabb.get_center()
+	var world: Transform3D = global_transform * Transform3D(Basis.IDENTITY, centre)
+	_mesh.position = -centre
 	get_parent().remove_child(self)
-	camera.add_child(self)
+	_camera.add_child(self)
+	global_transform = world
 	held = self  # set after reparenting: leaving the tree clears `held`
-	var lying_flat: bool = _aabb.size.y < _aabb.size.z * 0.5
-	var hold_basis: Basis
-	if lying_flat:
-		hold_basis = Basis(Vector3.RIGHT, deg_to_rad(HOLD_TILT_FLAT_DEG))
-	else:
-		hold_basis = Basis(Vector3.UP, deg_to_rad(HOLD_YAW_DEG))
-	transform = Transform3D(hold_basis, HOLD_POSITION)
-	taken.emit()
+	if _hand != null:
+		var hand_tween: Tween = _hand.go(&"reach", REACH_SECONDS)
+		hand_tween.chain().tween_callback(func() -> void: _hand.go(&"hold", FLY_SECONDS - REACH_SECONDS))
+	var start: Transform3D = transform
+	var tween: Tween = create_tween()
+	tween.tween_method(func(t: float) -> void:
+		transform = start.interpolate_with(Transform3D(_hold_basis, _anchor_local()), t), 0.0, 1.0, FLY_SECONDS) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(func() -> void:
+		_attached = true
+		busy = false
+		taken.emit()
+		if GameState.current_phase != GameState.Phase.PREP:
+			return_to_shelf())  # the phase changed while the item was flying
+
+
+func _finish_return() -> void:
+	held = null
+	get_parent().remove_child(self)
+	_home_parent.add_child(self)
+	transform = _home_transform
+	_mesh.position = Vector3.ZERO
+	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_shape.disabled = false
+	busy = false
+	if _hand != null:
+		_hand.go(&"rest", 0.25)
+	put_back.emit()
+
+
+func _finish_bag() -> void:
+	busy = false
+	bagged.emit()
+	if _hand != null:
+		_hand.go(&"rest", 0.3)
+	queue_free()  # _exit_tree clears `held`
+
+
+## The carried item's centre in camera space: the palm anchor, or a fixed spot with no hand.
+func _anchor_local() -> Vector3:
+	if _hand != null:
+		return _camera.global_transform.affine_inverse() * _hand.anchor_position()
+	return FALLBACK_ANCHOR
+
+
+## Where the item's centre has to be (in camera space) to sit at its shelf spot.
+func _home_in_camera_space() -> Transform3D:
+	var home_world: Transform3D = _home_parent.global_transform * _home_transform
+	home_world = home_world * Transform3D(Basis.IDENTITY, _aabb.get_center())
+	return _camera.global_transform.affine_inverse() * home_world
 
 
 func _exit_tree() -> void:
 	if held == self:
 		held = null
+		busy = false
