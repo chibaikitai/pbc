@@ -104,7 +104,7 @@ This guide logs every active rule applied across `disastergame` from our two ins
     & "C:\Users\aalaa\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe" --headless --path "c:\Users\aalaa\Documents\disastergame" --quit-after 60
     ```
   - Always inspect stdout/stderr for zero `SCRIPT ERROR`, `Parse Error`, `ERROR:`, or broken resource UIDs/paths.
-- **Unit tests (`res://tests/`):** `godot --headless --path . --script res://tests/run_tests.gd` runs every `tests/test_*.gd` (each extends `res://tests/unit_test_base.gd`; `test_*` methods with `check()` / `check_eq()`) and exits 1 on any failure; CI runs it on every PR. Tests have no `class_name`, and build their own `GameState` instance because autoloads are not loaded in `--script` mode.
+- **Unit tests (`res://tests/`):** `godot --headless --path . --script res://tests/run_tests.gd` runs every `tests/test_*.gd` (each extends `res://tests/unit_test_base.gd`; `test_*` methods with `check()` / `check_eq()`) and exits 1 on any failure; CI runs it on every PR. A test that hits an engine or script error (`SCRIPT ERROR`, `push_error`) also fails; `push_warning` does not. Tests have no `class_name`, and build their own `GameState` instance because autoloads are not loaded in `--script` mode.
   - CI (`.github/workflows/godot-check.yml`) repeats this import + headless run on every PR and push to `main` and fails on any of these patterns; download the `godot-logs` artifact from the run to see the full output.
 
 ---
@@ -114,7 +114,7 @@ This guide logs every active rule applied across `disastergame` from our two ins
 - **Shared preset:** `export_presets.cfg` holds the only export preset, `Web`. Do not add a second web preset or change these options without telling the team:
   - `variant/thread_support=false`: single-threaded build (CLAUDE.md §1). It needs no COOP/COEP headers, so any static host works.
   - `vram_texture_compression/for_desktop=true` and `for_mobile=true`: desktop browsers use S3TC/BPTC, iPhone/iPad Safari use ETC2/ASTC. Godot refuses the export unless `project.godot` has `textures/vram_compression/import_etc2_astc=true`.
-  - `exclude_filter="skills-lock.json"`: keeps agent tooling files out of the game data (`docs/` is already excluded by `docs/.gdignore`).
+  - `exclude_filter="skills-lock.json, tests/*"`: keeps agent tooling files and the unit tests out of the game data (`docs/` is already excluded by `docs/.gdignore`).
 - **Export templates:** a web export needs the Godot 4.8 web templates. Either use **Editor → Manage Export Templates → Download and Install** (1.3 GB, all platforms) or install only the web part (~19 MB):
   ```bash
   python3 .github/scripts/fetch_web_templates.py 4.8 "<templates folder>/4.8.stable"
