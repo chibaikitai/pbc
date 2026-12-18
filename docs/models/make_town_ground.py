@@ -10,7 +10,7 @@ player can walk anywhere without steps.
 Layout (x along the main road, -z away from the apartment entrance):
   main road   z -16.1 .. -23.1 (7 m), x -80 .. 80
   side roads  x = -36 and x = +36 (5 m wide), z -80 .. 80
-  back street z = 40 .. 45 between the side roads; the school ground x -10 .. 34, z 47 .. 74
+  back street z = 40 .. 45 between the side roads; the school ground x -33.3 .. 33.3, z 47 .. 85
 """
 
 import os
@@ -28,7 +28,8 @@ MAIN_Z0, MAIN_Z1 = -23.1, -16.1
 SIDE_X = (-36.0, 36.0)
 SIDE_W = 5.0
 BACK_Z0, BACK_Z1 = 40.0, 45.0   # the back street behind the apartment, between the side roads
-YARD = (-10.0, 47.0, 34.0, 74.0)  # the primary school's ground (x0, z0, x1, z1), dirt
+YARD = (-33.3, 47.0, 33.3, 85.0)  # the primary school's ground (x0, z0, x1, z1), dirt
+TRACK = (-11.0, 58.5, 30.0, 14.0)  # running track on the school ground: centre x, z, length, width
 EXTENT = 80.0
 GROUND_Y = -0.06   # the ground sits under the roads (gap avoids z-fighting far away)
 ROAD_Y = 0.0
@@ -80,9 +81,32 @@ def crossing_texture():
 
 
 def yard_texture():
-    """School ground: packed light-brown dirt, 4 m per tile."""
-    img = new_image(256, 256, (150, 128, 98))
-    return speckle(img, 1.0, 14).filter(ImageFilter.GaussianBlur(1.0))
+    """The whole school ground in one image (not tiled): packed dirt with a white
+    running track (an oval of two lines) and a start line, 10 px per metre."""
+    x0, z0, x1, z1 = YARD
+    ppm = 10
+    w, h = int((x1 - x0) * ppm), int((z1 - z0) * ppm)
+    img = new_image(w, h, (150, 128, 98))
+    img = speckle(img, 1.0, 14).filter(ImageFilter.GaussianBlur(1.0))
+    d = ImageDraw.Draw(img)
+    cx, cz, length, width = TRACK
+
+    def px(x, z):
+        return ((x - x0) * ppm, (z - z0) * ppm)
+
+    for inset in (0.0, 1.2):
+        r = width / 2 - inset
+        half = length / 2 - width / 2
+        line = (226, 222, 210)
+        for sx in (-1, 1):
+            # the two bends
+            bx = cx + sx * half
+            a, b = px(bx - r, cz - r), px(bx + r, cz + r)
+            d.arc([a, b], 90 if sx < 0 else 270, 270 if sx < 0 else 450, fill=line, width=3)
+        for sz in (-1, 1):
+            d.line([px(cx - half, cz + sz * r), px(cx + half, cz + sz * r)], fill=line, width=3)
+    d.line([px(cx, cz + width / 2 - 1.2), px(cx, cz + width / 2)], fill=(226, 222, 210), width=3)
+    return img.filter(ImageFilter.GaussianBlur(0.6))
 
 
 def ground_texture():
@@ -143,7 +167,11 @@ def main():
     side_roads.append(back)
 
     yx0, yz0, yx1, yz1 = YARD
-    yard = box((yx1 - yx0, 0.02, yz1 - yz0), ((yx0 + yx1) / 2, -0.04, (yz0 + yz1) / 2), tile=(4.0, 4.0))
+    yard = box((yx1 - yx0, 0.02, yz1 - yz0), ((yx0 + yx1) / 2, -0.04, (yz0 + yz1) / 2))
+    uv = yard.metadata["uv"]
+    verts = yard.vertices[top]
+    uv[top, 0] = (verts[:, 0] - yx0) / (yx1 - yx0)
+    uv[top, 1] = (verts[:, 2] - yz0) / (yz1 - yz0)
 
     ground = box((2 * EXTENT, 0.02, 2 * EXTENT), (0, GROUND_Y - 0.01, 0), tile=(2.0, 2.0))
 

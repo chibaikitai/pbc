@@ -6,8 +6,8 @@ Writes assets/models/town/{school_gym,school_gate,school_fence}.glb.
 
 Night look: the gym's upper and lower windows, the open entrance (a small lit "room" behind
 the doorway: wooden floor, blue mats and blankets, cardboard partitions, a basketball
-backboard), the green 指定避難所 sign, the school-name plate on the canopy and the canopy lamp
-carry emissive textures, so the shelter reads from far away under dim moonlight.
+backboard), the lit canopy underside and the canopy lamp carry emissive textures, so the gym
+reads from far away under dim moonlight. The building carries no signs or notices.
 No real lights are added.
 
 COLLISION_SCHOOL lists axis-aligned boxes ((size), (centre)) in model coordinates for the
@@ -350,14 +350,10 @@ def interior_texture(seed=3):
         x = bx(-0.21 + i * 0.084)
         d.line([x, by(3.05), bx(-0.13 + i * 0.052), by(2.7)], fill=(250, 250, 250), width=2)
     d.line([bx(-0.13), by(2.88), bx(0.13), by(2.88)], fill=(250, 250, 250), width=2)
-    # clock and paper notices (受付 = reception)
+    # clock
     d.ellipse([bx(2.6), by(3.6), bx(3.0), by(3.2)], fill=(255, 255, 255), outline=(40, 40, 40), width=3)
     d.line([bx(2.8), by(3.4), bx(2.8), by(3.53)], fill=(20, 20, 20), width=2)
     d.line([bx(2.8), by(3.4), bx(2.9), by(3.4)], fill=(20, 20, 20), width=2)
-    d.rectangle([bx(-2.9), by(2.2), bx(-1.9), by(1.55)], fill=(255, 255, 255), outline=(200, 200, 200))
-    text_c(d, (bx(-2.9), by(2.2), bx(-1.9) - bx(-2.9), by(1.55) - by(2.2)), "受付", jp_font(40), (20, 20, 20))
-    d.rectangle([bx(1.6), by(2.1), bx(2.3), by(1.6)], fill=(255, 250, 220), outline=(200, 200, 200))
-    text_c(d, (bx(1.6), by(2.1), bx(2.3) - bx(1.6), by(1.6) - by(2.1)), "避難所", jp_font(20), (180, 30, 30))
     # row of cardboard partitions across the far end, blankets hanging over some
     x = -3.5
     while x < 3.5:
@@ -414,9 +410,6 @@ def interior_texture(seed=3):
         d.rectangle([X - 60, 512 + 40, X + 60, 512 + 120], fill=(150, 156, 170))
         d.rectangle([X - 55, 512 + 45, X + 55, 512 + 115], fill=(36, 44, 70))
     d.rectangle([250, 512 + 300, 290, 512 + 352], fill=(210, 40, 40))  # fire extinguisher box
-    d.rectangle([60, 512 + 250, 170, 512 + 330], fill=(255, 255, 255), outline=(200, 200, 200))
-    for i in range(4):
-        d.line([72, 512 + 266 + i * 16, 158, 512 + 266 + i * 16], fill=(90, 90, 90), width=3)
 
     # ---- ceiling: light panels
     d.rectangle([512, 512, 767, 767], fill=(226, 228, 230))
@@ -429,7 +422,6 @@ def interior_texture(seed=3):
     d.rectangle([768, 512, 1023, 767], fill=(198, 160, 110))
     d.line([896, 512, 896, 767], fill=(160, 124, 80), width=3)
     d.rectangle([768, 512, 1023, 522], fill=(176, 140, 92))
-    text_c(d, (790, 690, 90, 40), "A-3", en_font(26), (60, 50, 40))
 
     base = img.copy()
     emis = img.copy()
@@ -464,89 +456,6 @@ def interior_texture(seed=3):
     return base, emis
 
 
-# ---------------------------------------------------------------- sign atlas
-SA = Atlas(1024, 512)
-R_MAIN = (0, 0, 1024, 256)       # 指定避難所 / EVACUATION SHELTER, 5.4 x 1.32 m
-R_PLATE = (0, 264, 1024, 434)    # canopy fascia, 6 x 0.5 m (drawn 2x wide, squeezed)
-R_SIGN_FRAME = (16, 470, 48, 502)  # dark frame colour
-R_WHITE = (900, 460, 1000, 500)
-GREEN = (0, 128, 76)
-
-
-def shelter_pictogram(size):
-    """JIS-style shelter pictogram: a running figure entering a house (white on green)."""
-    s = size
-    im = Image.new("RGB", (s, s), (255, 255, 255))
-    d = ImageDraw.Draw(im)
-    g = GREEN
-    m = s * 0.08
-    d.rectangle([m, m, s - m, s - m], fill=g)
-    # house outline (white)
-    hx0, hx1, hy0, hy1 = s * 0.18, s * 0.82, s * 0.48, s * 0.85
-    w = max(3, int(s * 0.05))
-    d.polygon([(s * 0.12, hy0 + s * 0.02), (s * 0.5, s * 0.16), (s * 0.88, hy0 + s * 0.02),
-               (s * 0.81, hy0 + s * 0.06), (s * 0.5, s * 0.25), (s * 0.19, hy0 + s * 0.06)], fill=(255, 255, 255))
-    d.line([hx0 + w, hy0, hx0 + w, hy1], fill=(255, 255, 255), width=w)
-    d.line([hx1 - w, hy0, hx1 - w, hy1], fill=(255, 255, 255), width=w)
-    d.line([hx0, hy1, hx1, hy1], fill=(255, 255, 255), width=w)
-    # running figure
-    cx, cy = s * 0.53, s * 0.42
-    r = s * 0.06
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 255, 255))
-    lw = max(4, int(s * 0.065))
-    body0, body1 = (cx - s * 0.03, cy + s * 0.09), (cx - s * 0.09, cy + s * 0.25)
-    d.line([body0, body1], fill=(255, 255, 255), width=lw)
-    d.line([body1, (cx + s * 0.04, cy + s * 0.33), (cx + s * 0.02, cy + s * 0.42)], fill=(255, 255, 255), width=lw)
-    d.line([body1, (cx - s * 0.2, cy + s * 0.32), (cx - s * 0.25, cy + s * 0.4)], fill=(255, 255, 255), width=lw)
-    d.line([(cx - s * 0.2, cy + s * 0.08), body0, (cx + s * 0.08, cy + s * 0.18)], fill=(255, 255, 255), width=lw)
-    return im
-
-
-def sign_texture():
-    base = new_image(1024, 512, (40, 44, 46))
-    d = ImageDraw.Draw(base)
-    # main sign: green board, white border, pictogram, big text
-    x0, y0, x1, y1 = R_MAIN
-    d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=GREEN)
-    d.rectangle([x0 + 8, y0 + 8, x1 - 9, y1 - 9], outline=(255, 255, 255), width=5)
-    pic = shelter_pictogram(200)
-    base.paste(pic, (x0 + 28, y0 + 28))
-    tx0 = x0 + 250
-    f = fit_font(d, "指定避難所", jp_font, x1 - 30 - tx0, 132)
-    text_c(d, (tx0, y0 + 22, x1 - 30 - tx0, 140), "指定避難所", f, (255, 255, 255), spacing=8)
-    f2 = fit_font(d, "EVACUATION SHELTER", en_font, x1 - 40 - tx0, 46)
-    text_c(d, (tx0, y0 + 172, x1 - 30 - tx0, 56), "EVACUATION SHELTER", f2, (255, 255, 255))
-    # canopy fascia plate (drawn at 2048 x 170 for a 6 x 0.5 m face, then squeezed)
-    px0, py0, px1, py1 = R_PLATE
-    pw, ph = (px1 - px0) * 2, py1 - py0
-    plate = Image.new("RGB", (pw, ph), (246, 246, 240))
-    pd = ImageDraw.Draw(plate)
-    pd.rectangle([0, 0, pw - 1, ph - 1], outline=(60, 70, 80), width=6)
-    pd.rectangle([0, ph - 14, pw, ph], fill=(60, 70, 80))
-    f3 = fit_font(pd, "さくら小学校　体育館", jp_font, pw - 200, 84)
-    text_c(pd, (0, 8, pw, 92), "さくら小学校　体育館", f3, (24, 34, 54), spacing=10)
-    f4 = fit_font(pd, "SAKURA ELEMENTARY SCHOOL GYM", en_font, pw - 300, 44)
-    text_c(pd, (0, 100, pw, 52), "SAKURA ELEMENTARY SCHOOL GYM", f4, (24, 34, 54), spacing=4)
-    # cherry-blossom marks either side
-    for cx in (110, pw - 110):
-        for k in range(5):
-            a = k * 2 * math.pi / 5 - math.pi / 2
-            px_, py_ = cx + 30 * math.cos(a), ph / 2 - 6 + 30 * math.sin(a)
-            pd.ellipse([px_ - 20, py_ - 20, px_ + 20, py_ + 20], fill=(238, 140, 170))
-        pd.ellipse([cx - 9, ph / 2 - 15, cx + 9, ph / 2 + 3], fill=(250, 220, 90))
-    base.paste(plate.resize((px1 - px0, ph), Image.LANCZOS), (px0, py0))
-    d.rectangle(R_SIGN_FRAME, fill=(48, 52, 56))
-    d.rectangle(R_WHITE, fill=(255, 250, 236))
-    # emission: the green sign is internally lit, the plate is lit by the canopy lamp
-    emis = Image.new("RGB", base.size, (0, 0, 0))
-    main = base.crop(R_MAIN).point(lambda v: int(v * 0.95))
-    emis.paste(main, R_MAIN[:2])
-    pl = base.crop(R_PLATE).point(lambda v: int(v * 0.6))
-    emis.paste(pl, R_PLATE[:2])
-    emis.paste((255, 246, 222), R_WHITE)
-    return base, emis
-
-
 def roof_texture():
     """Standing-seam metal roof, dark green; one tile = 0.5 m across x 1 m down the slope."""
     img = new_image(64, 64, (52, 84, 70))
@@ -562,8 +471,6 @@ def make_gym():
     facade = night_material("Facade", fbase, femis, rough=0.85)
     ibase, iemis = interior_texture()
     inter = night_material("Interior", ibase, iemis, rough=0.6)
-    sbase, semis = sign_texture()
-    signm = night_material("Sign", sbase, semis, rough=0.5)
     roofm = textured("Roof", roof_texture(), metal=0.35, rough=0.55)
 
     # ---- walls (facade texture: u = metres / two bays, v = height / 8.5 m)
@@ -632,7 +539,7 @@ def make_gym():
             v = vb.vertices @ R.T + (a + bpt) / 2
             plain_bits["trim"].append(mesh(v, vb.faces))
 
-    # ---- entrance: door leaves slid open, jambs, threshold, canopy, posts, sign
+    # ---- entrance: door leaves slid open, jambs, threshold, canopy, posts
     for sx in (-1, 1):
         cx = sx * (dw + 0.04 + 0.95)
         plain_bits["door"].append(box((1.9, DOOR_H - 0.04, 0.06), (cx, (DOOR_H - 0.04) / 2 + 0.02, HD + 0.06)))
@@ -657,8 +564,7 @@ def make_gym():
     front, _ = box_split((cw, cy1 - cy0, cd), (0, (cy0 + cy1) / 2, ccz), ["front"])
     sides, _ = box_split((cw, cy1 - cy0, cd), (0, (cy0 + cy1) / 2, ccz), ["left", "right", "top"])
     under, _ = box_split((cw, cy1 - cy0, cd), (0, (cy0 + cy1) / 2, ccz), ["bottom"])
-    plain_bits["post"].append(sides)
-    sign_parts = [remap(front, SA, R_PLATE, inset=0.5)]
+    plain_bits["post"] += [sides, front]  # plain painted fascia, no sign
     inter_parts = [remap(under, IA, R_SOFFIT)]
     for sx in (-1, 1):
         plain_bits["post"].append(box((0.12, cy0, 0.12), (sx * 2.85, cy0 / 2, HD + cd - 0.15)))
@@ -666,11 +572,6 @@ def make_gym():
     lamp = box((0.5, 0.05, 0.5), (0, cy0 - 0.025, HD + 1.4))
     inter_parts.append(IA.point(lamp, R_LAMP))
     plain_bits["trim"].append(box((0.56, 0.02, 0.56), (0, cy0 - 0.008, HD + 1.4)))
-    # main sign on the wall above the canopy
-    sy0, sy1 = 3.6, 4.92
-    sfront, sframe = box_split((5.4, sy1 - sy0, 0.1), (0, (sy0 + sy1) / 2, HD + 0.05), ["front"])
-    sign_parts.append(remap(sfront, SA, R_MAIN, inset=0.5))
-    sign_parts.append(SA.point(sframe, R_SIGN_FRAME))
     # canopy floor slab (top face = light pool)
     sw, sdp = 6.6, 3.3
     stop, sside = box_split((sw, 0.03, sdp), (0, 0.015, HD + sdp / 2), ["top"])
@@ -694,7 +595,6 @@ def make_gym():
         inter_parts.append(remap(cb, IA, R_CARD, inset=4))
 
     parts.append(("Interior", with_material(merge(inter_parts), inter)))
-    parts.append(("Sign", with_material(merge(sign_parts), signm)))
     parts.append(solid("Trim", (0.6, 0.6, 0.6), plain_bits["trim"], metal=0.3, rough=0.5))
     parts.append(solid("Pipe", (0.55, 0.56, 0.55), plain_bits["pipe"], metal=0.2, rough=0.6))
     parts.append(solid("Door", (0.46, 0.55, 0.56), plain_bits["door"], metal=0.4, rough=0.45))

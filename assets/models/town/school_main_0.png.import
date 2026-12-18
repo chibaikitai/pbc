@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bd71nmec4swpc"
-path="res://.godot/imported/school_gym_5.png-38fc30d828068fe6ede600266f8b6b55.ctex"
+uid="uid://c3tssddu6mbc3"
+path="res://.godot/imported/school_main_0.png-ad10a4ba0dba5ef5b34a96693653e976.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "48db15c3ec581a5e50c433d73eea8364"
+"md5": "3ff803650b6872f29c17cdbf77afd616"
 }
 
 [deps]
 
-source_file="res://assets/models/town/school_gym_5.png"
-dest_files=["res://.godot/imported/school_gym_5.png-38fc30d828068fe6ede600266f8b6b55.ctex"]
+source_file="res://assets/models/town/school_main_0.png"
+dest_files=["res://.godot/imported/school_main_0.png-ad10a4ba0dba5ef5b34a96693653e976.ctex"]
 
 [params]
 

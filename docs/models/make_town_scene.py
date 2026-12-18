@@ -56,6 +56,14 @@ COLLISION = {
     "school_gate": [((0.6, 1.8, 0.6), (-2.3, 0.9, 0)), ((0.6, 1.8, 0.6), (2.3, 0.9, 0)),
                     ((4.1, 1.45, 0.12), (4.72, 0.725, -0.5))],
     "school_fence": [((10.0, 2.0, 0.2), (0, 1.0, 0))],
+    # The main building and the school ground equipment (docs/models/make_town_school_grounds.py).
+    "school_main": [((40.0, 15.6, 10.0), (0, 7.8, 0)), ((8.0, 18.6, 10.6), (0, 9.3, 0))],
+    "school_goal": [((0.1, 2.0, 0.1), (-2.5, 1.0, 0.75)), ((0.1, 2.0, 0.1), (2.5, 1.0, 0.75)),
+                    ((5.1, 2.0, 0.7), (0, 1.0, -0.4))],
+    "school_tetsubo": [((4.6, 1.4, 0.12), (0, 0.7, 0))],
+    "school_choreidai": [((2.0, 1.25, 1.2), (0, 0.625, 0.5)), ((0.9, 1.0, 1.0), (0, 0.5, -0.6))],
+    "school_flagpole": [((0.8, 0.25, 0.8), (0, 0.125, 0)), ((0.14, 9.2, 0.14), (0, 4.6, 0))],
+    "school_junglegym": [((3.1, 2.55, 3.1), (0, 1.275, 0))],
     "evac_map_board": [((0.08, 2.2, 0.08), (-0.93, 1.1, 0)), ((0.08, 2.2, 0.08), (0.93, 1.1, 0)),
                        ((1.9, 1.3, 0.12), (0, 1.5, 0.03))],
 }
@@ -98,11 +106,12 @@ def far(model, x):
     return (model, x, FAR_FRONT - DEPTH[model] / 2 - OVERHANG.get(model, 0.0), 0)
 
 
-# The school gym, the evacuation shelter: x = 12, front (canopy) towards the back street.
-SHELTER_Z = 63.5
+# The school gym, the evacuation shelter, turned -90 so its doors face west onto the
+# school ground (the gym's +Z front becomes world -X).
+SHELTER_X, SHELTER_Z = 23.0, 61.5
 # In front of the gym's open doors, under the canopy (the gym model's (0, 0, 10)): a
 # Marker3D "ShelterEntrance" is put here for a later "reached the shelter" trigger.
-SHELTER_ENTRANCE = (12.0, 0.0, SHELTER_Z - 10.0)
+SHELTER_ENTRANCE = (SHELTER_X - 10.0, 0.0, SHELTER_Z)
 
 # (model, x, z, yaw degrees)
 BUILDINGS = [
@@ -136,18 +145,34 @@ BUILDINGS = [
     ("mansion_mid_b", 47.0, 4.0, -90), ("mansion_tall", 48.0, 30.0, -90),
     # Behind the apartment (the balcony view).
     ("mansion_low", -12.0, 31.0, 180), ("mansion_mid_a", 14.0, 33.0, 180),
-    ("mansion_mid_a", -22.0, 57.0, 180),
     ("mansion_mid_b", -60.0, 50.0, 90), ("mansion_low", 60.0, 52.0, -90),
     ("mansion_tall", -50.0, 72.0, 180), ("mansion_low", 52.0, 76.0, 180),
-    ("house_b", -27.5, 69.0, 180), ("house_a", -16.5, 69.0, 180),
-    # The primary school, the evacuation shelter (lot x -10 .. 34, z 47 .. 74, see
-    # make_town_ground.py): the gym faces the gate on the back street (z 40 .. 45).
-    ("school_gym", 12.0, SHELTER_Z, 180), ("school_gate", 12.0, 47.0, 180),
-    ("school_fence", -5.0, 47.0, 0), ("school_fence", 5.0, 47.0, 0),
-    ("school_fence", 19.0, 47.0, 0), ("school_fence", 28.3, 47.04, 0),
-    ("school_fence", -10.0, 52.0, 90), ("school_fence", -10.0, 62.0, 90), ("school_fence", -10.0, 72.0, 90),
-    ("school_fence", 33.3, 52.0, 90), ("school_fence", 33.3, 62.0, 90), ("school_fence", 33.3, 72.0, 90),
+    # Sakura Elementary School (the school ground fills x -33.3 .. 33.3, z 47 .. 85
+    # between the side roads, see make_town_ground.py): the main building at the back
+    # facing the ground, the gym on the east side with its doors towards the ground,
+    # and the gate on the back street (z 40 .. 45).
+    ("school_main", -11.5, 76.0, 180),
+    ("school_gym", SHELTER_X, SHELTER_Z, -90), ("school_gate", 12.0, 47.0, 180),
+    ("school_choreidai", -11.0, 67.3, 180), ("school_flagpole", -17.0, 68.0, 0),
+    ("school_goal", -29.0, 57.0, 90), ("school_goal", 3.0, 57.0, -90),
+    ("school_tetsubo", -25.0, 50.0, 0), ("school_junglegym", -3.0, 50.5, 0),
 ]
+# The school fence: 10 m segments along the back street (with the gate opening at
+# x 10 .. 14) and down both side roads. Where a run does not divide into 10 m, the
+# last segment overlaps the one before and sits 4 cm back so the two never z-fight.
+FENCE_RUNS = [((-33.3, 10.0), 47.0, 0), ((14.0, 33.3), 47.0, 0),
+              ((47.0, 77.0), -33.0, 90), ((47.0, 77.0), 33.0, 90)]
+for (a, b), line, yaw in FENCE_RUNS:
+    starts = [a + 10.0 * i for i in range(int((b - a) // 10.0))]
+    if not starts or starts[-1] + 10.0 < b - 0.01:
+        starts.append(b - 10.0)
+    for i, start in enumerate(starts):
+        back = 0.04 if i and start < starts[i - 1] + 10.0 - 0.01 else 0.0
+        centre = start + 5.0
+        if yaw == 0:
+            BUILDINGS.append(("school_fence", centre, line + back, 0))
+        else:
+            BUILDINGS.append(("school_fence", line - back * (1 if line > 0 else -1), centre, 90))
 
 # The evacuation route from the entrance to the school gym, about 170 m with three turns:
 # west along the main road, north up the west side road (x = -36), east along the back
