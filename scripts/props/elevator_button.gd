@@ -10,6 +10,8 @@ extends Interactable
 func get_prompt() -> String:
 	if GameState.current_phase == GameState.Phase.QUAKE:
 		return GameText.get_text("prompt.elevator.seismic_stop")
+	if is_instance_valid(elevator) and elevator.get("is_trapped"):
+		return GameText.get_text("prompt.elevator.stopped")
 	if is_instance_valid(elevator) and elevator.get("is_moving"):
 		var cur_f: int = elevator.get("display_floor")
 		return GameText.format("prompt.elevator.moving", [cur_f])

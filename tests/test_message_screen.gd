@@ -18,7 +18,7 @@ func test_body_lines_become_key_point_rows() -> void:
 	_add(screen)
 	var key: StringName = &"mission2_intro"
 	screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key),
-			ScreenTexts.get_prompt_key(key), ScreenTexts.get_label(key), ScreenTexts.get_goal(key))
+			ScreenTexts.get_prompt_key(key), ScreenTexts.get_style(key))
 	check_eq(screen.point_count(), 4, "one row per body line")
 	check(screen.label_chip.visible and screen.label_chip.text == "MISSION 2", "label shown")
 	check(screen.goal_panel.visible, "goal box shown")
@@ -29,6 +29,19 @@ func test_body_lines_become_key_point_rows() -> void:
 	check_eq(screen.point_count(), 1, "rows replaced, not added")
 	check(not screen.label_chip.visible, "no label for a plain message")
 	check(not screen.goal_panel.visible, "no goal box for a plain message")
+	screen.free()
+
+
+func test_game_over_style_still_works() -> void:
+	var screen: MessageScreen = ScreenScene.instantiate()
+	_add(screen)
+	var key: StringName = &"elevator_trap"
+	screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key),
+			ScreenTexts.get_prompt_key(key), ScreenTexts.get_style(key))
+	check(screen.heading_label.visible, "heading shown")
+	check_eq(screen.heading_label.text, "TRAPPED IN ELEVATOR!", "heading text")
+	check_eq(screen.title_label.get_theme_font_size("font_size"), 120, "big title")
+	check(not screen.label_chip.visible and not screen.goal_panel.visible, "no label or goal on Game Over")
 	screen.free()
 
 

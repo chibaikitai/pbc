@@ -19,6 +19,17 @@ const MESSAGES: Dictionary = {
 		"goal": "Get out of the building.",
 		"prompt_key": "screen.start_prompt",
 	},
+	# Screen 18 (#19): the player took the elevator down after the quake. Its prompt opens the
+	# final result (Screen 20).
+	&"elevator_trap": {
+		"title": "GAME OVER",
+		"heading": "TRAPPED IN ELEVATOR!",
+		"title_color": Color(1.0, 0.18, 0.18),
+		"title_size": 120,
+		"title_outline": 10,
+		"body": "The shaking stopped the elevator between floors.\nThe doors will not open.",
+		"prompt_key": "screen.results_prompt",
+	},
 	# Screen 10 (#11): the result of the quake. Which one shows depends on whether the
 	# player took cover (ScreenFlow._message_key).
 	&"quake_avoided": {
@@ -53,6 +64,16 @@ static func get_goal(key: StringName) -> String:
 
 static func get_title(key: StringName) -> String:
 	return str(MESSAGES.get(key, {}).get("title", ""))
+
+
+## Optional look of a message (label, goal, heading line, title colour/size/outline); empty if it has none.
+static func get_style(key: StringName) -> Dictionary:
+	var data: Dictionary = MESSAGES.get(key, {})
+	var style: Dictionary = {}
+	for name: String in ["label", "goal", "heading", "title_color", "title_size", "title_outline"]:
+		if data.has(name):
+			style[name] = data[name]
+	return style
 
 
 static func get_body(key: StringName) -> String:

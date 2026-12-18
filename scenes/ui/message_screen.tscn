@@ -84,7 +84,13 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 38
-autowrap_mode = 3
+
+[node name="HeadingLabel" type="Label" parent="Root/CenterContainer/Card/Margin/VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 44
 
 [node name="Divider" type="ColorRect" parent="Root/CenterContainer/Card/Margin/VBoxContainer"]
 custom_minimum_size = Vector2(0, 3)
