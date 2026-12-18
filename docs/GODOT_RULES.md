@@ -39,6 +39,8 @@ This guide logs every active rule applied across `disastergame` from our two ins
   - `res://scenes/ui/` — 2D UI scenes (`mock_bag_ui.tscn`, `bag_packing_ui.tscn`, `debrief_ui.tscn`)
   - `res://scripts/{core,props,ui,world}/` — modular GDScript classes
   - `res://scripts/data/` — pure typed game data with no UI or scene dependencies: `ItemDefinition` (`Resource`) and `ItemCatalog`, the single catalog of the 29 candidate items, kept as a code table (`ITEM_TABLE`) rather than `.tres` files so changes review and merge cleanly. Spec: `docs/ITEMS.md`. Item priority is hidden from the exploration and packing UI.
+  - `BagGrid` (`scripts/data/bag_grid.gd`) is the 5 × 6 bag's single source of truth: a list of placements (item ID + top-left cell + rotated flag) from which occupancy and the used-cell count are derived. It validates bounds, overlap and duplicates, and ignores priority. The packing UI (Screen 06) calls it and must not keep its own copy of the grid.
+  - `Scoring` (`scripts/data/scoring.gd`) holds every score weight and rule in one comment block and computes the Preparation and Response Scores from packed item IDs and a `ResponseRecord` (`scripts/data/response_record.gd`). It never reads `GameState`, UI text or node names: result screens copy `GameState` into a `ResponseRecord`. Results are lists of `ScoreLine`s (points + reason key), where the reason keys are the text keys in `docs/content/`.
 - **No inline props in room scenes:** Every piece of furniture, fixture, appliance, switch, elevator, or door is a standalone `.tscn` under `res://scenes/props/` and instanced into `apartment_1k.tscn`. Architectural walls/backdrops (`ApartmentInterior`, `Balcony`, `ExteriorWalkway`, `NeighboringApartments`, `KitchenPartitionWall`, `DistantCity`) stay under `Geometry/`.
 - **Pivot & uniform scale discipline:**
   - Every prop root sits at `Vector3.ZERO` with `scale = Vector3.ONE`.
@@ -101,3 +103,31 @@ This guide logs every active rule applied across `disastergame` from our two ins
     ```
   - Always inspect stdout/stderr for zero `SCRIPT ERROR`, `Parse Error`, `ERROR:`, or broken resource UIDs/paths.
   - CI (`.github/workflows/godot-check.yml`) repeats this import + headless run on every PR and push to `main` and fails on any of these patterns; download the `godot-logs` artifact from the run to see the full output.
+
+---
+
+## 6. Web Export, Browser Testing & Preview Links
+
+- **Shared preset:** `export_presets.cfg` holds the only export preset, `Web`. Do not add a second web preset or change these options without telling the team:
+  - `variant/thread_support=false`: single-threaded build (CLAUDE.md §1). It needs no COOP/COEP headers, so any static host works.
+  - `vram_texture_compression/for_desktop=true` and `for_mobile=true`: desktop browsers use S3TC/BPTC, iPhone/iPad Safari use ETC2/ASTC. Godot refuses the export unless `project.godot` has `textures/vram_compression/import_etc2_astc=true`.
+  - `exclude_filter="skills-lock.json"`: keeps agent tooling files out of the game data (`docs/` is already excluded by `docs/.gdignore`).
+- **Export templates:** a web export needs the Godot 4.8 web templates. Either use **Editor → Manage Export Templates → Download and Install** (1.3 GB, all platforms) or install only the web part (~19 MB):
+  ```bash
+  python3 .github/scripts/fetch_web_templates.py 4.8 "<templates folder>/4.8.stable"
+  # Windows: %APPDATA%\Godot\export_templates   Linux: ~/.local/share/godot/export_templates
+  # macOS:   ~/Library/Application Support/Godot/export_templates
+  ```
+- **Export and play locally:** in the editor, **Project → Export → Web → Export Project** into `build/web/` (or use the **Remote Debug → Run in Browser** button), or from the command line:
+  ```bash
+  mkdir -p build/web   # Godot does not create the folder itself
+  "<GODOT>" --headless --path . --export-release "Web" build/web/index.html
+  python3 -m http.server 8060 --directory build/web
+  ```
+  Open `http://localhost:8060`. Opening `index.html` straight from disk does not work. Check the browser console (F12) for `ERROR:` lines as well as the game itself.
+- **Text glyphs:** the web build has no system font fallback. Only use characters from Godot's built-in font (Latin letters, digits, common punctuation) in player-facing text, including `Label3D`. `▲ ▼ ◀ ▶ ↑ →`, emoji and CJK show as empty boxes in the browser and log `Parameter "fd" is null` errors. Use words (`Up`, `Open`) or bundle a font that contains the symbols.
+- **CI:** the `web-export` job in `.github/workflows/godot-check.yml` exports the `Web` preset on every PR and push to `main`, fails on export errors, and uploads the build as the `web-build` artifact (kept 14 days). To play an artifact: download and unzip it, then serve the folder with the `http.server` command above.
+- **Preview links (Netlify):** when the repository secrets `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` are set, the same job deploys every PR to `https://pr-<number>--<site>.netlify.app` (and comments the link on the PR) and deploys `main` to the live site. Without the secrets, the deploy steps are skipped and the job stays green. Setup (once, by a repo admin):
+  1. Create a free Netlify account and an empty site (**Add new project → Deploy manually**, drop any folder). Copy its **Project ID** (called **Site ID** in older Netlify screens) from its configuration page.
+  2. Create a personal access token under *User settings → Applications → Personal access tokens*.
+  3. In GitHub, *Settings → Secrets and variables → Actions*, add `NETLIFY_SITE_ID` and `NETLIFY_AUTH_TOKEN`.

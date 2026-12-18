@@ -1,6 +1,9 @@
-# Headless Godot check for every PR and every push to main.
-# Godot exits with code 0 even on script errors (see CLAUDE.md §4), so this job
-# reads the engine output and fails if it finds errors or broken UID/path warnings.
+# Runs on every PR and every push to main.
+# - headless-check: Godot exits with code 0 even on script errors (see CLAUDE.md §4), so this
+#   job reads the engine output and fails if it finds errors or broken UID/path warnings.
+# - web-export: exports the "Web" preset from export_presets.cfg, uploads it as the
+#   `web-build` artifact and, once the Netlify secrets are set, deploys a preview per PR
+#   (and the live build from main).
 name: Godot headless check
 
 on:
@@ -12,6 +15,9 @@ on:
 concurrency:
   group: godot-check-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 env:
   GODOT_VERSION: "4.8-stable"
@@ -74,3 +80,127 @@ jobs:
             import.log
             run.log
           if-no-files-found: ignore
+
+  web-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pull-requests: write # to comment the preview link on the PR
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache Godot binary
+        id: cache-godot
+        uses: actions/cache@v6
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Cache web export templates
+        id: cache-templates
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/share/godot/export_templates
+          key: godot-web-templates-${{ env.GODOT_VERSION }}
+
+      - name: Install web export templates (only the ~19 MB web part of the 1.3 GB package)
+        if: steps.cache-templates.outputs.cache-hit != 'true'
+        run: |
+          python3 .github/scripts/fetch_web_templates.py "${GODOT_VERSION%-stable}" \
+            ~/.local/share/godot/export_templates/${GODOT_VERSION/-/.}
+
+      - name: Import assets
+        run: |
+          set -o pipefail
+          timeout 600 ~/godot/godot --headless --path . --import 2>&1 | tee import.log
+
+      - name: Export web build
+        run: |
+          set -o pipefail
+          mkdir -p build/web # Godot does not create the target folder itself
+          timeout 600 ~/godot/godot --headless --path . --export-release "Web" build/web/index.html 2>&1 | tee export.log
+
+      - name: Check export
+        run: |
+          status=0
+          if grep -nE 'SCRIPT ERROR|ERROR:|export failed' export.log; then
+            echo "::error::Godot reported errors during the web export (see lines above)"
+            status=1
+          fi
+          for f in index.html index.js index.wasm index.pck; do
+            if [ ! -s "build/web/$f" ]; then
+              echo "::error::build/web/$f is missing or empty"
+              status=1
+            fi
+          done
+          du -sh build/web
+          exit "$status"
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-build
+          path: build/web
+          retention-days: 14
+
+      - name: Check for Netlify secrets
+        id: netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -n "$NETLIFY_AUTH_TOKEN" ] && [ -n "$NETLIFY_SITE_ID" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Netlify secrets are not set, so no preview was deployed. Download the web-build artifact instead (see docs/GODOT_RULES.md)."
+          fi
+
+      - name: Deploy to Netlify
+        id: deploy
+        if: steps.netlify.outputs.enabled == 'true'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -n "$PR_NUMBER" ]; then
+            target=(--alias "pr-$PR_NUMBER")
+          else
+            target=(--prod)
+          fi
+          npx --yes netlify-cli@27 deploy --no-build --dir build/web \
+            --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN" \
+            --message "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME} @ ${HEAD_SHA::7}" "${target[@]}" --json > deploy.json
+          if [ -n "$PR_NUMBER" ]; then
+            url=$(jq -r '.deploy_url' deploy.json)
+          else
+            url=$(jq -r '.url // .deploy_url' deploy.json)
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Playable web build: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment preview link on the PR
+        if: steps.deploy.outputs.url != '' && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.deploy.outputs.url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body="🎮 **Playable web build for this PR:** $URL
+
+          Built from ${HEAD_SHA::7}. Click the game once to capture the mouse. Updates on every push."
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body "$body"
