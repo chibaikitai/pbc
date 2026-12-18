@@ -7,9 +7,14 @@ extends Node
 enum Step {
 	MISSION1_INTRO,
 	EXPLORE_PREP,
+	## Screen 07 (#8): Preparation Score after the bag is packed. Not tied to a phase:
+	## the bag can be packed in PREP or MITIGATION, and the phase stays as it was.
+	PREP_RESULT,
 }
 
 signal step_changed(step: Step)
+## The player pressed Next on the Preparation Score screen.
+signal preparation_result_finished
 
 ## Message text key per step (see ScreenTexts). Steps without an entry have no message screen.
 const STEP_MESSAGE_KEYS: Dictionary = {
@@ -25,18 +30,23 @@ const NEXT_STEP: Dictionary = {
 @export var start_step: Step = Step.MISSION1_INTRO
 
 @onready var message_screen: MessageScreen = %MessageScreen
+@onready var prep_result_screen: PrepResultScreen = %PrepResultScreen
 
 var current_step: Step = Step.MISSION1_INTRO
 
 
 func _ready() -> void:
 	message_screen.continued.connect(_on_message_continued)
+	prep_result_screen.next_pressed.connect(_on_prep_result_next)
 	go_to(start_step)
 
 
 func go_to(step: Step) -> void:
 	current_step = step
 	step_changed.emit(step)
+	if step == Step.PREP_RESULT:
+		_show_prep_result()
+		return
 	var key: StringName = STEP_MESSAGE_KEYS.get(step, &"")
 	if key != &"" and ScreenTexts.has_message(key):
 		_freeze_player(true)
@@ -48,6 +58,27 @@ func go_to(step: Step) -> void:
 func _enter_gameplay_step(step: Step) -> void:
 	if step == Step.EXPLORE_PREP:
 		GameState.set_phase(GameState.Phase.PREP)
+	_resume_player()
+
+
+## Call when the bag packing screen closes (Screen 06 -> Screen 07).
+func show_preparation_result() -> void:
+	go_to(Step.PREP_RESULT)
+
+
+func _show_prep_result() -> void:
+	_freeze_player(true)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# The score is computed from the recorded item IDs, never from UI text.
+	var packed: Array[String] = GameState.packed_items
+	prep_result_screen.show_result(Scoring.calculate_preparation(packed))
+
+
+func _on_prep_result_next() -> void:
+	# packed_items already holds the result; Screen 20 recomputes the same score from it.
+	# TODO(#9): open Screen 08 here once it exists. Until then, return to the room.
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	preparation_result_finished.emit()
 	_resume_player()
 
 

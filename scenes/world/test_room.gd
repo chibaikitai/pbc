@@ -5,6 +5,7 @@ extends Node3D
 @onready var bag_ui: Control = $BagLayer/MockBagUI
 @onready var debrief_layer: CanvasLayer = $DebriefLayer
 @onready var debrief_ui: Control = $DebriefLayer/DebriefUI
+@onready var screen_flow: ScreenFlow = $ScreenFlow
 @onready var debug_label: Label = %DebugStatusLabel
 @onready var objective_label: Label = %ObjectiveLabel
 
@@ -65,8 +66,8 @@ func _on_bag_packing_requested() -> void:
 
 func _on_bag_packing_finished() -> void:
 	bag_layer.visible = false
-	player.can_move = true
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Screen 07: ScreenFlow shows the Preparation Score, then gives control back.
+	screen_flow.show_preparation_result()
 
 
 func _on_evacuation_completed() -> void:
