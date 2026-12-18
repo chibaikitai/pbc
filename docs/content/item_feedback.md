@@ -18,17 +18,17 @@ IDs match `scripts/data/item_catalog.gd` and `docs/ITEMS.md`.
 | `flashlight` | Flashlight: blackouts are common after strong shaking. You need light to move safely at night. |
 | `power_bank` | Power bank: your phone is how you get news and contact family. It may be days before you can charge it. |
 | `portable_toilet` | Portable toilet: in an apartment building, flushing a toilet may push dirty water into homes below if the pipes are damaged. |
-| `valuables` | Cash and ID: card payments may not work during a blackout. Your ID helps you get support. |
+| `valuables` | Cash and ID: card payments may not work during a blackout. Keep coins too, and bring your ID or a copy of it. |
 | `first_aid` | First aid kit: broken glass and fallen objects cause many small injuries. |
 | `regular_medication` | Medication: it may be hard to see a doctor or get medicine for days. |
 | `clothing` | Spare clothes: clean underwear and socks help you stay healthy while you are away from home. |
 | `rain_cold_gear` | Rain and cold gear: you may have to wait outside or in a cold shelter. A foil blanket and hand warmers keep you warm. |
 | `portable_radio` | Radio: it gives you official news even when the internet and power are down. |
 | `work_gloves` | Work gloves: they protect your hands from broken glass and sharp debris. |
-| `toiletries` | Toiletries: you may not have running water. Wet wipes and a toothbrush help you stay clean. |
+| `toiletries` | Toiletries: you may not be able to take a bath. Wet wipes help you stay clean. |
 | `toilet_paper` | Toilet paper: shelters and stores may run out. |
-| `towel` | Towel: you can use it to stay dry, keep warm, or protect your head. |
-| `whistle` | Whistle: if you are trapped, it is easier to blow a whistle than to shout for a long time. |
+| `towel` | Towel: in smoke, cover your mouth and nose with it. It also keeps you dry and warm. |
+| `whistle` | Whistle: if you are trapped, a whistle lets people know where you are. |
 | `pen_notebook` | Pen and notebook: write down important information and leave messages when phones do not work. |
 
 ## Trap items (feedback when packed)
@@ -84,5 +84,19 @@ Accessed 2026-12-18.
   https://www.bousai.metro.tokyo.lg.jp/1028034/index.html
 - Team items list (`docs/ITEMS.md`): the reasons for every trap item, and the correct items,
   chosen from the Asobi Bosai Project emergency bag checklist.
-- **[SOURCE NEEDED]** The lines for clothing, rain and cold gear, toiletries, toilet paper, towel,
-  whistle and valuables (ID) follow the team list but were not checked against an official page.
+- FDMA, 非常用持出品チェックシート (Emergency carry-out items check sheet): cash, 10-yen coins,
+  health insurance card and driver's licence, with copies or notes of their numbers (valuables);
+  underwear and socks (clothing); cold-weather jacket, rain gear, blanket and disposable hand
+  warmers (rain and cold gear); wet tissues (toiletries); first aid kit and regular medicine;
+  flashlight, portable radio, thick gloves and a portable toilet; food you can eat as it is,
+  for at least 3 days.
+  https://www.fdma.go.jp/relocation/bousai_manual/too/pdf/mocidashi.pdf
+- FDMA, 常時携行品チェックシート (Items to always carry): a whistle lets people know where you are
+  when you are trapped (whistle).
+  https://www.fdma.go.jp/relocation/bousai_manual/too/pdf/carry.pdf
+- FDMA, 備蓄品チェックシート (Stockpile check sheet): wet tissues for when you cannot bathe (toiletries).
+  https://www.fdma.go.jp/relocation/bousai_manual/too/pdf/store.pdf
+- FDMA, Earthquake Disaster Manual, "When a fire breaks out": cover your mouth and nose with a
+  handkerchief or towel in smoke (towel).
+  https://www.fdma.go.jp/relocation/bousai_manual/e/lat/later32.html
+- **[SOURCE NEEDED]** Toilet paper: not on the official checklists that could be reached.
