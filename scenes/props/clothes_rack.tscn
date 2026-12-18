@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/clothes_rack.glb" id="1_model"]
+[ext_resource type="PackedScene" path="res://scenes/props/jacket_pickup.tscn" id="2_jacket"]
+
+[sub_resource type="BoxShape3D" id="Shape_side"]
+size = Vector3(0.06, 1.54, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_shelf"]
+size = Vector3(0.84, 0.14, 0.44)
+
+[sub_resource type="BoxShape3D" id="Shape_clothes"]
+size = Vector3(0.84, 0.75, 0.2)
+
+[node name="ClothesRack" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="SideLeft" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.43, 0.77, 0)
+shape = SubResource("Shape_side")
+
+[node name="SideRight" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.43, 0.77, 0)
+shape = SubResource("Shape_side")
+
+[node name="Shelf" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+shape = SubResource("Shape_shelf")
+
+[node name="Clothes" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+shape = SubResource("Shape_clothes")
+
+[node name="JacketPickup" parent="." instance=ExtResource("2_jacket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 1.52, 0)

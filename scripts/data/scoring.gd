@@ -33,6 +33,8 @@ extends RefCounted
 ##   Team decision: the nearby-fire scenario is NOT urgent (the player should
 ##   shut off the gas and breaker, then leave), so GameState.urgent_evacuation
 ##   stays false there.
+##   Jacket (optional): putting on the jacket from the clothes rack gives no points;
+##   it only adds the review_jacket_on line to the review.
 ##   Game Over by the elevator earns no stairs points; Game Over by the hazard
 ##   ends the run before the gas, breaker and stairs.
 ##
@@ -164,6 +166,9 @@ static func calculate_response(record: ResponseRecord) -> ResponseResult:
 			lines.append(ScoreLine.new("route", 0, "review_elevator_trap"))
 		_:
 			lines.append(ScoreLine.new("route", 0, ""))
+
+	if record.wore_jacket:
+		lines.append(ScoreLine.new("jacket", 0, "review_jacket_on"))
 
 	var total: int = 0
 	for line: ScoreLine in lines:

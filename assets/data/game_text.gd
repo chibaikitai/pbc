@@ -11,6 +11,7 @@ extends RefCounted
 ##   prompt.*     interaction prompts shown at the crosshair; prompt.<prop>.<state>
 ##   sign.*       text written on in-world signs and displays (autolock LCD)
 ##   screen.*     shared text of full-screen and overlay UI
+##   notice.*     short messages that appear for a moment at the bottom of the screen
 ##   debrief.*, edu.*  reserved for result and learning text. For now that text is in
 ##                ScreenTexts (assets/data/screen_texts.gd) and ScoreTexts (the score
 ##                screens, #8/#21); it moves here once those PRs are merged.
@@ -44,6 +45,10 @@ const TEXT: Dictionary[String, String] = {
 	# Emergency bag
 	"prompt.bag.pack": "[E] Pack Emergency Bag",
 	"prompt.bag.repack": "[E] Repack Emergency Bag",
+
+	# Clothes rack jacket
+	"prompt.jacket.wear": "[E] Put On Jacket",
+	"notice.jacket.worn": "You put on the jacket.",
 
 	# Apartment exit door
 	"prompt.door.open": "[E] Open Door",
