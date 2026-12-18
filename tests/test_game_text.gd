@@ -7,7 +7,8 @@ const BEFORE_33: Dictionary[String, String] = {
 	"objective.prep": "Prepare for an earthquake (pack your bag or explore)",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
 	"objective.mitigation": "Shut off gas & breaker, pack your bag, then head to the exit",
-	"objective.evacuation": "All safety checks done — evacuate through the exit door!",
+	# Changed on purpose when the run started ending at the school gym (ShelterGoal).
+	"objective.evacuation": "All safety checks done - evacuate to the Sakura Elementary School gym. Follow the signs!",
 	"prompt.bag.pack": "[E] Pack Emergency Bag",
 	"prompt.bag.repack": "[E] Repack Emergency Bag",
 	"prompt.door.open": "[E] Open Door",

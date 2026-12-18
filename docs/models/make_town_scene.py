@@ -109,9 +109,11 @@ def far(model, x):
 # The school gym, the evacuation shelter, turned -90 so its doors face west onto the
 # school ground (the gym's +Z front becomes world -X).
 SHELTER_X, SHELTER_Z = 23.0, 61.5
-# In front of the gym's open doors, under the canopy (the gym model's (0, 0, 10)): a
-# Marker3D "ShelterEntrance" is put here for a later "reached the shelter" trigger.
-SHELTER_ENTRANCE = (SHELTER_X - 10.0, 0.0, SHELTER_Z)
+# The end of the game: an Area3D "ShelterGoal" (scripts/world/shelter_goal.gd) fills the
+# space under the gym canopy in front of the open doors (the canopy reaches 12.3 m in
+# front of the gym's centre, the wall collision 9.1 m). Walking in after the quake is
+# a Game Clear.
+SHELTER_GOAL = ((SHELTER_X - 10.7, 1.25, SHELTER_Z), (2.8, 2.5, 5.0))   # centre, size
 
 # (model, x, z, yaw degrees)
 BUILDINGS = [
@@ -334,11 +336,13 @@ def neighborhood(scene_paths):
         if model not in used:
             used.append(model)
     lines = ["[gd_scene format=3]", "",
-             '[ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]']
+             '[ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]',
+             '[ext_resource type="Script" path="res://scripts/world/shelter_goal.gd" id="1_shelter_goal"]']
     for i, model in enumerate(used):
         path = scene_paths.get(model, "res://assets/models/town/%s.glb" % model)
         lines.append('[ext_resource type="PackedScene" path="%s" id="%d_%s"]' % (path, i + 2, model))
     lines += ["",
+              '[sub_resource type="BoxShape3D" id="Box_shelter_goal"]', "size = %s" % fmt_v(SHELTER_GOAL[1]), "",
               '[sub_resource type="BoxShape3D" id="Box_floor"]', "size = %s" % fmt_v((2 * BOUNDARY + 10, 0.2, 2 * BOUNDARY + 10)), "",
               '[sub_resource type="BoxShape3D" id="Box_wall_x"]', "size = %s" % fmt_v((0.5, 12, 2 * BOUNDARY)), "",
               '[sub_resource type="BoxShape3D" id="Box_wall_z"]', "size = %s" % fmt_v((2 * BOUNDARY, 12, 0.5)), "",
@@ -350,8 +354,11 @@ def neighborhood(scene_paths):
     for i, (shape, x, z) in enumerate([("x", -BOUNDARY, 0), ("x", BOUNDARY, 0), ("z", 0, -BOUNDARY), ("z", 0, BOUNDARY)]):
         lines += ['[node name="Boundary%d" type="CollisionShape3D" parent="GroundBody"]' % i,
                   "transform = %s" % xform(0, x, 6, z), 'shape = SubResource("Box_wall_%s")' % shape, ""]
-    lines += ['[node name="ShelterEntrance" type="Marker3D" parent="."]',
-              "transform = %s" % xform(0, *SHELTER_ENTRANCE), ""]
+    lines += ['[node name="ShelterGoal" type="Area3D" parent="."]',
+              "transform = %s" % xform(0, *SHELTER_GOAL[0]), "collision_layer = 0", "collision_mask = 1",
+              'script = ExtResource("1_shelter_goal")', "",
+              '[node name="Collision" type="CollisionShape3D" parent="ShelterGoal"]',
+              'shape = SubResource("Box_shelter_goal")', ""]
     for group, items in (("Buildings", BUILDINGS), ("StreetProps", STREET_PROPS), ("Decor", DECOR_PLACES)):
         lines += ['[node name="%s" type="Node3D" parent="."]' % group, ""]
         count = {}

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]
+[ext_resource type="Script" path="res://scripts/world/shelter_goal.gd" id="1_shelter_goal"]
 [ext_resource type="PackedScene" path="res://scenes/world/town/house_a.tscn" id="2_house_a"]
 [ext_resource type="PackedScene" path="res://scenes/world/town/shop_laundry.tscn" id="3_shop_laundry"]
 [ext_resource type="PackedScene" path="res://scenes/world/town/shop_closed.tscn" id="4_shop_closed"]
@@ -44,6 +45,9 @@
 [ext_resource type="PackedScene" path="res://assets/models/town/skyline_c.glb" id="42_skyline_c"]
 [ext_resource type="PackedScene" path="res://assets/models/town/skyline_b.glb" id="43_skyline_b"]
 
+[sub_resource type="BoxShape3D" id="Box_shelter_goal"]
+size = Vector3(2.8, 2.5, 5)
+
 [sub_resource type="BoxShape3D" id="Box_floor"]
 size = Vector3(160, 0.2, 160)
 
@@ -79,8 +83,14 @@ shape = SubResource("Box_wall_z")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 75)
 shape = SubResource("Box_wall_z")
 
-[node name="ShelterEntrance" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 61.5)
+[node name="ShelterGoal" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 1.25, 61.5)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_shelter_goal")
+
+[node name="Collision" type="CollisionShape3D" parent="ShelterGoal"]
+shape = SubResource("Box_shelter_goal")
 
 [node name="Buildings" type="Node3D" parent="."]
 

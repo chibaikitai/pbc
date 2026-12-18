@@ -151,7 +151,7 @@ python3 -m http.server 8060 --directory build/web   # then open http://localhost
 
 ### Game Over, Clear, and scoring
 - Route terminal outcomes through explicit Game Over and Game Clear states or screens so a finished run cannot continue the mission.
-- Define outcome triggers centrally: earthquake hazard impact and elevator entrapment cause Game Over; successful staircase evacuation causes Game Clear.
+- Define outcome triggers centrally: earthquake hazard impact and elevator entrapment cause Game Over; reaching the evacuation shelter (the school gym doorway, `Neighborhood/ShelterGoal`) causes Game Clear.
 - Calculate `Preparation Score` from packed items and `Response Score` from recorded response actions. Document weights and outcome rules next to the score code.
 - Keep score calculation separate from result-screen presentation. Record score-relevant actions in a typed data structure; never derive results from UI text or node names.
 - Explain when optional gas or breaker actions should be skipped in favor of immediate evacuation.
