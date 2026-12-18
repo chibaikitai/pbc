@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://84n0b8yund0w"
 path.s3tc="res://.godot/imported/wallpaper_white.jpg-b41ec325dde5233f2896ab9a18f9d06d.s3tc.ctex"
+path.etc2="res://.godot/imported/wallpaper_white.jpg-b41ec325dde5233f2896ab9a18f9d06d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/wallpaper_white.jpg"
-dest_files=["res://.godot/imported/wallpaper_white.jpg-b41ec325dde5233f2896ab9a18f9d06d.s3tc.ctex"]
+dest_files=["res://.godot/imported/wallpaper_white.jpg-b41ec325dde5233f2896ab9a18f9d06d.s3tc.ctex", "res://.godot/imported/wallpaper_white.jpg-b41ec325dde5233f2896ab9a18f9d06d.etc2.ctex"]
 
 [params]
 
