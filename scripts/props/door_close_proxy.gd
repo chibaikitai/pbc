@@ -9,6 +9,8 @@ var _shape_nodes: Array[CollisionShape3D] = []
 
 
 func _ready() -> void:
+	# Only the interaction ray may hit this area; it must never block the player (#68).
+	collision_layer &= ~1
 	for c in get_children():
 		if c is CollisionShape3D:
 			_shape_nodes.append(c as CollisionShape3D)
