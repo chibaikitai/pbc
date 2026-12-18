@@ -39,6 +39,7 @@ This guide logs every active rule applied across `disastergame` from our two ins
   - `res://scenes/ui/` — 2D UI scenes (`mock_bag_ui.tscn`, `bag_packing_ui.tscn`, `debrief_ui.tscn`)
   - `res://scripts/{core,props,ui,world}/` — modular GDScript classes
   - `res://scripts/data/` — pure typed game data with no UI or scene dependencies: `ItemDefinition` (`Resource`) and `ItemCatalog`, the single catalog of the 29 candidate items, kept as a code table (`ITEM_TABLE`) rather than `.tres` files so changes review and merge cleanly. Spec: `docs/ITEMS.md`. Item priority is hidden from the exploration and packing UI.
+  - `BagGrid` (`scripts/data/bag_grid.gd`) is the 5 × 6 bag's single source of truth: a list of placements (item ID + top-left cell + rotated flag) from which occupancy and the used-cell count are derived. It validates bounds, overlap and duplicates, and ignores priority. The packing UI (Screen 06) calls it and must not keep its own copy of the grid.
 - **No inline props in room scenes:** Every piece of furniture, fixture, appliance, switch, elevator, or door is a standalone `.tscn` under `res://scenes/props/` and instanced into `apartment_1k.tscn`. Architectural walls/backdrops (`ApartmentInterior`, `Balcony`, `ExteriorWalkway`, `NeighboringApartments`, `KitchenPartitionWall`, `DistantCity`) stay under `Geometry/`.
 - **Pivot & uniform scale discipline:**
   - Every prop root sits at `Vector3.ZERO` with `scale = Vector3.ONE`.
