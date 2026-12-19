@@ -30,6 +30,9 @@ var home_reached: bool = true
 ## True once the Mission 2 message screen (Screen 13) was shown; the top-left Mission 2 waits for it.
 ## It starts over with PREP (a new run, or the time slip).
 var mission2_shown: bool = false
+## True once the Mission 1-2 message screen was shown (a step into the flat); the top-left Mission 1-2
+## waits for it, like Mission 2 does. Without a HomeArrival (another level) it starts true.
+var mission12_shown: bool = false
 ## True once the player has stepped out of the building after the quake (TownEvacuation): Mission 3
 ## (go to the shelter) starts then, not when the breaker, gas and bag are done. Reset with PREP.
 var stepped_out: bool = false
@@ -84,6 +87,7 @@ func _ready() -> void:
 func _connect_home_arrival() -> void:
 	var arrival: HomeArrival = get_tree().get_first_node_in_group(HomeArrival.GROUP) as HomeArrival
 	if arrival == null:
+		mission12_shown = true
 		return
 	home_reached = arrival.reached
 	arrival.arrived.connect(_on_home_arrived)
@@ -95,6 +99,9 @@ func _on_home_arrived() -> void:
 
 
 func _on_step_changed(step: ScreenFlow.Step) -> void:
+	if step == ScreenFlow.Step.MISSION1_2_INTRO and not mission12_shown:
+		mission12_shown = true
+		_on_state_changed()
 	if step == ScreenFlow.Step.MISSION2_INTRO and not mission2_shown:
 		mission2_shown = true
 		_on_state_changed()
@@ -200,12 +207,13 @@ func _get_objective_text() -> String:
 func _mission_screen_key() -> StringName:
 	var key: StringName = MissionRules.screen_key(_current_mission())
 	if key == &"" and GameState.current_phase == GameState.Phase.PREP:
-		return MissionRules.screen_key(MissionRules.ID_1_1)
+		return MissionRules.screen_key(MissionRules.ID_1_2 if home_reached else MissionRules.ID_1_1)
 	return key
 
 
 func _current_mission() -> String:
-	return MissionRules.mission_id(GameState.current_phase, home_reached, GameState.bag_packed,
+	# Mission 1-2 starts with its own screen, a step into the flat: until then it is still 1-1.
+	return MissionRules.mission_id(GameState.current_phase, home_reached and mission12_shown, GameState.bag_packed,
 			mission2_shown, stepped_out, _leak_cause())
 
 

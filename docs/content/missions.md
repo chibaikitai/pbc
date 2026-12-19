@@ -1,6 +1,8 @@
 # Mission Introductions (Screens 03 and 13)
 
-## Screen 03: Mission 1 Introduction (#4) — key `mission1_intro`
+## Screen 03: Mission 1-1 Introduction (#4) — key `mission1_intro`
+
+(Mission 1-2 has its own screen, key `mission1_2_intro`, "MISSION 1-2: Prepare for the Earthquake": "You are home. Search the room for disaster supplies. Prepare your emergency bag." It opens when the player has walked about a step into the flat. The text below is the older single Mission 1 screen; the in-game text is now split as in `assets/data/screen_texts.gd`.)
 
 **Title:** Mission 1: Prepare
 

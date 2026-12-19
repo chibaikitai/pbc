@@ -80,11 +80,13 @@ static func objective_key(id: String) -> String:
 
 
 ## The full-screen message (ScreenTexts key) that [M] shows again for a mission. Missions 1-1 and
-## 1-2 share the Mission 1 screen. NONE has no screen.
+## 1-2 have a screen each (Game Start, and a step into the flat). NONE has no screen.
 static func screen_key(id: String) -> StringName:
 	match id:
-		ID_1_1, ID_1_2:
+		ID_1_1:
 			return &"mission1_intro"
+		ID_1_2:
+			return &"mission1_2_intro"
 		ID_2:
 			return &"mission2_intro"
 		ID_2P_BREAKER:
