@@ -52,6 +52,12 @@
 [ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_thermostat.glb" id="bp_thermostat"]
 [ext_resource type="PackedScene" path="res://scenes/props/kitchen_run.tscn" id="40_kitchen_run"]
 [ext_resource type="PackedScene" path="res://scenes/props/clothes_rack.tscn" id="97_clothes_rack"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/bread.tscn" id="item_bread"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/calorie_friends.tscn" id="item_calorie_friends"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/first_aid.tscn" id="item_first_aid"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/flashlight.tscn" id="item_flashlight"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/mobile_battery.tscn" id="item_mobile_battery"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/portable_toilet.tscn" id="item_portable_toilet"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -780,3 +786,23 @@ layer = 20
 visible = false
 
 [node name="DebriefUI" parent="DebriefLayer" unique_id=581036685 instance=ExtResource("9_debrief")]
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="bread" parent="Items" instance=ExtResource("item_bread")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.2, 1.02, -1.75)
+
+[node name="calorie_friends" parent="Items" instance=ExtResource("item_calorie_friends")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.808, -0.87)
+
+[node name="first_aid" parent="Items" instance=ExtResource("item_first_aid")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 1.4, 1.482, -0.87)
+
+[node name="flashlight" parent="Items" instance=ExtResource("item_flashlight")]
+transform = Transform3D(0, -0.25882, 0.96593, 1, 0, 0, 0, 0.96593, 0.25882, -2.05, 0.841, -0.95)
+
+[node name="mobile_battery" parent="Items" instance=ExtResource("item_mobile_battery")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -2.0, 0.82, 0.12)
+
+[node name="portable_toilet" parent="Items" instance=ExtResource("item_portable_toilet")]
+transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 1.4, 0.616, -2.9)

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/item_prop.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/mobile_battery.glb" id="2_model"]
+
+[node name="mobile_battery" type="Node3D"]
+script = ExtResource("1_item")
+hide_nodes = PackedStringArray("BeamVisual")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

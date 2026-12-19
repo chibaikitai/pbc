@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/item_prop.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/calorie_friends.glb" id="2_model"]
+
+[node name="calorie_friends" type="Node3D"]
+script = ExtResource("1_item")
+
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
