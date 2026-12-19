@@ -42,6 +42,7 @@ static var _aimed_msec: int = 0
 static var busy: bool = false
 ## IDs (snake_case of the display name, e.g. "dinosaur_plush") of everything put in the bag.
 static var bagged_ids: Array[String] = []
+const GROUP: StringName = &"shelf_item_props"
 ## The bagged items themselves (kept out of the scene tree), most recent last.
 static var bag_contents: Array[ShelfItemProp] = []
 
@@ -64,6 +65,11 @@ var _hold_basis: Basis = Basis.IDENTITY
 var _hold_offset: Vector3 = Vector3.ZERO  # shifts big items so the hand stays in front of them
 var _reachable: bool = true  # false while a closed drawer or door hides the item
 var _attached: bool = false  # true once the item sits in the hand and follows it
+## Set for items that stand for the same thing (bread and Calorie Friends are both "no-cook food"):
+## once one of the kind is in the hand or in the bag, the others vanish from the room, so the
+## player is not tempted to take a second one. They come back if the first one is put back.
+var vanish_when_claimed: bool = false
+var _vanished: bool = false
 
 
 ## Wraps `mesh` (already a child of the shelf model) so it can be targeted and taken.
@@ -97,6 +103,7 @@ func _setup_visual(visual: Node3D, box: AABB, display_name: String, take_text: S
 	_home_parent = visual.get_parent()
 	_home_transform = visual.transform
 	name = "Item_" + String(visual.name)
+	add_to_group(GROUP)
 	_home_parent.add_child(self)
 	transform = _home_transform
 	visual.reparent(self, false)
@@ -261,7 +268,31 @@ func _clearance_scale(anchor: Vector3) -> float:
 func set_reachable(on: bool) -> void:
 	_reachable = on
 	if _shape != null and held != self and not busy:
-		_shape.disabled = not on
+		_shape.disabled = not on or _vanished
+
+
+## Hides (or shows again) every `vanish_when_claimed` item whose kind is already in the hand or
+## in the bag. Called whenever the hand or the bag changes.
+static func sync_claimed() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	var claimed: Array[String] = bagged_ids.duplicate()
+	if held != null and not held.catalog_id().is_empty():
+		claimed.append(held.catalog_id())
+	for node: Node in tree.get_nodes_in_group(GROUP):
+		var item: ShelfItemProp = node as ShelfItemProp
+		if item != null and item != held:
+			item._set_vanished(item.vanish_when_claimed and claimed.has(item.catalog_id()))
+
+
+func _set_vanished(on: bool) -> void:
+	if on == _vanished:
+		return
+	_vanished = on
+	visible = not on
+	if _shape != null and not busy:
+		_shape.disabled = on or not _reachable
 
 
 ## True when the camera is close enough to the held item's shelf spot to put it back.
@@ -376,6 +407,7 @@ func _take(interactor: Node) -> void:
 	_camera.add_child(self)
 	global_transform = world
 	held = self  # set after reparenting: leaving the tree clears `held`
+	sync_claimed()
 	if _hand != null:
 		var hand_tween: Tween = _hand.go(&"reach", REACH_SECONDS)
 		hand_tween.chain().tween_callback(func() -> void: _hand.go(&"hold", FLY_SECONDS - REACH_SECONDS))
@@ -404,6 +436,7 @@ func _finish_return() -> void:
 	_set_first_person_only(false)
 	_shape.disabled = not _reachable
 	busy = false
+	sync_claimed()
 	if _hand != null:
 		_hand.go(&"rest", 0.25)
 	put_back.emit()
@@ -415,6 +448,7 @@ func _finish_bag() -> void:
 	busy = false
 	get_parent().remove_child(self)  # _exit_tree clears `held`
 	bag_contents.append(self)
+	sync_claimed()
 	bagged.emit()
 	if _hand != null:
 		_hand.go(&"rest", 0.3)
@@ -428,11 +462,13 @@ func take_out_of_bag() -> void:
 	_attached = false
 	bag_contents.erase(self)
 	bagged_ids.pop_back()
-	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	# A bagged item is not in the scene tree, so it has no get_tree() of its own.
+	var inventory: PackingInventory = (Engine.get_main_loop() as SceneTree).get_first_node_in_group(&"packing_inventory") as PackingInventory
 	if inventory != null:
 		inventory.remove_item(catalog_id())
 	_camera.add_child(self)
 	held = self
+	sync_claimed()
 	_set_first_person_only(true)
 	var start: Transform3D = Transform3D(_hold_basis.scaled(Vector3.ONE * 0.2), STASH_ANCHOR)
 	transform = start
@@ -459,6 +495,7 @@ static func clear_bag() -> void:
 			item.free()
 	bag_contents.clear()
 	bagged_ids.clear()
+	sync_claimed()
 
 
 ## The carried item's centre in camera space: the palm anchor, or a fixed spot with no hand.
