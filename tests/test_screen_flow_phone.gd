@@ -40,5 +40,5 @@ func test_flashlight_ignores_missing_camera() -> void:
 func test_phone_key_hints() -> void:
 	check_eq(InputLabels.for_action(&"phone_toggle"), "Up", "phone key name")
 	check(GameText.has_text("screen.guide.phone"), "guide row text")
-	var bar: String = GameText.format("screen.shortcut_bar", ["P", "B", "G", InputLabels.for_action(&"phone_toggle")])
+	var bar: String = GameText.format("screen.shortcut_bar", ["P", "B", "G", "M", InputLabels.for_action(&"phone_toggle")])
 	check(bar.ends_with("[Up] Phone"), "shortcut bar shows the phone key")

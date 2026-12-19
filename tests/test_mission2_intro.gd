@@ -6,11 +6,14 @@ func test_mission2_text_is_in_english() -> void:
 	var key: StringName = &"mission2_intro"
 	check(ScreenTexts.has_message(key), "mission2_intro exists")
 	check_eq(ScreenTexts.get_label(key), "MISSION 2", "label above the title")
-	check_eq(ScreenTexts.get_title(key), "Prepare to Evacuate", "title")
+	check_eq(ScreenTexts.get_title(key), "Evacuate from the Building", "title")
 	check_eq(ScreenTexts.get_goal(key), "Get out of the building.", "goal box text")
 	var body: String = ScreenTexts.get_body(key)
 	check(body.contains("A fire has started near your building."), "says there is a fire")
-	check(body.contains("emergency bag"), "reminds the player of the bag")
+	check(not body.contains("bag"), "does not mention the bag")
+	check(body.contains("second disaster"), "hints at preventing a second disaster")
+	check(not body.to_lower().contains("gas") and not body.to_lower().contains("breaker"),
+			"hints only, never names the gas or the breaker")
 	check(not body.to_lower().contains("elevator") and not body.to_lower().contains("stairs"),
 			"no hint about the elevator or the stairs (team decision)")
 

@@ -53,6 +53,10 @@ enum Step {
 	## and their friend's Chat App message arrives on the phone. The player is frozen while it is
 	## read; closing the phone goes back to EXPLORE_PREP. Once per run. The phase stays PREP.
 	FRIEND_MESSAGE,
+	## Mission 2 is done when the player steps out of the building with the breaker, gas and bag
+	## done (EVACUATION): Mission 3 (go to the shelter) opens in the middle of the screen. Once
+	## per run; continuing goes back to exploring. The phase stays EVACUATION.
+	MISSION3_INTRO,
 }
 
 signal step_changed(step: Step)
@@ -71,6 +75,7 @@ signal game_started
 const STEP_MESSAGE_KEYS: Dictionary = {
 	Step.MISSION1_INTRO: &"mission1_intro",
 	Step.MISSION2_INTRO: &"mission2_intro",
+	Step.MISSION3_INTRO: &"mission3_intro",
 	Step.ELEVATOR_TRAP: &"elevator_trap",
 	# SAFETY_CHECK has no fixed key: it shows the "well done" or the "hurt" text (see _message_key).
 }
@@ -149,7 +154,12 @@ var _free_phone_out: bool = false
 ## The friend's message: true from walking into the lobby until it is shown, and once shown
 ## (it comes once per run).
 var _friend_message_pending: bool = false
+## True while a mission screen opened with [M] is up (see review_mission()).
+var _reviewing_mission: bool = false
 var _friend_message_shown: bool = false
+## Mission 3's screen: true from stepping out (EVACUATION) until it is shown; once per run.
+var _mission3_pending: bool = false
+var _mission3_shown: bool = false
 
 
 func _ready() -> void:
@@ -322,7 +332,41 @@ func _on_prep_result_next() -> void:
 		_resume_player()
 
 
+## [M]: the player reads the mission screen again. Only while exploring (no screen, overlay or
+## phone in the way); the flow does not move on, continuing just gives control back.
+func can_review_mission() -> bool:
+	return _player_is_exploring() and not smartphone.is_open() and not _alert_pending \
+			and not _friend_message_pending
+
+
+func review_mission(key: StringName) -> void:
+	if not can_review_mission() or not ScreenTexts.has_message(key):
+		return
+	_reviewing_mission = true
+	_put_phone_away()
+	_freeze_player(true)
+	# The usual "[E] Continue" even for Mission 2 ("Start"): nothing starts, the player just goes on.
+	message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key),
+			"screen.continue_prompt", ScreenTexts.get_style(key))
+
+
+func is_reviewing_mission() -> bool:
+	return _reviewing_mission and message_screen.visible
+
+
+## [M] again closes the mission screen, like [E].
+func close_mission_review() -> void:
+	if not is_reviewing_mission():
+		return
+	message_screen.close()
+	_on_message_continued()
+
+
 func _on_message_continued() -> void:
+	if _reviewing_mission:
+		_reviewing_mission = false
+		_resume_player()
+		return
 	if current_step == Step.SAFETY_CHECK:
 		safety_check_finished.emit()
 		_resume_player()
@@ -357,6 +401,12 @@ func _process(delta: float) -> void:
 	if _home_fire_armed and _player_is_exploring() and _far_enough_to_see_home_fire():
 		_home_fire_armed = false
 		_start_home_fire_if_needed()
+	# Mission 3 waits the same way (no other screen, no phone) and opens once.
+	if _mission3_pending and _player_is_exploring() and not smartphone.visible \
+			and not _alert_pending:
+		_mission3_pending = false
+		_mission3_shown = true
+		go_to(Step.MISSION3_INTRO)
 	# The friend's message waits until the player explores and the phone is fully put away.
 	if _friend_message_pending and _player_is_exploring() and not smartphone.visible \
 			and not _alert_pending:
@@ -449,6 +499,8 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		_alert_pending = false
 		_friend_message_pending = false
 		_friend_message_shown = false
+		_mission3_pending = false
+		_mission3_shown = false
 		_kill_fire_tween()
 		get_tree().call_group(FireGlow.GROUP, &"stop")
 		get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
@@ -560,6 +612,10 @@ func _connect_town() -> void:
 	var town: Node = get_tree().get_first_node_in_group(TownEvacuation.GROUP)
 	if town != null and not town.is_connected(&"player_stepped_out", _on_player_stepped_out):
 		town.connect(&"player_stepped_out", _on_player_stepped_out)
+	var entrance: EntranceExitTrigger = get_tree().get_first_node_in_group(EntranceExitTrigger.GROUP) \
+			as EntranceExitTrigger
+	if entrance != null and not entrance.player_exited.is_connected(_on_entrance_exited):
+		entrance.player_exited.connect(_on_entrance_exited)
 	# The lobby trigger for the friend's Chat App message (in apartment_1k.tscn).
 	var lobby: FriendMessageTrigger = get_tree().get_first_node_in_group(FriendMessageTrigger.GROUP) \
 			as FriendMessageTrigger
@@ -570,6 +626,16 @@ func _connect_town() -> void:
 ## The player stepped out of the building after the quake. With the gas or the breaker still on
 ## their own apartment is burning: once they are far enough away to see the 6th floor, the view
 ## turns up to it (Step.HOME_FIRE).
+## The player walked out of the entrance. With the breaker, gas and bag done (EVACUATION) Mission 2
+## is complete and Mission 3 opens; with the gas or the breaker still on (MITIGATION) nothing opens
+## (the time slip follows, see _on_player_stepped_out).
+func _on_entrance_exited() -> void:
+	if title_screen.visible or _slip_running or _mission3_shown:
+		return
+	if GameState.current_phase == GameState.Phase.EVACUATION:
+		_mission3_pending = true
+
+
 func _on_player_stepped_out() -> void:
 	if _slip_running or title_screen.visible:
 		return
