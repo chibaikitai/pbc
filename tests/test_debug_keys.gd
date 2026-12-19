@@ -9,6 +9,7 @@ func test_each_debug_key_jumps_to_its_screen() -> void:
 	check_eq(steps[KEY_F7], ScreenFlow.Step.MISSION2_INTRO, "F7 = Mission 2")
 	check_eq(steps[KEY_F9], ScreenFlow.Step.PHONE_ALERT, "F9 = phone alert")
 	check_eq(steps[KEY_F10], ScreenFlow.Step.FIRE_ANNOUNCEMENT, "F10 = fire")
+	check_eq(steps[KEY_F4], ScreenFlow.Step.FRIEND_MESSAGE, "F4 = friend's Chat App message")
 
 
 func test_debug_keys_avoid_f8_and_the_quake_key() -> void:

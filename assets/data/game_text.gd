@@ -25,6 +25,7 @@ const TEXT: Dictionary[String, String] = {
 	# The game starts outside the apartment building: shown (small, top left) until the player
 	# walks into their flat. %s is the phone key (InputLabels).
 	"objective.go_home": "Go to your home: Room 601, 6F",
+	"objective.pack_bag": "Pack your emergency bag",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
 	"objective.quake_take_cover": "EARTHQUAKE! Protect yourself!",
 	# Small hints under it. %s is the key name from InputLabels.
@@ -239,6 +240,16 @@ const TEXT: Dictionary[String, String] = {
 	"phone.app.controls": "Controls",
 	"phone.app.clips": "Clips",
 	"phone.app.map": "Map",
+	"phone.app.chat": "Chat App",
+	# Chat App: the friend's messages (the first arrive in the lobby on the way home).
+	"phone.chat.contact": "Yuki",
+	"phone.chat.empty": "No messages yet.",
+	"phone.chat.typing": "%s is typing...",
+	"phone.chat.banner_label": "Chat App",
+	"phone.chat.banner_title": "New message from %s",
+	"phone.chat.msg_1": "Hey! Are you home yet?",
+	"phone.chat.msg_2": "There have been a lot of earthquakes lately, so please be careful.",
+	"phone.chat.msg_3": "Just in case, pack a bag with the things you need, so you can evacuate quickly!",
 	# Alerts app: the earthquake alert (docs/content/smartphone_alert.md, verbatim).
 	"phone.alert.title": "EARTHQUAKE INFORMATION",
 	"phone.alert.line_occurred": "An earthquake has occurred.",
