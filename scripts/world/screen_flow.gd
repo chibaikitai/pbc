@@ -187,6 +187,9 @@ func _process(delta: float) -> void:
 	# message screen, the debrief (they all freeze the player) or a new quake put it away.
 	if _free_phone_out and not _player_is_exploring():
 		_put_phone_away()
+	# The Map app shows where the player is (the phone never reads the player itself).
+	if smartphone.is_open() and is_instance_valid(player):
+		smartphone.set_map_pose(player.global_position, -player.global_transform.basis.z)
 	if _alert_pending:
 		_alert_delay_left -= delta
 		# Wait for the delay, and until no other screen is open, so the alert never stacks on one.

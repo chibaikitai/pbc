@@ -62,6 +62,8 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.door.evacuate": "[E] Evacuate Apartment",
 	"prompt.door.prep_first": "[Door] Complete preparation first",
 	"prompt.door.no_exit_quake": "[Door] Take cover! Do not exit during quake",
+	"prompt.gym_door.open": "[E] Open the Gym Doors (Evacuation Shelter)",
+	"prompt.gym_door.locked": "[Gym Doors] Locked",
 
 	# Sliding glass door
 	"prompt.sliding_door.open": "[E] Open Sliding Door",
@@ -105,6 +107,7 @@ const TEXT: Dictionary[String, String] = {
 	"phone.app.flashlight": "Flashlight",
 	"phone.app.controls": "Controls",
 	"phone.app.clips": "Clips",
+	"phone.app.map": "Map",
 	# Alerts app: the earthquake alert (docs/content/smartphone_alert.md, verbatim).
 	"phone.alert.title": "EARTHQUAKE INFORMATION",
 	"phone.alert.line_occurred": "An earthquake has occurred.",
@@ -143,6 +146,8 @@ const TEXT: Dictionary[String, String] = {
 	"phone.hint.close": "[%s] Close",
 	"phone.hint.like": "[%s] Like",
 	"phone.hint.next": "[%s] Next",
+	"phone.hint.zoom": "[%s/%s] Zoom",
+	"phone.map.caption": "Blue arrow: you and your direction.",
 	# Clips app (a made-up short-video feed; creators and numbers are not real).
 	"phone.clips.tab_following": "Following",
 	"phone.clips.tab_for_you": "For You",
