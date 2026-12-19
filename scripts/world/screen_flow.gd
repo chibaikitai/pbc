@@ -319,6 +319,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_free_phone_out = true
 		smartphone.open_phone()
+		return
+	# [F] switches the phone light on and off. A held item that has its own [F] use
+	# (first aid kit, mobile battery) handles the key first.
+	if event.is_action_pressed(&"item_use") and _player_is_exploring() and not smartphone.is_open():
+		get_viewport().set_input_as_handled()
+		smartphone.toggle_flashlight_quick()
 
 
 ## The Step a debug key jumps to, or -1 when the key is not a debug key.
