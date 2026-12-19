@@ -131,7 +131,7 @@ This guide logs every active rule applied across `disastergame` from our two ins
 - **Signal discipline (`godot-signals`):**
   - Use Godot 4 first-class signal syntax (`GameState.state_changed.connect(_on_state_changed)` and `state_changed.emit()`), never Godot 3 string-based `connect()`.
   - Connect named method `Callable`s (not anonymous lambdas) to `GameState` Autoload signals so Godot automatically cleans up connections when scenes reload via `get_tree().reload_current_scene()`.
-  - Wire signals upward/centrally via `GameState` (`bag_packing_requested`, `state_changed`, `phase_changed`, `evacuation_completed`) to keep props decoupled from UI.
+  - Wire signals upward/centrally via `GameState` (`state_changed`, `phase_changed`, `evacuation_completed`) to keep props decoupled from UI.
 - **Headless CLI verification (`godot-verify`):**
   - Note: `--check-only --script` validates standalone scripts, while scripts referencing the `GameState` Autoload must be verified by running the project/scene so autoloads initialize.
   - Run full headless import + startup verification before demos or commits:
