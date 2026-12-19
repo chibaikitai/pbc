@@ -12,12 +12,15 @@ signal finished
 const FADE_IN_SECONDS: float = 0.6
 const REWIND_SECONDS: float = 3.2
 const FADE_OUT_SECONDS: float = 0.8
-## How many hours the clock runs back (the minute hand makes 12 turns per hour).
-const REWIND_HOURS: float = 3.0
+## The clock starts at 1:00 and runs back to 0:00 (12 o'clock): one hour, one full turn of
+## the minute hand.
+const START_HOURS: float = 1.0
+## How many hours the clock runs back.
+const REWIND_HOURS: float = 1.0
 
 class Clock extends Control:
 	## Time shown, in hours (0..12 around the dial).
-	var hours: float = 3.0:
+	var hours: float = START_HOURS:
 		set(value):
 			hours = value
 			queue_redraw()
@@ -123,7 +126,7 @@ static func hours_at(seconds: float) -> float:
 	var t: float = clampf((seconds - FADE_IN_SECONDS) / REWIND_SECONDS, 0.0, 1.0)
 	# Slow at first, then faster, like a clock being wound back.
 	var eased: float = t * t * (3.0 - 2.0 * t)
-	return 3.0 - REWIND_HOURS * eased
+	return START_HOURS - REWIND_HOURS * eased
 
 
 ## Black opacity at `seconds`: in, hold, out.

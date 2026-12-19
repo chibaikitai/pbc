@@ -5,7 +5,7 @@
 
 [node name="heat_pack" type="Node3D"]
 script = ExtResource("1_item")
-catalog_item_id = "rain_cold_gear"
-display_name = "Heat Pack"
+catalog_item_id = "heat_pack"
+display_name = "Hand Warmers"
 
 [node name="Model" parent="." instance=ExtResource("2_model")]

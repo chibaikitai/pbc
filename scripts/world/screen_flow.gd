@@ -201,6 +201,9 @@ var _mission3_shown: bool = false
 var _mission12_pending: bool = false
 var _mission12_shown: bool = false
 var _mission12_origin: Vector3 = Vector3.ZERO
+## How long this run has taken (Screen 20 shows it). Started by a new run, stopped by
+## show_final_result_backdrop(); not kept in GameState.
+var run_clock: RunClock = RunClock.new()
 
 
 func _ready() -> void:
@@ -220,7 +223,11 @@ func _ready() -> void:
 	GameState.phase_changed.connect(_on_phase_changed)
 	# The root viewport outlives a scene reload, so start with the 3D view on.
 	_set_world_rendering(true)
-	go_to(first_step(start_step))
+	var step: Step = first_step(start_step)
+	# Play Again (or a scene set to start past the title) begins a run right away.
+	if step != Step.TITLE:
+		run_clock.start()
+	go_to(step)
 
 
 ## "Play Again" on the final result: call before reloading the scene so the new run skips the
@@ -341,7 +348,13 @@ func _set_world_rendering(on: bool) -> void:
 ## world is not drawn behind it. It comes back on when the scene reloads (Play Again, Return to
 ## Title): _ready() turns it on.
 func show_final_result_backdrop() -> void:
+	run_clock.stop()
 	_set_world_rendering(false)
+
+
+## Seconds the run has taken so far (the final time once the result is open).
+func run_seconds() -> float:
+	return run_clock.elapsed_seconds()
 
 
 ## Game Start: a new run from a clean state, then Screen 03 (Mission 1 introduction).
@@ -351,6 +364,7 @@ func _on_title_start_pressed() -> void:
 	title_screen.close()
 	_set_world_rendering(true)
 	GameState.reset_run()
+	run_clock.start()
 	game_started.emit()
 	# The click or key press is a user gesture, so the browser allows Pointer Lock here.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -550,6 +564,7 @@ func _free_grandma() -> void:
 
 
 func _process(delta: float) -> void:
+	run_clock.advance(delta)
 	_update_crowd_hold()
 	_update_leak_hint(delta)
 	# The free-mode phone is only out while the player explores: an overlay, the bag UI, a

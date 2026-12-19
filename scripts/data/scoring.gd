@@ -12,12 +12,12 @@ extends RefCounted
 ##
 ## Preparation Score (0-100):
 ##   Each distinct packed item adds points by its hidden priority:
-##     TOP_PRIORITY    +10 each (6 items = 60)
-##     SEMI_ESSENTIAL  +4 each, except toilet_paper, towel, whistle, pen_notebook +3
-##                     (11 items = 40)
+##     TOP_PRIORITY    +10 each (5 items = 50)
+##     SEMI_ESSENTIAL  +4 each, except pen_notebook and heat_pack +3
+##                     (13 items = 50)
 ##     TRAP            -5 each (TRAP_PENALTY, team decision)
 ##   Unknown and duplicate IDs score nothing.
-##   All 17 useful items fit in the 40-cell bag and total 100 raw points.
+##   All 18 useful items fill the 40-cell bag exactly and total 100 raw points.
 ##   The score is scaled to 0..100; update PREPARATION_BEST_RAW if sizes or
 ##   points change (a test checks it against the bag).
 ##
@@ -48,10 +48,8 @@ const TOP_PRIORITY_POINTS: int = 10
 const SEMI_ESSENTIAL_POINTS: int = 4
 ## Semi-essential items worth 3 instead of 4 (team item list).
 const SEMI_ESSENTIAL_LOW_POINTS: Dictionary[String, int] = {
-	"toilet_paper": 3,
-	"towel": 3,
-	"whistle": 3,
 	"pen_notebook": 3,
+	"heat_pack": 3,
 }
 const TRAP_PENALTY: int = 5
 const PREPARATION_MAX: int = 100
