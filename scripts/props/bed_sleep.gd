@@ -86,6 +86,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _start_sleep() -> void:
 	_busy = true
 	_player.set("can_move", false)
+	# Lying down is not crouching: a crouch held before sleeping must not count as cover (#90).
+	_player.set("is_crouching", false)
 	var head := _player.get_node("Head") as Node3D
 	_saved_head_y = head.position.y
 	_saved_head_pitch = head.rotation.x
@@ -154,7 +156,11 @@ func _leave_bed() -> void:
 	head.position.y = _saved_head_y
 	head.rotation = Vector3(_saved_head_pitch, 0.0, 0.0)
 	_player.velocity = Vector3.ZERO
-	_player.set("can_move", true)
+	# Give control back only while the quake is still going on or has not started. Once the
+	# quake has ended, ScreenFlow owns the freeze (Screen 10 follows) and resumes the player
+	# itself; a get-up fade that was already running must not unfreeze the player behind it (#90).
+	if GameState.current_phase == GameState.Phase.PREP or GameState.current_phase == GameState.Phase.QUAKE:
+		_player.set("can_move", true)
 	_sleeping = false
 	woke_up.emit()
 
