@@ -6,7 +6,8 @@ extends Node3D
 ## After the quake (MITIGATION): the glass mug and the mirror break, glass lies on the floor and
 ## the loose things (shelf items, desk items, anything not in a drawer) lie on the floor. Things cannot be taken any more
 ## (ShelfItemProp refuses outside PREP). The glass patches leave a clear way from the bed to the
-## genkan; stepping on one without shoes costs the player once (GameState.stepped_on_glass).
+## genkan, and the middle of the room stays free of glass (keep it so when moving a patch);
+## stepping on one without shoes hurts, and the first time is recorded (GameState.stepped_on_glass).
 
 const SHOES_SCENE: PackedScene = preload("res://scenes/props/shoes.tscn")
 const GLASS_PATCH_SCRIPT: GDScript = preload("res://scripts/world/glass_patch.gd")
@@ -14,9 +15,9 @@ const GLASS_PATCH_SCRIPT: GDScript = preload("res://scripts/world/glass_patch.gd
 const SHOES_POSITION: Vector3 = Vector3(-0.5, 0.1, -3.75)
 ## Glass on the floor: centre (x, z), size (x, z), seed.
 const PATCHES: Array[Dictionary] = [
-	{"centre": Vector2(-1.7, -0.1), "size": Vector2(0.9, 1.0), "seed": 3},
-	{"centre": Vector2(-1.05, 0.55), "size": Vector2(0.5, 0.45), "seed": 8},
-	{"centre": Vector2(0.62, 0.45), "size": Vector2(0.55, 0.45), "seed": 5},
+	{"centre": Vector2(-1.75, -0.15), "size": Vector2(0.8, 0.9), "seed": 3},
+	{"centre": Vector2(-1.45, 0.5), "size": Vector2(0.45, 0.4), "seed": 8},
+	{"centre": Vector2(0.62, 0.4), "size": Vector2(0.5, 0.4), "seed": 5},
 ]
 const FLOOR_Y: float = 0.1
 const MIRROR_PATH: NodePath = ^"Props/MainRoom/FullLengthMirror/Mirror"

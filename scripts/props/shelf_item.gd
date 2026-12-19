@@ -65,6 +65,10 @@ var _hold_basis: Basis = Basis.IDENTITY
 var _hold_offset: Vector3 = Vector3.ZERO  # shifts big items so the hand stays in front of them
 var _reachable: bool = true  # false while a closed drawer or door hides the item
 var _attached: bool = false  # true once the item sits in the hand and follows it
+## Where fallen things may land (x, z): inside the walls of the main room.
+const FALL_MIN: Vector2 = Vector2(-1.9, -2.7)
+const FALL_MAX: Vector2 = Vector2(1.9, 1.2)
+
 ## Set for items that stand for the same thing (bread and Calorie Friends are both "no-cook food"):
 ## once one of the kind is in the hand or in the bag, the others vanish from the room, so the
 ## player is not tempted to take a second one. They come back if the first one is put back.
@@ -529,8 +533,11 @@ func fall_to_floor(floor_y: float, centre: Vector3, rng: RandomNumberGenerator) 
 		return
 	var from: Vector3 = global_position
 	var inward: Vector3 = Vector3(centre.x - from.x, 0.0, centre.z - from.z).normalized()
-	var spot: Vector3 = Vector3(from.x, floor_y, from.z) + inward * rng.randf_range(0.15, 0.45)
-	spot += Vector3(rng.randf_range(-0.12, 0.12), 0.0, rng.randf_range(-0.12, 0.12))
+	var side: Vector3 = inward.cross(Vector3.UP)
+	var spot: Vector3 = Vector3(from.x, floor_y, from.z) + inward * rng.randf_range(0.2, 1.0) \
+			+ side * rng.randf_range(-0.5, 0.5)
+	spot.x = clampf(spot.x, FALL_MIN.x, FALL_MAX.x)
+	spot.z = clampf(spot.z, FALL_MIN.y, FALL_MAX.y)
 	var lay: Basis = Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, deg_to_rad(90.0 if rng.randf() < 0.7 else rng.randf_range(0.0, 40.0)))
 	global_transform = Transform3D(lay, spot)
 	# Lower it until its lowest point rests on the floor.
