@@ -6,12 +6,15 @@ extends Interactable
 signal opened
 signal closed
 
-@export var open_prompt: String = "[E] Open Drawer"
-@export var close_prompt: String = "[E] Close Drawer"
+## GameText keys of the prompts (assets/data/game_text.gd).
+@export var open_prompt_key: String = "prompt.drawer.open"
+@export var close_prompt_key: String = "prompt.drawer.close"
 @export var slide_distance: float = 0.34
 @export var slide_time: float = 0.35
 ## An open drawer normally does not block the player (see CabinetDoor.blocks_player, #68).
 @export var blocks_player: bool = false
+## Off: the drawer jumps straight to open / closed (unit tests, no tween).
+@export var animate: bool = true
 
 var is_open: bool = false
 var _pivot: Node3D = null
@@ -28,7 +31,7 @@ func _ready() -> void:
 
 
 func get_prompt() -> String:
-	return close_prompt if is_open else open_prompt
+	return GameText.get_text(close_prompt_key if is_open else open_prompt_key)
 
 
 func interact(interactor: Node) -> void:
@@ -37,9 +40,13 @@ func interact(interactor: Node) -> void:
 	is_open = not is_open
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
-	_tween = create_tween()
-	_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(_pivot, "position:z", _closed_z + (slide_distance if is_open else 0.0), slide_time)
+	var target_z: float = _closed_z + (slide_distance if is_open else 0.0)
+	if animate:
+		_tween = create_tween()
+		_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_tween.tween_property(_pivot, "position:z", target_z, slide_time)
+	else:
+		_pivot.position.z = target_z
 	if is_open:
 		opened.emit()
 	else:

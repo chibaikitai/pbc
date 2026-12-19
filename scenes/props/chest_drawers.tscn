@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/chest_drawers.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/props/sliding_drawer.gd" id="2_drawer"]
+
+[sub_resource type="BoxShape3D" id="Shape_carcass"]
+size = Vector3(0.8, 0.82, 0.37)
+
+[sub_resource type="BoxShape3D" id="Shape_top"]
+size = Vector3(0.82, 0.03, 0.415)
+
+[sub_resource type="BoxShape3D" id="Shape_small"]
+size = Vector3(0.37, 0.146, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape_large"]
+size = Vector3(0.76, 0.174, 0.36)
+
+[node name="ChestDrawers" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Carcass" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, -0.015)
+shape = SubResource("Shape_carcass")
+
+[node name="Top" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.835, 0.0075)
+shape = SubResource("Shape_top")
+
+[node name="DrawerBody" type="StaticBody3D" parent="Model/Drawer0"]
+collision_layer = 3
+script = ExtResource("2_drawer")
+slide_distance = 0.3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer0/DrawerBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.073, -0.18)
+shape = SubResource("Shape_small")
+
+[node name="DrawerBody" type="StaticBody3D" parent="Model/Drawer1"]
+collision_layer = 3
+script = ExtResource("2_drawer")
+slide_distance = 0.3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer1/DrawerBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.073, -0.18)
+shape = SubResource("Shape_small")
+
+[node name="DrawerBody" type="StaticBody3D" parent="Model/Drawer2"]
+collision_layer = 3
+script = ExtResource("2_drawer")
+slide_distance = 0.3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer2/DrawerBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.087, -0.18)
+shape = SubResource("Shape_large")
+
+[node name="DrawerBody" type="StaticBody3D" parent="Model/Drawer3"]
+collision_layer = 3
+script = ExtResource("2_drawer")
+slide_distance = 0.27
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer3/DrawerBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.087, -0.18)
+shape = SubResource("Shape_large")
+
+[node name="DrawerBody" type="StaticBody3D" parent="Model/Drawer4"]
+collision_layer = 3
+script = ExtResource("2_drawer")
+slide_distance = 0.27
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer4/DrawerBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.087, -0.18)
+shape = SubResource("Shape_large")

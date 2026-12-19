@@ -83,6 +83,10 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.stairs.floor": "%dF",
 	"prompt.stairs.arrived": "You reached the ground floor. Now get out of the building!",
 
+	# Sliding drawers (kitchen run, chest of drawers)
+	"prompt.drawer.open": "[E] Open Drawer",
+	"prompt.drawer.close": "[E] Close Drawer",
+
 	# Sliding glass door
 	"prompt.sliding_door.open": "[E] Open Sliding Door",
 	"prompt.sliding_door.close": "[E] Close Sliding Door",
