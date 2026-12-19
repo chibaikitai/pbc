@@ -61,18 +61,18 @@ The item data does not store points: the rules and the scaling to 100 live in
 | 28 | `glass_mug` | Glass mug *(bulky / personal)* | 1×2 | Dangerous if it shatters while moving |
 | 29 | `photo_album` | Thick graduation photo album *(bulky / personal)* | 2×2 | Paper stacks are extremely heavy |
 
-## Bookshelf items — 3 items (provisional `TRAP`)
+## Bookshelf items — 11 items (provisional `TRAP`)
 
 Objects on the apartment bookshelf that the player can take with [E] and store with [T]. They are
 **not** part of the team's 29-item specification: the priority below is a placeholder and needs
 the research member's decision. They are never given automatically (see `ItemCatalog.SHELF_ITEM_IDS`).
-The catalog holds one of each kind, so only one of the nine books can be stored.
+Each of the nine books on the shelf is its own item, numbered in the order of `BookshelfProp.pickable_items`.
 
 | ID | Name | Size | Priority |
 |---|---|---|---|
 | `dinosaur_plush` | Dinosaur plush | 2×2 | `TRAP` (provisional) |
 | `photo_frame` | Photo frame | 1×2 | `TRAP` (provisional) |
-| `book` | Book | 1×2 | `TRAP` (provisional) |
+| `book_03` … `book_29` | Book 1 … Book 9 (shelf meshes `Book_03`, `Book_12`, `Book_13`, `Book_14`, `Book_15`, `Book_16`, `Book_21`, `Book_28`, `Book_29`) | 1×2 each | `TRAP` (provisional) |
 
 They have no feedback line yet (`docs/content/item_feedback.md`): the education member must write one from an official source before they are scored with feedback.
 Their 2D images in `assets/images/bag_items/` are simple placeholders to be replaced by the graphics member.

@@ -39,6 +39,8 @@ static var bagged_ids: Array[String] = []
 static var bag_contents: Array[ShelfItemProp] = []
 
 var item_name: String = "Item"
+## ItemCatalog ID of this object; empty means "derive it from the display name".
+var item_id: String = ""
 var take_prompt: String = "[E] Take Out %s"
 var put_back_prompt: String = "[E] Put Back %s"
 
@@ -55,8 +57,9 @@ var _attached: bool = false  # true once the item sits in the hand and follows i
 
 
 ## Wraps `mesh` (already a child of the shelf model) so it can be targeted and taken.
-func setup(mesh: MeshInstance3D, display_name: String, take_text: String, put_back_text: String) -> void:
+func setup(mesh: MeshInstance3D, display_name: String, take_text: String, put_back_text: String, catalog_item_id: String = "") -> void:
 	item_name = display_name
+	item_id = catalog_item_id
 	take_prompt = take_text
 	put_back_prompt = put_back_text
 	_mesh = mesh
@@ -160,8 +163,10 @@ func _in_take_range() -> bool:
 	return _flat_distance(camera.global_position, global_transform * _aabb.get_center()) <= TAKE_RANGE
 
 
-## The item's ItemCatalog ID: the display name in snake_case, e.g. "dinosaur_plush".
+## The item's ItemCatalog ID: the one set by the shelf, else the display name in snake_case.
 func catalog_id() -> String:
+	if not item_id.is_empty():
+		return item_id
 	return item_name.to_lower().replace(" ", "_")
 
 

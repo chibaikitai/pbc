@@ -32,9 +32,9 @@ func test_grant_item_collects_without_backpack() -> void:
 
 func test_remove_item_undoes_a_grant() -> void:
 	var inventory: PackingInventory = PackingInventory.new()
-	inventory.grant_item("book")
-	check(inventory.remove_item("book"), "granted item can be removed")
-	check(not inventory.remove_item("book"), "removing twice does nothing")
+	inventory.grant_item("book_03")
+	check(inventory.remove_item("book_03"), "granted item can be removed")
+	check(not inventory.remove_item("book_03"), "removing twice does nothing")
 	check(inventory.collected_ids.is_empty(), "inventory is empty again")
 	inventory.free()
 

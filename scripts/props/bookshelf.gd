@@ -20,6 +20,20 @@ extends Interactable
 	"Book_28": "Book",
 	"Book_29": "Book",
 }
+## Shelf mesh name -> ItemCatalog ID (every pickable object is its own catalog item).
+@export var catalog_ids: Dictionary[String, String] = {
+	"PlushDino": "dinosaur_plush",
+	"PhotoFrame": "photo_frame",
+	"Book_03": "book_03",
+	"Book_12": "book_12",
+	"Book_13": "book_13",
+	"Book_14": "book_14",
+	"Book_15": "book_15",
+	"Book_16": "book_16",
+	"Book_21": "book_21",
+	"Book_28": "book_28",
+	"Book_29": "book_29",
+}
 @export var take_prompt: String = "[E] Take Out %s"
 @export var put_back_prompt: String = "[E] Put Back %s"
 @export var model_path: NodePath = ^"Model"
@@ -46,7 +60,7 @@ func _ready() -> void:
 			push_warning("BookshelfProp: no mesh named %s" % node_name)
 			continue
 		var item := ShelfItemProp.new()
-		item.setup(mesh, pickable_items[node_name], take_prompt, put_back_prompt)
+		item.setup(mesh, pickable_items[node_name], take_prompt, put_back_prompt, catalog_ids.get(node_name, ""))
 		item.taken.connect(_on_item_taken)
 		item.put_back.connect(_hide_hint)
 		item.bagged.connect(_on_item_bagged.bind(item.item_name))
