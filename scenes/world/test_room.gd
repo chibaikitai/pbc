@@ -385,6 +385,7 @@ func _show_debrief() -> void:
 	# Screen 20: the scores come from the recorded run data through the shared Scoring code.
 	var packed: Array[String] = GameState.packed_items
 	var record: ResponseRecord = GameState.get_response_record()
+	record.clear_seconds = screen_flow.run_seconds()
 	# The result screen is opaque: ScreenFlow stops drawing the 3D world behind it, and stops
 	# the run clock, so the time shown is the final one.
 	screen_flow.show_final_result_backdrop()

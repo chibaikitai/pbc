@@ -82,6 +82,11 @@ const SCORE_DETAILS_HEADING: String = "Score details"
 const DETAIL_LINE_FORMAT: String = "%s: %s"
 ## Shown when no packed item changed the Preparation Score.
 const DETAIL_NO_ITEMS: String = "No items packed"
+## The right side of the result screen before a card is chosen, and for a card without a note.
+const DETAIL_PICK_HINT: String = "Choose an item on the left to see why it matters."
+const DETAIL_NO_NOTE: String = "No extra note for this item."
+## Preparation card of an item the player left out (0 points).
+const DETAIL_LEFT_OUT_FORMAT: String = "Left out: %s"
 
 ## Labels of the Response Score lines, by "<Scoring line subject>.<done|missed|urgent>".
 ## Lines without a label (the coat, which gives no points) are not listed.
@@ -96,6 +101,8 @@ const DETAIL_LABELS: Dictionary[String, String] = {
 	"breaker.urgent": "Breaker: left right away (danger)",
 	"route.done": "Used the stairs",
 	"route.missed": "Did not use the stairs",
+	"coat.done": "Put on a coat",
+	"time.done": "Clear time",
 }
 
 const REVIEW: Dictionary[String, String] = {
@@ -115,6 +122,9 @@ const REVIEW: Dictionary[String, String] = {
 	"review_urgent": "Your life comes first. If a fire is coming close, or you feel you are in danger, do not stop for the gas or breaker. Leave right away and go to a safe place.",
 	"review_stairs_done": "You used the stairs. Well done. In strong shaking, elevators stop automatically, and they may stay stopped until they are checked. People can be trapped inside.",
 	"review_elevator_trap": "You were trapped in the elevator. In strong shaking, elevators stop automatically, and they may stay stopped until they are checked. Use the stairs when you evacuate. If you are ever in an elevator when shaking starts, press all the floor buttons and get off at the first floor where it stops. If you are trapped, use the intercom to call for help.",
+	"review_late_gas_breaker": "You closed it, but only after the fire sent you back in time. Close the gas valve and turn off the breaker before you leave, so the fire never starts. Many earthquake fires are caused by electricity, including fires that start when the power comes back on.",
+	"review_late_stairs": "You took the stairs, but only after the elevator stopped and sent you back in time. In strong shaking, elevators stop automatically, and people can be trapped inside. Use the stairs the first time.",
+	"review_time": "A fast evacuation matters. You get full points for finishing in 6 minutes or less, and the points fall to 0 at 15 minutes.",
 	"review_coat_on": "You put on a coat before you left. Good thinking. After an earthquake you may wait outside or in a cold shelter for a long time, and long sleeves also protect your arms from broken glass.",
 }
 

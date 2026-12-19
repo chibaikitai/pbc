@@ -152,7 +152,7 @@ func test_score_details_list_items_and_actions() -> void:
 		"+30: Took cover",
 		"+15: Shut off the gas",
 		"0: Left the breaker on",
-		"+40: Used the stairs",
+		"+15: Used the stairs",
 		"+10: %s" % water,
 		"-5: %s" % guitar,
 	]), "actions, then items (gains, then losses)")
@@ -161,7 +161,7 @@ func test_score_details_list_items_and_actions() -> void:
 			check(line.unicode_at(i) < 128, "ASCII only: %s" % line)
 
 
-func test_score_details_skip_unscored_items_and_coat() -> void:
+func test_score_details_skip_unscored_items() -> void:
 	var record: ResponseRecord = _record(false, false, false, ResponseRecord.Route.ELEVATOR)
 	record.wore_coat = true
 	var result: Scoring.FinalResult = Scoring.calculate_final(ids([]), record)
@@ -171,8 +171,8 @@ func test_score_details_skip_unscored_items_and_coat() -> void:
 		"0: Left the gas on",
 		"0: Left the breaker on",
 		"0: Did not use the stairs",
-	]), "left-out items and the coat (0 points) are not listed")
-	check(DebriefUIScript.build_details_bbcode(result).contains(ScoreTexts.DETAIL_NO_ITEMS), "empty bag note")
+		"0: Put on a coat",
+	]), "left-out items (0 points) are not listed; the coat is, with 0 points")
 
 
 func test_score_details_urgent_lines() -> void:
@@ -191,3 +191,69 @@ func test_score_details_add_up_to_response_score() -> void:
 		if DebriefUIScript.response_detail_text(line) != "":
 			total += line.points
 	check_eq(total, result.response.score, "listed lines explain the whole Response Score")
+
+
+func _cards(packed: Array, record: ResponseRecord) -> Array[DebriefUIScript.DetailCard]:
+	return DebriefUIScript.build_cards(Scoring.calculate_final(ids(packed), record))
+
+
+func test_cards_list_preparation_before_response() -> void:
+	var cards: Array[DebriefUIScript.DetailCard] = _cards(["water_500ml", "guitar"], _record(true, true, true, ResponseRecord.Route.STAIRS))
+	var seen_response: bool = false
+	for card: DebriefUIScript.DetailCard in cards:
+		if card.section == DebriefUIScript.Section.RESPONSE:
+			seen_response = true
+		else:
+			check(not seen_response, "Preparation card after a Response card: %s" % card.title)
+	check_eq(cards[0].section, DebriefUIScript.Section.PREPARATION, "starts with Preparation")
+	check_eq(cards[cards.size() - 1].section, DebriefUIScript.Section.RESPONSE, "ends with Response")
+
+
+func test_cards_explain_each_choice() -> void:
+	var cards: Array[DebriefUIScript.DetailCard] = _cards(["guitar", "water_500ml"], _record(true, false, false, ResponseRecord.Route.STAIRS))
+	var by_title: Dictionary[String, DebriefUIScript.DetailCard] = {}
+	for card: DebriefUIScript.DetailCard in cards:
+		by_title[card.title] = card
+	var guitar: DebriefUIScript.DetailCard = by_title[ItemCatalog.get_item("guitar").display_name]
+	check_eq(guitar.points, -5, "trap costs points")
+	check_eq(guitar.explanation, ScoreTexts.get_item_feedback("guitar"), "trap note")
+	var cover: DebriefUIScript.DetailCard = by_title["Took cover"]
+	check(cover.explanation.contains(ScoreTexts.get_review("review_cover_done")), "cover note")
+	check(cover.explanation.contains(ScoreTexts.get_review("review_no_rush")), "no rush belongs to taking cover")
+	check_eq(by_title["Left the gas on"].explanation, ScoreTexts.get_review("review_gas_breaker_missed"), "gas note")
+	var left_out: DebriefUIScript.DetailCard = by_title[ItemCatalog.get_item("power_bank").display_name]
+	check(left_out.left_out and not left_out.has_points, "a useful item left out has a dimmed card without points")
+	check_eq(left_out.heading, ScoreTexts.DETAIL_LEFT_OUT_FORMAT % left_out.title, "the heading says it was left out")
+	check_eq(left_out.points, 0, "left out gives no points")
+
+
+func test_bag_card_comes_first_without_points() -> void:
+	var empty: Array[DebriefUIScript.DetailCard] = _cards([], _record(true, true, true, ResponseRecord.Route.STAIRS))
+	check_eq(empty[0].title, ScoreTexts.BAG_HEADING, "bag card")
+	check(not empty[0].has_points, "no points on the bag card")
+	check(empty[0].explanation.contains(ScoreTexts.DETAIL_NO_ITEMS), "empty bag note")
+	var trap: Array[DebriefUIScript.DetailCard] = _cards(["guitar"], _record(true, true, true, ResponseRecord.Route.STAIRS))
+	check(trap[0].explanation.contains(ScoreTexts.get_summary("item_feedback.space_tip")), "space tip with a trap")
+
+
+func test_cards_are_plain_ascii() -> void:
+	var cards: Array[DebriefUIScript.DetailCard] = _cards(["guitar", "water_500ml", "power_bank"], _record(false, false, false, ResponseRecord.Route.ELEVATOR))
+	for card: DebriefUIScript.DetailCard in cards:
+		for text: String in [card.title, card.explanation]:
+			for i: int in text.length():
+				check(text.unicode_at(i) < 128, "ASCII only: %s" % text.left(30))
+
+
+func test_cards_show_late_actions_with_0_points_and_the_clear_time() -> void:
+	var record: ResponseRecord = _record(true, true, true, ResponseRecord.Route.STAIRS)
+	record.gas_first_try = false
+	record.outcome = ResponseRecord.Outcome.GAME_CLEAR
+	record.clear_seconds = 300.0
+	var by_title: Dictionary[String, DebriefUIScript.DetailCard] = {}
+	for card: DebriefUIScript.DetailCard in DebriefUIScript.build_cards(Scoring.calculate_final(ids([]), record)):
+		by_title[card.title] = card
+	check_eq(by_title["Shut off the gas"].points, 0, "late gas: the card is there, 0 points")
+	check_eq(by_title["Shut off the gas"].explanation, ScoreTexts.get_review("review_late_gas_breaker"), "late text")
+	check_eq(by_title["Turned off the breaker"].points, 15, "breaker at the first try")
+	check_eq(by_title["Clear time"].points, 25, "fast clear")
+	check(not by_title.has("Time slips"), "no card for the time slips themselves")
