@@ -132,6 +132,9 @@ GYM_DOOR = (SHELTER_X - GYM_DOOR_Z, SHELTER_Z, -90)   # world x, z, yaw
 GYM_GOAL = (SHELTER_X, SHELTER_Z, -90)                # world x, z, yaw
 # The school gate on the back street (z 40 .. 45): a 4 m opening at x = GATE_X.
 GATE_X = 0.0
+# The burning house seen from the balcony (scenes/props/fire_flames.tscn, FireFlames, #97):
+# flames and smoke on the roof of HouseC7 (world x, y, z).
+FIRE_FLAMES = (8.9, 6.4, 13.0)
 
 # (model, x, z, yaw degrees)
 BUILDINGS = [
@@ -351,6 +354,72 @@ def pedestrian_nodes():
     return lines
 
 
+# Cars driving through the town (scenes/props/moving_car.tscn, MovingCar). Japan drives on
+# the LEFT: on the main road (z -16.1 .. -23.1, centre -19.6) a car heading +X keeps to the
+# lane at z -21.35 and one heading -X to z -17.85; on the side roads (x = +-36, 5 m wide) a
+# car heading +Z keeps to x = centre + 1.25, one heading -Z to x = centre - 1.25. Only the
+# west side road's northbound lane (x -34.75) and the east side road's southbound lane
+# (x 34.75) are used: the pedestrians walk the other edge (x -37.6 / 37.6). Every route
+# starts and ends at the end of a road (+-80), outside the boundary walls, where the car
+# is hidden and jumps back to the start. Corners are rounded (CAR_CORNER_RADIUS).
+# Lanes are clear of the parked cars, lamps, poles and signs in STREET_PROPS.
+CAR_LANE_EAST, CAR_LANE_WEST = -21.35, -17.85      # main road lanes (z), heading +X / -X
+CAR_LANE_NORTH, CAR_LANE_SOUTH = -34.75, 34.75     # side road lanes (x), heading +Z / -Z
+CAR_END = 80.0
+CAR_CORNER_RADIUS = 3.0
+CAR_ROUTES = {
+    "east": [(-CAR_END, CAR_LANE_EAST), (CAR_END, CAR_LANE_EAST)],
+    "west": [(CAR_END, CAR_LANE_WEST), (-CAR_END, CAR_LANE_WEST)],
+    # Left turns off the main road onto a side road.
+    "east_then_south": [(-CAR_END, CAR_LANE_EAST), (CAR_LANE_SOUTH, CAR_LANE_EAST), (CAR_LANE_SOUTH, -CAR_END)],
+    "west_then_north": [(CAR_END, CAR_LANE_WEST), (CAR_LANE_NORTH, CAR_LANE_WEST), (CAR_LANE_NORTH, CAR_END)],
+    # Down the east side road, left onto the main road past the apartment.
+    "south_then_west": [(CAR_LANE_SOUTH, CAR_END), (CAR_LANE_SOUTH, CAR_LANE_WEST), (-CAR_END, CAR_LANE_WEST)],
+    # Straight up the west side road, across the main road.
+    "north": [(CAR_LANE_NORTH, -CAR_END), (CAR_LANE_NORTH, CAR_END)],
+}
+# (variant, route, speed km/h, start offset m along the route). Variants: 0 kei, 1 sedan,
+# 2 taxi, 3 delivery van. Offsets keep cars sharing a lane at least 25 m apart.
+CARS = [
+    (1, "east", 32, 10.0), (0, "east", 28, 70.0), (3, "east", 30, 125.0), (2, "east_then_south", 30, 40.0),
+    (2, "west", 34, 20.0), (1, "west", 30, 85.0), (0, "west", 27, 140.0), (3, "west_then_north", 28, 50.0),
+    (0, "south_then_west", 25, 20.0), (1, "south_then_west", 26, 70.0),
+    (1, "north", 26, 30.0), (0, "north", 24, 100.0),
+]
+CAR_SCENE = "res://scenes/props/moving_car.tscn"
+
+
+def car_route(points, radius=CAR_CORNER_RADIUS):
+    """The route with each corner rounded by a curve of about `radius` (x, z points)."""
+    out = [points[0]]
+    for a, c, b in zip(points, points[1:], points[2:]):
+        din = (c[0] - a[0], c[1] - a[1])
+        dout = (b[0] - c[0], b[1] - c[1])
+        lin, lout = math.hypot(*din), math.hypot(*dout)
+        r = min(radius, lin / 2, lout / 2)
+        p0 = (c[0] - din[0] / lin * r, c[1] - din[1] / lin * r)
+        p2 = (c[0] + dout[0] / lout * r, c[1] + dout[1] / lout * r)
+        for i in range(6):
+            t = i / 5
+            out.append(tuple(round((1 - t) ** 2 * p0[k] + 2 * t * (1 - t) * c[k] + t * t * p2[k], 3) for k in (0, 1)))
+    out.append(points[-1])
+    return out
+
+
+def car_nodes():
+    """Nodes for the Cars group (the ext_resource id is "1_moving_car")."""
+    lines = ['[node name="Cars" type="Node3D" parent="."]', ""]
+    for i, (variant, route, speed, offset) in enumerate(CARS):
+        pts = car_route(CAR_ROUTES[route])
+        lines += ['[node name="Car%d" parent="Cars" instance=ExtResource("1_moving_car")]' % (i + 1),
+                  "transform = %s" % xform(0, pts[0][0], 0, pts[0][1]),
+                  "variant = %d" % variant,
+                  "route = PackedVector3Array(%s)" % ", ".join("%g, 0, %g" % p for p in pts),
+                  "speed_kmh = %g" % speed,
+                  "start_offset = %g" % offset, ""]
+    return lines
+
+
 BOUNDARY = 75.0      # invisible walls keep the player inside the town
 
 
@@ -420,9 +489,11 @@ def neighborhood(scene_paths):
             used.append(model)
     lines = ["[gd_scene format=3]", "",
              '[ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]',
+             '[ext_resource type="PackedScene" path="res://scenes/props/fire_flames.tscn" id="99_fire_flames"]',
              '[ext_resource type="PackedScene" path="res://scenes/props/gym_door.tscn" id="1_gym_door"]',
              '[ext_resource type="PackedScene" path="res://scenes/world/gym_shelter_goal.tscn" id="1_gym_goal"]',
-             '[ext_resource type="PackedScene" path="%s" id="1_pedestrian"]' % PEDESTRIAN_SCENE]
+             '[ext_resource type="PackedScene" path="%s" id="1_pedestrian"]' % PEDESTRIAN_SCENE,
+             '[ext_resource type="PackedScene" path="%s" id="1_moving_car"]' % CAR_SCENE]
     for i, model in enumerate(used):
         path = scene_paths.get(model, "res://assets/models/town/%s.glb" % model)
         lines.append('[ext_resource type="PackedScene" path="%s" id="%d_%s"]' % (path, i + 2, model))
@@ -440,6 +511,8 @@ def neighborhood(scene_paths):
                   "transform = %s" % xform(0, x, 6, z), 'shape = SubResource("Box_wall_%s")' % shape, ""]
     lines += ['[node name="GymDoor" parent="." instance=ExtResource("1_gym_door")]',
               "transform = %s" % xform(GYM_DOOR[2], GYM_DOOR[0], 0, GYM_DOOR[1]), "",
+              '[node name="FireFlames" parent="." instance=ExtResource("99_fire_flames")]',
+              "transform = %s" % xform(0, *FIRE_FLAMES), "",
               '[node name="GymShelterGoal" parent="." node_paths=PackedStringArray("door") instance=ExtResource("1_gym_goal")]',
               "transform = %s" % xform(GYM_GOAL[2], GYM_GOAL[0], 0, GYM_GOAL[1]), 'door = NodePath("../GymDoor")', ""]
     for group, items in (("Buildings", BUILDINGS), ("StreetProps", STREET_PROPS), ("Decor", DECOR_PLACES)):
@@ -451,6 +524,7 @@ def neighborhood(scene_paths):
             lines += ['[node name="%s" parent="%s" instance=ExtResource("%d_%s")]' % (name, group, used.index(model) + 2, model),
                       "transform = %s" % xform(yaw, x, 0, z), ""]
     lines += pedestrian_nodes()
+    lines += car_nodes()
     return "\n".join(lines).rstrip() + "\n"
 
 
