@@ -60,6 +60,9 @@
 [ext_resource type="PackedScene" path="res://scenes/props/items/game_console.tscn" id="item_game_console"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/pen_notebook.tscn" id="item_pen_notebook"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/towel.tscn" id="item_towel"]
+[ext_resource type="PackedScene" path="res://scenes/props/full_length_mirror.tscn" id="item_full_mirror"]
+[ext_resource type="PackedScene" path="res://scenes/props/guitar_stand.tscn" id="item_guitar_stand"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/guitar.tscn" id="item_guitar"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -538,6 +541,12 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.21, 0.1, 0.08)
 [node name="ChestDrawers" parent="Props/MainRoom" instance=ExtResource("98_chest_drawers")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.29, 0.1, 0.726)
 
+[node name="FullLengthMirror" parent="Props/MainRoom" instance=ExtResource("item_full_mirror")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.243, 0.1, 0.13)
+
+[node name="GuitarStand" parent="Props/MainRoom" instance=ExtResource("item_guitar_stand")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.208, 0.1, -0.3)
+
 [node name="Kitchen" type="Node3D" parent="Props" unique_id=1871224734]
 
 [node name="KitchenRun" parent="Props/Kitchen" instance=ExtResource("40_kitchen_run")]
@@ -796,6 +805,9 @@ transform = Transform3D(-0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, -0.9903, 0.64, 
 
 [node name="towel" parent="Items" instance=ExtResource("item_towel")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.25, 0.9, 1.49)
+
+[node name="guitar" parent="Items" instance=ExtResource("item_guitar")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.208, 0.1, -0.3)
 
 [node name="toiletries" parent="Items" instance=ExtResource("item_toiletries")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.46, 1.05, 1.58)
