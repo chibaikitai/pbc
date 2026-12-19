@@ -1,0 +1,76 @@
+class_name TownEvacuation
+extends Area3D
+## Starts the town crowd's evacuation (scenes/world/town_evacuation.tscn). During the quake
+## the player is inside the flat and cannot see the street, so the townspeople only stand
+## and wait after it. The moment the player steps out of the apartment building onto the
+## street after the quake (phase MITIGATION or EVACUATION, never PREP or QUAKE), this fires
+## once: every node in the group "town_evacuees" gets start_evacuation() and
+## evacuation_started is emitted, so the player sees the crowd running to the school.
+##
+## Interface for anything that should react (pedestrians, cars): join the group
+## EVACUEE_GROUP ("town_evacuees") and implement `start_evacuation() -> void`. It is called
+## once, from a physics callback; it must not assume the player is anywhere in particular.
+##
+## The trigger boxes cover the whole town at street level except the apartment building
+## (its 1F lobby and vestibule end at the outer archway, z -9.8 in the neighbourhood's
+## space), so it also fires if the player reaches the town another way, e.g. the gym area.
+## If the player is already outside when the quake ends, it fires as the phase changes.
+## Placed by docs/models/make_town_scene.py at the origin of scenes/world/neighborhood.tscn.
+
+signal evacuation_started
+
+const GameStateScript = preload("res://autoloads/game_state.gd")
+## The group whose members get start_evacuation() (pedestrians, cars).
+const EVACUEE_GROUP: StringName = &"town_evacuees"
+const START_METHOD: StringName = &"start_evacuation"
+
+## The GameState autoload. Found in _ready (read through the tree, not the autoload
+## name, so unit tests can hand in their own instance).
+var state: Node = null
+## True once the evacuation has been started (it never fires twice).
+var started: bool = false
+
+
+func _ready() -> void:
+	if state == null and is_inside_tree():
+		state = get_node_or_null(^"/root/GameState")
+	body_entered.connect(_on_body_entered)
+	if state != null and state.has_signal(&"phase_changed"):
+		state.connect(&"phase_changed", _on_phase_changed)
+
+
+## True after the quake (MITIGATION or EVACUATION).
+func is_after_quake() -> bool:
+	if state == null:
+		return false
+	var phase: int = int(state.get(&"current_phase"))
+	return phase == GameStateScript.Phase.MITIGATION or phase == GameStateScript.Phase.EVACUATION
+
+
+## The player is the CharacterBody3D with a first-person camera (walkers and cars are not).
+static func is_player(body: Node) -> bool:
+	return body is CharacterBody3D and body.get_node_or_null(^"Head/Camera3D") is Camera3D
+
+
+func _on_body_entered(body: Node3D) -> void:
+	if is_player(body):
+		player_left_building()
+
+
+func _on_phase_changed(_new_phase: int) -> void:
+	if started or not is_after_quake() or not is_inside_tree() or not monitoring:
+		return
+	for body: Node3D in get_overlapping_bodies():
+		if is_player(body):
+			player_left_building()
+			return
+
+
+## The player is out on the street: start the crowd's evacuation, once, after the quake.
+func player_left_building() -> void:
+	if started or not is_after_quake():
+		return
+	started = true
+	if is_inside_tree():
+		get_tree().call_group(EVACUEE_GROUP, START_METHOD)
+	evacuation_started.emit()
