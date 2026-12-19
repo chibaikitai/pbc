@@ -360,6 +360,8 @@ func _show_debrief() -> void:
 	var record: ResponseRecord = GameState.get_response_record()
 	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome)
 	debrief_layer.visible = true
+	# The result screen is opaque: ScreenFlow stops drawing the 3D world behind it.
+	screen_flow.show_final_result_backdrop()
 	player.can_move = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
