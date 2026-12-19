@@ -183,6 +183,10 @@ var _grandma: OldLady = null
 var _mission3_pending: bool = false
 ## True while the townspeople are held still (see crowd_should_hold()).
 var _crowd_held: bool = false
+## True from continuing the mission after a time slip until the player steps out again: the gas
+## door, the valve and the breaker that are still on glow red now and then (LeakHintRules).
+var _leak_hint_on: bool = false
+var _leak_hint_clock: float = 0.0
 var _mission3_shown: bool = false
 
 
@@ -434,6 +438,8 @@ func _on_message_continued() -> void:
 	if current_step == Step.LEAK_MISSION:
 		# The time slip is over: the next time the player steps out it can start again.
 		_slip_running = false
+		_leak_hint_on = true
+		_leak_hint_clock = LeakHintRules.PERIOD - LeakHintRules.FIRST_DELAY
 	if NEXT_STEP.has(current_step):
 		go_to(NEXT_STEP[current_step])
 	else:
@@ -514,6 +520,7 @@ func _free_grandma() -> void:
 
 func _process(delta: float) -> void:
 	_update_crowd_hold()
+	_update_leak_hint(delta)
 	# The free-mode phone is only out while the player explores: an overlay, the bag UI, a
 	# message screen, the debrief (they all freeze the player) or a new quake put it away.
 	if _free_phone_out and not _player_is_exploring():
@@ -628,6 +635,7 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		get_tree().call_group(FireGlow.GROUP, &"stop")
 		get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
 		time_rewind_screen.stop()
+		_stop_leak_hint()
 		_home_fire_cause = HomeFire.Cause.NONE
 		_home_fire_armed = false
 		_slip_by_elevator = false
@@ -748,6 +756,38 @@ func _connect_town() -> void:
 		elevator.called_to_floor.connect(_on_elevator_called)
 
 
+## Glows the door, valve or breaker that is still on, every LeakHintRules.PERIOD seconds while the
+## player explores. It ends once nothing is left on or the player has stepped out.
+func _update_leak_hint(delta: float) -> void:
+	if not _leak_hint_on or not _player_is_exploring():
+		return
+	_leak_hint_clock += delta
+	if _leak_hint_clock < LeakHintRules.PERIOD:
+		return
+	_leak_hint_clock = 0.0
+	var pulses: Array = get_tree().get_nodes_in_group(HintPulse.GROUP)
+	var door_open: bool = false
+	for node: Node in pulses:
+		var hint: HintPulse = node as HintPulse
+		if hint.hint_id == LeakHintRules.TARGET_DOOR:
+			door_open = hint.door_is_open()
+	var ids: Array[StringName] = LeakHintRules.targets(GameState.time_slips,
+			GameState.gas_shut_off, GameState.breaker_shut_off, door_open)
+	if ids.is_empty():
+		_stop_leak_hint()
+		return
+	for node: Node in pulses:
+		var hint: HintPulse = node as HintPulse
+		if ids.has(hint.hint_id):
+			hint.pulse()
+
+
+func _stop_leak_hint() -> void:
+	_leak_hint_on = false
+	for node: Node in get_tree().get_nodes_in_group(HintPulse.GROUP):
+		(node as HintPulse).stop()
+
+
 ## The player stepped out of the building after the quake. With the gas or the breaker still on
 ## their own apartment is burning: once they are far enough away to see the 6th floor, the view
 ## turns up to it (Step.HOME_FIRE).
@@ -764,6 +804,7 @@ func _on_entrance_exited() -> void:
 func _on_player_stepped_out() -> void:
 	if _slip_running or title_screen.visible:
 		return
+	_stop_leak_hint()
 	if HomeFire.cause_for(GameState.gas_shut_off, GameState.breaker_shut_off) != HomeFire.Cause.NONE:
 		_home_fire_armed = true
 
