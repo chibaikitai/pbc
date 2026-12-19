@@ -35,8 +35,11 @@ const PLATE_BURNT: Color = Color(0.2, 0.16, 0.14)
 const LAMP_OFF: Color = Color(0.2, 0.2, 0.22)
 
 ## Grid units: switches sit at 0..3; the terminals sit just outside the corners.
-const TERMINAL_OFFSET: float = 0.8
-const PLATE_SIZE: float = 0.56
+const TERMINAL_OFFSET: float = 0.6
+const PLATE_SIZE: float = 0.6
+## The whole drawing (budget bar, grid, terminals and their labels) in grid units: it is
+## scaled to fill the board, so the switchboard is the main thing on screen.
+const DRAW_BOUNDS: Rect2 = Rect2(-2.0, -1.2, 7.35, 5.15)
 
 var grid: BreakerGrid = BreakerGrid.new()
 ## Picks the layout each time the puzzle opens. Tests and tools can seed it.
@@ -238,18 +241,20 @@ func _set_hint(text: String, border: Color) -> void:
 # --- Layout (presentation only; everything is sized from the board) -------------------------
 
 
-## Pixels per grid unit. The drawing spans 7.2 units across (budget bar + grid with
-## terminals) and 6.4 units down (grid, terminals and their labels).
+## Pixels per grid unit: DRAW_BOUNDS scaled to fit the board.
 func _unit() -> float:
-	return minf(board.size.x / 7.2, board.size.y / 6.4)
+	return minf(board.size.x / DRAW_BOUNDS.size.x, board.size.y / DRAW_BOUNDS.size.y)
 
 
-## Top-left pixel of grid point (0, 0) - the centre of the first switch.
+## The drawing area in board pixels, centred.
+func _panel_rect() -> Rect2:
+	var size: Vector2 = DRAW_BOUNDS.size * _unit()
+	return Rect2((board.size - size) * 0.5, size)
+
+
+## Pixel position of grid point (0, 0) - the centre of the first switch.
 func _origin() -> Vector2:
-	var unit: float = _unit()
-	var content: Vector2 = Vector2(7.2, 6.4) * unit
-	var top_left: Vector2 = (board.size - content) * 0.5
-	return top_left + Vector2(2.4, 1.6) * unit
+	return _panel_rect().position - DRAW_BOUNDS.position * _unit()
 
 
 ## Pixel position of grid point (x = column, y = row).
@@ -304,8 +309,8 @@ func _draw_board() -> void:
 		return
 	var unit: float = _unit()
 	var font: Font = ThemeDB.fallback_font
-	var text_size: int = int(clampf(unit * 0.26, 11.0, 22.0))
-	var panel: Rect2 = Rect2((board.size - Vector2(7.2, 6.4) * unit) * 0.5, Vector2(7.2, 6.4) * unit)
+	var text_size: int = maxi(12, int(unit * 0.22))
+	var panel: Rect2 = _panel_rect()
 	board.draw_style_box(_panel_style, panel)
 	_draw_bar(font, text_size)
 	_draw_wires(unit)
@@ -343,26 +348,27 @@ func _pixel_points(wire: Vector2i) -> PackedVector2Array:
 
 
 func _draw_terminals(font: Font, text_size: int, unit: float) -> void:
-	var half: float = unit * 0.2
-	# FEED: live until the puzzle is solved.
+	var half: float = unit * 0.18
+	var edge: float = maxf(2.0, unit * 0.03)
+	# FEED: live until the puzzle is solved. Its label sits above it.
 	var feed: Vector2 = _point(Vector2(-TERMINAL_OFFSET, -TERMINAL_OFFSET))
-	board.draw_rect(Rect2(feed - Vector2(half, half), Vector2(half, half) * 2.0), LAMP_OFF if grid.is_solved() else WIRE_LIVE)
-	board.draw_rect(Rect2(feed - Vector2(half, half), Vector2(half, half) * 2.0), Color(0.1, 0.1, 0.1), false, 2.0)
-	board.draw_string(font, feed + Vector2(-half, -half - text_size * 0.45),
+	var feed_rect: Rect2 = Rect2(feed - Vector2(half, half), Vector2(half, half) * 2.0)
+	board.draw_rect(feed_rect, LAMP_OFF if grid.is_solved() else WIRE_LIVE)
+	board.draw_rect(feed_rect, Color(0.1, 0.1, 0.1), false, edge)
+	board.draw_string(font, Vector2(feed_rect.position.x, feed_rect.position.y - unit * 0.1),
 			GameText.get_text("screen.breaker.feed_label"), HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, ACCENT)
-	# APARTMENT with its voltage meter.
+	# APARTMENT with its voltage meter to the right of it.
 	var home: Vector2 = _point(Vector2(3.0 + TERMINAL_OFFSET, 3.0 + TERMINAL_OFFSET))
 	var powered: bool = grid.apartment_has_power()
 	var home_rect: Rect2 = Rect2(home - Vector2(half, half), Vector2(half, half) * 2.0)
 	board.draw_rect(home_rect, WIRE_LIVE if powered else LAMP_OFF)
-	board.draw_rect(home_rect, Color(0.1, 0.1, 0.1), false, 2.0)
-	var right: float = home.x + half
-	var width: float = unit * 3.0
-	board.draw_string(font, Vector2(right - width, home.y + half + text_size * 1.15),
-			GameText.get_text("screen.breaker.apartment_label"), HORIZONTAL_ALIGNMENT_RIGHT, width, text_size, Color(0.85, 0.86, 0.88))
+	board.draw_rect(home_rect, Color(0.1, 0.1, 0.1), false, edge)
+	var text_x: float = home_rect.end.x + unit * 0.15
+	board.draw_string(font, Vector2(text_x, home.y - unit * 0.04),
+			GameText.get_text("screen.breaker.apartment_label"), HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, Color(0.85, 0.86, 0.88))
 	var volts_color: Color = Color(0.4, 1.0, 0.45) if powered else Color(1.0, 0.4, 0.3)
-	board.draw_string(font, Vector2(right - width, home.y + half + text_size * 2.3),
-			GameText.format("screen.breaker.meter_value", [grid.meter_volts()]), HORIZONTAL_ALIGNMENT_RIGHT, width, text_size, volts_color)
+	board.draw_string(font, Vector2(text_x, home.y + text_size * 1.05),
+			GameText.format("screen.breaker.meter_value", [grid.meter_volts()]), HORIZONTAL_ALIGNMENT_LEFT, -1, int(text_size * 1.15), volts_color)
 
 
 func _draw_switch(font: Font, cell: int, unit: float) -> void:
@@ -373,7 +379,7 @@ func _draw_switch(font: Font, cell: int, unit: float) -> void:
 	var selected: bool = cell == cursor_cell() and not grid.is_solved()
 	if selected:
 		var pulse: float = 0.75 + 0.25 * sin(_time * 6.0)
-		board.draw_rect(rect.grow(unit * 0.07), Color(ACCENT, pulse), false, maxf(2.0, unit * 0.05))
+		board.draw_rect(rect.grow(unit * 0.07), Color(ACCENT, pulse), false, maxf(2.0, unit * 0.045))
 	_plate_style.bg_color = PLATE_BURNT if burnt else (PLATE if closed else PLATE_OFF)
 	_plate_style.border_color = WARN_COLOR if burnt else Color(0.12, 0.12, 0.13)
 	board.draw_style_box(_plate_style, rect)
@@ -402,18 +408,23 @@ func _draw_switch(font: Font, cell: int, unit: float) -> void:
 		board.draw_line(rect.position + Vector2(inset, inset), rect.end - Vector2(inset, inset), cross, maxf(2.0, unit * 0.04))
 		board.draw_line(Vector2(rect.end.x - inset, rect.position.y + inset), Vector2(rect.position.x + inset, rect.end.y - inset), cross, maxf(2.0, unit * 0.04))
 	# ON / OFF under the plate when there is room for it.
-	var small: int = int(unit * 0.17)
+	var small: int = int(unit * 0.16)
 	if small >= 9:
 		var label: String = GameText.get_text("screen.breaker.on" if closed else "screen.breaker.off")
 		var label_color: Color = Color(0.75, 0.77, 0.8) if closed else WARN_COLOR
-		board.draw_string(font, Vector2(rect.position.x - unit * 0.2, rect.end.y + small * 1.05),
-				label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x + unit * 0.4, small, label_color)
+		# A small dark tag under the plate, so the wire below does not run through the text.
+		var text_width: float = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x
+		var tag: Rect2 = Rect2(rect.get_center().x - text_width * 0.5 - small * 0.3, rect.end.y + unit * 0.02,
+				text_width + small * 0.6, small * 1.15)
+		board.draw_rect(tag, PANEL_BG)
+		board.draw_string(font, Vector2(tag.position.x, tag.position.y + small * 0.92),
+				label, HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, small, label_color)
 
 
 ## The flip budget: a vertical segmented bar on the left, filled from the bottom.
 func _draw_bar(font: Font, text_size: int) -> void:
 	var unit: float = _unit()
-	var top: Vector2 = _point(Vector2(-2.0, -0.2))
+	var top: Vector2 = _point(Vector2(-1.75, -0.3))
 	var height: float = unit * 3.6
 	var width: float = unit * 0.55
 	var count: int = maxi(grid.budget, 1)
@@ -423,7 +434,7 @@ func _draw_bar(font: Font, text_size: int) -> void:
 	var trip_age: float = _time - _trip_start
 	if trip_age < TRIP_SECONDS:
 		left = int(ceil(count * trip_age / TRIP_SECONDS))	# refills after a trip
-	board.draw_string(font, Vector2(top.x - unit * 0.4, top.y - text_size * 0.6),
+	board.draw_string(font, Vector2(top.x - unit * 0.4, top.y - unit * 0.12),
 			GameText.get_text("screen.breaker.bar_label"), HORIZONTAL_ALIGNMENT_CENTER, width + unit * 0.8, text_size, ACCENT)
 	board.draw_rect(Rect2(top - Vector2(gap, gap) * 1.5, Vector2(width, height) + Vector2(gap, gap) * 3.0), Color(0.04, 0.04, 0.05))
 	for i: int in range(count):

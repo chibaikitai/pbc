@@ -87,7 +87,7 @@ const TEXT: Dictionary[String, String] = {
 	# Breaker switchboard mini-game (Screen 16, #17). %s is a key name, %d is volts.
 	"screen.breaker.title": "TURN OFF THE BREAKER",
 	"screen.breaker.instruction": "Cut every live line to the apartment before the power comes back. Each flip uses power from the bar.",
-	"screen.breaker.keys": "[Arrows] Move    [%s] Flip (or click)    [Esc] Back",
+	"screen.breaker.keys": "[Arrows] Move\n[%s] Flip (or click)\n[Esc] Back",
 	"screen.breaker.feed_label": "FEED",
 	"screen.breaker.apartment_label": "APARTMENT",
 	"screen.breaker.bar_label": "POWER",
