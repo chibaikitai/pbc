@@ -57,6 +57,8 @@ const TEXT: Dictionary[String, String] = {
 	"screen.start_prompt": "[%s] Start",
 	"screen.goal_heading": "YOUR GOAL",
 	"screen.results_prompt": "[%s] See Results",
+	# Crouch tutorial (#183): only the crouch key continues.
+	"screen.crouch_prompt": "Press [%s] to crouch and continue",
 	"screen.close_hint": "Press [%s] again to close",
 	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
 	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Mission    [%s] Phone",

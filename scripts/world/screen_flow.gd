@@ -61,6 +61,11 @@ enum Step {
 	## done (EVACUATION): Mission 3 (go to the shelter) opens in the middle of the screen. Once
 	## per run; continuing goes back to exploring. The phase stays EVACUATION.
 	MISSION3_INTRO,
+	## Crouch tutorial (#183): after the sleepy line, before the player goes to bed (the quake
+	## starts in bed). Teaches the crouch key and to take cover; only the crouch key continues,
+	## so it cannot be skipped. Once per session (see crouch_tutorial_needed()); later runs go
+	## straight to bed. The phase stays PREP. Added last so the other step numbers do not change.
+	CROUCH_TUTORIAL,
 }
 
 signal step_changed(step: Step)
@@ -81,6 +86,7 @@ const STEP_MESSAGE_KEYS: Dictionary = {
 	Step.MISSION2_INTRO: &"mission2_intro",
 	Step.MISSION3_INTRO: &"mission3_intro",
 	Step.ELEVATOR_TRAP: &"elevator_trap",
+	Step.CROUCH_TUTORIAL: &"crouch_tutorial",
 	# SAFETY_CHECK has no fixed key: it shows the "well done" or the "hurt" text (see _message_key).
 }
 
@@ -142,6 +148,10 @@ const DEBUG_KEY_STEPS: Dictionary = {
 ## Set by skip_title_on_next_load() ("Play Again"): the next ScreenFlow to start goes straight
 ## to Screen 03 instead of the title. Static, so it survives reload_current_scene().
 static var _skip_title_once: bool = false
+## Set once the player has finished the crouch tutorial. Static, so it survives the scene reload
+## of Play Again / Return to Title: only the first run of a session shows it (a browser reload
+## starts a new session and shows it again). Not a GameState field on purpose.
+static var _crouch_tutorial_done: bool = false
 
 @onready var message_screen: MessageScreen = %MessageScreen
 @onready var prep_result_screen: PrepResultScreen = %PrepResultScreen
@@ -212,6 +222,16 @@ static func skip_title_on_next_load() -> void:
 	_skip_title_once = true
 
 
+## True until the crouch tutorial has been finished once in this session.
+static func crouch_tutorial_needed() -> bool:
+	return not _crouch_tutorial_done
+
+
+## Records that the crouch tutorial was finished (or, with false, forgets it; for tests).
+static func set_crouch_tutorial_done(done: bool) -> void:
+	_crouch_tutorial_done = done
+
+
 ## The step a freshly loaded ScreenFlow starts at. Uses up a pending skip_title_on_next_load().
 static func first_step(configured: Step) -> Step:
 	var skip: bool = _skip_title_once
@@ -267,8 +287,12 @@ func go_to(step: Step) -> void:
 	if key != &"" and ScreenTexts.has_message(key):
 		_put_phone_away()
 		_freeze_player(true)
-		message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key),
-				ScreenTexts.get_prompt_key(key), ScreenTexts.get_style(key))
+		var style: Dictionary = ScreenTexts.get_style(key)
+		if style.has("goal"):
+			style["goal"] = ScreenTexts.with_keys(str(style["goal"]))
+		message_screen.show_message(ScreenTexts.get_title(key),
+				ScreenTexts.with_keys(ScreenTexts.get_body(key)), ScreenTexts.get_prompt_key(key),
+				style, ScreenTexts.get_continue_action(key))
 		return
 	_enter_gameplay_step(step)
 
@@ -445,6 +469,15 @@ func _on_message_continued() -> void:
 		# Screen 11: the phone alert arrives about a second later.
 		_alert_pending = true
 		_alert_delay_left = PHONE_ALERT_DELAY
+		return
+	if current_step == Step.CROUCH_TUTORIAL:
+		# The player pressed the crouch key: now they go to bed (and the quake follows).
+		set_crouch_tutorial_done(true)
+		if GameState.current_phase == GameState.Phase.PREP:
+			_go_to_bed()
+		else:
+			# The quake already started (F5 debug key): just give control back.
+			_resume_player()
 		return
 	if current_step == Step.ELEVATOR_TRAP:
 		# Game Over is terminal: the player stays frozen and goes on to the result screen.
@@ -916,7 +949,11 @@ func _kill_fire_tween() -> void:
 
 func _on_fire_announcement_finished() -> void:
 	if current_step == Step.SLEEPY:
-		_go_to_bed()
+		# First run of the session: the crouch tutorial comes before the bed.
+		if crouch_tutorial_needed():
+			go_to(Step.CROUCH_TUTORIAL)
+		else:
+			_go_to_bed()
 		return
 	if current_step == Step.HOME_FIRE or current_step == Step.ELEVATOR_SLIP:
 		# The text about the burning apartment is over: the clock runs back.

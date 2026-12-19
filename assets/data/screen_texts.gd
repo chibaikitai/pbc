@@ -67,6 +67,17 @@ const MESSAGES: Dictionary = {
 		"title": "Well done",
 		"body": "You appear to be uninjured.",
 	},
+	# Crouch tutorial (#183): right before the player goes to bed (and the quake starts), on the
+	# first run of the session. {crouch} / {interact} become key names (ScreenTexts.with_keys).
+	# Only the crouch key closes it (continue_action), so the player presses it once.
+	&"crouch_tutorial": {
+		"label": "BEFORE YOU SLEEP",
+		"title": "If an Earthquake Hits",
+		"body": "Get low at once: press and hold [{crouch}] to crouch.\nTake cover under something sturdy, like a desk or a table, if one is near.\nProtect your head and keep away from windows and tall furniture.\nIn bed when it starts? Press [{interact}] to get up first, then crouch.",
+		"goal": "Crouch as soon as the shaking starts.",
+		"prompt_key": "screen.crouch_prompt",
+		"continue_action": &"crouch",
+	},
 	&"quake_hit": {
 		"title": "Minor injury",
 		"body": "You were hit by something.\nYou appear to be slightly injured.",
@@ -109,6 +120,20 @@ static func get_style(key: StringName) -> Dictionary:
 
 static func get_body(key: StringName) -> String:
 	return str(MESSAGES.get(key, {}).get("body", ""))
+
+
+## The input action that closes the message ([E] interact unless it sets its own).
+static func get_continue_action(key: StringName) -> StringName:
+	return StringName(MESSAGES.get(key, {}).get("continue_action", &"interact"))
+
+
+## Replaces {action} placeholders ({crouch}, {interact}) with the key names from the InputMap,
+## so the text follows any rebinding.
+static func with_keys(text: String) -> String:
+	return text.format({
+		"crouch": InputLabels.for_action(&"crouch"),
+		"interact": InputLabels.for_action(&"interact"),
+	})
 
 
 ## Profile overlay text (draft; confirm the evacuation-area wording with the team).

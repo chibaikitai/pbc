@@ -12,6 +12,10 @@ const POINT_FONT_SIZE: int = 22
 const MARKER_SIZE: float = 10.0
 const DEFAULT_TITLE_SIZE: int = 38
 
+## The input action that closes the screen. Normally interact ([E]); the crouch tutorial sets
+## crouch, so the player has to press the crouch key once to go on.
+var continue_action: StringName = &"interact"
+
 @onready var label_chip: Label = %LabelChip
 @onready var title_label: Label = %TitleLabel
 @onready var heading_label: Label = %HeadingLabel
@@ -28,14 +32,16 @@ func _ready() -> void:
 
 
 ## body: one key point per line. prompt_key: GameText key of the prompt line; it takes the
-## interact key name as %s. style (optional, see ScreenTexts.get_style):
+## continue_action key name as %s. continue_action: the action that closes the screen
+## (interact unless a screen needs another key, e.g. crouch for the crouch tutorial). style (optional, see ScreenTexts.get_style):
 ##   "label"  small heading above the title ("MISSION 2")
 ##   "goal"   the one thing to do, shown in a highlighted box
 ##   "heading" a second line under the title
 ##   "title_color" / "title_size" / "title_outline" make the title stand out (e.g. GAME OVER)
 func show_message(title: String, body: String, prompt_key: String = "screen.continue_prompt",
-		style: Dictionary = {}) -> void:
-	prompt_label.text = GameText.format(prompt_key, [InputLabels.for_action(&"interact")])
+		style: Dictionary = {}, continue_with: StringName = &"interact") -> void:
+	continue_action = continue_with
+	prompt_label.text = GameText.format(prompt_key, [InputLabels.for_action(continue_action)])
 	var label: String = str(style.get("label", ""))
 	label_chip.text = label
 	label_chip.visible = label != ""
@@ -97,11 +103,18 @@ func _make_point(text: String) -> HBoxContainer:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible or not event.is_action_pressed(&"interact"):
-		return
+	if handle_event(event):
+		# Consume the key so the player does not also interact with whatever it faces.
+		get_viewport().set_input_as_handled()
+
+
+## Closes the screen and emits `continued` when the event presses continue_action. Returns true
+## when it did (the caller marks the event handled). Any other key does nothing.
+func handle_event(event: InputEvent) -> bool:
+	if not visible or not event.is_action_pressed(continue_action):
+		return false
 	if event is InputEventKey and event.echo:
-		return
-	# Consume the key so the player does not also interact with whatever it faces.
-	get_viewport().set_input_as_handled()
+		return false
 	close()
 	continued.emit()
+	return true

@@ -66,7 +66,7 @@ flowchart LR
 | **P4 Search the room** | Walk around, find and pick up supplies. `P` Profile, `G` Guide. | 04 Exploration, 05 Profile | The bag is opened |
 | **P5 Pack the bag** | Fit items into the grid bag. Priority labels are never shown here. | 06 Bag packing | The bag is packed |
 | **P6 Preparation Score** | Score and a short reason for each item. | 07 Score | `Next` |
-| **P7 Go to bed** | The player says one line, "(Yawn) I'm getting really sleepy.", then goes to bed **by themselves**: the view moves in front of the bed, the screen fades to black and stays dark for a few seconds. You cannot get into the bed by hand (aiming at it shows nothing). | 08 Bed | The earthquake starts |
+| **P7 Go to bed** | The player says one line, "(Yawn) I'm getting really sleepy.", then goes to bed **by themselves**: the view moves in front of the bed, the screen fades to black and stays dark for a few seconds. You cannot get into the bed by hand (aiming at it shows nothing). On the first run of a session a crouch tutorial comes before the bed (get low, take cover under a desk); only the crouch key closes it. | 08 Bed | The earthquake starts |
 
 ### QUAKE: the earthquake (night, you are in bed)
 
