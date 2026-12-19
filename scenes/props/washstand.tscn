@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/washstand.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_cabinet"]
+size = Vector3(0.8, 0.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_column"]
+size = Vector3(0.12, 1.15, 0.15)
+
+[node name="Washstand" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="CabinetShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.25)
+shape = SubResource("Shape_cabinet")
+
+[node name="LeftColumnShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 1.525, 0.075)
+shape = SubResource("Shape_column")
+
+[node name="RightColumnShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 1.525, 0.075)
+shape = SubResource("Shape_column")
