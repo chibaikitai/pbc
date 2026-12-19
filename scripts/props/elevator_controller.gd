@@ -5,6 +5,8 @@ signal floor_changed(floor_num: int)
 ## The doors closed on the player's trip to the lobby and the elevator stopped for good (#19).
 signal entrapment_triggered
 
+## ScreenFlow resets the elevator through this group after a time slip.
+const GROUP: StringName = &"elevator_controller"
 const FLOOR_HEIGHT: float = 3.0
 const TOP_FLOOR: int = 6
 const FLOOR_Y: Dictionary = {
@@ -39,9 +41,14 @@ var _landing_6f_closed_pos: Vector3 = Vector3.ZERO
 var _landing_1f_closed_pos: Vector3 = Vector3.ZERO
 var _door_tween: Tween = null
 var _indicator_labels: Array[Label3D] = []
+var _light_energy: float = -1.0
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
+	var light := get_node_or_null("Cab/ElevatorLight") as Light3D
+	if is_instance_valid(light):
+		_light_energy = light.light_energy
 	if is_instance_valid(cab_door):
 		_cab_door_closed_pos = cab_door.position
 	if is_instance_valid(landing_door_6f):
@@ -174,6 +181,35 @@ func _on_cab_stalled() -> void:
 	if node != null:
 		node.call("apply_camera_shake", 0.05)
 	entrapment_triggered.emit()
+
+
+## After a time slip: the elevator is back as it was before the player got in: on the 6th floor,
+## doors shut, light on, not trapped, so it can trap the player again.
+func reset_after_time_slip() -> void:
+	if _door_tween != null and _door_tween.is_valid():
+		_door_tween.kill()
+	_door_tween = null
+	is_trapped = false
+	_pending_trap = false
+	_pending_travel = false
+	is_moving = false
+	is_open = false
+	current_floor = TOP_FLOOR
+	display_floor = TOP_FLOOR
+	_target_floor = TOP_FLOOR
+	_target_y = FLOOR_Y[TOP_FLOOR]
+	if is_instance_valid(cab):
+		cab.position.y = _target_y
+	if is_instance_valid(cab_door):
+		cab_door.position = _cab_door_closed_pos
+	if is_instance_valid(landing_door_6f):
+		landing_door_6f.position = _landing_6f_closed_pos
+	if is_instance_valid(landing_door_1f):
+		landing_door_1f.position = _landing_1f_closed_pos
+	var light := get_node_or_null("Cab/ElevatorLight") as Light3D
+	if is_instance_valid(light) and _light_energy >= 0.0:
+		light.light_energy = _light_energy
+	_update_floor_displays(current_floor)
 
 
 func _start_travel() -> void:

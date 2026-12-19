@@ -47,6 +47,12 @@ const MESSAGES: Dictionary = {
 		"title": "Prevent the Electrical and Gas Leaks",
 		"prompt_key": "screen.start_prompt",
 	},
+	# After the elevator time slip.
+	&"mission_no_elevator": {
+		"label": "MISSION",
+		"title": "Get Out Without the Elevator",
+		"prompt_key": "screen.start_prompt",
+	},
 	# Screen 10 (#11): the result of the quake. Which one shows depends on whether the
 	# player took cover (ScreenFlow._message_key).
 	&"quake_avoided": {

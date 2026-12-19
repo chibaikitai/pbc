@@ -35,10 +35,13 @@ static func notice_keys(cause: Cause) -> Array[String]:
 	if cause == Cause.NONE:
 		return keys
 	keys.append("screen.home_fire.seen")
-	if cause == Cause.BREAKER or cause == Cause.BOTH:
-		keys.append("screen.home_fire.breaker")
-	if cause == Cause.GAS or cause == Cause.BOTH:
-		keys.append("screen.home_fire.gas")
+	match cause:
+		Cause.BREAKER:
+			keys.append("screen.home_fire.breaker")
+		Cause.GAS:
+			keys.append("screen.home_fire.gas")
+		Cause.BOTH:
+			keys.append("screen.home_fire.both")
 	return keys
 
 

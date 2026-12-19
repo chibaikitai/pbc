@@ -39,8 +39,16 @@ enum Step {
 	HOME_FIRE,
 	## The clock runs backwards (TimeRewindScreen); the player is moved back into the room.
 	TIME_REWIND,
-	## The mission shown in the room after the time slip ("Prevent the Electrical Leak").
+	## The mission shown in the room after the time slip ("Prevent the Electrical Leak", or
+	## "Get Out Without the Elevator" after the elevator).
 	LEAK_MISSION,
+	## After the preparation result: the player says they are sleepy (one line), then goes to bed
+	## by themselves: put in front of the bed, the screen fades to black, they fall asleep and the
+	## quake starts. The player is frozen meanwhile.
+	SLEEPY,
+	## The player took the elevator after the quake and it stopped between floors: the text says
+	## why that was wrong, then the clock runs back (TIME_REWIND), as for the apartment fire.
+	ELEVATOR_SLIP,
 }
 
 signal step_changed(step: Step)
@@ -78,6 +86,12 @@ const HOME_FIRE_MAX_PITCH_DEG: float = 75.0
 const HOME_FIRE_DISTANCE: float = 16.0
 ## Past this distance the view turns up even if something hides the room.
 const HOME_FIRE_FORCE_DISTANCE: float = 40.0
+## Seconds between the elevator stopping and its text.
+const ELEVATOR_TEXT_DELAY: float = 1.0
+## GameText keys of the elevator time slip, shown one after another at the bottom.
+const ELEVATOR_LINE_KEYS: Array[String] = ["screen.elevator_slip"]
+## GameText keys of the player's sleepy words after the preparation (Mission 1).
+const SLEEPY_LINE_KEYS: Array[String] = ["screen.sleepy"]
 const FIRE_TEXT_DELAY: float = 1.5
 
 ## Seconds between continuing from Screen 10 and the phone alert.
@@ -118,6 +132,12 @@ var _home_fire_cause: HomeFire.Cause = HomeFire.Cause.NONE
 ## True from stepping out with the gas or the breaker on until the player is far enough away to
 ## see the burning room (HOME_FIRE_DISTANCE).
 var _home_fire_armed: bool = false
+## True when the current time slip comes from the elevator, not from the apartment fire.
+var _slip_by_elevator: bool = false
+## True from the moment the player sees the fire (or the elevator stops) until they continue the
+## mission after the time slip: no second slip may start meanwhile. It must be cleared when the
+## mission is continued, or the next evacuation would show no fire.
+var _slip_running: bool = false
 var _alert_delay_left: float = 0.0
 ## True while the phone is out in free mode (taken out with phone_toggle).
 var _free_phone_out: bool = false
@@ -173,7 +193,19 @@ func go_to(step: Step) -> void:
 		_show_fire_announcement()
 		return
 	if step == Step.HOME_FIRE:
+		_slip_running = true
+		_slip_by_elevator = false
 		_show_home_fire()
+		return
+	if step == Step.ELEVATOR_SLIP:
+		_slip_running = true
+		_slip_by_elevator = true
+		_show_elevator_slip()
+		return
+	if step == Step.SLEEPY:
+		_put_phone_away()
+		_freeze_player(true)
+		fire_announcement_screen.start(SLEEPY_LINE_KEYS)
 		return
 	if step == Step.TIME_REWIND:
 		_put_phone_away()
@@ -196,7 +228,7 @@ func _message_key(step: Step) -> StringName:
 	if step == Step.SAFETY_CHECK:
 		return &"quake_avoided" if GameState.took_cover_in_quake else &"quake_hit"
 	if step == Step.LEAK_MISSION:
-		return HomeFire.mission_key(_home_fire_cause)
+		return &"mission_no_elevator" if _slip_by_elevator else HomeFire.mission_key(_home_fire_cause)
 	return STEP_MESSAGE_KEYS.get(step, &"")
 
 
@@ -243,6 +275,14 @@ func show_elevator_trap() -> void:
 	go_to(Step.ELEVATOR_TRAP)
 
 
+## Call when the elevator stopped with the player inside after the quake: instead of a Game Over
+## the player is told why that was wrong and goes back in time (Step.ELEVATOR_SLIP).
+func show_elevator_slip() -> void:
+	if _slip_running:
+		return
+	go_to(Step.ELEVATOR_SLIP)
+
+
 ## Call when the bag packing screen closes (Screen 06 -> Screen 07).
 func show_preparation_result() -> void:
 	go_to(Step.PREP_RESULT)
@@ -261,7 +301,12 @@ func _on_prep_result_next() -> void:
 	# TODO(#9): open Screen 08 here once it exists. Until then, return to the room.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	preparation_result_finished.emit()
-	_resume_player()
+	# The player feels sleepy and goes to bed by themselves (sleeping starts the quake); the
+	# player stays frozen until then.
+	if GameState.current_phase == GameState.Phase.PREP:
+		go_to(Step.SLEEPY)
+	else:
+		_resume_player()
 
 
 func _on_message_continued() -> void:
@@ -276,6 +321,9 @@ func _on_message_continued() -> void:
 		# Game Over is terminal: the player stays frozen and goes on to the result screen.
 		elevator_trap_finished.emit()
 		return
+	if current_step == Step.LEAK_MISSION:
+		# The time slip is over: the next time the player steps out it can start again.
+		_slip_running = false
 	if NEXT_STEP.has(current_step):
 		go_to(NEXT_STEP[current_step])
 	else:
@@ -383,6 +431,11 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		time_rewind_screen.stop()
 		_home_fire_cause = HomeFire.Cause.NONE
 		_home_fire_armed = false
+		_slip_by_elevator = false
+		_slip_running = false
+	if new_phase == GameState.Phase.QUAKE and current_step == Step.SLEEPY:
+		# The quake starts: the sleepy line is over.
+		fire_announcement_screen.stop()
 
 
 func _show_phone_alert() -> void:
@@ -463,7 +516,7 @@ func _connect_town() -> void:
 ## their own apartment is burning: once they are far enough away to see the 6th floor, the view
 ## turns up to it (Step.HOME_FIRE).
 func _on_player_stepped_out() -> void:
-	if current_step in [Step.HOME_FIRE, Step.TIME_REWIND, Step.LEAK_MISSION] or title_screen.visible:
+	if _slip_running or title_screen.visible:
 		return
 	if HomeFire.cause_for(GameState.gas_shut_off, GameState.breaker_shut_off) != HomeFire.Cause.NONE:
 		_home_fire_armed = true
@@ -523,6 +576,26 @@ func _start_home_fire() -> void:
 	get_tree().call_group(FireFlames.HOME_GROUP, &"start")
 
 
+## The sleepy line is over: the player goes to bed by themselves.
+func _go_to_bed() -> void:
+	var bed: Node = get_tree().get_first_node_in_group(&"bed")
+	if bed != null and is_instance_valid(player) and bed.has_method(&"sleep_automatically"):
+		bed.call(&"sleep_automatically", player)
+	else:
+		_resume_player()
+
+
+## The cab has stopped (the elevator has already darkened and shaken): a moment of silence, then
+## the text about the elevator, then the clock runs back.
+func _show_elevator_slip() -> void:
+	_put_phone_away()
+	_freeze_player(true)
+	_kill_fire_tween()
+	_fire_tween = create_tween()
+	_fire_tween.tween_interval(ELEVATOR_TEXT_DELAY)
+	_fire_tween.tween_callback(fire_announcement_screen.start.bind(ELEVATOR_LINE_KEYS))
+
+
 func _show_home_fire_text() -> void:
 	fire_announcement_screen.start(HomeFire.notice_keys(_home_fire_cause))
 
@@ -531,13 +604,23 @@ func _show_home_fire_text() -> void:
 ## did stays (GameState.rewind_to_mitigation); only the way out is undone.
 func _on_time_slip_black() -> void:
 	get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
+	# The elevator is as it was before the player got in (back on the 6th floor, doors shut).
+	get_tree().call_group(ElevatorController.GROUP, &"reset_after_time_slip")
+	# The way down the stairs is open again (the descent was finished before the slip).
+	get_tree().call_group(EmergencyStairs.GROUP, &"reset_after_time_slip")
 	GameState.rewind_to_mitigation()
 	_alert_pending = false
 	_home_fire_armed = false
+	# The entrance door shuts again, so the player has to open it to leave once more.
+	get_tree().call_group(ExitDoor.ENTRANCE_GROUP, &"set_open", false)
 	if is_instance_valid(player):
-		var bed: Node = get_tree().get_first_node_in_group(&"bed")
-		if bed != null and bed.has_method(&"place_player_beside_bed"):
-			bed.call(&"place_player_beside_bed", player)
+		# After the fire: back in the room, in front of the entrance door, back to the door.
+		# After the elevator: in the corridor outside the door, back to it, looking out of the
+		# building.
+		var door: Node = get_tree().get_first_node_in_group(ExitDoor.ENTRANCE_GROUP)
+		var place: StringName = &"place_player_outside" if _slip_by_elevator else &"place_player_inside"
+		if door != null and door.has_method(place):
+			door.call(place, player)
 		player.set("is_crouching", false)
 		(player.get_node("Head") as Node3D).rotation.x = 0.0
 
@@ -564,7 +647,10 @@ func _kill_fire_tween() -> void:
 
 
 func _on_fire_announcement_finished() -> void:
-	if current_step == Step.HOME_FIRE:
+	if current_step == Step.SLEEPY:
+		_go_to_bed()
+		return
+	if current_step == Step.HOME_FIRE or current_step == Step.ELEVATOR_SLIP:
 		# The text about the burning apartment is over: the clock runs back.
 		go_to(Step.TIME_REWIND)
 		return

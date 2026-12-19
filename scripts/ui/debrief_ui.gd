@@ -18,6 +18,7 @@ signal return_to_title_requested
 @onready var response_value: Label = %ResponseValue
 @onready var overall_heading: Label = %OverallHeading
 @onready var overall_value: Label = %OverallValue
+@onready var rank_label: Label = %RankLabel
 @onready var review_heading: Label = %ReviewHeading
 @onready var review_text: RichTextLabel = %ReviewText
 @onready var play_again_button: Button = %PlayAgainButton
@@ -47,14 +48,28 @@ func show_result(result: Scoring.FinalResult, outcome: ResponseRecord.Outcome) -
 	title_label.text = ScoreTexts.get_review(title_key(outcome))
 	preparation_value.text = ScoreTexts.RESULT_SCORE_FORMAT % [result.preparation.score, Scoring.PREPARATION_MAX]
 	response_value.text = ScoreTexts.RESULT_SCORE_FORMAT % [result.response.score, Scoring.RESPONSE_MAX]
-	overall_value.text = "%s\n%s" % [
-		ScoreTexts.RESULT_SCORE_FORMAT % [result.total, Scoring.PREPARATION_MAX + Scoring.RESPONSE_MAX],
-		ScoreTexts.RANK_FORMAT % result.rank,
-	]
+	# The total stands out in the middle (bold, large, gold); the rank sits under it.
+	overall_value.text = ScoreTexts.RESULT_SCORE_FORMAT % [result.total,
+			Scoring.PREPARATION_MAX + Scoring.RESPONSE_MAX]
+	rank_label.text = ScoreTexts.RANK_FORMAT % result.rank
+	rank_label.add_theme_color_override("font_color", rank_color(result.rank))
 	review_text.text = build_review_bbcode(result)
 	review_text.scroll_to_line(0)
 	learn_more_panel.visible = false
 	play_again_button.grab_focus()
+
+
+## The colour of the rank letter: a different colour for each rank, none of them the gold of
+## the total, so the rank stands out.
+static func rank_color(rank: String) -> Color:
+	match rank:
+		"S":
+			return Color(1.0, 0.35, 0.5)
+		"A":
+			return Color(0.45, 1.0, 0.55)
+		"B":
+			return Color(0.45, 0.8, 1.0)
+	return Color(0.78, 0.66, 1.0)
 
 
 ## The title text key for how the run ended.

@@ -204,7 +204,6 @@ const TEXT: Dictionary[String, String] = {
 	"phone.hint.like": "[%s] Like",
 	"phone.hint.next": "[%s] Next",
 	"phone.hint.zoom": "[%s/%s] Zoom",
-	"phone.map.caption": "Blue arrow: you and your direction.",
 	# Clips app (a made-up short-video feed; creators and numbers are not real).
 	"phone.clips.tab_following": "Following",
 	"phone.clips.tab_for_you": "For You",
@@ -246,6 +245,11 @@ const TEXT: Dictionary[String, String] = {
 	"screen.home_fire.seen": "A room on the 6th floor is on fire. That is your apartment!",
 	"screen.home_fire.breaker": "It seems an electrical leak started the fire.",
 	"screen.home_fire.gas": "It seems leaking gas started the fire.",
+	"screen.home_fire.both": "It seems an electrical leak and a gas leak started the fire.",
+	# The elevator stopped between floors after the quake (time slip, like the apartment fire).
+	"screen.elevator_slip": "You should never take the elevator after an earthquake.",
+	# The player's own words after the preparation (Mission 1): a hint to go to bed, not an order.
+	"screen.sleepy": "(Yawn) I'm getting really sleepy.",
 }
 
 

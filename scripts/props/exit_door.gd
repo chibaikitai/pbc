@@ -13,6 +13,11 @@ extends Interactable
 ## apartment burn (see HomeFire), which sends the player back in time.
 @export var requires_evacuation_prep: bool = false
 
+## The apartment's entrance door joins this group (the time slip puts the player in front of it).
+const ENTRANCE_GROUP: StringName = &"entrance_door"
+## How far inside the apartment the player stands after a time slip.
+const SLIP_DISTANCE: float = 1.1
+
 var is_open: bool = false
 var _closed_transform: Transform3D
 var _hinge_world_pos: Vector3
@@ -24,10 +29,41 @@ var _tween: Tween = null
 func _ready() -> void:
 	# The bed closes every room door when the player falls asleep.
 	add_to_group(&"room_door")
+	if requires_evacuation_prep:
+		add_to_group(ENTRANCE_GROUP)
 	_closed_transform = global_transform
 	_hinge_world_pos = _closed_transform * Vector3(-door_width * 0.5, 0.0, 0.0)
 	if not is_interactable:
 		collision_layer = 1
+
+
+## The time slip: the player stands inside the apartment in front of the shut door, with their
+## back to it (looking into the room). The door is a hinged door that opens outwards, so inside
+## is local -Z.
+func place_player_inside(player: CharacterBody3D) -> void:
+	player.global_transform = inside_spot(_closed_transform)
+	player.velocity = Vector3.ZERO
+
+
+## The elevator time slip: the player stands in the corridor outside the shut door, with their
+## back to it, looking away from it (out of the building).
+func place_player_outside(player: CharacterBody3D) -> void:
+	player.global_transform = outside_spot(_closed_transform)
+	player.velocity = Vector3.ZERO
+
+
+## Where the player stands in the corridor in front of a shut door at `door` (in world space):
+## SLIP_DISTANCE outside it, looking away from it.
+static func outside_spot(door: Transform3D) -> Transform3D:
+	var outward: Vector3 = door.basis.z.normalized()
+	return Transform3D(Basis.looking_at(outward, Vector3.UP), door.origin + outward * SLIP_DISTANCE)
+
+
+## Where the player stands in front of a shut door at `door` (in world space): SLIP_DISTANCE inside
+## it, looking into the room (so the back is to the door).
+static func inside_spot(door: Transform3D) -> Transform3D:
+	var inward: Vector3 = -door.basis.z.normalized()
+	return Transform3D(Basis.looking_at(inward, Vector3.UP), door.origin + inward * SLIP_DISTANCE)
 
 
 ## What the player needs before the door opens: the bag.
