@@ -2,8 +2,8 @@ extends "res://tests/unit_test_base.gd"
 ## ItemCatalog / ItemDefinition (#29).
 
 
-func test_has_26_items_plus_11_shelf_items() -> void:
-	check_eq(ItemCatalog.all_items().size(), 37, "item count")
+func test_has_28_items_plus_11_shelf_items() -> void:
+	check_eq(ItemCatalog.all_items().size(), 39, "item count")
 
 
 func test_ids_are_unique_snake_case() -> void:
@@ -35,7 +35,7 @@ func test_every_item_has_text() -> void:
 
 func test_priority_counts() -> void:
 	check_eq(ItemCatalog.items_with_priority(ItemDefinition.Priority.TOP_PRIORITY).size(), 5, "top priority")
-	check_eq(ItemCatalog.items_with_priority(ItemDefinition.Priority.SEMI_ESSENTIAL).size(), 11, "semi-essential")
+	check_eq(ItemCatalog.items_with_priority(ItemDefinition.Priority.SEMI_ESSENTIAL).size(), 13, "semi-essential")
 	check_eq(ItemCatalog.items_with_priority(ItemDefinition.Priority.TRAP).size(), 21, "traps")
 
 
@@ -51,12 +51,12 @@ func test_lookup() -> void:
 func test_spec_order() -> void:
 	var all_ids: Array[String] = ItemCatalog.all_ids()
 	check_eq(all_ids[0], "water_500ml", "first item")
-	check_eq(all_ids[25], "photo_album", "last item")
+	check_eq(all_ids[27], "photo_album", "last item")
 
 
 func test_callers_cannot_change_the_list() -> void:
 	ItemCatalog.all_items().clear()
-	check_eq(ItemCatalog.all_items().size(), 37, "catalog size after clearing a copy")
+	check_eq(ItemCatalog.all_items().size(), 39, "catalog size after clearing a copy")
 
 
 func test_shelf_items_are_in_the_catalog() -> void:

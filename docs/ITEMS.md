@@ -1,4 +1,4 @@
-# Candidate Items (26) — Room Exploration & Bag Packing
+# Candidate Items (28) — Room Exploration & Bag Packing
 
 Team specification for the items found during room exploration (Screen 04) and packed in the
 bag puzzle (Screen 06), and scored on Screens 07 and 20.
@@ -8,7 +8,7 @@ bag puzzle (Screen 06), and scored on Screens 07 and 20.
 - **Bag:** 5 columns × 8 rows = 40 cells.
 - **Size** is width × height in cells, as `Vector2i(width, height)`.
 - **Priority is hidden:** never show it, or the reasons below, in the exploration or packing UI.
-- **2D bag icons:** every item that has a 3D prop has a bag icon (`assets/images/bag_items/<id>.png`) that is a transparent render of its item scene (3/4 view from the front and above, longest side 512 px), so the picture in the bag looks like the object in the room. Items with several props (`no_cook_food`, `rain_cold_gear`) show them together. Redo the render when an item model changes.
+- **2D bag icons:** every item that has a 3D prop has a bag icon (`assets/images/bag_items/<id>.png`) that is a transparent render of its item scene (3/4 view from the front and above, longest side 512 px), so the picture in the bag looks like the object in the room. The item with several props (`no_cook_food`) shows them together. Redo the render when an item model changes.
 - **IDs are stable:** `GameState.packed_items` stores them, so never rename one.
 - The correct items were selected from the essential emergency bag checklist by the Asobi Bosai Project.
 
@@ -28,14 +28,16 @@ The item data does not store points: the rules and the scaling to 100 live in
 | 4 | `portable_toilet` | Portable toilet (with black trash bag set) | 1×2 | 10 |
 | 5 | `valuables` | Valuables (cash: coins & 1,000-yen bills, ID) | 1×2 | 10 |
 
-## Correct ②: Semi-Essential (`SEMI_ESSENTIAL`) — 11 items, 3–4 pts each = 40 pts
+## Correct ②: Semi-Essential (`SEMI_ESSENTIAL`) — 13 items, 3–4 pts each = 47 pts
 
 | # | ID | Name | Size | Pts |
 |---|---|---|---|---|
 | 7 | `first_aid` | First aid kit | 2×2 | 4 |
 | 8 | `regular_medication` | Regular medication | 1×1 | 4 |
 | 9 | `clothing` | Clothing (underwear, socks) | 2×2 | 4 |
-| 10 | `rain_cold_gear` | Rain & cold gear (emergency foil blanket, hand warmers, etc.) | 2×2 | 4 |
+| 10 | `aluminum_blanket` | Emergency foil blanket | 1×2 | 4 |
+| 10b | `raincoat` | Raincoat | 1×2 | 4 |
+| 10c | `heat_pack` | Hand warmers | 1×1 | 3 |
 | 11 | `portable_radio` | Portable radio | 1×2 | 4 |
 | 12 | `work_gloves` | Work gloves | 1×2 | 4 |
 | 13 | `toiletries` | Toiletries (toothbrush, wet wipes) | 1×2 | 4 |
@@ -78,13 +80,14 @@ Only **one book** fits in the bag, whichever it is (`PackingInventory.blocks_ite
 
 ## Space check
 
-All 16 correct items together need **36 cells** (Top Priority 9 + Semi-Essential 27).
-They can all fit in the 40-cell bag with a suitable arrangement, leaving four cells free.
+All 18 correct items together need **37 cells** (Top Priority 9 + Semi-Essential 28).
+They can all fit in the 40-cell bag with a suitable arrangement, leaving three cells free.
 
 ## ID notes
 
 - `first_aid` keeps the ID already used by `scripts/ui/mock_bag_ui.gd`.
-- `flashlight`, `charging_cables` and `cashless_card_case` were removed from the catalog (no 3D model: the phone light replaces the flashlight). The preparation score is still scaled to 100 (`PREPARATION_BEST_RAW` is now 90).
+- `flashlight`, `charging_cables` and `cashless_card_case` were removed from the catalog (no 3D model: the phone light replaces the flashlight). The preparation score is still scaled to 100 (`PREPARATION_BEST_RAW` is now 97).
+- `rain_cold_gear` was split into `aluminum_blanket`, `raincoat` and `heat_pack` (each has its own 3D prop and bag icon); an old ID must not be reused.
 - `water_2l` also keeps its existing ID, but under this spec a 2 L case is **item 23 (a trap)**.
   The drinking water to pack is `water_500ml`. The mock bag still packs `water_2l` until the real
   packing UI replaces it.

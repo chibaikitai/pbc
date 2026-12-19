@@ -23,7 +23,9 @@ IDs match `scripts/data/item_catalog.gd` and `docs/ITEMS.md`.
 | `first_aid` | First aid kit: broken glass and fallen objects cause many small injuries. |
 | `regular_medication` | Medication: it may be hard to see a doctor or get medicine for days. |
 | `clothing` | Spare clothes: clean underwear and socks help you stay healthy while you are away from home. |
-| `rain_cold_gear` | Rain and cold gear: you may have to wait outside or in a cold shelter. A foil blanket and hand warmers keep you warm. |
+| `aluminum_blanket` | Foil blanket: it is very light and keeps body heat in if you wait outside or in a cold shelter. |
+| `raincoat` | Raincoat: rain and wind take your body heat fast, and wet clothes make an evacuation harder. |
+| `heat_pack` | Hand warmers: cheap, light and quick to warm up when the night is cold. |
 | `portable_radio` | Radio: it gives you official news even when the internet and power are down. |
 | `work_gloves` | Work gloves: they protect your hands from broken glass and sharp debris. |
 | `toiletries` | Toiletries: you may not be able to take a bath. Wet wipes help you stay clean. |

@@ -1,6 +1,6 @@
 class_name ItemCatalog
 extends RefCounted
-## The single catalog of the 26 candidate items plus 11 bookshelf items, in the team specification's order.
+## The single catalog of the 28 candidate items plus 11 bookshelf items, in the team specification's order.
 ## Kept as code (not 29 .tres files) so the list is easy to review and merge in a PR.
 ## Spec and reasons for each item: docs/ITEMS.md.
 ##
@@ -35,8 +35,12 @@ const ITEM_TABLE: Array = [
 		"Medicine you take every day."],
 	["clothing", "Spare Clothes", Vector2i(2, 2), P.SEMI_ESSENTIAL,
 		"Underwear and socks."],
-	["rain_cold_gear", "Rain and Cold Gear", Vector2i(2, 2), P.SEMI_ESSENTIAL,
-		"An emergency foil blanket and hand warmers."],
+	["aluminum_blanket", "Emergency Foil Blanket", Vector2i(1, 2), P.SEMI_ESSENTIAL,
+		"A foil blanket that keeps body heat in."],
+	["raincoat", "Raincoat", Vector2i(1, 2), P.SEMI_ESSENTIAL,
+		"A thin emergency raincoat."],
+	["heat_pack", "Hand Warmers", Vector2i(1, 1), P.SEMI_ESSENTIAL,
+		"Disposable hand warmers."],
 	["portable_radio", "Portable Radio", Vector2i(1, 2), P.SEMI_ESSENTIAL,
 		"A small battery-powered radio."],
 	["work_gloves", "Work Gloves", Vector2i(1, 2), P.SEMI_ESSENTIAL,
@@ -109,7 +113,7 @@ static var _items: Array[ItemDefinition] = []
 static var _by_id: Dictionary[String, ItemDefinition] = {}
 
 
-## All items (the 26 candidates, then the bookshelf items), in specification order.
+## All items (the 28 candidates, then the bookshelf items), in specification order.
 static func all_items() -> Array[ItemDefinition]:
 	_ensure_built()
 	return _items.duplicate()
