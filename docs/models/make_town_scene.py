@@ -211,14 +211,15 @@ for (a, b), line, yaw in FENCE_RUNS:
 # (see sign_arrow), so a sign keeps pointing the right way if it is moved or turned.
 # (x, z, yaw, the way on as a world direction (dx, dz))
 EVAC_SIGNS = [
-    (-21.5, -16.45, 90, (-1, 0)),    # first sign, a short walk west of the entrance
+    (-1.8, -15.55, 0, (-1, 0)),      # right in front of the entrance, facing people walking out
+    (-21.5, -16.45, 90, (-1, 0)),    # a short walk west of the entrance
     (17.0, -22.75, 0, (-1, 0)),      # across the road to the east: turn back west
     (-33.0, -14.7, 90, (0, 1)),      # corner of the west side road: turn north
     (-33.2, 20.0, 180, (0, 1)),      # half way up the side road: straight on
     (-33.0, 38.3, 180, (1, 0)),      # corner of the back street: turn east
     (GATE_X + 3.2, 46.0, -90, (0, 1)),   # at the school gate: turn in
 ]
-EVAC_MAP_BOARD = (-24.5, -16.6, 180)   # area map on the sidewalk, facing the main road
+EVAC_MAP_BOARD = (-24.5, -16.25, 180)   # area map on the sidewalk, facing the main road
 # The route as a line (x, z) from the entrance to the gym doors, for the phone map
 # (make_phone_map.py) and walk tests.
 EVAC_ROUTE = [(0.0, -14.0), (0.0, -18.0), (-36.0, -18.0), (-36.0, 42.5), (GATE_X, 42.5),
@@ -302,89 +303,102 @@ DECOR_PLACES += SKYLINE_RING
 
 # People walking around the town at night (scenes/props/pedestrian.tscn, Pedestrian):
 # (variant, loop of waypoints (x, z), speed m/s, start offset m along the loop).
-# Variants: 0 office man, 1 office woman, 2 grandma, 3 high school student, 4 parka.
-# The routes keep to the white-line walking strips at the road edges (clear of the lamp
+# Variants (Pedestrian.MODELS, docs/models/make_people.py): 0 office man, 1 office woman,
+# 2 grandma, 3 high school boy, 4 parka, 5 office man B (grey suit), 6 office woman B,
+# 7 high school girl (sailor uniform), 8 dad, 9 mom, 10 child boy, 11 child girl,
+# 12 grandpa (cane), 13 young woman, 14 worker (hi-vis vest).
+# The routes keep to the white-line walking strips at the road edges (z -16.85 / -17.05 and
+# -22.1 / -22.35, clear of the car lanes at z -18.6 / -20.6, the lamp
 # and pole line at z -16.35 / -22.85 and of the evacuation signs), the 1019 store's
-# forecourt, the side roads (strips x +-34.4 / +-37.6) and the back street (z 41.3 /
-# 43.7); a loop of two points walks there and back. Lines on the main road may cross
+# forecourt, the side roads (strips x +-36.95 / +-37.6, clear of the car lanes at
+# x -34.75 / 34.75) and the back street (z 41.3 / 43.7); a loop of two points walks there and back. Lines on the main road may cross
 # x = 0 (the apartment entrance): after the quake everyone stands still until the player
 # comes out, then runs off within a few seconds.
 PEDESTRIANS = [
-    # Main road, apartment side (z -16.95 / -17.55 / -18.15).
-    (0, [(-30.0, -16.95), (28.0, -16.95)], 1.4, 5.0),
-    (3, [(26.0, -17.55), (-22.0, -17.55)], 1.3, 30.0),
-    (2, [(-31.3, -18.15), (-1.5, -18.15), (-1.5, -21.65), (-31.3, -21.65)], 1.05, 30.0),  # round the crossings
-    (2, [(4.0, -18.15), (24.0, -18.15)], 0.95, 9.0),
-    (1, [(-60.0, -16.95), (-40.0, -16.95)], 1.2, 4.0),
-    (4, [(-34.0, -17.55), (-8.0, -17.55)], 1.35, 10.0),
-    (0, [(40.0, -17.55), (65.0, -17.55)], 1.4, 7.0),
-    (3, [(-12.0, -16.95), (12.0, -16.95)], 1.45, 15.0),
-    (1, [(10.0, -18.15), (30.0, -18.15)], 1.2, 2.0),
-    (4, [(-55.0, -18.15), (-38.0, -18.15)], 1.3, 6.0),
-    (2, [(45.0, -16.95), (60.0, -16.95)], 0.9, 3.0),
-    (0, [(15.0, -16.95), (35.0, -16.95)], 1.3, 9.0),
-    (4, [(-50.0, -17.55), (-65.0, -17.55)], 1.25, 3.0),
-    (3, [(-14.0, -18.15), (-28.0, -18.15)], 1.4, 4.0),
-    (1, [(-24.0, -16.95), (-4.0, -16.95)], 1.15, 17.0),
-    (0, [(-18.0, -17.55), (6.0, -17.55)], 1.4, 21.0),
-    (4, [(9.0, -16.95), (-15.0, -16.95)], 1.3, 6.0),
-    (2, [(-8.0, -18.15), (-26.0, -18.15)], 0.9, 7.0),
-    # Main road, far side (z -21.65 / -22.3), past the shops.
-    (1, [(30.0, -22.3), (-27.0, -22.3)], 1.25, 20.0),
-    (4, [(2.0, -21.7), (30.0, -21.7)], 1.3, 14.0),
-    (0, [(-60.0, -22.3), (-40.0, -22.3)], 1.35, 8.0),
-    (2, [(-30.0, -21.65), (-10.0, -21.65)], 1.0, 12.0),
-    (3, [(40.0, -21.65), (68.0, -21.65)], 1.5, 11.0),
-    (4, [(-24.0, -22.3), (-4.0, -22.3)], 1.3, 2.0),
-    (1, [(50.0, -22.3), (36.0, -22.3)], 1.15, 4.0),
-    (1, [(-45.0, -21.65), (-70.0, -21.65)], 1.2, 9.0),
-    (2, [(20.0, -21.65), (5.0, -21.65)], 0.85, 2.0),
-    (0, [(-6.0, -22.3), (14.0, -22.3)], 1.35, 13.0),
-    (3, [(-16.0, -21.65), (6.0, -21.65)], 1.5, 5.0),
-    (1, [(8.0, -22.3), (-12.0, -22.3)], 1.2, 16.0),
+    # Main road, apartment side (z -16.8 / -17.05).
+    (5, [(-30.0, -16.85), (28.0, -16.85)], 1.4, 5.0),
+    (7, [(26.0, -17.05), (-22.0, -17.05)], 1.3, 30.0),
+    (2, [(-31.3, -16.85), (-1.5, -16.85), (-1.5, -22.1), (-31.3, -22.1)], 1.05, 30.0),  # round the crossings
+    (12, [(4.0, -16.85), (24.0, -16.85)], 0.95, 9.0),
+    (13, [(-60.0, -16.85), (-40.0, -16.85)], 1.2, 4.0),
+    (4, [(-34.0, -17.05), (-8.0, -17.05)], 1.35, 10.0),
+    (14, [(40.0, -17.05), (65.0, -17.05)], 1.4, 7.0),
+    (3, [(-12.0, -16.85), (12.0, -16.85)], 1.45, 15.0),
+    (6, [(10.0, -16.85), (30.0, -16.85)], 1.2, 2.0),
+    (2, [(45.0, -16.85), (60.0, -16.85)], 0.9, 3.0),
+    (8, [(15.0, -16.85), (35.0, -16.85)], 1.3, 9.0),
+    (4, [(-50.0, -17.05), (-65.0, -17.05)], 1.25, 3.0),
+    (7, [(-14.0, -16.85), (-28.0, -16.85)], 1.4, 4.0),
+    # Main road, far side (z -22.0 / -22.35), past the shops.
+    (13, [(30.0, -22.35), (-27.0, -22.35)], 1.25, 20.0),
+    (14, [(2.0, -22.1), (30.0, -22.1)], 1.3, 14.0),
+    (5, [(-60.0, -22.35), (-40.0, -22.35)], 1.35, 8.0),
+    (2, [(-30.0, -22.1), (-10.0, -22.1)], 1.0, 12.0),
+    (7, [(40.0, -22.1), (68.0, -22.1)], 1.5, 11.0),
+    (4, [(-24.0, -22.35), (-4.0, -22.35)], 1.3, 2.0),
+    (6, [(50.0, -22.35), (36.0, -22.35)], 1.15, 4.0),
+    (1, [(-45.0, -22.1), (-70.0, -22.1)], 1.2, 9.0),
+    (12, [(20.0, -22.1), (5.0, -22.1)], 0.85, 2.0),
+    (0, [(-6.0, -22.35), (14.0, -22.35)], 1.35, 13.0),
+    (3, [(-16.0, -22.1), (6.0, -22.1)], 1.5, 5.0),
+    (13, [(8.0, -22.35), (-12.0, -22.35)], 1.2, 16.0),
     # In front of the 1019 store (its forecourt, z -24 .. -29).
     (1, [(-4.0, -24.3), (10.0, -24.3)], 1.15, 3.0),
-    (3, [(4.0, -28.6), (9.0, -28.6)], 0.8, 1.0),
-    (3, [(9.5, -27.2), (5.5, -27.2)], 0.75, 2.5),
+    (10, [(4.0, -28.6), (9.0, -28.6)], 0.8, 1.0),
+    (9, [(9.5, -27.2), (5.5, -27.2)], 0.75, 2.5),
     # West side road (x = -36).
     (3, [(-37.6, -14.0), (-37.6, 36.0)], 1.35, 12.0),
-    (0, [(-34.4, 30.0), (-34.4, -12.0)], 1.4, 20.0),
+    (14, [(-36.95, 30.0), (-36.95, -12.0)], 1.4, 20.0),
     (2, [(-37.6, 0.0), (-37.6, 25.0)], 0.9, 5.0),
-    (1, [(-34.4, 5.0), (-34.4, 38.0)], 1.2, 15.0),
+    (13, [(-36.95, 5.0), (-36.95, 38.0)], 1.2, 15.0),
     # East side road (x = +36).
     (4, [(37.6, 34.0), (37.6, -14.0)], 1.3, 8.0),
-    (1, [(34.4, -12.0), (34.4, 30.0)], 1.2, 25.0),
-    (3, [(37.6, 0.0), (37.6, 38.0)], 1.45, 3.0),
+    (6, [(36.95, -12.0), (36.95, 30.0)], 1.2, 25.0),
+    (7, [(37.6, 0.0), (37.6, 38.0)], 1.45, 3.0),
     # Back street, school side (z 40 .. 45).
     (0, [(-30.0, 41.3), (30.0, 41.3)], 1.4, 40.0),
-    (2, [(25.0, 43.7), (-25.0, 43.7)], 0.95, 20.0),
+    (12, [(25.0, 43.7), (-25.0, 43.7)], 0.95, 20.0),
     (1, [(-28.0, 43.7), (-5.0, 43.7)], 1.2, 10.0),
-    (4, [(5.0, 41.3), (28.0, 41.3)], 1.3, 6.0),
+    (5, [(5.0, 41.3), (28.0, 41.3)], 1.3, 6.0),
     (0, [(-20.0, 41.3), (-8.0, 41.3)], 1.25, 3.0),
 ]
-# Friends walking together: (variants, loop of waypoints (x, z), speed, start offset). Each
-# member walks the same loop shifted sideways (GROUP_SPACING apart) and, after the quake,
-# runs the leader's evacuation route side by side with the others (same reaction delay,
-# the group's slowest pace). Appended to PEDESTRIANS; PEDESTRIAN_GROUPS lists the indices.
+# Friends and families walking together: (variants, loop of waypoints (x, z), speed, start
+# offset, spacing, people per row). Each member walks the same loop shifted sideways
+# (`spacing` apart, `per_row` side by side; further rows follow ROW_GAP behind) and, after
+# the quake, runs the leader's evacuation route side by side with the others (same
+# reaction delay, the group's slowest pace). On the main road the walking strips are
+# narrow (z -16.85 .. -17.05 and -22.1 .. -22.35, clear of the car lanes), so groups there
+# walk in single file (per_row 1). Appended to PEDESTRIANS; PEDESTRIAN_GROUPS lists the
+# indices.
 WALKING_GROUPS = [
-    ((0, 1), [(-22.0, -17.25), (8.0, -17.25)], 1.2, 12.0),               # a couple, apartment side
-    ((3, 3, 3), [(-26.0, -21.95), (2.0, -21.95)], 1.4, 6.0),             # students, far side
-    ((4, 1), [(-37.0, 30.0), (-37.0, -8.0)], 1.25, 9.0),                 # west side road
-    ((3, 3), [(-24.0, 42.5), (22.0, 42.5)], 1.45, 18.0),                 # back street
-    ((0, 4, 1), [(18.0, -17.55), (44.0, -17.55)], 1.25, 4.0),            # three office workers, east
+    ((0, 1), [(-22.0, -16.95), (8.0, -16.95)], 1.2, 12.0, 0.0, 1),       # a couple, apartment side
+    ((3, 3, 3), [(-26.0, -22.22), (2.0, -22.22)], 1.4, 6.0, 0.0, 1),     # students, far side
+    ((4, 1), [(-37.0, 30.0), (-37.0, -8.0)], 1.25, 9.0, 0.7, 2),          # west side road
+    ((3, 3), [(-24.0, 42.5), (22.0, 42.5)], 1.45, 18.0, 0.7, 2),          # back street
+    ((0, 4, 1), [(18.0, -16.95), (44.0, -16.95)], 1.25, 4.0, 0.0, 1),    # three office workers, east
+    # Families: each child walks beside a parent (pairs side by side, rows one behind the
+    # other) and they run together at the child's pace after the quake.
+    ((8, 10, 9, 11), [(-14.0, -16.97), (20.0, -16.97)], 1.1, 8.0, 0.35, 2),   # family of four, apartment side
+    ((9, 11), [(-28.0, -22.25), (-2.0, -22.25)], 1.0, 3.0, 0.3, 2),          # mother and daughter, far side
+    ((8, 9, 11, 10), [(-37.0, -6.0), (-37.0, 34.0)], 1.1, 14.0, 0.7, 2),    # family of four, west side road
+    ((12, 2), [(20.0, 42.5), (-18.0, 42.5)], 0.85, 6.0, 0.7, 2),            # grandparents, back street
 ]
 GROUP_SPACING = 0.7
+ROW_GAP = 0.9                  # metres between the rows of a group (single file: between people)
 GROUP_SQUEEZE = 0.35           # their spacing through the gate, on the school ground
 PEDESTRIAN_GROUPS = []
-for _variants, _loop, _speed, _offset in WALKING_GROUPS:
+for _variants, _loop, _speed, _offset, _spacing, _per_row in WALKING_GROUPS:
     _dx, _dz = _loop[1][0] - _loop[0][0], _loop[1][1] - _loop[0][1]
     _n = math.hypot(_dx, _dz)
     _px, _pz = -_dz / _n, _dx / _n
     _members = []
     for _k, _v in enumerate(_variants):
-        _lat = (_k - (len(_variants) - 1) / 2.0) * GROUP_SPACING
+        _row, _col = divmod(_k, _per_row)
+        _in_row = min(_per_row, len(_variants) - _row * _per_row)
+        _lat = (_col - (_in_row - 1) / 2.0) * _spacing
         _members.append((len(PEDESTRIANS), _lat, (_px * _lat, _pz * _lat)))
-        PEDESTRIANS.append((_v, [(round(x + _px * _lat, 2), round(z + _pz * _lat, 2)) for x, z in _loop], _speed, _offset))
+        PEDESTRIANS.append((_v, [(round(x + _px * _lat, 2), round(z + _pz * _lat, 2)) for x, z in _loop], _speed,
+                            round(_offset - _row * ROW_GAP, 2)))
     PEDESTRIAN_GROUPS.append(_members)
 GROUP_OF = {m[0]: members[0][0] for members in PEDESTRIAN_GROUPS for m in members}
 
@@ -404,8 +418,8 @@ TOWN_EVACUATION_SCENE = "res://scenes/world/town_evacuation.tscn"
 # (WALKING_GROUPS) run side by side. Each choice is checked against the building, fence and
 # street-prop footprints (route_is_clear) and drawn again if it would touch one.
 # Bands (world metres) they may run in, clear of walls, fences, lamp posts and sign posts.
-# Cars stop in their lanes during the quake (main road lanes z -17.85 / -21.35, side road
-# lanes x -34.75 / 34.75, pulled 0.25 m to the left) wherever they happen to be; a running
+# Cars stop in their lanes during the quake (main road lanes z -18.6 / -20.6, side road
+# lanes x -34.75 / 34.75, pulled 0.3 m to the left) wherever they happen to be; a running
 # Pedestrian steps round a stopped car it meets (Pedestrian._avoid_cars), and the bands
 # keep most of the crowd off the lanes: the main road band is centred between them.
 MAIN_ROAD_RUN_Z = -19.6       # the middle of the main road, between the car lanes
@@ -416,7 +430,9 @@ SIDE_BAND_CORNER_Z = -3.0     # south of this the corner shops stand 1.5 m close
 SIDE_BAND_CORNER_EDGE = 38.4
 BACK_BAND = (40.4, 44.6)      # the back street (z 40 .. 45), inside the lamp line
 EVAC_SIDE_SPLIT_X = 14.0      # main-road people west of this run to the west side road
-RUN_SPEEDS = {0: (3.8, 5.0), 1: (3.8, 4.8), 2: (2.2, 2.6), 3: (4.5, 5.5), 4: (3.8, 5.0)}   # by variant
+RUN_SPEEDS = {0: (3.8, 5.0), 1: (3.8, 4.8), 2: (2.2, 2.6), 3: (4.5, 5.5), 4: (3.8, 5.0),   # by variant
+              5: (3.8, 5.0), 6: (3.8, 4.8), 7: (4.2, 5.2), 8: (4.0, 5.0), 9: (3.5, 4.5),
+              10: (2.8, 3.6), 11: (2.6, 3.4), 12: (2.0, 2.4), 13: (3.8, 4.8), 14: (4.2, 5.2)}
 REACTION_DELAY = (0.0, 5.0)
 BODY_CLEARANCE = 0.45         # body radius plus a margin, kept from every footprint
 GATE_Z = 47.0
@@ -488,7 +504,7 @@ def _pick(i, salt, prev, sample, tries=200):
             return _jitter(i, salt * 101 + k * 7 + state[0] * 13 + _REPLAN * 997, lo, hi)
         p = sample(rand)
         chain = list(p) if isinstance(p, list) else [p]
-        if all(route_is_clear(a, b) for a, b in zip(([prev] if prev else []) + chain[:-1], chain)):
+        if all(route_is_clear(a, b) for a, b in zip(([prev] if prev else [chain[0]]) + chain[:-1], chain)):
             return p
     raise SystemExit("pedestrian %d: no clear route point (salt %d) after %r" % (i, salt, prev))
 
@@ -728,7 +744,8 @@ GYM_DOOR_IN_Z = 10.9          # model z of the doorway (the door leaves)
 GYM_IN_Z = 9.6                # model z just inside the doorway
 GYM_OUT_Z = 12.1              # model z in front of the doors outside (world x 9.4)
 GYM_LANE = 1.2
-GYM_WALK_SPEEDS = {0: 1.9, 1: 1.8, 2: 1.5, 3: 2.0, 4: 1.9}   # by variant (grandma: slow)
+GYM_WALK_SPEEDS = {0: 1.9, 1: 1.8, 2: 1.5, 3: 2.0, 4: 1.9, 5: 1.9, 6: 1.8, 7: 2.0, 8: 1.9,   # by variant
+                   9: 1.8, 10: 1.6, 11: 1.5, 12: 1.4, 13: 1.8, 14: 1.9}   # (elderly and children: slower)
 GYM_SEAT_BACK = 0.3           # hips this far from the mat centre towards the pillow
 
 
@@ -833,14 +850,16 @@ def pedestrian_nodes():
 
 # Cars driving through the town (scenes/props/moving_car.tscn, MovingCar). Japan drives on
 # the LEFT: on the main road (z -16.1 .. -23.1, centre -19.6) a car heading +X keeps to the
-# lane at z -21.35 and one heading -X to z -17.85; on the side roads (x = +-36, 5 m wide) a
+# lane at z -20.6 and one heading -X to z -18.6 (the lanes keep to the middle of the road so
+# the white-line walking strips at its edges, z -16.85 / -17.05 and -22.1 / -22.35, stay clear,
+# also once they pull over 0.3 m in the quake; stopped cars side by side leave 0.6 m between them); on the side roads (x = +-36, 5 m wide) a
 # car heading +Z keeps to x = centre + 1.25, one heading -Z to x = centre - 1.25. Only the
 # west side road's northbound lane (x -34.75) and the east side road's southbound lane
 # (x 34.75) are used: the pedestrians walk the other edge (x -37.6 / 37.6). Every route
 # starts and ends at the end of a road (+-80), outside the boundary walls, where the car
 # is hidden and jumps back to the start. Corners are rounded (CAR_CORNER_RADIUS).
 # Lanes are clear of the parked cars, lamps, poles and signs in STREET_PROPS.
-CAR_LANE_EAST, CAR_LANE_WEST = -21.35, -17.85      # main road lanes (z), heading +X / -X
+CAR_LANE_EAST, CAR_LANE_WEST = -20.6, -18.6      # main road lanes (z), heading +X / -X
 CAR_LANE_NORTH, CAR_LANE_SOUTH = -34.75, 34.75     # side road lanes (x), heading +Z / -Z
 CAR_END = 80.0
 CAR_CORNER_RADIUS = 3.0

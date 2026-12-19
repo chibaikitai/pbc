@@ -18,6 +18,8 @@ const BONE_NAMES: Array[StringName] = [
 const CROUCH_DROP: float = 0.55
 ## How far the hips drop to sit on a gym mat (the thighs rest on a mat top 8 cm up).
 const SIT_DROP: float = 0.71
+## Hip height of an adult model (make_people.py); children are scaled down from it.
+const ADULT_HIPS_Y: float = 0.92
 ## Running gait (apply's `run`), radians and metres: forward lean of the spine, how high
 ## the front thigh comes up, how far the back thigh pushes off, the knee bend in stance and
 ## the extra back-kick of the swinging shin, the arm swing (with a forward bias) and the
@@ -41,6 +43,9 @@ const HOLD_ELBOW: float = -0.1
 var skeleton: Skeleton3D = null
 var _bones: Dictionary[StringName, int] = {}
 var _hips_rest: Vector3 = Vector3.ZERO
+## Size of the model against an adult (hips 0.92 m up): children are about 0.66. The
+## crouch and sit drops are scaled by it so a child does not sink into the ground.
+var body_scale: float = 1.0
 
 
 ## Finds the Skeleton3D under `model` (an instanced people glb). False if there is none.
@@ -58,6 +63,7 @@ func setup(model: Node) -> bool:
 	var hips: int = _bones[&"Hips"]
 	if hips >= 0:
 		_hips_rest = skeleton.get_bone_rest(hips).origin
+		body_scale = _hips_rest.y / ADULT_HIPS_Y if _hips_rest.y > 0.0 else 1.0
 	return true
 
 
@@ -123,7 +129,7 @@ func apply(walk_phase: float, walk: float, crouch: float, cover: float, head_pit
 	# where the feet leave the ground.
 	var hips: int = _bones.get(&"Hips", -1)
 	if hips >= 0:
-		var drop: float = CROUCH_DROP * crouch + 0.025 * (1.0 - lift) * walk * stand * (1.0 - r)
+		var drop: float = CROUCH_DROP * body_scale * crouch + 0.025 * (1.0 - lift) * walk * stand * (1.0 - r)
 		var bounce: float = r * (RUN_BOUNCE * pow(absf(sl), 2.0) - RUN_SINK)
 		skeleton.set_bone_pose_position(hips, _hips_rest + Vector3(0.0, bounce - drop, 0.04 * crouch))
 		skeleton.set_bone_pose_rotation(hips, Quaternion(Vector3.UP, (0.08 + 0.06 * r) * s))
@@ -188,7 +194,7 @@ func apply_sit(amount: float, style: int, head_yaw: float = 0.0, breath: float =
 
 	var hips: int = _bones.get(&"Hips", -1)
 	if hips >= 0:
-		skeleton.set_bone_pose_position(hips, _hips_rest + Vector3(0.0, -SIT_DROP * a, 0.0))
+		skeleton.set_bone_pose_position(hips, _hips_rest + Vector3(0.0, -SIT_DROP * body_scale * a, 0.0))
 		skeleton.set_bone_pose_rotation(hips, Quaternion.IDENTITY)
 
 	var lean: float = (0.32 if knees_up else -0.38) + 0.03 * breath
