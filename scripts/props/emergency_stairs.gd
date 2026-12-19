@@ -22,11 +22,17 @@ signal descent_finished
 @export var crouch_hold_seconds: float = 0.8
 ## Floors passed on the way down (the apartment is on the 6th floor).
 @export var floors: Array[int] = [5, 4, 3, 2, 1]
-@export var floor_seconds: float = 0.55
+## Each floor number stays on screen this long (the "Going down" line stays above it).
+@export var floor_seconds: float = 0.5
 ## Where the player stands, and which way they look, after reaching the ground floor.
 @export var ground_position: Vector3 = Vector3(4.0, -14.85, -4.7)
 @export var ground_yaw_deg: float = 0.0
-@export var arrive_pause_seconds: float = 2.5
+## Pause on the ground floor (after the fade in) before control comes back. The arrival line is
+## not waited for: it stays on screen for `ARRIVED_READ_SECONDS` while the player already moves.
+@export var arrive_pause_seconds: float = 1.0
+
+## About 0.06 s per character plus 1.5 s for the 49 character arrival line.
+const ARRIVED_READ_SECONDS: float = 4.5
 
 var is_descending: bool = false
 var is_finished: bool = false
@@ -35,6 +41,7 @@ var _player: CharacterBody3D = null
 var _crouch_time: float = 0.0
 var _hint: Label = null
 var _fade: ColorRect = null
+var _hint_token: int = 0
 
 @onready var _top: Area3D = $StairsTop
 
@@ -117,10 +124,11 @@ func _descend() -> void:
 		GameState.set_phase(GameState.Phase.EVACUATION)
 	var player: CharacterBody3D = _player
 	player.set("can_move", false)
-	_show_hint(GameText.get_text("prompt.stairs.descending"))
+	var going_down: String = GameText.get_text("prompt.stairs.descending")
+	_show_hint(going_down)
 	await _fade_to(1.0, 0.6)
 	for floor_num: int in floors:
-		_show_hint(GameText.format("prompt.stairs.floor", [floor_num]))
+		_show_hint(going_down + "\n" + GameText.format("prompt.stairs.floor", [floor_num]))
 		await get_tree().create_timer(floor_seconds).timeout
 	player.global_position = ground_position
 	player.velocity = Vector3.ZERO
@@ -132,7 +140,10 @@ func _descend() -> void:
 		_hint.visible = false
 	await _fade_to(0.0, 0.8)
 	await get_tree().create_timer(arrive_pause_seconds if evacuating else 0.0).timeout
-	_hint.visible = false
+	if evacuating:
+		_hide_hint_later(_hint_token, ARRIVED_READ_SECONDS - 0.8 - arrive_pause_seconds)
+	else:
+		_hint.visible = false
 	descent_finished.emit()
 	# The player stands on the ground floor next to the elevator with control back. The run
 	# is not cleared here: reaching the evacuation shelter ends it (ShelterGoal).
@@ -149,7 +160,15 @@ func _fade_to(alpha: float, seconds: float) -> void:
 	await tween.finished
 
 
+## Hides the hint after `seconds`, unless another text was shown meanwhile.
+func _hide_hint_later(token: int, seconds: float) -> void:
+	await get_tree().create_timer(maxf(seconds, 0.0)).timeout
+	if token == _hint_token and _hint != null:
+		_hint.visible = false
+
+
 func _show_hint(text: String) -> void:
+	_hint_token += 1
 	_hint.text = text
 	_hint.visible = true
 
