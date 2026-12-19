@@ -5,14 +5,14 @@
 Writes assets/models/town/{school_gym,school_gym_door_leaf,school_gate,school_fence}.glb.
 
 The gym is 34 m (x) x 22 m (z), 9.5 m to the eaves, ridge 13 m. Its entrance is a 4 m x 2.7 m
-doorway (x -2..2) in the middle of the +Z long side, left as an empty opening into a lit
-room. The doors are a separate model, school_gym_door_leaf (one steel sliding leaf, 2.0 x
+doorway (x -2..2) in the middle of the +Z long side, left as an empty opening into the lit
+hall. The doors are a separate model, school_gym_door_leaf (one steel sliding leaf, 2.0 x
 2.7 x 0.06 m, origin at its bottom centre): the game places two leaves closing the doorway
 (DOOR_LEAF_Z, centres x = -1 and +1, the right one turned 180 degrees about Y so both
 handles sit at the meeting edge) and slides them apart into the wall when they are opened.
 
-Night look: the gym's upper and lower windows, the lit room behind the doorway (wooden
-floor, blue mats and blankets, cardboard partitions, a basketball backboard), the lit canopy
+Night look: the gym's upper and lower windows, the lit hall behind the doorway (see "inside
+the hall": the whole building is one big lit gym hall used as the evacuation shelter), the lit canopy
 underside, the canopy lamp and the door leaves' small windows carry emissive textures, so the
 gym reads from far away under dim moonlight. The building carries no signs or notices.
 No real lights are added.
@@ -208,7 +208,7 @@ def night_material(name, base, emis, strength=1.0, rough=0.8, metal=0.0):
 GW, GD, GH, RIDGE = 34.0, 22.0, 9.5, 13.0     # walls, eaves, ridge
 HW, HD = GW / 2, GD / 2
 DOOR_W, DOOR_H = 4.0, 2.7                     # open doorway x -2..2
-ROOM = dict(x=3.5, z0=HD - 5.0, h=5.0)        # lit room behind the doorway (4.75 m deep)
+
 WALL_T = 0.25                                 # visible wall thickness at the doorway
 CANOPY = dict(w=6.0, depth=3.0, y0=2.8, y1=3.3)
 
@@ -322,127 +322,302 @@ def facade_texture(seed=7):
     return base, emis
 
 
+# ---------------------------------------------------------------- inside the hall
+# The hall fills the building: inner walls 0.3 m inside the outer walls, a wooden floor
+# with court lines, a flat ceiling at 9 m on steel beams, a catwalk along both long walls
+# under the high windows, a stage with a closed dark curtain at the -X end, two
+# ceiling-hung basketball goals, and the evacuation shelter laid out on the floor (blue
+# mats with blankets and pillows in family spaces, low cardboard partitions, stacks of
+# supply boxes). Everything inside is lit by its own emission (no real lights).
+
+HALL = dict(x0=-(HW - 0.3), x1=HW - 0.3, z0=-(HD - 0.3), z1=HD - WALL_T, floor=0.03, ceil=9.0)
+STAGE = dict(front=-12.2, prosc=-12.6, curtain=-13.0, top=1.0, open_z=7.0, open_y=6.2)
+CATWALK = dict(y=5.25, depth=0.85, x0=STAGE["prosc"])
+COURT_X = (STAGE["front"] + HALL["x1"]) / 2 + 0.0   # basketball court centre (x)
+LAMP_Y = 8.2
+
+# ---------------------------------------------------------------- hall texture (walls + floor)
+HA = Atlas(1024, 1024)
+H_WALL = (0, 0, 1024, 384)       # one window bay of the inner wall (BAY_L x 9 m), repeats in u
+H_FLOOR = (0, 384, 1024, 1024)   # the whole floor, x -16.7..16.7, z -10.7..10.75
+
+
+def _lamp_xz():
+    xs = [-HW + (k + 0.5) * BAY_L for k in range(2, 11)]
+    return [(x, z) for x in xs for z in (-6.3, 0.0, 6.3)]
+
+
+def hall_texture(seed=11):
+    rng = random.Random(seed)
+    base = new_image(1024, 1024, (236, 230, 214))
+    d = ImageDraw.Draw(base)
+    # ---- wall bay: px/m across = 1024 / BAY_L, up = 384 / 9 m
+    sx, sy = 1024 / BAY_L, 384 / HALL["ceil"]
+
+    def wx(m):
+        return int(round(m * sx))
+
+    def wy(m):
+        return int(round(384 - m * sy))
+
+    CREAM, CREAM_D = (236, 230, 214), (222, 214, 196)
+    d.rectangle([0, 0, 1023, 383], fill=CREAM)
+    # pilasters at the bay edges (the band repeats, so half a pilaster at each end)
+    for x0, x1 in ((0, wx(0.16)), (wx(BAY_L - 0.16), 1023)):
+        d.rectangle([x0, 0, x1, 383], fill=CREAM_D)
+    # wooden wainscot (0..2 m), vertical boards, cap rail, skirting
+    WOOD_W = (190, 142, 88)
+    d.rectangle([0, wy(2.0), 1023, 383], fill=WOOD_W)
+    for x in range(0, 1024, 30):
+        d.line([x, wy(2.0), x, 383], fill=(166, 120, 72), width=2)
+        d.line([x + 1, wy(2.0), x + 1, 383], fill=(206, 160, 104))
+    d.rectangle([0, wy(2.06), 1023, wy(1.97)], fill=(140, 98, 58))
+    d.rectangle([0, wy(0.1), 1023, 383], fill=(118, 84, 52))
+    # low ventilation window (same place as outside), dark at night
+    gx0, gx1 = wx(0.75), wx(BAY_L - 0.75)
+    d.rectangle([gx0 - 5, wy(1.55) - 3, gx1 + 5, wy(0.65) + 3], fill=(150, 154, 156))
+    d.rectangle([gx0, wy(1.55), gx1, wy(0.65)], fill=(26, 32, 48))
+    d.rectangle([(gx0 + gx1) // 2 - 3, wy(1.55), (gx0 + gx1) // 2 + 3, wy(0.65)], fill=(150, 154, 156))
+    # high windows above the catwalk: night glass with frames, mullion, transom
+    hx0, hx1 = wx(0.45), wx(BAY_L - 0.45)
+    hy0, hy1 = wy(8.85), wy(5.4)
+    d.rectangle([hx0 - 7, hy0 - 3, hx1 + 7, hy1 + 3], fill=(160, 164, 166))
+    for y in range(hy0, hy1 + 1):
+        t = (y - hy0) / max(1, hy1 - hy0)
+        d.line([hx0, y, hx1, y], fill=(int(22 + 14 * t), int(28 + 16 * t), int(46 + 20 * t)))
+    for x in (hx0 + (hx1 - hx0) // 2,):
+        d.rectangle([x - 4, hy0, x + 4, hy1], fill=(160, 164, 166))
+    ty = wy(8.85 - 0.85)
+    d.rectangle([hx0, ty - 2, hx1, ty + 2], fill=(160, 164, 166))
+    # faint reflections of the hall lights in the glass
+    for x in (hx0 + 60, hx0 + (hx1 - hx0) // 2 + 70):
+        d.line([x, hy0 + 30, x + 40, hy0 + 20], fill=(70, 78, 96), width=3)
+    # ---- floor: varnished boards along x, ~30.7 px/m
+    FX0, FZ0 = HALL["x0"], HALL["z0"]
+    fw, fd = HALL["x1"] - FX0, HALL["z1"] - FZ0
+
+    def fx(m):
+        return int(round((m - FX0) / fw * 1023))
+
+    def fz(m):
+        return 384 + int(round((m - FZ0) / fd * 639))
+
+    WOOD = (206, 160, 104)
+    d.rectangle([0, 384, 1023, 1023], fill=WOOD)
+    y = 384
+    while y < 1024:
+        k = rng.randint(-10, 8)
+        col = tuple(max(0, min(255, c + k)) for c in WOOD)
+        d.rectangle([0, y, 1023, y + 2], fill=col)
+        x = rng.randrange(0, 60)
+        while x < 1024:
+            d.line([x, y, x, y + 2], fill=(176, 130, 80))
+            x += rng.randrange(40, 90)
+        d.line([0, y + 3, 1023, y + 3], fill=(184, 138, 86))
+        y += 4
+
+    def line(p, q, col, w=2):
+        d.line([fx(p[0]), fz(p[1]), fx(q[0]), fz(q[1])], fill=col, width=w)
+
+    def rect(x0, z0, x1, z1, col, w=2):
+        d.rectangle([fx(x0), fz(z0), fx(x1), fz(z1)], outline=col, width=w)
+
+    def arc(cx, cz, r, a0, a1, col, w=2):
+        d.arc([fx(cx - r), fz(cz - r), fx(cx + r), fz(cz + r)], a0, a1, fill=col, width=w)
+
+    # volleyball (orange) and badminton (green) under the basketball court (white)
+    OR, GR, WH, RED = (232, 120, 40), (60, 150, 90), (250, 248, 240), (200, 60, 50)
+    cx = COURT_X
+    rect(cx - 9, -4.5, cx + 9, 4.5, OR)
+    line((cx, -4.5), (cx, 4.5), OR)
+    for s in (-1, 1):
+        line((cx + s * 3, -4.5), (cx + s * 3, 4.5), OR)
+    for bxc in (cx - 7.5, cx + 7.5):
+        rect(bxc - 3.05, -6.7, bxc + 3.05, 6.7, GR)
+        line((bxc - 3.05, 0), (bxc + 3.05, 0), GR)
+    # basketball: 28 x 15 court, centre circle, keys, free-throw circles, three-point lines
+    rect(cx - 14, -7.5, cx + 14, 7.5, WH, 3)
+    line((cx, -7.5), (cx, 7.5), WH, 3)
+    arc(cx, 0, 1.8, 0, 360, WH, 3)
+    d.ellipse([fx(cx - 1.75), fz(-1.75), fx(cx + 1.75), fz(1.75)], fill=(180, 60, 50))
+    for s in (-1, 1):
+        bl = cx + s * 14
+        ft = bl - s * 5.8
+        d.rectangle([fx(min(bl, ft)), fz(-2.45), fx(max(bl, ft)), fz(2.45)], fill=(176, 70, 52))
+        rect(min(bl, ft), -2.45, max(bl, ft), 2.45, WH, 3)
+        arc(ft, 0, 1.8, 0, 360, WH, 3)
+        hoop = bl - s * 1.575
+        a0, a1 = (90 + 12.5, 270 - 12.5) if s > 0 else (-90 + 12.5, 90 - 12.5)
+        arc(hoop, 0, 6.75, a0, a1, WH, 3)
+        line((bl, -6.6), (hoop - s * 0.0, -6.6), WH, 3)
+        line((bl, 6.6), (hoop, 6.6), WH, 3)
+    # outer red border line
+    rect(FX0 + 0.6, FZ0 + 0.6, HALL["x1"] - 0.6, HALL["z1"] - 0.6, RED, 2)
+
+    emis = Image.new("RGB", (1024, 1024))
+    bp, ep = base.load(), emis.load()
+    # walls: evenly lit, a little dimmer towards the ceiling
+    for y in range(384):
+        h = (384 - y) / sy
+        k = 0.95 - 0.12 * (h / HALL["ceil"])
+        for x in range(1024):
+            c = bp[x, y]
+            ep[x, y] = (int(c[0] * k), int(c[1] * k), int(c[2] * k))
+    # floor: soft pools of light under the ceiling lamps
+    lamps = _lamp_xz()
+    for y in range(384, 1024):
+        z = FZ0 + (y - 384) / 639 * fd
+        for x in range(0, 1024):
+            xm = FX0 + x / 1023 * fw
+            k = 0.78
+            for lx, lz in lamps:
+                dx, dz = xm - lx, z - lz
+                if abs(dx) < 4 and abs(dz) < 4:
+                    k += 0.16 * math.exp(-(dx * dx + dz * dz) / 5.0)
+            k = min(k, 1.0)
+            c = bp[x, y]
+            ep[x, y] = (int(c[0] * k), int(c[1] * k), int(c[2] * k))
+    return base, emis
+
+
 # ---------------------------------------------------------------- interior + canopy atlas
 
 IA = Atlas(1024, 1024)
-R_BACK = (0, 0, 512, 512)        # back wall of the lit room, 7 x 5 m
-R_FLOOR = (512, 0, 1024, 512)    # room floor, 7 x 4.75 m
-R_SIDE = (0, 512, 512, 1024)     # side walls, 4.75 x 5 m
-R_CEIL = (512, 512, 768, 768)
+R_CURTAIN = (0, 0, 512, 256)     # stage curtain (closed), 14 x 5.2 m
+R_STAGEF = (0, 256, 512, 384)    # stage front: wooden panels
+R_BOARD = (0, 384, 256, 512)     # basketball backboard face
+R_NET = (256, 384, 320, 448)     # basketball net
+R_STACK = (320, 384, 512, 512)   # side of a stack of cardboard boxes (3 x 3 boxes)
+R_MATS = (512, 0, 1024, 512)     # 8 mat tops (0.9 x 1.8 m), 128 x 256 px each
+R_CEIL = (512, 512, 768, 768)    # one ceiling bay (BAY_L x 21.45 m)
 R_CARD = (768, 512, 1024, 768)   # cardboard partition
 R_POOL = (512, 768, 768, 1024)   # canopy floor slab: concrete + light pool
 R_SOFFIT = (768, 768, 1024, 960)  # canopy underside lit by the lamp
 R_LAMP = (768, 960, 1024, 1024)  # lamp diffuser
+
+# flat colour swatches (32 x 32 px cells in 0..512 x 512..1024)
+SWATCH = {
+    "steel": (104, 112, 124), "steel_d": (78, 84, 96),
+    "rail": (170, 172, 172), "catwalk": (196, 190, 178), "catwalk_d": (160, 154, 144),
+    "prosc": (232, 224, 204), "prosc_d": (206, 198, 178),
+    "stage": (178, 132, 82), "stage_d": (150, 108, 66),
+    "mat_side": (30, 62, 132), "pillow": (246, 246, 244), "pillow_d": (214, 214, 212),
+    "card": (204, 168, 118), "card_d": (176, 140, 94),
+    "rim": (236, 104, 34), "board_edge": (238, 238, 236),
+    "lamp_side": (176, 180, 186), "frame": (70, 84, 82),
+    "bag0": (58, 62, 74), "bag1": (164, 58, 52), "bag2": (44, 112, 96), "bag3": (196, 156, 60),
+    "bl0": (138, 140, 156), "bl0_d": (112, 114, 128),
+    "bl1": (196, 118, 98), "bl1_d": (166, 96, 80),
+    "bl2": (108, 150, 118), "bl2_d": (88, 124, 96),
+    "bl3": (214, 202, 168), "bl3_d": (184, 172, 140),
+    "bl4": (118, 128, 190), "bl4_d": (96, 104, 160),
+}
+BLANKETS = [SWATCH[k] for k in ("bl0", "bl1", "bl2", "bl3", "bl4")]
+
+
+def sw(name):
+    i = list(SWATCH).index(name)
+    c, r = i % 16, i // 16
+    return (c * 32, 512 + r * 32, c * 32 + 32, 512 + r * 32 + 32)
+
+
+def mat_rect(i):
+    """Mat top i (0..7): 0..3 pillow end towards +z, 4..7 the same mats turned round."""
+    c, r = i % 4, i // 4
+    return (512 + c * 128, r * 256, 512 + c * 128 + 128, r * 256 + 256)
 
 
 def interior_texture(seed=3):
     rng = random.Random(seed)
     img = new_image(1024, 1024, (240, 238, 232))
     d = ImageDraw.Draw(img)
-    WOOD = (214, 170, 112)
 
-    # ---- back wall (x -3.5..3.5 -> 0..512, y 0..5 m -> 512..0), ~102 px/m
-    def bx(m):
-        return int((m + 3.5) / 7.0 * 512)
-
-    def by(m):
-        return int(512 - m / 5.0 * 512)
-
-    d.rectangle([0, 0, 511, 511], fill=(242, 240, 234))
-    d.rectangle([0, by(1.2), 511, 511], fill=(196, 150, 96))           # wood wainscot
-    for x in range(0, 512, 9):
-        d.line([x, by(1.2), x, 511], fill=(178, 134, 84))
-    d.rectangle([0, by(1.24), 511, by(1.2)], fill=(150, 110, 70))
-    for xm in (-2.6, -0.9, 0.9, 2.6):                                  # high windows (night)
-        d.rectangle([bx(xm - 0.6), by(4.85), bx(xm + 0.6), by(4.05)], fill=(150, 156, 170))
-        d.rectangle([bx(xm - 0.55), by(4.8), bx(xm + 0.55), by(4.1)], fill=(36, 44, 70))
-        d.line([bx(xm), by(4.8), bx(xm), by(4.1)], fill=(150, 156, 170), width=2)
-    # basketball backboard on its frame
-    d.rectangle([bx(-0.06), by(4.9), bx(0.06), by(3.0)], fill=(120, 124, 128))
-    d.rectangle([bx(-0.9), by(4.15), bx(0.9), by(3.1)], fill=(252, 252, 252), outline=(30, 30, 30), width=3)
-    d.rectangle([bx(-0.3), by(3.62), bx(0.3), by(3.2)], outline=(220, 70, 40), width=4)
-    d.rectangle([bx(-0.22), by(3.12), bx(0.22), by(3.05)], fill=(235, 100, 30))  # rim
-    for i in range(6):                                                  # net
-        x = bx(-0.21 + i * 0.084)
-        d.line([x, by(3.05), bx(-0.13 + i * 0.052), by(2.7)], fill=(250, 250, 250), width=2)
-    d.line([bx(-0.13), by(2.88), bx(0.13), by(2.88)], fill=(250, 250, 250), width=2)
-    # clock
-    d.ellipse([bx(2.6), by(3.6), bx(3.0), by(3.2)], fill=(255, 255, 255), outline=(40, 40, 40), width=3)
-    d.line([bx(2.8), by(3.4), bx(2.8), by(3.53)], fill=(20, 20, 20), width=2)
-    d.line([bx(2.8), by(3.4), bx(2.9), by(3.4)], fill=(20, 20, 20), width=2)
-    # row of cardboard partitions across the far end, blankets hanging over some
-    x = -3.5
-    while x < 3.5:
-        w = rng.uniform(0.9, 1.3)
-        d.rectangle([bx(x), by(1.15), bx(x + w) - 2, 511], fill=(196, 160, 112), outline=(150, 118, 78))
-        d.line([bx(x + w / 2), by(1.15), bx(x + w / 2), 511], fill=(170, 136, 92))
-        if rng.random() < 0.5:
-            col = rng.choice([(70, 100, 170), (130, 130, 140), (170, 90, 80), (90, 140, 110)])
-            d.rectangle([bx(x + 0.15), by(1.17), bx(x + 0.6), by(0.6)], fill=col)
-        x += w + 0.04
-    d.rectangle([0, by(0.06), 511, 511], fill=(200, 160, 104))
-
-    # ---- floor (x -3.5..3.5 -> 512..1024, z back..front -> 0..512)
-    def fx(m):
-        return 512 + int((m + 3.5) / 7.0 * 512)
-
-    def fz(m):  # m = distance from the back wall
-        return int(m / 4.75 * 512)
-
-    d.rectangle([512, 0, 1023, 511], fill=WOOD)
-    for x in range(512, 1024, 7):
-        d.line([x, 0, x, 511], fill=(196, 152, 98))
-    for x in range(512, 1024, 7):
-        for _ in range(3):
-            y = rng.randrange(512)
-            d.line([x, y, x + 6, y], fill=(190, 146, 92))
-    d.line([fx(-3.5), fz(3.9), fx(3.5), fz(3.9)], fill=(250, 250, 250), width=4)   # court lines
-    d.line([fx(1.8), fz(0), fx(1.8), fz(4.75)], fill=(230, 200, 40), width=4)
-    d.arc([fx(-2.5), fz(-1.0), fx(1.5), fz(3.0)], 0, 180, fill=(220, 60, 50), width=4)
-    # blue mats with blankets laid out in rows (aisle down the middle)
-    for row_z in (0.45, 2.35):
-        for col_x in (-3.3, -2.25, 1.1, 2.15):
-            if rng.random() < 0.12:
-                continue
-            x0, z0 = col_x, row_z + rng.uniform(-0.05, 0.05)
-            d.rectangle([fx(x0), fz(z0), fx(x0 + 0.95), fz(z0 + 1.75)], fill=(48, 96, 178), outline=(30, 64, 130), width=2)
-            if rng.random() < 0.85:
-                col = rng.choice([(150, 150, 160), (196, 120, 100), (110, 150, 120), (210, 200, 170), (120, 130, 190)])
-                d.rectangle([fx(x0 + 0.08), fz(z0 + 0.55), fx(x0 + 0.87), fz(z0 + 1.6)], fill=col)
-                d.line([fx(x0 + 0.08), fz(z0 + 0.7), fx(x0 + 0.87), fz(z0 + 0.7)], fill=tuple(c - 30 for c in col), width=2)
-            d.rectangle([fx(x0 + 0.2), fz(z0 + 0.1), fx(x0 + 0.75), fz(z0 + 0.4)], fill=(250, 250, 250))  # pillow
-    # a few bottles / boxes of supplies near the front
-    for i in range(5):
-        x0 = -0.6 + i * 0.25
-        d.rectangle([fx(x0), fz(4.2), fx(x0 + 0.2), fz(4.45)], fill=(200, 164, 110), outline=(140, 110, 70))
-
-    # ---- side walls (depth 4.75 m -> 512 px, height 5 m -> 512 px)
-    d.rectangle([0, 512, 511, 1023], fill=(242, 240, 234))
-    d.rectangle([0, 512 + int(512 - 1.2 / 5 * 512), 511, 1023], fill=(196, 150, 96))
-    for x in range(0, 512, 9):
-        d.line([x, 512 + int(512 - 1.2 / 5 * 512), x, 1023], fill=(178, 134, 84))
-    for xm in (1.2, 3.4):
-        X = int(xm / 4.75 * 512)
-        d.rectangle([X - 60, 512 + 40, X + 60, 512 + 120], fill=(150, 156, 170))
-        d.rectangle([X - 55, 512 + 45, X + 55, 512 + 115], fill=(36, 44, 70))
-    d.rectangle([250, 512 + 300, 290, 512 + 352], fill=(210, 40, 40))  # fire extinguisher box
-
-    # ---- ceiling: light panels
-    d.rectangle([512, 512, 767, 767], fill=(226, 228, 230))
-    for gx in range(3):
-        for gy in range(3):
-            x0, y0 = 530 + gx * 80, 530 + gy * 80
-            d.rectangle([x0, y0, x0 + 60, y0 + 40], fill=(255, 255, 250))
-
-    # ---- cardboard
+    # ---- curtain: deep maroon velvet with folds, valance along the top
+    x0, y0, x1, y1 = R_CURTAIN
+    for x in range(x0, x1):
+        k = 0.72 + 0.28 * (0.5 + 0.5 * math.sin((x - x0) * 0.42)) ** 1.5
+        if abs(x - (x0 + x1) // 2) < 2:
+            k = 0.45                                       # the closed centre seam
+        d.line([x, y0 + 26, x, y1], fill=(int(104 * k), int(26 * k), int(38 * k)))
+    for x in range(x0, x1):
+        k = 0.7 + 0.3 * (0.5 + 0.5 * math.sin((x - x0) * 0.25)) ** 2
+        d.line([x, y0, x, y0 + 25], fill=(int(86 * k), int(20 * k), int(30 * k)))
+    d.line([x0, y0 + 25, x1, y0 + 25], fill=(60, 14, 22), width=2)
+    # ---- stage front: wooden panels with a dark skirting
+    x0, y0, x1, y1 = R_STAGEF
+    d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=(180, 132, 80))
+    for i in range(16):
+        px0 = x0 + i * 32
+        d.rectangle([px0 + 3, y0 + 14, px0 + 29, y1 - 18], outline=(150, 106, 62), width=2)
+    d.rectangle([x0, y0, x1 - 1, y0 + 8], fill=(150, 106, 62))
+    d.rectangle([x0, y1 - 12, x1 - 1, y1 - 1], fill=(96, 68, 42))
+    # ---- backboard: white, black border, red target square
+    x0, y0, x1, y1 = R_BOARD
+    d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=(244, 244, 242))
+    d.rectangle([x0 + 3, y0 + 3, x1 - 4, y1 - 4], outline=(30, 30, 30), width=5)
+    d.rectangle([x0 + 92, y0 + 62, x0 + 164, y0 + 116], outline=(214, 70, 40), width=5)
+    # ---- net: white diamond mesh on a dark ground
+    x0, y0, x1, y1 = R_NET
+    d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=(200, 190, 180))
+    for i in range(-8, 9):
+        d.line([x0 + i * 8, y0, x0 + i * 8 + 64, y1], fill=(250, 250, 250), width=2)
+        d.line([x0 + i * 8 + 64, y0, x0 + i * 8, y1], fill=(250, 250, 250), width=2)
+    # ---- stack of cardboard boxes (3 x 3), tape across each lid seam
+    x0, y0, x1, y1 = R_STACK
+    w, h = (x1 - x0) / 3, (y1 - y0) / 3
+    for i in range(3):
+        for j in range(3):
+            k = rng.randint(-10, 8)
+            col = (204 + k, 166 + k, 114 + k)
+            bx0, by0 = int(x0 + i * w), int(y0 + j * h)
+            d.rectangle([bx0, by0, int(bx0 + w) - 1, int(by0 + h) - 1], fill=col, outline=(150, 116, 74), width=2)
+            d.rectangle([bx0 + 2, by0 + 2, int(bx0 + w) - 3, by0 + 7], fill=(186, 150, 100))
+            d.line([int(bx0 + w / 2), by0 + 2, int(bx0 + w / 2), by0 + 10], fill=(170, 136, 90), width=3)
+    # ---- mats: blue mat with a darker border, blanket over most of it (pillow is 3D)
+    for i in range(4):
+        x0, y0, x1, y1 = mat_rect(i)
+        d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=(44, 92, 176))
+        d.rectangle([x0 + 2, y0 + 2, x1 - 3, y1 - 3], outline=(30, 62, 132), width=4)
+        for yy in range(y0 + 40, y1, 40):
+            d.line([x0 + 6, yy, x1 - 7, yy], fill=(38, 80, 158), width=2)
+        if i < 3:
+            col = BLANKETS[(i * 2) % 5]
+            dk = tuple(int(c * 0.82) for c in col)
+            by0 = y0 + 70 + rng.randint(-8, 8)
+            d.rectangle([x0 + 8, by0, x1 - 9, y1 - 12], fill=col)
+            d.rectangle([x0 + 8, by0, x1 - 9, by0 + 14], fill=tuple(min(255, int(c * 1.08)) for c in col))
+            d.line([x0 + 8, by0 + 15, x1 - 9, by0 + 15], fill=dk, width=3)
+            for _ in range(3):
+                yy = rng.randrange(by0 + 30, y1 - 20)
+                d.line([x0 + 14, yy, x1 - 16, yy + rng.randint(-10, 10)], fill=dk, width=2)
+        # the same mat turned round (pillow end towards -z)
+        tile = img.crop((x0, y0, x1, y1)).rotate(180)
+        img.paste(tile, mat_rect(i + 4)[:2])
+    # ---- ceiling bay: wood-wool cement boards on a grid
+    x0, y0, x1, y1 = R_CEIL
+    d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=(206, 200, 186))
+    for yy in range(y0, y1, 11):
+        d.line([x0, yy, x1, yy], fill=(184, 178, 164))
+    for xx in (x0 + 86, x0 + 170):
+        d.line([xx, y0, xx, y1], fill=(184, 178, 164))
+    for _ in range(900):
+        px_, py_ = rng.randrange(x0, x1), rng.randrange(y0, y1)
+        d.point((px_, py_), fill=(190, 184, 170))
+    # ---- cardboard partition
     d.rectangle([768, 512, 1023, 767], fill=(198, 160, 110))
     d.line([896, 512, 896, 767], fill=(160, 124, 80), width=3)
     d.rectangle([768, 512, 1023, 522], fill=(176, 140, 92))
+    # ---- swatches
+    for name, col in SWATCH.items():
+        d.rectangle(sw(name), fill=col)
 
     base = img.copy()
     emis = img.copy()
-    # ---- concrete slab under the canopy: base grey, emission = soft pool of light
     bd, ed = ImageDraw.Draw(base), ImageDraw.Draw(emis)
+    # ceiling a little dimmer than what is under the lamps
+    ec = Image.eval(img.crop(R_CEIL), lambda v: int(v * 0.82))
+    emis.paste(ec, R_CEIL[:2])
+    # ---- concrete slab under the canopy: base grey, emission = soft pool of light
     bd.rectangle(R_POOL, fill=(150, 148, 142))
     ed.rectangle(R_POOL, fill=(0, 0, 0))
     pool = Image.new("RGB", (256, 256))
@@ -471,7 +646,6 @@ def interior_texture(seed=3):
     ed.rectangle(R_LAMP, fill=(255, 246, 222))
     return base, emis
 
-
 def roof_texture():
     """Standing-seam metal roof, dark green; one tile = 0.5 m across x 1 m down the slope."""
     img = new_image(64, 64, (52, 84, 70))
@@ -480,6 +654,220 @@ def roof_texture():
     d.rectangle([6, 0, 8, 63], fill=(36, 60, 50))
     return img
 
+
+# ---------------------------------------------------------------- hall geometry helpers
+
+_FACE_NAMES = ["front", "back", "right", "left", "top", "bottom"]
+
+
+def tbox(size, center, look, skip=("bottom",), atlas=None, inset=2.0):
+    """Box whose faces take a rect of the interior atlas each.
+
+    look: {face name or "side": rect}; a 32 px swatch rect pins the face to a flat colour,
+    any other rect is stretched over the face. Faces in skip are left out.
+    """
+    atlas = atlas or IA
+    sx, sy, sz = size
+    tiles = {0: (sx, sy), 1: (sx, sy), 2: (sz, sy), 3: (sz, sy), 4: (sx, sz), 5: (sx, sz)}
+    b = box(size, center)
+    out = []
+    for i, fname in enumerate(_FACE_NAMES):
+        if fname in skip:
+            continue
+        rect = look.get(fname, look.get("side"))
+        v = b.vertices[4 * i:4 * i + 4]
+        uv = np.asarray(b.metadata["uv"][4 * i:4 * i + 4], float) / np.array(tiles[i])
+        f = np.asarray(b.faces[2 * i:2 * i + 2]) - 4 * i
+        m = mesh(v, f, uv)
+        if rect[2] - rect[0] <= 32 and rect[3] - rect[1] <= 32:
+            atlas.point(m, rect)
+        else:
+            remap(m, atlas, rect, inset=inset)
+        out.append(m)
+    return merge(out)
+
+
+def beam(p, q, w, h, look, skip=()):
+    """tbox of cross-section w x h running from point p to point q."""
+    p, q = np.asarray(p, float), np.asarray(q, float)
+    dvec = q - p
+    L = float(np.linalg.norm(dvec))
+    dz = dvec / L
+    up = np.array([0.0, 1.0, 0.0]) if abs(dz[1]) < 0.95 else np.array([1.0, 0.0, 0.0])
+    dx = np.cross(up, dz)
+    dx /= np.linalg.norm(dx)
+    dy = np.cross(dz, dx)
+    m = tbox((w, h, L), (0, 0, 0), look, skip=skip)
+    R = np.c_[dx, dy, dz]
+    m.vertices = m.vertices @ R.T + (p + q) / 2
+    return m
+
+
+def hall_quad(p0, p1, p2, p3, u0, u1, y0, y1):
+    """Inner wall quad (counter-clockwise from inside), u in window bays, y in metres."""
+    r = (H_WALL[0], H_WALL[1] + 2, H_WALL[2], H_WALL[3] - 2)
+    v0 = HA.uv(r, 0, y0 / HALL["ceil"])[1]
+    v1 = HA.uv(r, 0, y1 / HALL["ceil"])[1]
+    return quad(p0, p1, p2, p3, uv=[(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+
+
+def build_hall():
+    """(hall-material meshes, interior-atlas meshes) for the inside of the gym."""
+    rng = random.Random(5)
+    X0, X1, Z0, Z1 = HALL["x0"], HALL["x1"], HALL["z0"], HALL["z1"]
+    FY, CY = HALL["floor"], HALL["ceil"]
+    hall, ia = [], []
+
+    # ---- floor, walls (the stage end wall hides behind the proscenium)
+    hall.append(HA.quad(H_FLOOR, (X0, FY, Z1), (X1, FY, Z1), (X1, FY, Z0), (X0, FY, Z0), inset=1.0))
+    ub = lambda x: (x + HW) / BAY_L          # noqa: E731  back wall: bays from x = -17
+    uf = lambda x: (HW - x) / BAY_L          # noqa: E731  front wall, seen from inside
+    hall.append(hall_quad((X0, 0, Z0), (X1, 0, Z0), (X1, CY, Z0), (X0, CY, Z0), ub(X0), ub(X1), 0, CY))
+    dw = DOOR_W / 2
+    for xa, xb, ya in ((X0, -dw, 0.0), (dw, X1, 0.0), (-dw, dw, DOOR_H)):
+        hall.append(hall_quad((xb, ya, Z1), (xa, ya, Z1), (xa, CY, Z1), (xb, CY, Z1), uf(xb), uf(xa), ya, CY))
+    us = lambda z: (z + HD) / BAY_S          # noqa: E731
+    hall.append(hall_quad((X1, 0, Z0), (X1, 0, Z1), (X1, CY, Z1), (X1, CY, Z0), us(Z0), us(Z1), 0, CY))
+
+    # ---- ceiling bays + steel beams + hanging lamps
+    xs = [X0] + [-HW + k * BAY_L for k in range(1, 11)] + [X1]
+    for xa, xb in zip(xs[:-1], xs[1:]):
+        if xb <= STAGE["prosc"]:
+            continue
+        xa = max(xa, STAGE["prosc"])
+        ia.append(IA.quad(R_CEIL, (xa, CY, Z0), (xb, CY, Z0), (xb, CY, Z1), (xa, CY, Z1)))
+    steel = {"side": sw("steel"), "bottom": sw("steel_d")}
+    for x in xs[1:-1]:
+        if x > STAGE["prosc"]:
+            ia.append(tbox((0.24, 0.55, Z1 - Z0), (x, CY - 0.275, (Z0 + Z1) / 2), steel, skip=("top", "front", "back")))
+    for lx, lz in _lamp_xz():
+        ia.append(tbox((0.7, 0.16, 0.7), (lx, LAMP_Y, lz), {"side": sw("lamp_side"), "bottom": R_LAMP}, skip=("top",)))
+        ia.append(tbox((0.04, CY - LAMP_Y - 0.08, 0.04), (lx, (CY + LAMP_Y + 0.08) / 2, lz), {"side": sw("steel")},
+                       skip=("top", "bottom")))
+
+    # ---- catwalks along both long walls, under the high windows
+    cw = {"top": sw("catwalk"), "side": sw("catwalk_d"), "bottom": sw("catwalk_d")}
+    rail = {"side": sw("rail")}
+    cx0 = CATWALK["x0"]
+    for sz, zw in ((-1, Z0), (1, Z1)):
+        ze = zw - sz * CATWALK["depth"]
+        ia.append(tbox((X1 - cx0, 0.22, CATWALK["depth"]), ((cx0 + X1) / 2, CATWALK["y"] - 0.11, (zw + ze) / 2), cw,
+                       skip=("left", "right", "back" if sz < 0 else "front")))
+        for yy in (CATWALK["y"] + 0.5, CATWALK["y"] + 1.05):
+            ia.append(tbox((X1 - cx0, 0.05, 0.05), ((cx0 + X1) / 2, yy, ze - sz * 0.03), rail, skip=("left", "right")))
+        for x in xs[1:-1] + [X1 - 0.05]:
+            if x > cx0:
+                ia.append(tbox((0.05, 1.05, 0.05), (x, CATWALK["y"] + 0.53, ze - sz * 0.03), rail, skip=("top", "bottom")))
+
+    # ---- stage: wooden front, proscenium wall, closed curtain
+    sf, pr, cu, st = STAGE["front"], STAGE["prosc"], STAGE["curtain"], STAGE["top"]
+    oz, oy = STAGE["open_z"], STAGE["open_y"]
+    ia.append(IA.quad(R_STAGEF, (sf, 0, Z1), (sf, 0, Z0), (sf, st, Z0), (sf, st, Z1)))
+    stg = IA.point(quad((cu, st, Z1), (sf, st, Z1), (sf, st, Z0), (cu, st, Z0)), sw("stage"))
+    ia.append(stg)
+    ia.append(tbox((0.06, 0.04, Z1 - Z0), (sf + 0.02, st + 0.02, (Z0 + Z1) / 2), {"side": sw("stage_d")},
+                   skip=("bottom", "front", "back")))
+    pros = []
+    for za, zb, ya, yb in ((Z0, -oz, st, CY), (oz, Z1, st, CY), (-oz, oz, oy, CY)):
+        pros.append(quad((pr, ya, zb), (pr, ya, za), (pr, yb, za), (pr, yb, zb)))
+    for m in pros:
+        ia.append(IA.point(m, sw("prosc")))
+    ia.append(IA.point(quad((cu, st, -oz), (pr, st, -oz), (pr, oy, -oz), (cu, oy, -oz)), sw("prosc_d")))
+    ia.append(IA.point(quad((pr, st, oz), (cu, st, oz), (cu, oy, oz), (pr, oy, oz)), sw("prosc_d")))
+    ia.append(IA.point(quad((cu, oy, -oz), (pr, oy, -oz), (pr, oy, oz), (cu, oy, oz)), sw("prosc_d")))
+    ia.append(IA.quad(R_CURTAIN, (cu, st, oz), (cu, st, -oz), (cu, oy, -oz), (cu, oy, oz)))
+    # wooden frame around the stage opening
+    wood = {"side": sw("stage_d")}
+    ia.append(tbox((0.06, 0.25, 2 * oz + 0.5), (pr + 0.03, oy + 0.125, 0), wood, skip=("left", "bottom")))
+    for s in (-1, 1):
+        ia.append(tbox((0.06, oy - st, 0.25), (pr + 0.03, (oy + st) / 2, s * (oz + 0.125)), wood, skip=("left", "top", "bottom")))
+
+    # ---- basketball goals hung from the ceiling over each end line
+    def goal(xb, s):
+        """Backboard plane at x = xb, facing the court (s = +1: towards +x)."""
+        ia.append(tbox((0.05, 1.05, 1.8), (xb, 3.425, 0.0),
+                       {"side": sw("board_edge"), "right": R_BOARD, "left": R_BOARD}, skip=()))
+        rim = {"side": sw("rim")}
+        rc = xb + s * (0.15 + 0.23)
+        for a, b in (((rc - 0.23, -0.23), (rc + 0.23, -0.23)), ((rc - 0.23, 0.23), (rc + 0.23, 0.23)),
+                     ((rc - 0.23, -0.23), (rc - 0.23, 0.23)), ((rc + 0.23, -0.23), (rc + 0.23, 0.23))):
+            ia.append(beam((a[0], 3.05, a[1]), (b[0], 3.05, b[1]), 0.03, 0.03, rim))
+        ia.append(beam((xb, 3.05, 0), (rc - s * 0.23, 3.05, 0), 0.08, 0.06, rim))
+        n, r0, r1, y0, y1 = 6, 0.22, 0.14, 3.04, 2.62
+        for i in range(n):
+            a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+            p = lambda a, r, y: (rc + r * math.cos(a), y, r * math.sin(a))  # noqa: E731
+            ia.append(IA.quad(R_NET, p(a1, r1, y1), p(a0, r1, y1), p(a0, r0, y0), p(a1, r0, y0), inset=1))
+            ia.append(IA.quad(R_NET, p(a0, r1, y1), p(a1, r1, y1), p(a1, r0, y0), p(a0, r0, y0), inset=1))
+        fr = {"side": sw("steel")}
+        xf = xb - s * 0.12
+        for zz in (-0.55, 0.55):
+            ia.append(beam((xf, 3.9, zz), (xf, CY - 0.5, zz), 0.1, 0.1, fr))
+            ia.append(beam((xf, 4.6, zz), (xf + s * 2.6, CY - 0.5, zz), 0.08, 0.08, fr))
+        ia.append(beam((xf, 3.95, -0.7), (xf, 3.95, 0.7), 0.1, 0.1, fr))
+
+    goal(COURT_X + 14 - 1.2, -1)
+    goal(COURT_X - 14 + 1.2, 1)
+
+    # ---- inside face of the doorway: steel frame
+    fr = {"side": sw("frame")}
+    for s in (-1, 1):
+        ia.append(tbox((0.08, DOOR_H + 0.08, 0.04), (s * (dw + 0.04), (DOOR_H + 0.08) / 2, Z1 - 0.02), fr, skip=("bottom", "front")))
+    ia.append(tbox((DOOR_W + 0.16, 0.08, 0.04), (0, DOOR_H + 0.04, Z1 - 0.02), fr, skip=("front",)))
+
+    # ---- evacuation shelter: family spaces of 2.3 x 2.3 m in pairs of rows, centre aisle
+    # from the doors, open space just inside the doors
+    blk = 2.3
+    cols = [-10.25, -7.75, -5.25, -2.75, 2.75, 5.25, 7.75, 10.25, 12.75]
+    rows = [(-9.25, -6.85), (-3.15, -0.75), (2.95, 5.35)]
+    card = R_CARD
+    pil = {"side": sw("pillow_d"), "top": sw("pillow")}
+
+    def partition(size, c):
+        cb = box(size, c)
+        cb.metadata["uv"] = np.asarray(cb.metadata["uv"]) / np.array([2.4, 1.25])
+        keep = [i for i in range(6) if i != 5]
+        v = np.vstack([cb.vertices[4 * i:4 * i + 4] for i in keep])
+        uv = np.vstack([cb.metadata["uv"][4 * i:4 * i + 4] for i in keep])
+        f = np.vstack([np.asarray(cb.faces[2 * i:2 * i + 2]) - 4 * i + 4 * k for k, i in enumerate(keep)])
+        return remap(mesh(v, f, uv), IA, card, inset=4)
+
+    PH = 0.9
+    for pair in rows:
+        for ri, cz in enumerate(pair):
+            head = 1 if ri == 0 else -1              # pillows towards the shared partition
+            for cx in cols:
+                if rng.random() < 0.1:
+                    continue
+                n = 2 if rng.random() < 0.75 else 1
+                offs = (-0.5, 0.5) if n == 2 else (rng.choice((-0.5, 0.5)),)
+                for ox in offs:
+                    mx, mz = cx + ox + rng.uniform(-0.04, 0.04), cz + rng.uniform(-0.08, 0.08)
+                    mi = rng.randrange(4) + (0 if head > 0 else 4)
+                    ia.append(tbox((0.9, 0.05, 1.8), (mx, FY + 0.025, mz), {"top": mat_rect(mi), "side": sw("mat_side")}))
+                    if rng.random() < 0.85:
+                        ia.append(tbox((0.55, 0.11, 0.34), (mx + rng.uniform(-0.05, 0.05), FY + 0.1, mz + head * 0.68), pil))
+                    if mi % 4 == 3 or rng.random() < 0.2:
+                        k = rng.randrange(5)
+                        bl = {"top": sw("bl%d" % k), "side": sw("bl%d_d" % k)}
+                        ia.append(tbox((0.7, 0.14, 0.45), (mx, FY + 0.12, mz - head * 0.55), bl))
+                if rng.random() < 0.45:
+                    bag = {"side": sw("bag%d" % rng.randrange(4))}
+                    bx_ = cx + rng.choice((-1, 1)) * 0.95
+                    ia.append(tbox((0.3, 0.38, 0.22), (bx_, FY + 0.19, cz + rng.uniform(-0.6, 0.6)), bag))
+                # partitions: along the back of the family space and between neighbours
+                if ri == 0 and rng.random() < 0.8:
+                    ia.append(partition((blk, PH, 0.03), (cx, FY + PH / 2, (pair[0] + pair[1]) / 2)))
+                if cx not in (-2.75, 12.75) and rng.random() < 0.5:
+                    ia.append(partition((0.03, PH, blk), (cx + 1.25, FY + PH / 2, cz)))
+
+    # ---- supplies: stacks of cardboard boxes along the far end wall and by the doors
+    stack = {"side": R_STACK, "top": sw("card")}
+    for z, h in ((-9.6, 1.3), (-8.3, 0.9), (-7.0, 1.3), (-1.0, 1.3), (0.3, 0.9), (6.2, 1.3), (7.5, 1.3), (8.8, 0.9)):
+        ia.append(tbox((0.85, h, 1.2), (X1 - 0.45, FY + h / 2, z), stack))
+    for x, h in ((5.0, 1.3), (6.3, 0.9), (-5.2, 1.3), (-6.5, 1.3), (-7.8, 0.9)):
+        ia.append(tbox((1.2, h, 0.85), (x, FY + h / 2, Z1 - 0.5), stack))
+    return hall, ia
 
 def make_gym():
     parts = []
@@ -593,21 +981,11 @@ def make_gym():
     inter_parts.append(remap(stop, IA, R_POOL))
     plain_bits["dark"].append(sside)
 
-    # ---- lit room behind the doorway (inward-facing quads)
-    rx_, z0, z1, rh = ROOM["x"], ROOM["z0"], HD - WALL_T, ROOM["h"]
-    inter_parts += [
-        IA.quad(R_BACK, (-rx_, 0, z0), (rx_, 0, z0), (rx_, rh, z0), (-rx_, rh, z0)),
-        IA.quad(R_FLOOR, (-rx_, 0.03, z1), (rx_, 0.03, z1), (rx_, 0.03, z0), (-rx_, 0.03, z0)),
-        IA.quad(R_CEIL, (-rx_, rh, z0), (rx_, rh, z0), (rx_, rh, z1), (-rx_, rh, z1)),
-        IA.quad(R_SIDE, (-rx_, 0, z1), (-rx_, 0, z0), (-rx_, rh, z0), (-rx_, rh, z1)),
-        IA.quad(R_SIDE, (rx_, 0, z0), (rx_, 0, z1), (rx_, rh, z1), (rx_, rh, z0)),
-    ]
-    # cardboard partitions standing in the room (1.2 m high)
-    for size, c in (((1.9, 1.2, 0.03), (-2.3, 0.63, z0 + 2.2)), ((0.03, 1.2, 1.5), (-1.35, 0.63, z0 + 2.95)),
-                    ((1.6, 1.2, 0.03), (2.55, 0.63, z0 + 1.4)), ((0.03, 1.2, 1.2), (1.75, 0.63, z0 + 2.0))):
-        cb = box(size, c)
-        cb.metadata["uv"] = np.asarray(cb.metadata["uv"]) / np.array([2.0, 1.25])
-        inter_parts.append(remap(cb, IA, R_CARD, inset=4))
+    # ---- the hall behind the doorway (inward-facing, inside the outer walls)
+    hall_parts, hall_inter = build_hall()
+    inter_parts += hall_inter
+    hb, he = hall_texture()
+    parts.append(("Hall", with_material(merge(hall_parts), night_material("Hall", hb, he, rough=0.6))))
 
     parts.append(("Interior", with_material(merge(inter_parts), inter)))
     parts.append(solid("Trim", (0.6, 0.6, 0.6), plain_bits["trim"], metal=0.3, rough=0.5))
