@@ -134,7 +134,7 @@ func get_prompt() -> String:
 	aimed = self
 	_aimed_msec = Time.get_ticks_msec()
 	if inventory != null and inventory.has_backpack:
-		return take_fmt % item_name + "   [T] Put in Bag"
+		return take_fmt % item_name + "   " + GameText.get_text("prompt.item.put_in_bag")
 	return take_fmt % item_name
 
 

@@ -79,6 +79,10 @@ func test_formatted_text_is_unchanged() -> void:
 	check_eq(GameText.get_text("screen.minigame.completed"), "MISSION COMPLETED", "minigame completed")
 
 
+func test_put_in_bag_hint() -> void:
+	check_eq(GameText.get_text("prompt.item.put_in_bag"), "[T] Put in Bag", "put in bag hint")
+
+
 func test_missing_key_is_visible() -> void:
 	check(not GameText.has_text("prompt.no_such_key"), "key is missing")
 	check_eq(GameText.get_text("prompt.no_such_key"), "[[prompt.no_such_key]]", "get_text marker")
