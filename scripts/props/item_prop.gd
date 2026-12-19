@@ -2,7 +2,7 @@ class_name ItemProp
 extends Node3D
 ## A small item (bread, flashlight, ...) lying around the apartment, built from a Blender model
 ## that is the child named `Model`. Before the simulation the player can take it in the hand
-## ([E]) and put it in the bag ([B]), exactly like the things on the bookshelf (ShelfItemProp).
+## ([E]) and put it in the bag ([T]), exactly like the things on the bookshelf (ShelfItemProp).
 ## Hints and the bag list come from the BookshelfProp node, which hosts the pickup hint line.
 ##
 ## While it is in the hand [F] uses it: the flashlight lights up, the first aid kit opens and
