@@ -56,6 +56,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/items/flashlight.tscn" id="item_flashlight"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/mobile_battery.tscn" id="item_mobile_battery"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/toiletries.tscn" id="item_toiletries"]
+[ext_resource type="PackedScene" path="res://scenes/world/home_arrival.tscn" id="home_arrival"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -711,7 +712,10 @@ mesh = SubResource("CylinderMesh_light_fixture")
 surface_material_override/0 = ExtResource("21_light_glow_mat")
 
 [node name="Player" parent="." unique_id=1052397288 instance=ExtResource("2_ytumw")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.1, -5.3469734)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 2.2, -14.85, -14.6)
+
+[node name="HomeArrival" parent="." instance=ExtResource("home_arrival")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -2.7)
 
 [node name="QuakeController" type="Node" parent="." unique_id=392721257 node_paths=PackedStringArray("player")]
 script = ExtResource("8_quake")
@@ -732,6 +736,8 @@ theme_override_constants/margin_right = 24
 [node name="ObjectiveLabel" type="Label" parent="HUD/MarginContainer" unique_id=106920984]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 5
 horizontal_alignment = 1
 
 [node name="ExplorationUI" parent="." node_paths=PackedStringArray("player") instance=ExtResource("40_exploration_ui")]
@@ -745,10 +751,10 @@ layer = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="DebugUI" unique_id=143607631]
 offset_right = 260.0
-offset_bottom = 80.0
+offset_bottom = 150.0
 mouse_filter = 2
 theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
+theme_override_constants/margin_top = 76
 
 [node name="DebugStatusLabel" type="Label" parent="DebugUI/MarginContainer" unique_id=286492772]
 unique_name_in_owner = true

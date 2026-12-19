@@ -12,6 +12,9 @@ var gas_puzzle: Control
 var breaker_puzzle: BreakerPuzzle
 var quake_alert: VBoxContainer
 var quake_hint: Label
+## The game starts outside the building: until the player walks into their flat (HomeArrival),
+## the PREP objective says "go to your home" (small, top left). Local to this controller.
+var home_reached: bool = true
 
 
 func _ready() -> void:
@@ -39,6 +42,7 @@ func _ready() -> void:
 	# The gym doors open without a phase change once the phase is EVACUATION already.
 	for gym_door: Node in get_tree().get_nodes_in_group(GymDoor.GROUP):
 		gym_door.connect(&"opened", _on_state_changed)
+	_connect_home_arrival()
 	_on_state_changed()
 	# Layer 10 (like BagLayer): the 2D mini-games. Only one of them is open at a time.
 	var puzzle_layer: CanvasLayer = CanvasLayer.new()
@@ -54,6 +58,21 @@ func _ready() -> void:
 	# The gas valve and the breaker ask for their mini-game; this controller opens it.
 	for prop: Node in get_tree().get_nodes_in_group(ToggleInteractable.GROUP):
 		prop.connect(&"shut_off_requested", _on_shut_off_requested)
+
+
+## HomeArrival (the flat's hallway) tells us when the player is home. Without one (another
+## level) there is no way home to show, so the normal objective shows from the start.
+func _connect_home_arrival() -> void:
+	var arrival: HomeArrival = get_tree().get_first_node_in_group(HomeArrival.GROUP) as HomeArrival
+	if arrival == null:
+		return
+	home_reached = arrival.reached
+	arrival.arrived.connect(_on_home_arrived)
+
+
+func _on_home_arrived() -> void:
+	home_reached = true
+	_on_state_changed()
 
 
 func _on_state_changed() -> void:
@@ -73,6 +92,9 @@ func _on_state_changed() -> void:
 		GameState.breaker_shut_off
 	]
 	objective_label.text = _get_objective_text()
+	# "Go to your home" sits small in the top-left corner; the other objectives are centred.
+	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if _going_home() \
+			else HORIZONTAL_ALIGNMENT_CENTER
 	_update_quake_alert()
 
 	for light in get_tree().get_nodes_in_group("apartment_lights"):
@@ -134,6 +156,9 @@ func _make_alert_label(text: String, font_size: int, color: Color) -> Label:
 func _get_objective_text() -> String:
 	match GameState.current_phase:
 		GameState.Phase.PREP:
+			if _going_home():
+				return GameText.get_text("objective.go_home") + "\n" + GameText.format(
+						"objective.go_home_map_hint", [InputLabels.for_action(&"phone_toggle")])
 			return GameText.get_text("objective.prep")
 		GameState.Phase.QUAKE:
 			if GameState.took_cover_in_quake:
@@ -146,6 +171,10 @@ func _get_objective_text() -> String:
 				return GameText.get_text("objective.enter_gym")
 			return GameText.get_text("objective.evacuation")
 	return ""
+
+
+func _going_home() -> bool:
+	return HomeArrival.go_home_pending(GameState.current_phase, home_reached)
 
 
 ## True once the gym doors are open: the last step is walking into the hall (GymShelterGoal).
