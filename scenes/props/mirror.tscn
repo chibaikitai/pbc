@@ -32,7 +32,7 @@ script = ExtResource("1_mirror")
 
 [node name="SubViewport" type="SubViewport" parent="."]
 size = Vector2i(700, 800)
-render_target_update_mode = 4
+render_target_update_mode = 0
 
 [node name="MirrorCamera" type="Camera3D" parent="SubViewport"]
 cull_mask = 1025
@@ -47,3 +47,6 @@ surface_material_override/0 = SubResource("ShaderMaterial_mirror")
 layers = 2
 mesh = SubResource("BoxMesh_frame")
 surface_material_override/0 = ExtResource("2_frame_mat")
+
+[node name="OnScreenNotifier" type="VisibleOnScreenNotifier3D" parent="."]
+aabb = AABB(-0.35, -0.4, -0.02, 0.7, 0.8, 0.06)
