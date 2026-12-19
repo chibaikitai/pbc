@@ -2,8 +2,9 @@ class_name PhoneMapView
 extends Control
 ## The smartphone's Map app (Screen 11, #12): the town map centred on the player, with an
 ## arrow for where the player is facing, like a street map app. The map image comes from
-## docs/models/make_phone_map.py (roads, buildings, home, the store and the school name; it
-## does not show the shelter or the way there); redraw it when the town layout changes.
+## docs/models/make_phone_map.py (roads, buildings, the player's building marked YOUR HOME,
+## the store and the school name; it does not show the shelter or the way there); redraw it
+## when the town layout changes.
 ##
 ## Map orientation: up on the screen is world +Z (the school side of the apartment) and
 ## right is world -X. The phone never reads the player itself: ScreenFlow passes the pose

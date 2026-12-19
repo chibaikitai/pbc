@@ -36,7 +36,7 @@ phase: do not add phases to `GameState` for them.
 ```mermaid
 flowchart LR
     subgraph PREP
-        P1[P1 Title] --> P2[P2 Mission 1] --> P3[P3 Search the room] --> P4[P4 Pack the bag] --> P5[P5 Score] --> P6[P6 Go to bed]
+        P1[P1 Title] --> P2[P2 Mission 1] --> P3[P3 Go home] --> P4[P4 Search the room] --> P5[P5 Pack the bag] --> P6[P6 Score] --> P7[P7 Go to bed]
     end
     subgraph QUAKE
         Q1[Q1 Shaking] --> Q2[Q2 Take cover]
@@ -47,7 +47,7 @@ flowchart LR
     subgraph EVACUATION
         E1[E1 Elevator or stairs] --> E2[E2 Down the stairs] --> E3[E3 Out on the street] --> E4[E4 Street to the gym] --> E5[E5 Gym doors]
     end
-    P6 --> Q1
+    P7 --> Q1
     Q2 --> M1
     M6 --> E1
     E5 --> END[Final result]
@@ -61,11 +61,12 @@ flowchart LR
 | Stage | What the player does and sees | Screen | Ends when |
 |---|---|---|---|
 | **P1 Title** | Game Start or How to Play Guide. | 01 Title, 02 Guide | Game Start (the run is reset) |
-| **P2 Mission 1** | Briefing: you live alone in Tokyo; search the room and prepare your emergency bag. | 03 Mission 1 | `[E] Start` |
-| **P3 Search the room** | Walk around, find and pick up supplies. `P` Profile, `G` Guide. | 04 Exploration, 05 Profile | The bag is opened |
-| **P4 Pack the bag** | Fit items into the grid bag. Priority labels are never shown here. | 06 Bag packing | The bag is packed |
-| **P5 Preparation Score** | Score and a short reason for each item. | 07 Score | `Next` |
-| **P6 Go to bed** | Back to exploring; `[E] Sleep` on the bed. The screen fades to black and stays dark for a few seconds. | 08 Bed | The earthquake starts |
+| **P2 Mission 1** | Briefing: you live alone in Tokyo and are on your way home; go home, search the room and prepare your emergency bag. | 03 Mission 1 | `[E] Start` |
+| **P3 Go home** | You start on the street outside your apartment building. Top left: "Go to your home: Room 601, 6F" (the phone's Map, `Up`, marks YOUR HOME). Through the entrance, `[E]` unlocks the autolock with your key, take the elevator to 6F; your door is just to the left as you step out. | 04 Exploration | You walk into your flat (the objective changes) |
+| **P4 Search the room** | Walk around, find and pick up supplies. `P` Profile, `G` Guide. | 04 Exploration, 05 Profile | The bag is opened |
+| **P5 Pack the bag** | Fit items into the grid bag. Priority labels are never shown here. | 06 Bag packing | The bag is packed |
+| **P6 Preparation Score** | Score and a short reason for each item. | 07 Score | `Next` |
+| **P7 Go to bed** | Back to exploring; `[E] Sleep` on the bed. The screen fades to black and stays dark for a few seconds. | 08 Bed | The earthquake starts |
 
 ### QUAKE: the earthquake (night, you are in bed)
 
@@ -142,6 +143,7 @@ the bag or the phone is open.
 
 | Key | Jumps to |
 |---|---|
+| `F3` | Show / hide the debug status readout (phase, cover, bag, gas, breaker; hidden by default) |
 | `F5` | Force the earthquake now (only in `PREP`) |
 | `F6` | Screen 03: Mission 1 briefing (starts the preparation over; stops the fire effects) |
 | `F7` | Screen 13: Mission 2 briefing (phase becomes `MITIGATION`) |

@@ -7,11 +7,18 @@ extends Node3D
 @onready var debrief_ui: DebriefUI = $DebriefLayer/DebriefUI
 @onready var screen_flow: ScreenFlow = $ScreenFlow
 @onready var debug_label: Label = %DebugStatusLabel
+
+const GO_HOME_FONT_SIZE: int = 30
+const GO_HOME_COLOR: Color = Color(1.0, 0.82, 0.25)
+const GO_HOME_OUTLINE: int = 9
 @onready var objective_label: Label = %ObjectiveLabel
 var gas_puzzle: Control
 var breaker_puzzle: BreakerPuzzle
 var quake_alert: VBoxContainer
 var quake_hint: Label
+## The game starts outside the building: until the player walks into their flat (HomeArrival),
+## the PREP objective says "go to your home" (small, top left). Local to this controller.
+var home_reached: bool = true
 
 
 func _ready() -> void:
@@ -36,6 +43,7 @@ func _ready() -> void:
 	for bed: Node in get_tree().get_nodes_in_group(&"bed"):
 		if bed.has_signal(&"woke_up"):
 			bed.connect(&"woke_up", _update_quake_alert)
+	_connect_home_arrival()
 	_on_state_changed()
 	# Layer 10 (like BagLayer): the 2D mini-games. Only one of them is open at a time.
 	var puzzle_layer: CanvasLayer = CanvasLayer.new()
@@ -51,6 +59,21 @@ func _ready() -> void:
 	# The gas valve and the breaker ask for their mini-game; this controller opens it.
 	for prop: Node in get_tree().get_nodes_in_group(ToggleInteractable.GROUP):
 		prop.connect(&"shut_off_requested", _on_shut_off_requested)
+
+
+## HomeArrival (the flat's hallway) tells us when the player is home. Without one (another
+## level) there is no way home to show, so the normal objective shows from the start.
+func _connect_home_arrival() -> void:
+	var arrival: HomeArrival = get_tree().get_first_node_in_group(HomeArrival.GROUP) as HomeArrival
+	if arrival == null:
+		return
+	home_reached = arrival.reached
+	arrival.arrived.connect(_on_home_arrived)
+
+
+func _on_home_arrived() -> void:
+	home_reached = true
+	_on_state_changed()
 
 
 func _on_state_changed() -> void:
@@ -70,6 +93,12 @@ func _on_state_changed() -> void:
 		GameState.breaker_shut_off
 	]
 	objective_label.text = _get_objective_text()
+	# "Go to your home" sits in the top-left corner, larger and amber so it stands out;
+	# the other objectives are centred in the normal style.
+	var going_home: bool = _going_home()
+	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if going_home \
+			else HORIZONTAL_ALIGNMENT_CENTER
+	_style_objective(going_home)
 	_update_quake_alert()
 
 	for light in get_tree().get_nodes_in_group("apartment_lights"):
@@ -131,6 +160,8 @@ func _make_alert_label(text: String, font_size: int, color: Color) -> Label:
 func _get_objective_text() -> String:
 	match GameState.current_phase:
 		GameState.Phase.PREP:
+			if _going_home():
+				return GameText.get_text("objective.go_home")
 			return GameText.get_text("objective.prep")
 		GameState.Phase.QUAKE:
 			if GameState.took_cover_in_quake:
@@ -141,6 +172,36 @@ func _get_objective_text() -> String:
 		GameState.Phase.EVACUATION:
 			return GameText.get_text("objective.evacuation")
 	return ""
+
+
+## The go-home objective is bigger and amber with a thick outline; the others use the
+## label's own style from apartment_1k.tscn.
+func _style_objective(going_home: bool) -> void:
+	if going_home:
+		objective_label.add_theme_font_size_override("font_size", GO_HOME_FONT_SIZE)
+		objective_label.add_theme_color_override("font_color", GO_HOME_COLOR)
+		objective_label.add_theme_constant_override("outline_size", GO_HOME_OUTLINE)
+	else:
+		objective_label.remove_theme_font_size_override("font_size")
+		objective_label.remove_theme_color_override("font_color")
+		objective_label.add_theme_constant_override("outline_size", 5)
+
+
+## F3 (debug builds only) shows or hides the DebugUI phase/status readout (hidden by default).
+func _unhandled_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+	var key: InputEventKey = event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.keycode == KEY_F3 or key.physical_keycode == KEY_F3:
+		var debug_ui: CanvasLayer = get_node_or_null(^"DebugUI") as CanvasLayer
+		if debug_ui != null:
+			debug_ui.visible = not debug_ui.visible
+
+
+func _going_home() -> bool:
+	return HomeArrival.go_home_pending(GameState.current_phase, home_reached)
 
 
 func _on_bag_packing_requested() -> void:
