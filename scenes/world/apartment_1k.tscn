@@ -56,7 +56,6 @@
 [ext_resource type="PackedScene" path="res://scenes/world/home_arrival.tscn" id="home_arrival"]
 [ext_resource type="PackedScene" path="res://scenes/world/friend_message_trigger.tscn" id="friend_message_trigger"]
 [ext_resource type="PackedScene" path="res://scenes/props/door_nameplate.tscn" id="99_door_nameplate"]
-[ext_resource type="PackedScene" path="res://scenes/props/dining_chair.tscn" id="101_dining_chair"]
 [ext_resource type="PackedScene" path="res://scenes/props/door_close_zone.tscn" id="102_door_close_zone"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
@@ -535,9 +534,6 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.21, 0.1, 0.08)
 
 [node name="ChestDrawers" parent="Props/MainRoom" instance=ExtResource("98_chest_drawers")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.29, 0.1, 0.726)
-
-[node name="DiningChair" parent="Props/MainRoom" instance=ExtResource("101_dining_chair")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.100488, 0.1, 0.46631026)
 
 [node name="Kitchen" type="Node3D" parent="Props" unique_id=1871224734]
 
