@@ -257,3 +257,42 @@ func test_cards_show_late_actions_with_0_points_and_the_clear_time() -> void:
 	check_eq(by_title["Turned off the breaker"].points, 15, "breaker at the first try")
 	check_eq(by_title["Clear time"].points, 25, "fast clear")
 	check(not by_title.has("Time slips"), "no card for the time slips themselves")
+
+
+func _explanation_texts() -> Array[String]:
+	var texts: Array[String] = []
+	for key: String in ["review_cover_done", "review_cover_missed", "review_no_rush", "review_gas_breaker_done",
+			"review_gas_breaker_missed", "review_urgent", "review_stairs_done", "review_elevator_trap",
+			"review_coat_on", "review_late_gas_breaker", "review_late_stairs", "review_time"]:
+		texts.append(ScoreTexts.get_review(key))
+	texts.append_array(ScoreTexts.ITEM_FEEDBACK.values())
+	return texts
+
+
+func test_every_explanation_has_a_keyword() -> void:
+	for text: String in _explanation_texts():
+		check(DebriefUIScript.mark_keywords(text).contains(KeywordText.OPEN), "keyword in: %s" % text.left(40))
+
+
+func test_every_key_phrase_is_used() -> void:
+	var texts: Array[String] = _explanation_texts()
+	for phrase: String in ScoreTexts.KEY_PHRASES:
+		var used: bool = false
+		for text: String in texts:
+			if text.to_lower().contains(phrase.to_lower()):
+				used = true
+				break
+		check(used, "key phrase is in no text: %s" % phrase)
+
+
+func test_mark_keywords_keeps_the_text_and_marks_phrases() -> void:
+	var text: String = "You can Get Under a strong table. Do not run outside."
+	var marked: String = DebriefUIScript.mark_keywords(text)
+	check(marked.contains("[kw]Get Under a strong table[/kw]"), "case-insensitive, original case kept")
+	check(marked.contains("[kw]Do not run outside[/kw]"), "second phrase")
+	check(KeywordText.is_well_formed(marked), "well formed")
+	check_eq(KeywordText.strip(marked), text, "only the markup is added")
+	check_eq(DebriefUIScript.mark_keywords("No key words here."), "No key words here.", "nothing to mark")
+	var ranges: Array[Vector2i] = DebriefUIScript.keyword_ranges(text)
+	check_eq(ranges.size(), 2, "two keywords")
+	check_eq(text.substr(ranges[0].x, ranges[0].y - ranges[0].x), "Get Under a strong table", "the range is the phrase")

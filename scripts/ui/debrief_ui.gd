@@ -59,7 +59,8 @@ var _card_group: ButtonGroup = ButtonGroup.new()
 @onready var overall_value: Label = %OverallValue
 @onready var rank_label: Label = %RankLabel
 @onready var review_heading: Label = %ReviewHeading
-@onready var review_text: RichTextLabel = %ReviewText
+@onready var review_text: KeywordLabel = %ReviewText
+@onready var review_scroll: ScrollContainer = %ReviewScroll
 @onready var play_again_button: Button = %PlayAgainButton
 @onready var return_title_button: Button = %ReturnTitleButton
 @onready var details_button: Button = %DetailsButton
@@ -78,6 +79,7 @@ func _ready() -> void:
 	return_title_button.text = ScoreTexts.get_review("review_return_title")
 	details_button.text = ScoreTexts.DETAILS_BUTTON
 	learn_more_panel.visible = false
+	review_text.set_font_size(20)
 
 	play_again_button.pressed.connect(_on_play_again_pressed)
 	return_title_button.pressed.connect(_on_return_title_pressed)
@@ -260,6 +262,43 @@ static func _bag_summary(result: Scoring.FinalResult) -> String:
 	return "\n\n".join(parts)
 
 
+## Where the ScoreTexts.KEY_PHRASES are in `text`: (start, end) pairs, end exclusive, sorted.
+## Found without regard to case; the longest phrase wins where two overlap.
+static func keyword_ranges(text: String) -> Array[Vector2i]:
+	var lower: String = text.to_lower()
+	var marks: Array[Vector2i] = []
+	var phrases: Array[String] = ScoreTexts.KEY_PHRASES.duplicate()
+	phrases.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	for phrase: String in phrases:
+		var from: int = 0
+		while true:
+			var at: int = lower.find(phrase.to_lower(), from)
+			if at < 0:
+				break
+			var end: int = at + phrase.length()
+			var taken: bool = false
+			for mark: Vector2i in marks:
+				if at < mark.y and end > mark.x:
+					taken = true
+					break
+			if not taken:
+				marks.append(Vector2i(at, end))
+			from = end
+	marks.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x)
+	return marks
+
+
+## The explanation with the ScoreTexts.KEY_PHRASES wrapped in [kw]...[/kw] (KeywordText, shown
+## in light yellow with a dotted underline by KeywordLabel, as in the subtitles and missions).
+static func mark_keywords(text: String) -> String:
+	var out: String = ""
+	var pos: int = 0
+	for mark: Vector2i in keyword_ranges(text):
+		out += text.substr(pos, mark.x - pos) + KeywordText.OPEN + text.substr(mark.x, mark.y - mark.x) + KeywordText.CLOSE
+		pos = mark.y
+	return out + text.substr(pos)
+
+
 static func points_color(points: int) -> String:
 	if points > 0:
 		return POINTS_PLUS_COLOR
@@ -367,13 +406,13 @@ static func _card_style(fill: Color, border: Color, width: int) -> StyleBoxFlat:
 
 
 func _on_card_pressed(card: DetailCard) -> void:
-	_show_note(card.heading, card.explanation)
+	_show_note(card.heading, mark_keywords(card.explanation))
 
 
-func _show_note(title: String, text: String) -> void:
+func _show_note(title: String, marked_text: String) -> void:
 	review_heading.text = title
-	review_text.text = text
-	review_text.scroll_to_line(0)
+	review_text.set_marked_text(marked_text)
+	review_scroll.scroll_vertical = 0
 
 
 func _on_play_again_pressed() -> void:

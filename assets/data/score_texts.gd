@@ -128,6 +128,58 @@ const REVIEW: Dictionary[String, String] = {
 	"review_coat_on": "You put on a coat before you left. Good thinking. After an earthquake you may wait outside or in a cold shelter for a long time, and long sleeves also protect your arms from broken glass.",
 }
 
+## Key phrases of the explanations on the result screen: DebriefUI.mark_keywords() wraps them in
+## [kw] tags (KeywordText), so they are light yellow with a dotted underline like the key words in
+## the subtitles and missions. Each phrase
+## must occur in a text (a test checks it, and that every text has at least one).
+const KEY_PHRASES: Array[String] = [
+	"Get under a strong table",
+	"your safety comes first",
+	"protect yourself first",
+	"Do not run outside",
+	"turn off the breaker",
+	"close the gas valve",
+	"turned off the breaker and closed the gas",
+	"caused by electricity",
+	"Your life comes first",
+	"Leave right away",
+	"elevators stop automatically",
+	"Use the stairs",
+	"use the intercom",
+	"long sleeves",
+	"before you leave",
+	"6 minutes or less",
+	"fall to 0 at 15 minutes",
+	"may not be able to boil any",
+	"water supply may stop",
+	"need no cooking",
+	"get news and contact family",
+	"dirty water into homes below",
+	"card payments may not work",
+	"broken glass and fallen objects",
+	"hard to see a doctor",
+	"clean underwear and socks",
+	"keeps body heat in",
+	"take your body heat",
+	"quick to warm up",
+	"official news",
+	"protect your hands",
+	"wet wipes",
+	"cover your mouth and nose",
+	"lets people know where you are",
+	"leave messages",
+	"without a can opener",
+	"cannot heat it",
+	"too heavy to carry",
+	"start a fire",
+	"far too big",
+	"does not work in a blackout",
+	"heavy and slows you down",
+	"can break while you move",
+	"very heavy",
+	"Keep digital copies",
+]
+
 ## Details panel sections, in order: [key, title, body].
 const LEARN_MORE: Array[Array] = [
 	["learn_shindo", "The shindo scale", "Japan measures how strongly the ground shakes at each place with the JMA seismic intensity scale, called shindo. It has 10 levels: 0, 1, 2, 3, 4, 5 Lower, 5 Upper, 6 Lower, 6 Upper and 7. In this game, the shaking was 5 Upper.\n4: Most people are startled. Unstable ornaments may fall.\n5 Lower: Many people feel they need to hold onto something. Unsecured furniture may move.\n5 Upper: Walking is difficult without holding onto something. TVs may fall, and unsecured furniture may topple over.\n6 Lower: It is difficult to remain standing. Doors may become stuck.\n6 Upper: You cannot stand or move without crawling.\n7: Most unsecured furniture moves and topples over, or may even be thrown through the air.\nShaking on the upper floors of a building can be much stronger than on the ground."],
