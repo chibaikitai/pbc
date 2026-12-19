@@ -1,24 +1,19 @@
 class_name FireAnnouncementScreen
 extends CanvasLayer
-## Screen 12 (#13): the building's nearby-fire announcement, shown as subtitles at the bottom
-## of the screen. The 3D view stays visible so the player sees the window glow red.
-## It only reports that the announcement ended; ScreenFlow decides what comes next.
-## The recorded Japanese audio is not added yet (TODO: AudioStreamPlayer started from the
-## Continue key of the previous screen, a user gesture, for WebGL).
+## Screen 12 (#13): "It looks like there is a fire nearby..." shown at the bottom of the screen
+## after the view has turned to the window and the red glow has started. The 3D view stays
+## visible so the player sees the glow. There is no building announcement (team decision:
+## "follow instructions" contradicts the player's own choices, and a nearby fire would not
+## trigger one). It only reports that the text is done; ScreenFlow decides what comes next.
 
 signal finished
 
-## Text keys of the subtitles, in the order they are shown (docs/content/fire_announcement.md).
+## Text keys shown in order. One line now; the list keeps the screen easy to extend.
 const LINE_KEYS: Array[String] = [
-	"screen.fire_announcement.1",
-	"screen.fire_announcement.2",
-	"screen.fire_announcement.3",
-	"screen.fire_announcement.4",
-	"screen.fire_announcement.5",
-	"screen.fire_announcement.6",
+	"screen.fire_notice",
 ]
-## Seconds each subtitle stays on screen (about 3 s per line, long enough to read).
-const LINE_SECONDS: float = 3.0
+## Seconds each line stays on screen.
+const LINE_SECONDS: float = 3.5
 
 @onready var subtitle_label: Label = %SubtitleLabel
 

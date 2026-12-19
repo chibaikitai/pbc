@@ -8,7 +8,7 @@ var _flashlight_signals: Array[bool] = []
 
 
 func test_apps_are_in_a_two_column_grid() -> void:
-	check_eq(PhoneHome.APP_IDS, ids(["alerts", "shindo", "flashlight", "controls", "clips"]), "app ids")
+	check_eq(PhoneHome.APP_IDS, ids(["alerts", "shindo", "flashlight", "controls", "clips", "map"]), "app ids")
 	check_eq(PhoneHome.COLUMNS, 2, "columns")
 	check_eq(PhoneHome.rows(), 3, "rows")
 	var home: PhoneHome = PhoneHome.new()
@@ -34,10 +34,10 @@ func test_move_clamps_at_edges_without_wrapping() -> void:
 	check(not home.move(-1, 0), "left edge")
 	check(not home.move(0, -1), "top edge")
 	check_eq(home.selected_index, 0, "still on alerts")
-	home.select_app("controls")
+	home.select_app("map")
 	check(not home.move(1, 0), "right edge")
 	check(not home.move(0, 1), "bottom edge")
-	check_eq(home.selected_app_id(), "controls", "still on controls")
+	check_eq(home.selected_app_id(), "map", "still on map")
 	check(home.move(-5, -5), "a big step clamps to the corner")
 	check_eq(home.selected_app_id(), "alerts", "clamped to the top-left")
 
@@ -166,14 +166,17 @@ func test_no_earthquake_before_the_alert() -> void:
 	_free_phone(phone)
 
 
-func test_clips_short_row_and_navigation() -> void:
+func test_clips_and_map_on_the_last_row() -> void:
 	var home: PhoneHome = PhoneHome.new()
 	home.select_app("flashlight")
 	check(home.move(0, 1), "down from flashlight")
 	check_eq(home.selected_app_id(), "clips", "Clips below flashlight")
-	check(not home.move(1, 0), "nothing right of Clips on the short last row")
+	check(home.move(1, 0), "right of Clips")
+	check_eq(home.selected_app_id(), "map", "Map right of Clips")
+	check(not home.move(0, 1), "nothing below Map")
 	home.select_app("controls")
-	check(not home.move(0, 1), "nothing below controls")
+	check(home.move(0, 1), "down from controls")
+	check_eq(home.selected_app_id(), "map", "Map below controls")
 
 
 ## Clips: full-screen feed, Down / Up swipe, Enter likes, Backspace goes home.
