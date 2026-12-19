@@ -49,6 +49,7 @@ func _ready() -> void:
 	add_child(inventory)
 	var pickups: PackingPickupSpawner = PackingPickupSpawner.new()
 	add_child(pickups)
+	add_child(QuakeAftermath.new())
 	GameState.evacuation_completed.connect(_on_evacuation_completed)
 	GameState.state_changed.connect(_on_state_changed)
 	screen_flow.elevator_trap_finished.connect(_show_debrief)

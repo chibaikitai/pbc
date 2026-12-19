@@ -70,6 +70,8 @@ var _attached: bool = false  # true once the item sits in the hand and follows i
 ## player is not tempted to take a second one. They come back if the first one is put back.
 var vanish_when_claimed: bool = false
 var _vanished: bool = false
+## The item lies inside a drawer, cabinet or fridge: it stays there when the quake comes.
+var in_container: bool = false
 
 
 ## Wraps `mesh` (already a child of the shelf model) so it can be targeted and taken.
@@ -486,6 +488,62 @@ func take_out_of_bag() -> void:
 		taken.emit()
 		if GameState.current_phase != GameState.Phase.PREP:
 			return_to_shelf())
+
+
+## Puts an item that is in the bag (outside the scene tree) back on its shelf spot.
+func restore_to_shelf() -> void:
+	if is_inside_tree() or not is_instance_valid(_home_parent):
+		return
+	bag_contents.erase(self)
+	_home_parent.add_child(self)
+	transform = _home_transform
+	_visual.position = Vector3.ZERO
+	_attached = false
+	busy = false
+	_set_shadows(true)
+	_set_first_person_only(false)
+	_shape.disabled = not _reachable
+
+
+## Everything taken from the room but not put into a bag cell goes back where it was.
+## `packed_ids` are the catalogue ids that were placed in the bag grid.
+static func return_unpacked(packed_ids: Array[String]) -> Array[ShelfItemProp]:
+	var returned: Array[ShelfItemProp] = []
+	var packed: Array[String] = packed_ids.duplicate()
+	for item: ShelfItemProp in bag_contents.duplicate():
+		var id: String = item.catalog_id()
+		if packed.has(id):
+			packed.erase(id)  # this one went into the bag
+			continue
+		var at: int = bagged_ids.rfind(id)
+		if at >= 0:
+			bagged_ids.remove_at(at)
+		item.restore_to_shelf()
+		returned.append(item)
+	return returned
+
+
+## The quake throws a loose item onto the floor (not the ones inside drawers and cabinets).
+func fall_to_floor(floor_y: float, centre: Vector3, rng: RandomNumberGenerator) -> void:
+	if in_container or not is_inside_tree() or held == self:
+		return
+	var from: Vector3 = global_position
+	var inward: Vector3 = Vector3(centre.x - from.x, 0.0, centre.z - from.z).normalized()
+	var spot: Vector3 = Vector3(from.x, floor_y, from.z) + inward * rng.randf_range(0.15, 0.45)
+	spot += Vector3(rng.randf_range(-0.12, 0.12), 0.0, rng.randf_range(-0.12, 0.12))
+	var lay: Basis = Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, deg_to_rad(90.0 if rng.randf() < 0.7 else rng.randf_range(0.0, 40.0)))
+	global_transform = Transform3D(lay, spot)
+	# Lower it until its lowest point rests on the floor.
+	var lowest: float = INF
+	for node: Node in _visual.find_children("*", "MeshInstance3D", true, false) + [_visual]:
+		var mesh_node: MeshInstance3D = node as MeshInstance3D
+		if mesh_node == null or not mesh_node.is_visible_in_tree():
+			continue
+		var box: AABB = mesh_node.global_transform * mesh_node.get_aabb()
+		lowest = minf(lowest, box.position.y)
+	if lowest < INF:
+		global_position.y += floor_y - lowest
+	_shape.disabled = true  # a thing on the floor is only scenery now
 
 
 ## Frees every bagged item (a new apartment is a new run).

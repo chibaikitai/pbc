@@ -30,6 +30,11 @@ var walk_phase: float = 0.0
 ## 0..1: the right arm is raised because the player is carrying a shelf / item pickup.
 var hold_amount: float = 0.0
 
+const SHOES_SCENE: PackedScene = preload("res://assets/models/shoes.glb")
+## The ankle (shin bone origin) is this far above the sole.
+const ANKLE_HEIGHT: float = 0.47
+
+var _shoes: Array[Node3D] = []
 var _rig_plain: HumanRig = HumanRig.new()
 var _rig_coat: HumanRig = HumanRig.new()
 var _player: CharacterBody3D = null
@@ -49,6 +54,8 @@ func _ready() -> void:
 	HumanRig.set_material(coat_model, MATERIAL)
 	_rig_plain.setup(plain_model)
 	_rig_coat.setup(coat_model)
+	_attach_shoes(_rig_plain)
+	_attach_shoes(_rig_coat)
 	_player = get_parent() as CharacterBody3D
 	if _player != null:
 		_head = _player.get_node_or_null(^"Head") as Node3D
@@ -64,6 +71,46 @@ func _on_state_changed() -> void:
 	if state != null:
 		worn = state.get(&"wore_coat") == true
 	set_coat(worn)
+	var shod: bool = state != null and state.get(&"wore_shoes") == true
+	for shoe: Node3D in _shoes:
+		shoe.visible = shod
+
+
+## A shoe on each foot, hung on the shin bones so it follows the walk. Shown once the player wore
+## their shoes again after the quake (GameState.wore_shoes); seen in mirrors only.
+func _attach_shoes(rig: HumanRig) -> void:
+	if rig.skeleton == null:
+		return
+	var pair: Node3D = SHOES_SCENE.instantiate() as Node3D
+	var meshes: Array[Node] = pair.find_children("*", "MeshInstance3D", true, false)
+	for bone_name: StringName in [&"ShinL", &"ShinR"]:
+		var bone: int = rig.skeleton.find_bone(bone_name)
+		if bone < 0 or meshes.is_empty():
+			continue
+		var attachment: BoneAttachment3D = BoneAttachment3D.new()
+		attachment.bone_name = bone_name
+		rig.skeleton.add_child(attachment)
+		# The model holds both shoes; pick the one on this side (+x is the left leg).
+		var want_left: bool = bone_name == &"ShinL"
+		var pick: MeshInstance3D = null
+		for node: Node in meshes:
+			var candidate: MeshInstance3D = node as MeshInstance3D
+			var centre_x: float = candidate.get_aabb().get_center().x + candidate.position.x
+			if (centre_x > 0.0) == want_left:
+				pick = candidate
+		if pick == null:
+			continue
+		var holder: Node3D = Node3D.new()
+		holder.position = Vector3(-(pick.get_aabb().get_center().x + pick.position.x), -ANKLE_HEIGHT, 0.0)
+		attachment.add_child(holder)
+		var copy: MeshInstance3D = pick.duplicate() as MeshInstance3D
+		copy.position = pick.position
+		copy.rotation = pick.rotation
+		holder.add_child(copy)
+		HumanRig.set_layers(holder, AVATAR_LAYER_BIT)
+		holder.visible = false
+		_shoes.append(holder)
+	pair.queue_free()
 
 
 ## Shows the coat model (true) or the indoor clothes (false).

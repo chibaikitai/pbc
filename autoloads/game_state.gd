@@ -32,6 +32,13 @@ var urgent_evacuation: bool = false
 ## True once the player has taken the coat from the clothes rack and put it on.
 ## Optional: it adds a line to the final review and gives no points.
 var wore_coat: bool = false
+## True once the player took off their shoes at the genkan (walking into the flat) and put them
+## back on after the quake. `shoes_off` is the in-between state. Not used for points yet.
+var shoes_off: bool = false
+var wore_shoes: bool = false
+## True once the player stepped on the broken glass without shoes on (one-time, no count).
+## Not used for points yet.
+var stepped_on_glass: bool = false
 ## How many times the player was sent back in time after seeing their own apartment burn
 ## (left the building with the gas or the breaker still on) or in the elevator.
 var time_slips: int = 0
@@ -55,6 +62,9 @@ func reset_run() -> void:
 	run_outcome = ResponseRecord.Outcome.IN_PROGRESS
 	urgent_evacuation = false
 	wore_coat = false
+	shoes_off = false
+	wore_shoes = false
+	stepped_on_glass = false
 	time_slips = 0
 	gas_first_try = true
 	breaker_first_try = true
@@ -159,6 +169,31 @@ func put_on_coat() -> void:
 	if wore_coat:
 		return
 	wore_coat = true
+	state_changed.emit()
+
+
+## The player walks into the flat and takes off their shoes at the genkan.
+func take_off_shoes() -> void:
+	if shoes_off or wore_shoes:
+		return
+	shoes_off = true
+	state_changed.emit()
+
+
+## After the quake the player puts the shoes on again at the genkan.
+func put_on_shoes() -> void:
+	if not shoes_off:
+		return
+	shoes_off = false
+	wore_shoes = true
+	state_changed.emit()
+
+
+## The player stepped on broken glass. Counts once per run, and not with shoes on.
+func step_on_glass() -> void:
+	if stepped_on_glass or not shoes_off:
+		return
+	stepped_on_glass = true
 	state_changed.emit()
 
 
