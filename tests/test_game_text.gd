@@ -73,6 +73,10 @@ func test_formatted_text_is_unchanged() -> void:
 	check_eq(GameText.format("prompt.elevator.floor_apartment", [6]), "6F (Apartment)", "apartment floor")
 	check_eq(GameText.format("prompt.elevator.go_to", ["1F (Autolock Lobby)"]), "[E] Go to 1F (Autolock Lobby)", "go to")
 	check_eq(GameText.format("prompt.elevator.call_to", [6]), "[E] Call Elevator to 6F", "call to")
+	check_eq(GameText.format("prompt.microwave.stop_remaining", ["[E] Stop Microwave", 5]), "[E] Stop Microwave (5 s)", "microwave timer")
+	check_eq(GameText.format("screen.bag.cell_count", [12, 40]), "BACKPACK  12 / 40 CELLS", "bag cell count")
+	check_eq(GameText.format("screen.gas.closed_count", [3, 5]), "3 / 5", "gas closed count")
+	check_eq(GameText.get_text("screen.minigame.completed"), "MISSION COMPLETED", "minigame completed")
 
 
 func test_missing_key_is_visible() -> void:

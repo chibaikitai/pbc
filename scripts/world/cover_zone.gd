@@ -1,4 +1,6 @@
 extends Area3D
+## Marks a safe area under sturdy furniture (such as a desk) by toggling `in_cover_zone`
+## on bodies that enter or leave it.
 
 
 func _ready() -> void:

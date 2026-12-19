@@ -1,13 +1,19 @@
 class_name Interactable
 extends StaticBody3D
+## Base class for 3D props targeted by the player's interaction raycast (Collision Layer 2).
+## Subclasses override `get_prompt()` and `interact(interactor)`.
 
 signal interacted(interactor: Node)
 
-@export var prompt_text: String = "[E] Interact"
+@export var prompt_key: String = "prompt.interact.default"
+## Optional literal override set in a `.tscn`; when empty, `prompt_key` is looked up in `GameText`.
+@export var prompt_text: String = "__UNSET__"
 
 
 func get_prompt() -> String:
-	return prompt_text
+	if prompt_text != "__UNSET__":
+		return prompt_text
+	return GameText.get_text(prompt_key)
 
 
 func interact(interactor: Node) -> void:

@@ -6,8 +6,10 @@ extends Interactable
 signal opened
 signal closed
 
-@export var open_prompt: String = "[E] Open Cabinet"
-@export var close_prompt: String = "[E] Close Cabinet"
+@export var open_prompt_key: String = "prompt.cabinet.open"
+@export var close_prompt_key: String = "prompt.cabinet.close"
+@export var open_prompt: String = ""
+@export var close_prompt: String = ""
 @export var open_angle_deg: float = -105.0
 @export var swing_time: float = 0.45
 ## An open door normally does not block the player: the kitchen walkway is narrow, and a solid
@@ -27,7 +29,9 @@ func _ready() -> void:
 
 
 func get_prompt() -> String:
-	return close_prompt if is_open else open_prompt
+	if is_open:
+		return close_prompt if not close_prompt.is_empty() else GameText.get_text(close_prompt_key)
+	return open_prompt if not open_prompt.is_empty() else GameText.get_text(open_prompt_key)
 
 
 func interact(interactor: Node) -> void:
