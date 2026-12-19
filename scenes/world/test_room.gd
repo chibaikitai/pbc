@@ -17,7 +17,8 @@ var breaker_puzzle: BreakerPuzzle
 var quake_alert: VBoxContainer
 var quake_hint: Label
 ## The game starts outside the building: until the player walks into their flat (HomeArrival),
-## the PREP objective says "go to your home" (small, top left). Local to this controller.
+## the PREP objective says "go to your home" (top left); after that the banner is empty until
+## the quake. Local to this controller.
 var home_reached: bool = true
 
 
@@ -160,9 +161,10 @@ func _make_alert_label(text: String, font_size: int, color: Color) -> Label:
 func _get_objective_text() -> String:
 	match GameState.current_phase:
 		GameState.Phase.PREP:
+			# Once home, the go-home line disappears and nothing shows until the quake.
 			if _going_home():
 				return GameText.get_text("objective.go_home")
-			return GameText.get_text("objective.prep")
+			return ""
 		GameState.Phase.QUAKE:
 			if GameState.took_cover_in_quake:
 				return GameText.get_text("objective.quake_in_cover")
