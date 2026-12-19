@@ -5,6 +5,7 @@
 
 [node name="calorie_friends" type="Node3D"]
 script = ExtResource("1_item")
+catalog_item_id = "no_cook_food"
 display_name = "Calorie Friends"
 
 [node name="Model" parent="." instance=ExtResource("2_model")]

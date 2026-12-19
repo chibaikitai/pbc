@@ -29,6 +29,8 @@ const FIRST_AID_OUT: Dictionary = {
 @export var kind: Kind = Kind.NONE
 ## Shown in the prompts and in the bag list.
 @export var display_name: String = "Item"
+## ItemCatalog ID used by the backpack packing (empty: no catalog entry yet).
+@export var catalog_item_id: String = ""
 ## Meshes hidden until a script switches them on (e.g. the flashlight's beam cone).
 @export var hide_nodes: PackedStringArray = []
 ## Meshes whose glow (emission) is switched off, so the item starts "off".
@@ -83,7 +85,7 @@ func _ready() -> void:
 	if not pickable:
 		return
 	item = ShelfItemProp.new()
-	item.setup_model(model, display_name, take_prompt, put_back_prompt)
+	item.setup_model(model, display_name, take_prompt, put_back_prompt, catalog_item_id)
 	if hold_basis is Basis:
 		item.set_hold_basis(hold_basis as Basis)
 	item.used.connect(_on_used)

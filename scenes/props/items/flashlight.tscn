@@ -6,6 +6,7 @@
 [node name="flashlight" type="Node3D"]
 script = ExtResource("1_item")
 kind = 1
+catalog_item_id = "flashlight"
 display_name = "Flashlight"
 lights_off = true
 hide_nodes = PackedStringArray("BeamVisual")
