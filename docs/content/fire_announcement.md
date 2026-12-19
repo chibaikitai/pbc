@@ -5,13 +5,14 @@ the player's own choices, and a fire near the building would not trigger one.
 
 Flow, after the player closes the phone alert with [E]:
 
-1. The view turns by itself to the window (about 1.2 s). The player cannot move meanwhile.
-2. The window glows red (`FireGlow`).
-3. About 1.5 s later this text appears at the bottom of the screen for 3.5 s:
+1. The fire starts (`FireGlow` red glow, `FireFlames` flames and smoke) and at the same time the
+   view turns by itself to the window (about 1.2 s), so the house is already burning when the
+   view gets there. The player cannot move meanwhile.
+2. About 1.5 s after the view stops this text appears at the bottom of the screen for 3.5 s:
 
 > It looks like there is a fire nearby...
 
-4. Screen 13 (Mission 2 Introduction) pops up. The view stays turned to the window.
+3. Screen 13 (Mission 2 Introduction) pops up. The view stays turned to the window.
 
 Notes:
 - The text gives no hint about the elevator or the stairs, so that choice stays a test

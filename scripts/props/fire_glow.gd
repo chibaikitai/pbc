@@ -7,7 +7,9 @@ extends Node3D
 
 const GROUP: StringName = &"fire_glow"
 ## Seconds to fade in, and the time of one flicker.
-const FADE_SECONDS: float = 1.5
+## Shorter than ScreenFlow.FIRE_VIEW_SECONDS: the glow starts with the view turn and is full
+## by the time the view reaches the window.
+const FADE_SECONDS: float = 1.0
 const FLICKER_SECONDS: float = 0.9
 ## Half the width of the balcony sliding door opening (the cutout is 1.6 m wide).
 const WINDOW_HALF_WIDTH: float = 0.8
