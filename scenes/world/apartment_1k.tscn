@@ -564,6 +564,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.65, 1.7, -3.6)
 
 [node name="ExitDoor" parent="Interactables" unique_id=1738700635 instance=ExtResource("2_0u7lr")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.1, -4.22)
+requires_evacuation_prep = true
 
 [node name="LightSwitches" type="Node3D" parent="Interactables" unique_id=156953447]
 

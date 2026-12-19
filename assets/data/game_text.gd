@@ -77,6 +77,7 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.door.evacuate": "[E] Evacuate Apartment",
 	"prompt.door.prep_first": "[Door] Complete preparation first",
 	"prompt.door.no_exit_quake": "[Door] Take cover! Do not exit during quake",
+	"prompt.door.not_ready": "[Door] You are not ready to evacuate yet",
 	"prompt.gym_door.open": "[E] Open the Gym Doors (Evacuation Shelter)",
 	"prompt.gym_door.locked": "[Gym Doors] Locked",
 	# Emergency stairs (Screen 19, #20).
