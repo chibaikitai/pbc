@@ -139,6 +139,9 @@ GATE_X = 0.0
 # The burning house seen from the balcony (scenes/props/fire_flames.tscn, FireFlames, #97):
 # flames and smoke on the roof of HouseC7 (world x, y, z).
 FIRE_FLAMES = (8.9, 6.4, 13.0)
+# The player's own apartment burning when they left with the gas or breaker on
+# (HomeFireFlames, group home_fire, ScreenFlow / HomeFire): on the apartment roof, at 0.6 scale.
+HOME_FIRE_FLAMES = (0.5, 15.6, -4.8)
 
 # (model, x, z, yaw degrees)
 BUILDINGS = [
@@ -988,6 +991,9 @@ def neighborhood(scene_paths):
               "transform = %s" % xform(GYM_DOOR[2], GYM_DOOR[0], 0, GYM_DOOR[1]), "",
               '[node name="FireFlames" parent="." instance=ExtResource("99_fire_flames")]',
               "transform = %s" % xform(0, *FIRE_FLAMES), "",
+              '[node name="HomeFireFlames" parent="." instance=ExtResource("99_fire_flames")]',
+              "transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, %g, %g, %g)" % HOME_FIRE_FLAMES,
+              'group_name = &"home_fire"', "",
               '[node name="GymShelterGoal" parent="." instance=ExtResource("1_gym_goal")]',
               "transform = %s" % xform(GYM_GOAL[2], GYM_GOAL[0], 0, GYM_GOAL[1]), ""]
     # The town crowd starts evacuating when the player reaches the ground floor of the apartment building

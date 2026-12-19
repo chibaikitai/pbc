@@ -208,6 +208,26 @@ func is_held() -> bool:
 	return held == self
 
 
+## True once the item sits in the hand (not while it flies to or from it).
+func in_hand() -> bool:
+	return held == self and _attached
+
+
+## The model that is shown and carried (the mirror avatar copies it into its own hand).
+func get_visual() -> Node3D:
+	return _visual
+
+
+## Draws the item only for the player's own camera while it is carried (render layer 12);
+## the mirror shows the avatar's copy instead, which really sits in the avatar's hand.
+func _set_first_person_only(on: bool) -> void:
+	var bits: int = FirstPersonHand.FIRST_PERSON_LAYER_BIT if on else 1
+	if _visual is GeometryInstance3D:
+		(_visual as GeometryInstance3D).layers = bits
+	for node: Node in _visual.find_children("*", "GeometryInstance3D", true, false):
+		(node as GeometryInstance3D).layers = bits
+
+
 ## Puts the held item back on its shelf spot (also used when the phase changes).
 func return_to_shelf() -> void:
 	if held != self or busy:
@@ -254,6 +274,7 @@ func _take(interactor: Node) -> void:
 	_attached = false
 	_shape.disabled = true
 	_set_shadows(false)
+	_set_first_person_only(true)
 	# Move the origin to the model's centre without moving the picture, then into camera space.
 	var centre: Vector3 = _aabb.get_center()
 	var world: Transform3D = global_transform * Transform3D(Basis.IDENTITY, centre)
@@ -285,6 +306,7 @@ func _finish_return() -> void:
 	transform = _home_transform
 	_visual.position = Vector3.ZERO
 	_set_shadows(true)
+	_set_first_person_only(false)
 	_shape.disabled = false
 	busy = false
 	if _hand != null:
@@ -314,6 +336,7 @@ func take_out_of_bag() -> void:
 		inventory.remove_item(catalog_id())
 	_camera.add_child(self)
 	held = self
+	_set_first_person_only(true)
 	var start: Transform3D = Transform3D(_hold_basis.scaled(Vector3.ONE * 0.2), STASH_ANCHOR)
 	transform = start
 	if _hand != null:

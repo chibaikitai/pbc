@@ -91,6 +91,10 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.6, 0, 66)
 [node name="FireFlames" parent="." instance=ExtResource("99_fire_flames")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 6.4, 13)
 
+[node name="HomeFireFlames" parent="." instance=ExtResource("99_fire_flames")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0.5, 15.6, -4.8)
+group_name = &"home_fire"
+
 [node name="GymShelterGoal" parent="." instance=ExtResource("1_gym_goal")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5, 0, 66)
 

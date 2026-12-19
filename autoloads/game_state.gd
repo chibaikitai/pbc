@@ -30,6 +30,9 @@ var urgent_evacuation: bool = false
 ## True once the player has taken the coat from the clothes rack and put it on.
 ## Optional: it adds a line to the final review and gives no points.
 var wore_coat: bool = false
+## How many times the player was sent back in time after seeing their own apartment burn
+## (left the building with the gas or the breaker still on). Not used for points yet.
+var time_slips: int = 0
 
 
 func reset_run() -> void:
@@ -44,6 +47,7 @@ func reset_run() -> void:
 	run_outcome = ResponseRecord.Outcome.IN_PROGRESS
 	urgent_evacuation = false
 	wore_coat = false
+	time_slips = 0
 	phase_changed.emit(current_phase)
 	state_changed.emit()
 
@@ -101,6 +105,16 @@ func complete_bag_packing(items: Array[String]) -> void:
 
 func complete_evacuation() -> void:
 	evacuation_completed.emit()
+	state_changed.emit()
+
+
+## The time slip: the player saw the apartment burn and is back in the room after the quake.
+## Every record of what the player did (bag, gas, breaker, coat, cover) stays; only the way out is
+## undone, so the stairs can be taken again.
+func rewind_to_mitigation() -> void:
+	time_slips += 1
+	evacuation_route = ResponseRecord.Route.NONE
+	set_phase(Phase.MITIGATION)
 	state_changed.emit()
 
 

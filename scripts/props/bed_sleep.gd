@@ -144,15 +144,24 @@ func _leave_bed_and_fade_in() -> void:
 	_fade_to(0.0, fade_time, _end_busy)
 
 
-func _leave_bed() -> void:
-	var head := _player.get_node("Head") as Node3D
+## Puts the player beside the bed with the back to it, looking away from it. Also used by the
+## time slip, which takes the player back into the room after the quake.
+func place_player_beside_bed(player: CharacterBody3D) -> void:
+	_player = player
 	var spot: Node3D = _find_free_wake_point()
-	_player.global_position = spot.global_position
-	# Stand beside the bed with the back to it, looking away from the bed.
+	if spot == null:
+		return
+	player.global_position = spot.global_position
 	var away_from_bed: Vector3 = spot.global_position - global_position
 	away_from_bed.y = 0.0
 	if away_from_bed.length() > 0.01:
-		_player.global_transform.basis = Basis.looking_at(away_from_bed.normalized(), Vector3.UP)
+		player.global_transform.basis = Basis.looking_at(away_from_bed.normalized(), Vector3.UP)
+	player.velocity = Vector3.ZERO
+
+
+func _leave_bed() -> void:
+	var head := _player.get_node("Head") as Node3D
+	place_player_beside_bed(_player)
 	head.position.y = _saved_head_y
 	head.rotation = Vector3(_saved_head_pitch, 0.0, 0.0)
 	_player.velocity = Vector3.ZERO

@@ -15,6 +15,8 @@ const AVATAR_LAYER_BIT: int = 1 << (AVATAR_LAYER - 1)
 const STRIDE: float = 1.3
 const STAND_HEAD_Y: float = 1.6
 const CROUCH_HEAD_Y: float = 0.65
+## Where the palm is, in the right forearm bone's space (the forearm hangs along -Y).
+const HAND_OFFSET: Vector3 = Vector3(0.0, -0.3, 0.04)
 const MATERIAL: Material = preload("res://assets/materials/person.tres")
 
 ## The GameState autoload. Found in _ready (read through the tree, not the autoload
@@ -25,11 +27,16 @@ var wearing_coat: bool = false
 var walk_amount: float = 0.0
 var crouch_amount: float = 0.0
 var walk_phase: float = 0.0
+## 0..1: the right arm is raised because the player is carrying a shelf / item pickup.
+var hold_amount: float = 0.0
 
 var _rig_plain: HumanRig = HumanRig.new()
 var _rig_coat: HumanRig = HumanRig.new()
 var _player: CharacterBody3D = null
 var _head: Node3D = null
+## The avatar's own copy of the carried item, held in its raised right hand (mirror only).
+var _held_copy: Node3D = null
+var _copied_item: ShelfItemProp = null
 
 @onready var plain_model: Node3D = $Model
 @onready var coat_model: Node3D = $CoatModel
@@ -79,8 +86,37 @@ func _process(delta: float) -> void:
 		var crouch_target: float = clampf(
 			(STAND_HEAD_Y - _head.position.y) / (STAND_HEAD_Y - CROUCH_HEAD_Y), 0.0, 1.0)
 		crouch_amount = crouch_target
-	_active_rig().apply(walk_phase, walk_amount, crouch_amount, 0.0, pitch * 0.6)
+	var holding: bool = ShelfItemProp.held != null
+	hold_amount = move_toward(hold_amount, 1.0 if holding else 0.0, delta * 6.0)
+	_active_rig().apply(walk_phase, walk_amount, crouch_amount, 0.0, pitch * 0.6, 0.0, 0.0, hold_amount)
+	_update_held_copy()
 
 
 func _active_rig() -> HumanRig:
 	return _rig_coat if wearing_coat else _rig_plain
+
+
+## Shows a copy of the carried item in the avatar's hand. The real item is first-person only,
+## so mirrors would otherwise show it floating next to the avatar.
+func _update_held_copy() -> void:
+	var item: ShelfItemProp = ShelfItemProp.held
+	if item != _copied_item:
+		if is_instance_valid(_held_copy):
+			_held_copy.queue_free()
+		_held_copy = null
+		_copied_item = item
+		if item != null and is_instance_valid(item.get_visual()):
+			_held_copy = item.get_visual().duplicate() as Node3D
+			for light: Node in _held_copy.find_children("*", "Light3D", true, false):
+				light.queue_free()
+			HumanRig.set_layers(_held_copy, AVATAR_LAYER_BIT)
+			add_child(_held_copy)
+			_held_copy.top_level = true
+	if _held_copy == null:
+		return
+	var show: bool = item != null and item.in_hand() and hold_amount > 0.5
+	_held_copy.visible = show
+	if show:
+		var basis: Basis = item.global_basis.orthonormalized()
+		var hand: Vector3 = _active_rig().bone_point(&"ForearmR", HAND_OFFSET)
+		_held_copy.global_transform = Transform3D(basis, hand + basis * item.get_visual().position)
