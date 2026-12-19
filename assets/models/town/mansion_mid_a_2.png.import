@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://n3osyeftns8f"
-path="res://.godot/imported/mansion_mid_a_2.png-45553c70a198a30de49048a97872037f.ctex"
+path.s3tc="res://.godot/imported/mansion_mid_a_2.png-45553c70a198a30de49048a97872037f.s3tc.ctex"
+path.etc2="res://.godot/imported/mansion_mid_a_2.png-45553c70a198a30de49048a97872037f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "72fadd3e6cc96bf1388d909c833663a7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/town/mansion_mid_a_2.png"
-dest_files=["res://.godot/imported/mansion_mid_a_2.png-45553c70a198a30de49048a97872037f.ctex"]
+dest_files=["res://.godot/imported/mansion_mid_a_2.png-45553c70a198a30de49048a97872037f.s3tc.ctex", "res://.godot/imported/mansion_mid_a_2.png-45553c70a198a30de49048a97872037f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
