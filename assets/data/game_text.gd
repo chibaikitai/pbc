@@ -27,7 +27,7 @@ const TEXT: Dictionary[String, String] = {
 	# Small hints under it. %s is the key name from InputLabels.
 	"objective.quake_crouch_hint": "[%s] Crouch",
 	"objective.quake_leave_bed_hint": "[%s] Get out of bed",
-	"objective.mitigation": "Shut off gas & breaker, pack your bag, then head to the exit",
+	"objective.mitigation": "Take your bag and get out of the building",
 	"objective.evacuation": "All safety checks done - evacuate to the Sakura Elementary School gym. Follow the signs!",
 	"objective.enter_gym": "The shelter is open - go inside the gym.",
 
@@ -244,6 +244,11 @@ const TEXT: Dictionary[String, String] = {
 	# Nearby fire noticed (Screen 12, #13): shown after the view turns to the window and the
 	# red glow has started (docs/content/fire_announcement.md).
 	"screen.fire_notice": "It looks like there is a fire nearby...",
+	# The player's own apartment burns (seen from the street after leaving with the gas or the
+	# breaker still on). The causes are hints, never instructions (HomeFire).
+	"screen.home_fire.seen": "A room on the 6th floor is on fire. That is your apartment!",
+	"screen.home_fire.breaker": "It seems an electrical leak started the fire.",
+	"screen.home_fire.gas": "It seems leaking gas started the fire.",
 }
 
 

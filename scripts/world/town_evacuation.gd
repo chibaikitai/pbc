@@ -18,6 +18,12 @@ extends Area3D
 ## Placed by docs/models/make_town_scene.py at the origin of scenes/world/neighborhood.tscn.
 
 signal evacuation_started
+## The player stepped out of the building onto the street after the quake. Unlike
+## evacuation_started it fires every time (ScreenFlow checks the gas and the breaker here).
+signal player_stepped_out
+
+## ScreenFlow finds this node through the group (it sits in the neighbourhood scene).
+const GROUP: StringName = &"town_evacuation"
 
 const GameStateScript = preload("res://autoloads/game_state.gd")
 ## The group whose members get start_evacuation() (pedestrians, cars).
@@ -32,6 +38,7 @@ var started: bool = false
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if state == null and is_inside_tree():
 		state = get_node_or_null(^"/root/GameState")
 	body_entered.connect(_on_body_entered)
@@ -54,6 +61,8 @@ static func is_player(body: Node) -> bool:
 
 func _on_body_entered(body: Node3D) -> void:
 	if is_player(body):
+		if is_after_quake():
+			player_stepped_out.emit()
 		player_left_building()
 
 

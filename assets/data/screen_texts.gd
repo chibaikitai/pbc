@@ -30,6 +30,23 @@ const MESSAGES: Dictionary = {
 		"body": "The shaking stopped the elevator between floors.\nThe doors will not open.",
 		"prompt_key": "screen.results_prompt",
 	},
+	# After the time slip (the player saw their own apartment burn): the mission names what to
+	# prevent. It does not say how.
+	&"mission_prevent_breaker": {
+		"label": "MISSION",
+		"title": "Prevent the Electrical Leak",
+		"prompt_key": "screen.start_prompt",
+	},
+	&"mission_prevent_gas": {
+		"label": "MISSION",
+		"title": "Prevent the Gas Leak",
+		"prompt_key": "screen.start_prompt",
+	},
+	&"mission_prevent_both": {
+		"label": "MISSION",
+		"title": "Prevent the Electrical and Gas Leaks",
+		"prompt_key": "screen.start_prompt",
+	},
 	# Screen 10 (#11): the result of the quake. Which one shows depends on whether the
 	# player took cover (ScreenFlow._message_key).
 	&"quake_avoided": {
@@ -93,8 +110,16 @@ const PROFILE: Dictionary = {
 const PROFILE_MISSIONS: Dictionary = {
 	&"PREP": "Mission 1: Prepare\nSearch the room for disaster supplies and prepare your emergency bag.",
 	&"QUAKE": "Protect yourself\nTake cover until the shaking stops.",
-	&"MITIGATION": "Mission 2: Prepare to Evacuate\nShut off the gas and the breaker if it is safe, then get ready to leave.",
+	&"MITIGATION": "Mission 2: Prepare to Evacuate\nGet ready to leave your apartment, then find a safe way out of the building.",
 	&"EVACUATION": "Mission 2: Prepare to Evacuate\nLeave the apartment through the entrance door.",
+}
+
+## The Profile overlay's mission after a time slip, by what is still on (HomeFire). It names what
+## to prevent, never how.
+const PROFILE_LEAK_MISSIONS: Dictionary = {
+	&"BREAKER": "Mission: Prevent the Electrical Leak\nYour apartment caught fire after you left. Do not let it happen again.",
+	&"GAS": "Mission: Prevent the Gas Leak\nYour apartment caught fire after you left. Do not let it happen again.",
+	&"BOTH": "Mission: Prevent the Electrical and Gas Leaks\nYour apartment caught fire after you left. Do not let it happen again.",
 }
 
 const GUIDE_TITLE: String = "How to Play"
