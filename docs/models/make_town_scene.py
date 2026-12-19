@@ -49,10 +49,21 @@ COLLISION = {
     "evac_sign_left": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
     "evac_sign_right": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
     "evac_sign_up": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
-    # The primary school (docs/models/make_town_school.py). The gym's collision front is at
-    # z = 9.1 so the player can walk under the canopy up to the open doors.
-    "school_gym": [((34.0, 13.0, 21.75), (0, 6.5, -0.125)),
+    # The primary school (docs/models/make_town_school.py). The gym is hollow so the player
+    # can walk in: outer walls (the hall's inner walls are 0.3 m inside, x +-16.7,
+    # z -10.7 .. 10.75), the front wall either side of the 4 m doorway (x -2..2, 2.7 m high;
+    # shut by GymDoor until it opens), a lintel over it, the roof space above the 9 m
+    # ceiling, the stage at the -X end (solid up to the ceiling, so it stays a backdrop),
+    # the stacks of supply boxes, and the canopy posts. The floor is the town ground.
+    "school_gym": [((34.0, 9.5, 0.3), (0, 4.75, -10.85)),
+                   ((0.3, 9.5, 22.0), (-16.85, 4.75, 0)), ((0.3, 9.5, 22.0), (16.85, 4.75, 0)),
                    ((15.0, 9.5, 0.25), (-9.5, 4.75, 10.875)), ((15.0, 9.5, 0.25), (9.5, 4.75, 10.875)),
+                   ((4.0, 6.8, 0.25), (0, 6.1, 10.875)),
+                   ((34.0, 4.0, 22.0), (0, 11.0, 0)),
+                   ((4.5, 9.0, 21.45), (-14.45, 4.5, 0.025)),
+                   ((0.9, 1.3, 3.8), (16.25, 0.65, -8.3)), ((0.9, 1.3, 2.5), (16.25, 0.65, -0.35)),
+                   ((0.9, 1.3, 3.8), (16.25, 0.65, 7.5)),
+                   ((2.5, 1.3, 0.9), (5.65, 0.65, 10.25)), ((3.8, 1.3, 0.9), (-6.5, 0.65, 10.25)),
                    ((0.14, 2.8, 0.14), (-2.85, 1.4, 13.85)), ((0.14, 2.8, 0.14), (2.85, 1.4, 13.85))],
     "school_gate": [((0.6, 1.8, 0.6), (-2.3, 0.9, 0)), ((0.6, 1.8, 0.6), (2.3, 0.9, 0)),
                     ((4.1, 1.45, 0.12), (4.72, 0.725, -0.5))],
@@ -112,9 +123,13 @@ def far(model, x):
 SHELTER_X, SHELTER_Z = 21.5, 66.0
 # The end of the game: the gym's sliding doors (scenes/props/gym_door.tscn, GymDoor) sit
 # in its doorway, GYM_DOOR_Z in front of the gym's centre in the gym's own coordinates
-# (see make_town_school.py). Shut until the quake; opening them after it is a Game Clear.
+# (see make_town_school.py). Shut until the quake; after it [E] opens them.
 GYM_DOOR_Z = 10.9
 GYM_DOOR = (SHELTER_X - GYM_DOOR_Z, SHELTER_Z, -90)   # world x, z, yaw
+# Game Clear: walking into the hall once the doors are open. The goal
+# (scenes/world/gym_shelter_goal.tscn, GymShelterGoal) sits at the gym's origin and yaw;
+# its trigger box (in the gym's own coordinates) starts 8 m inside the doorway.
+GYM_GOAL = (SHELTER_X, SHELTER_Z, -90)                # world x, z, yaw
 # The school gate on the back street (z 40 .. 45): a 4 m opening at x = GATE_X.
 GATE_X = 0.0
 
@@ -344,7 +359,8 @@ def neighborhood(scene_paths):
             used.append(model)
     lines = ["[gd_scene format=3]", "",
              '[ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]',
-             '[ext_resource type="PackedScene" path="res://scenes/props/gym_door.tscn" id="1_gym_door"]']
+             '[ext_resource type="PackedScene" path="res://scenes/props/gym_door.tscn" id="1_gym_door"]',
+             '[ext_resource type="PackedScene" path="res://scenes/world/gym_shelter_goal.tscn" id="1_gym_goal"]']
     for i, model in enumerate(used):
         path = scene_paths.get(model, "res://assets/models/town/%s.glb" % model)
         lines.append('[ext_resource type="PackedScene" path="%s" id="%d_%s"]' % (path, i + 2, model))
@@ -361,7 +377,9 @@ def neighborhood(scene_paths):
         lines += ['[node name="Boundary%d" type="CollisionShape3D" parent="GroundBody"]' % i,
                   "transform = %s" % xform(0, x, 6, z), 'shape = SubResource("Box_wall_%s")' % shape, ""]
     lines += ['[node name="GymDoor" parent="." instance=ExtResource("1_gym_door")]',
-              "transform = %s" % xform(GYM_DOOR[2], GYM_DOOR[0], 0, GYM_DOOR[1]), ""]
+              "transform = %s" % xform(GYM_DOOR[2], GYM_DOOR[0], 0, GYM_DOOR[1]), "",
+              '[node name="GymShelterGoal" parent="." node_paths=PackedStringArray("door") instance=ExtResource("1_gym_goal")]',
+              "transform = %s" % xform(GYM_GOAL[2], GYM_GOAL[0], 0, GYM_GOAL[1]), 'door = NodePath("../GymDoor")', ""]
     for group, items in (("Buildings", BUILDINGS), ("StreetProps", STREET_PROPS), ("Decor", DECOR_PLACES)):
         lines += ['[node name="%s" type="Node3D" parent="."]' % group, ""]
         count = {}
