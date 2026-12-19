@@ -10,7 +10,6 @@ enum Phase {
 	MITIGATION,	# pack emergency kit, turn off gas, breaker, something else?
 	EVACUATION	# run out the exit door, go outside, maybe to the evacuation site
 }
-signal bag_packing_requested
 signal evacuation_completed
 signal phase_changed(new_phase: Phase)
 signal state_changed
@@ -61,9 +60,6 @@ func set_phase(new_phase: Phase) -> void:
 	phase_changed.emit(current_phase)
 	state_changed.emit()
 
-func request_bag_packing() -> void:
-	bag_packing_requested.emit()
-
 ## The gas valve mini-game (Screen 15) calls this on success. A repeat does nothing, so the
 ## response action is recorded once.
 func set_gas_shut_off(value: bool) -> void:
@@ -103,7 +99,6 @@ func complete_bag_packing(items: Array[String]) -> void:
 	packed_items = items.duplicate()
 	bag_packed = true
 	state_changed.emit()
-	# TODO: add pickup logic for the bag when finished
 
 
 func complete_evacuation() -> void:

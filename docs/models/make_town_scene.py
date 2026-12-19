@@ -95,6 +95,23 @@ PROPS = {
     "guardrail": [((4.0, 0.8, 0.25), (0, 0.4, -0.03))],
     "garbage_station": [((2.0, 1.2, 1.0), (0, 0.6, 0))],
 }
+# Draw distance (#perf, found in the repo audit): the web build is draw-call bound, so small and
+# medium town props switch off beyond `end` metres (fading over the last `margin`); a mesh is one
+# draw call and the town has ~260 of them. Big landmarks the player navigates by (the apartment
+# building, the school and gym, the convenience store, the mansions and the guide signs) are not
+# listed and stay visible. The player camera's far plane is 150 m, so the ranges stay well inside it.
+# model: (end, margin). Set on every MeshInstance3D of the model (and its light pool).
+DRAW_DISTANCE = {
+    "street_lamp": (50, 8), "utility_pole": (65, 10), "traffic_light": (45, 8),
+    "curve_mirror": (35, 6), "guardrail": (40, 6), "vending_machine": (40, 6),
+    "bicycle_rack": (35, 6), "garbage_station": (35, 6),
+    "car_kei": (55, 8), "car_sedan": (55, 8),
+    "house_a": (80, 12), "house_b": (80, 12), "house_c": (80, 12),
+    "shop_ramen": (80, 12), "shop_pharmacy": (80, 12), "shop_laundry": (80, 12),
+    "shop_izakaya": (80, 12), "shop_closed": (80, 12),
+    "school_fence": (85, 10), "school_choreidai": (70, 10), "school_flagpole": (70, 10),
+    "school_goal": (70, 10), "school_tetsubo": (70, 10), "school_junglegym": (70, 10),
+}
 # Fake light pools added to a prop scene: (quad size, centre, colour, strength).
 LIGHT_POOLS = {
     "street_lamp": ((10.0, 10.0), (0, 0.03, 1.45), (1.0, 0.95, 0.85), 0.6),
@@ -944,6 +961,27 @@ def write(path, text):
     print("wrote", path)
 
 
+def glb_mesh_names(name):
+    """Names of the mesh nodes in assets/models/town/<name>.glb (the instanced Model's children)."""
+    import json
+    import struct
+    with open(os.path.join(ROOT, "assets", "models", "town", name + ".glb"), "rb") as f:
+        data = f.read()
+    length = struct.unpack("<I", data[12:16])[0]
+    nodes = json.loads(data[20:20 + length])["nodes"]
+    return [n["name"] for n in nodes if "mesh" in n]
+
+
+def draw_distance_nodes(name, end, margin, has_pool):
+    """Property overrides that give every mesh of the model a visibility range with fade."""
+    props = ["visibility_range_end = %g" % end, "visibility_range_end_margin = %g" % margin,
+             "visibility_range_fade_mode = 1"]
+    lines = []
+    for mesh in glb_mesh_names(name):
+        lines += ['[node name="%s" parent="Model"]' % mesh] + props + [""]
+    return lines
+
+
 def body_scene(name, boxes):
     """StaticBody3D on layer 1 with the glb, its collision boxes and maybe a light pool."""
     pool = LIGHT_POOLS.get(name)
@@ -970,7 +1008,14 @@ def body_scene(name, boxes):
     if pool:
         lines += ['[node name="LightPool" type="MeshInstance3D" parent="."]',
                   "transform = %s" % xform(0, *pool[1]), "cast_shadow = 0",
-                  'mesh = SubResource("Pool_mesh")', 'surface_material_override/0 = SubResource("Pool_mat")', ""]
+                  'mesh = SubResource("Pool_mesh")', 'surface_material_override/0 = SubResource("Pool_mat")']
+        if name in DRAW_DISTANCE:
+            lines += ["visibility_range_end = %g" % DRAW_DISTANCE[name][0],
+                      "visibility_range_end_margin = %g" % DRAW_DISTANCE[name][1], "visibility_range_fade_mode = 1"]
+        lines.append("")
+    if name in DRAW_DISTANCE:
+        end, margin = DRAW_DISTANCE[name]
+        lines += draw_distance_nodes(name, end, margin, bool(pool))
     for i, (size, centre) in enumerate(boxes):
         lines += ['[node name="Collision%d" type="CollisionShape3D" parent="."]' % i,
                   "transform = %s" % xform(0, *centre),

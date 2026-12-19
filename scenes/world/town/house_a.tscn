@@ -15,6 +15,31 @@ size = Vector3(1.65, 1, 0.15)
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
 
+[node name="glass" parent="Model"]
+visibility_range_end = 80
+visibility_range_end_margin = 12
+visibility_range_fade_mode = 1
+
+[node name="blockwall" parent="Model"]
+visibility_range_end = 80
+visibility_range_end_margin = 12
+visibility_range_fade_mode = 1
+
+[node name="siding" parent="Model"]
+visibility_range_end = 80
+visibility_range_end_margin = 12
+visibility_range_fade_mode = 1
+
+[node name="roof" parent="Model"]
+visibility_range_end = 80
+visibility_range_end_margin = 12
+visibility_range_fade_mode = 1
+
+[node name="Plain" parent="Model"]
+visibility_range_end = 80
+visibility_range_end_margin = 12
+visibility_range_fade_mode = 1
+
 [node name="Collision0" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, -1.2)
 shape = SubResource("Box_0")

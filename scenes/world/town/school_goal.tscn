@@ -12,6 +12,16 @@ size = Vector3(5.1, 2, 0.7)
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
 
+[node name="Net" parent="Model"]
+visibility_range_end = 70
+visibility_range_end_margin = 10
+visibility_range_fade_mode = 1
+
+[node name="White" parent="Model"]
+visibility_range_end = 70
+visibility_range_end_margin = 10
+visibility_range_fade_mode = 1
+
 [node name="Collision0" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1, 0.75)
 shape = SubResource("Box_0")

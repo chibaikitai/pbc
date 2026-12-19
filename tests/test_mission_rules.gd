@@ -50,8 +50,10 @@ func test_every_mission_has_text() -> void:
 func test_review_screens_exist() -> void:
 	for id: String in [MissionRules.ID_1_1, MissionRules.ID_1_2, MissionRules.ID_2, MissionRules.ID_3]:
 		check(ScreenTexts.has_message(MissionRules.screen_key(id)), "screen for %s" % id)
-	check_eq(MissionRules.screen_key(MissionRules.ID_1_1), MissionRules.screen_key(MissionRules.ID_1_2),
-			"1-1 and 1-2 share the Mission 1 screen")
+	check(MissionRules.screen_key(MissionRules.ID_1_1) != MissionRules.screen_key(MissionRules.ID_1_2),
+			"1-1 and 1-2 each have their own screen")
+	check_eq(ScreenTexts.get_label(MissionRules.screen_key(MissionRules.ID_1_1)), "MISSION 1-1", "1-1 label")
+	check_eq(ScreenTexts.get_label(MissionRules.screen_key(MissionRules.ID_1_2)), "MISSION 1-2", "1-2 label")
 	check_eq(MissionRules.screen_key(MissionRules.NONE), &"", "none has no screen")
 	check(InputMap.has_action(&"mission_review"), "the [M] action is set in project.godot")
 

@@ -23,6 +23,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 1.45)
 cast_shadow = 0
 mesh = SubResource("Pool_mesh")
 surface_material_override/0 = SubResource("Pool_mat")
+visibility_range_end = 50
+visibility_range_end_margin = 8
+visibility_range_fade_mode = 1
+
+[node name="lens" parent="Model"]
+visibility_range_end = 50
+visibility_range_end_margin = 8
+visibility_range_fade_mode = 1
+
+[node name="Plain" parent="Model"]
+visibility_range_end = 50
+visibility_range_end_margin = 8
+visibility_range_fade_mode = 1
 
 [node name="Collision0" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
