@@ -31,3 +31,15 @@ func test_stairs_open_again_after_a_time_slip() -> void:
 	check(not stairs.is_finished, "not finished any more")
 	check(not stairs.is_descending, "not descending")
 	stairs.free()
+
+
+func test_stairs_lines_have_time_to_read() -> void:
+	# About 0.06 s per character plus 1.5 s, at least 2.5 s (#158).
+	var stairs: EmergencyStairs = EmergencyStairs.new()
+	var going_down: String = GameText.get_text("prompt.stairs.descending")
+	var down_seconds: float = 0.6 + stairs.floor_seconds * stairs.floors.size()
+	check(down_seconds >= maxf(2.5, going_down.length() * 0.06 + 1.5), "going down line stays long enough")
+	var arrived: String = GameText.get_text("prompt.stairs.arrived")
+	check(EmergencyStairs.ARRIVED_READ_SECONDS >= arrived.length() * 0.06 + 1.5, "arrival line stays long enough")
+	check(stairs.arrive_pause_seconds <= 1.25, "control comes back quickly on the ground floor (#157)")
+	stairs.free()

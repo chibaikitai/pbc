@@ -131,6 +131,7 @@ const PROFILE_MISSIONS: Dictionary = {
 ## The Profile overlay's mission after a time slip, by what is still on (HomeFire). It names what
 ## to prevent, never how.
 const PROFILE_LEAK_MISSIONS: Dictionary = {
+	&"ELEVATOR": "Mission 2: Get Out Without the Elevator\nThe elevator stopped between floors. Find another way out of the building.",
 	&"BREAKER": "Mission 2+: Prevent the Electrical Leak\nYour apartment caught fire after you left. Do not let it happen again.",
 	&"GAS": "Mission 2+: Prevent the Gas Leak\nYour apartment caught fire after you left. Do not let it happen again.",
 	&"BOTH": "Mission 2+: Prevent the Electrical and Gas Leaks\nYour apartment caught fire after you left. Do not let it happen again.",
