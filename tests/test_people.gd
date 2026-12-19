@@ -1,14 +1,13 @@
 extends "res://tests/unit_test_base.gd"
 ## Pedestrians (waypoint walking, quake cover, waiting and running to the school once
-## start_evacuation() is called, going into the gym and sitting down once its doors
-## open) and the mirror-only player avatar (coat switch, render
-## layer). Autoloads are not loaded in --script mode, so each test
+## start_evacuation() is called, straight on into the gym through its open doors and
+## sitting down on their mat; the running gait) and the mirror-only player avatar (coat
+## switch, render layer). Autoloads are not loaded in --script mode, so each test
 ## hands the node its own GameState instance.
 
 const GameStateScript = preload("res://autoloads/game_state.gd")
 const PedestrianScene: PackedScene = preload("res://scenes/props/pedestrian.tscn")
 const AvatarScene: PackedScene = preload("res://scenes/player/player_avatar.tscn")
-const GymDoorScene: PackedScene = preload("res://scenes/props/gym_door.tscn")
 
 
 func _add(node: Node) -> void:
@@ -117,7 +116,6 @@ func test_pedestrian_runs_to_the_school_when_called() -> void:
 	ped.evac_route = PackedVector3Array([Vector3(-6, 0, 0), Vector3(-6, 0, 8)])
 	ped.run_speed = 3.0
 	ped.reaction_delay = 1.0
-	ped.wait_yaw = PI / 2.0
 	state.set_phase(GameStateScript.Phase.QUAKE)
 	for i: int in 10:
 		ped.step(0.1)
@@ -133,14 +131,14 @@ func test_pedestrian_runs_to_the_school_when_called() -> void:
 	for i: int in 6:
 		ped.step(0.1)
 	check(ped.evacuating, "starts running after the reaction delay")
-	check(ped.position.distance_to(stopped) > 0.1, "moving: %s" % ped.position)
+	for i: int in 4:
+		ped.step(0.1)
+	check(ped.position.distance_to(stopped) > 0.5, "moving: %s" % ped.position)
 	for i: int in 80:
 		ped.step(0.1)
 	check(ped.arrived, "reaches the end of the route")
-	check(ped.position.is_equal_approx(Vector3(-6, 0, 8)), "waits at the last point: %s" % ped.position)
-	for i: int in 20:
-		ped.step(0.1)
-	check(absf(angle_difference(ped.rotation.y, PI / 2.0)) < 0.05, "turns to wait_yaw: %s" % ped.rotation.y)
+	check(ped.position.is_equal_approx(Vector3(-6, 0, 8)), "stops at the last point (no gym route): %s" % ped.position)
+	check_eq(ped.collision_layer, 1, "still solid (no evac_ghost_index)")
 	_free(ped, state)
 
 
@@ -179,97 +177,165 @@ func test_pedestrian_without_route_stays_put_when_called() -> void:
 	_free(ped, state)
 
 
-## A pedestrian that runs from x = 0 to a waiting spot at (-4, 0, 0), with a gym route
-## from there: the doorway at (-4, 0, 3) (index 1), the seat at (-2, 0, 5).
-func _new_gym_pedestrian(state: Node, door: GymDoor) -> Pedestrian:
+## A pedestrian that runs from x = 0 along evac_route to (-4, 0, 0) in front of the gym
+## doorway (the "gate" is point 1, from where they have no collision), and on along
+## gym_route: the doorway (-4, 0, 1), inside (-4, 0, 3), the seat at (-2, 0, 5).
+func _new_gym_pedestrian(state: Node) -> Pedestrian:
 	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, 0), Vector3(10, 0, 0)])
 	var ped: Pedestrian = _new_pedestrian(state, points)
-	ped.evac_route = PackedVector3Array([Vector3(-4, 0, 0)])
-	ped.run_speed = 2.0
+	ped.evac_route = PackedVector3Array([Vector3(-2, 0, 0), Vector3(-3, 0, 0), Vector3(-4, 0, 0)])
+	ped.evac_ghost_index = 1
+	ped.run_speed = 4.5
 	ped.gym_route = PackedVector3Array([Vector3(-4, 0, 1), Vector3(-4, 0, 3), Vector3(-2, 0, 3), Vector3(-2, 0, 5)])
-	ped.gym_door_index = 1
-	ped.gym_entry_delay = 0.5
 	ped.gym_walk_speed = 2.0
 	ped.seat_yaw = PI
-	ped.gym_door = door
 	return ped
 
 
-func _new_gym_door(state: Node) -> GymDoor:
-	var door: GymDoor = GymDoorScene.instantiate()
-	door.animate = false
-	door.state = state
-	_add(door)
-	return door
-
-
-func test_pedestrian_waits_outside_while_the_gym_is_shut() -> void:
+func test_pedestrian_runs_straight_into_the_gym_and_sits() -> void:
 	var state: Node = GameStateScript.new()
-	var door: GymDoor = _new_gym_door(state)
-	var ped: Pedestrian = _new_gym_pedestrian(state, door)
+	var ped: Pedestrian = _new_gym_pedestrian(state)
 	state.set_phase(GameStateScript.Phase.MITIGATION)
 	ped.start_evacuation()
-	for i: int in 60:
-		ped.step(0.1)
-	check(ped.arrived, "reached the waiting spot")
-	check(not ped.gym_called and not ped.entering_gym, "doors shut: stays outside")
-	check(ped.position.is_equal_approx(Vector3(-4, 0, 0)), "waits at the spot: %s" % ped.position)
-	check_eq(ped.collision_layer, 1, "still solid while waiting")
-	door.get_parent().remove_child(door)
-	door.free()
-	_free(ped, state)
-
-
-func test_pedestrian_walks_in_and_sits_when_the_doors_open() -> void:
-	var state: Node = GameStateScript.new()
-	var door: GymDoor = _new_gym_door(state)
-	var ped: Pedestrian = _new_gym_pedestrian(state, door)
-	state.set_phase(GameStateScript.Phase.MITIGATION)
-	ped.start_evacuation()
-	for i: int in 40:
-		ped.step(0.1)
-	check(ped.arrived and not ped.entering_gym, "waiting outside")
-	door.interact(null)
-	check(ped.gym_called, "the doors' opened signal reached the pedestrian")
-	for i: int in 3:
-		ped.step(0.1)
-	check(not ped.entering_gym, "waits out gym_entry_delay first")
-	for i: int in 3:
-		ped.step(0.1)
-	check(ped.entering_gym, "walks in after the delay")
-	check_eq(ped.collision_layer, 0, "no collision on the way in")
-	for i: int in 60:
-		ped.step(0.1)
+	ped.step(0.1)
+	check(ped.evacuating, "running")
+	check_eq(ped.collision_layer, 1, "solid on the street")
+	var top_speed: float = 0.0
+	var top_run: float = 0.0
+	for i: int in 8:
+		ped.step(0.05)
+		top_speed = maxf(top_speed, ped.speed)
+		top_run = maxf(top_run, ped.run_amount)
+	check(top_speed > 2.0, "picks up speed: %s" % top_speed)
+	check(top_run > 0.3, "running gait: %s" % top_run)
+	for i: int in 100:
+		if ped.position.x <= -2.0:
+			break
+		ped.step(0.05)
+	ped.step(0.05)
+	check_eq(ped.collision_layer, 0, "no collision past the gate point")
+	var entered: bool = false
+	for i: int in 200:
+		ped.step(0.05)
+		entered = entered or ped.entering_gym
+		if ped.arrived:
+			check(ped.entering_gym, "never waits at the end of evac_route")
+	check(entered, "went into the gym")
 	check(ped.seated, "reached the seat")
 	check(ped.position.is_equal_approx(Vector3(-2, 0, 5)), "sits at the end of gym_route: %s" % ped.position)
 	check(ped.sit_amount >= 1.0, "fully seated: %s" % ped.sit_amount)
 	check(absf(angle_difference(ped.rotation.y, PI)) < 0.05, "faces seat_yaw: %s" % ped.rotation.y)
 	check_eq(ped.collision_layer, 0, "seated without collision")
-	door.get_parent().remove_child(door)
-	door.free()
 	_free(ped, state)
 
 
-func test_late_runner_goes_straight_in_when_the_doors_are_open() -> void:
+func test_pedestrian_slows_to_a_walk_at_the_doorway() -> void:
 	var state: Node = GameStateScript.new()
-	var door: GymDoor = _new_gym_door(state)
+	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, 0), Vector3(10, 0, 0)])
+	var ped: Pedestrian = _new_pedestrian(state, points)
+	ped.evac_route = PackedVector3Array([Vector3(-30, 0, 0)])
+	ped.run_speed = 5.0
+	ped.gym_route = PackedVector3Array([Vector3(-31, 0, 0), Vector3(-40, 0, 0)])
+	ped.gym_walk_speed = 1.8
 	state.set_phase(GameStateScript.Phase.MITIGATION)
-	door.interact(null)
-	var ped: Pedestrian = _new_gym_pedestrian(state, door)
-	ped.gym_entry_delay = 5.0
 	ped.start_evacuation()
-	check(ped.gym_called, "doors already open when called")
-	for i: int in 25:
-		ped.step(0.1)
-	check(ped.arrived, "reached the waiting spot")
-	check(ped.entering_gym, "went straight on into the gym, no waiting")
-	check(ped.position.z > 0.0, "past the waiting spot: %s" % ped.position)
 	for i: int in 40:
-		ped.step(0.1)
-	check(ped.seated and ped.position.is_equal_approx(Vector3(-2, 0, 5)), "seated: %s" % ped.position)
-	door.get_parent().remove_child(door)
-	door.free()
+		ped.step(0.05)
+	check(absf(ped.speed - 5.0) < 0.01, "full speed on the way: %s" % ped.speed)
+	check(is_equal_approx(ped.run_amount, 1.0), "full running gait")
+	while not ped.entering_gym:
+		ped.step(0.05)
+	check(ped.speed < 2.3, "slowed down for the doorway: %s" % ped.speed)
+	ped.step(0.5)
+	check(ped.run_amount < 0.1, "walking inside: %s" % ped.run_amount)
 	_free(ped, state)
+
+
+func test_pedestrian_skips_route_points_behind_them() -> void:
+	var state: Node = GameStateScript.new()
+	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, 0), Vector3(20, 0, 0)])
+	var ped: Pedestrian = _new_pedestrian(state, points, 12.0)
+	# They stand at x = 12; the route runs towards +X from x = 0.
+	ped.evac_route = PackedVector3Array([Vector3(2, 0, 0), Vector3(8, 0, 0), Vector3(16, 0, 0), Vector3(30, 0, 0)])
+	ped.evac_ghost_index = 3
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	ped.start_evacuation()
+	ped.step(0.05)
+	check_eq(ped.evac_route.size(), 2, "the two points behind them dropped: %s" % ped.evac_route)
+	check_eq(ped.evac_ghost_index, 1, "ghost index moved with the route")
+	check(ped.position.x > 12.0, "runs on, not back: %s" % ped.position)
+	_free(ped, state)
+
+
+func test_running_steps_round_a_stopped_car() -> void:
+	var state: Node = GameStateScript.new()
+	var car: MovingCar = (load("res://scenes/props/moving_car.tscn") as PackedScene).instantiate()
+	car.route = PackedVector3Array([Vector3(-20, 0, 0), Vector3(20, 0, 0)])
+	car.start_offset = 20.0
+	car.state = state
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	_add(car)
+	var points: PackedVector3Array = PackedVector3Array([Vector3(-5, 0, 0.3), Vector3(-6, 0, 0.3)])
+	var ped: Pedestrian = _new_pedestrian(state, points)
+	# The middle point lies on the car: it is skipped.
+	ped.evac_route = PackedVector3Array([Vector3(0, 0, 0.3), Vector3(5, 0, 0.3)])
+	ped.run_speed = 4.0
+	ped.cars = [car]
+	ped.start_evacuation()
+	var min_side: float = 100.0
+	for i: int in 80:
+		ped.step(0.05)
+		var local: Vector3 = car.transform.affine_inverse() * ped.position
+		if absf(local.x) < 1.5:
+			min_side = minf(min_side, absf(local.z))
+	check(ped.arrived, "got past the car: %s" % ped.position)
+	check(min_side >= 0.9, "never inside the car: %s" % min_side)
+	car.get_parent().remove_child(car)
+	car.free()
+	_free(ped, state)
+
+
+func test_run_gait_differs_from_the_walk() -> void:
+	var model: Node3D = (load("res://assets/models/people/ped_office_man.glb") as PackedScene).instantiate()
+	var rig: HumanRig = HumanRig.new()
+	check(rig.setup(model), "rig found")
+	var spine: int = rig.skeleton.find_bone(&"Spine")
+	var fore: int = rig.skeleton.find_bone(&"ForearmL")
+	var thigh: int = rig.skeleton.find_bone(&"ThighL")
+	var shin: int = rig.skeleton.find_bone(&"ShinL")
+	var walk_lean: float = 0.0
+	var walk_elbow: float = 0.0
+	var walk_thigh: float = 0.0
+	var walk_shin: float = 0.0
+	var run_lean: float = 0.0
+	var run_elbow: float = 0.0
+	var run_thigh: float = 0.0
+	var run_shin: float = 0.0
+	for k: int in 16:
+		var phase: float = TAU * k / 16.0
+		rig.apply(phase, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+		walk_lean = maxf(walk_lean, rig.skeleton.get_bone_pose_rotation(spine).get_euler().x)
+		walk_elbow = maxf(walk_elbow, -rig.skeleton.get_bone_pose_rotation(fore).get_euler().x)
+		walk_thigh = maxf(walk_thigh, -rig.skeleton.get_bone_pose_rotation(thigh).get_euler().x)
+		walk_shin = maxf(walk_shin, rig.skeleton.get_bone_pose_rotation(shin).get_euler().x)
+		rig.apply(phase, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0)
+		run_lean = maxf(run_lean, rig.skeleton.get_bone_pose_rotation(spine).get_euler().x)
+		run_elbow = maxf(run_elbow, -rig.skeleton.get_bone_pose_rotation(fore).get_euler().x)
+		run_thigh = maxf(run_thigh, -rig.skeleton.get_bone_pose_rotation(thigh).get_euler().x)
+		run_shin = maxf(run_shin, rig.skeleton.get_bone_pose_rotation(shin).get_euler().x)
+	check(run_lean > walk_lean + 0.15, "leans forward running: %s vs %s" % [run_lean, walk_lean])
+	check(run_elbow > 1.3 and run_elbow > walk_elbow + 0.8, "elbows bent ~90 degrees: %s vs %s" % [run_elbow, walk_elbow])
+	check(run_thigh > walk_thigh + 0.4, "high knee lift: %s vs %s" % [run_thigh, walk_thigh])
+	check(run_shin > walk_shin + 0.8, "strong back-kick: %s vs %s" % [run_shin, walk_shin])
+	model.free()
+
+
+func test_run_cadence_follows_the_speed() -> void:
+	check(Pedestrian.run_cadence(4.0) >= 2.8 and Pedestrian.run_cadence(4.0) <= 3.2, "about 3 steps/s at 4 m/s")
+	check(Pedestrian.run_cadence(5.5) > Pedestrian.run_cadence(3.8), "faster runners step quicker")
+	check_eq(Pedestrian.run_blend(1.5), 0.0, "walking pace: walk gait")
+	check_eq(Pedestrian.run_blend(4.0), 1.0, "running pace: run gait")
+	check(Pedestrian.run_blend(2.4) > 0.0 and Pedestrian.run_blend(2.4) < 0.5, "slow jog: a hurried walk")
 
 
 func test_pedestrian_without_game_state_just_walks() -> void:

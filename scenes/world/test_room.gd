@@ -36,9 +36,6 @@ func _ready() -> void:
 	for bed: Node in get_tree().get_nodes_in_group(&"bed"):
 		if bed.has_signal(&"woke_up"):
 			bed.connect(&"woke_up", _update_quake_alert)
-	# The gym doors open without a phase change once the phase is EVACUATION already.
-	for gym_door: Node in get_tree().get_nodes_in_group(GymDoor.GROUP):
-		gym_door.connect(&"opened", _on_state_changed)
 	_on_state_changed()
 	var gas_layer: CanvasLayer = CanvasLayer.new()
 	gas_layer.layer = 10
@@ -134,18 +131,8 @@ func _get_objective_text() -> String:
 		GameState.Phase.MITIGATION:
 			return GameText.get_text("objective.mitigation")
 		GameState.Phase.EVACUATION:
-			if _gym_doors_open():
-				return GameText.get_text("objective.enter_gym")
 			return GameText.get_text("objective.evacuation")
 	return ""
-
-
-## True once the gym doors are open: the last step is walking into the hall (GymShelterGoal).
-func _gym_doors_open() -> bool:
-	for gym_door: Node in get_tree().get_nodes_in_group(GymDoor.GROUP):
-		if gym_door is GymDoor and (gym_door as GymDoor).is_open:
-			return true
-	return false
 
 
 func _on_bag_packing_requested() -> void:

@@ -1,7 +1,8 @@
 class_name HumanRig
 extends RefCounted
 ## Poses the small skeleton of the low-poly people (assets/models/people/*.glb, made by
-## docs/models/make_people.py): walk cycle, crouch and "cover the head" (quake).
+## docs/models/make_people.py): walk cycle (blending into a running gait), crouch and
+## "cover the head" (quake).
 ## Pedestrians in the gym shelter also sit on the floor (apply_sit).
 ## Used by PlayerAvatar (the mirror body) and Pedestrian. No AnimationPlayer: the
 ## bones are set directly, a few quaternions per frame.
@@ -17,6 +18,20 @@ const BONE_NAMES: Array[StringName] = [
 const CROUCH_DROP: float = 0.55
 ## How far the hips drop to sit on a gym mat (the thighs rest on a mat top 8 cm up).
 const SIT_DROP: float = 0.71
+## Running gait (apply's `run`), radians and metres: forward lean of the spine, how high
+## the front thigh comes up, how far the back thigh pushes off, the knee bend in stance and
+## the extra back-kick of the swinging shin, the arm swing (with a forward bias) and the
+## elbow bend, the hips' bounce (flight phase) and how far they sink at mid-stance.
+const RUN_LEAN: float = 0.23
+const RUN_KNEE_LIFT: float = 1.05
+const RUN_PUSH_OFF: float = 0.5
+const RUN_KNEE_STANCE: float = 0.3
+const RUN_BACK_KICK: float = 1.75
+const RUN_ARM_SWING: float = 0.85
+const RUN_ARM_FORWARD: float = 0.2
+const RUN_ELBOW: float = 1.55
+const RUN_BOUNCE: float = 0.09
+const RUN_SINK: float = 0.03
 ## Sitting styles for apply_sit().
 enum SitStyle { KNEES_UP, LEGS_OUT }
 
@@ -63,43 +78,60 @@ static func set_material(model: Node, material: Material) -> void:
 
 ## walk_phase: radians of the stride cycle; walk: 0..1 stride size; crouch: 0..1;
 ## cover: 0..1 arms over the head; head_pitch: radians, positive = look up;
-## head_yaw: radians, positive = turn the head to the left (looking around).
+## head_yaw: radians, positive = turn the head to the left (looking around);
+## run: 0 walking gait .. 1 running gait (see the RUN_* constants), blended smoothly.
 func apply(walk_phase: float, walk: float, crouch: float, cover: float, head_pitch: float,
-		head_yaw: float = 0.0) -> void:
+		head_yaw: float = 0.0, run: float = 0.0) -> void:
 	if skeleton == null:
 		return
 	var s: float = sin(walk_phase) * walk
-	var lift: float = absf(cos(walk_phase)) * walk
+	var c: float = cos(walk_phase)
+	var lift: float = absf(c) * walk
 	var stand: float = 1.0 - crouch
+	var r: float = clampf(run, 0.0, 1.0) * walk * stand
 
-	# Legs: thighs swing opposite each other, the knee of the back leg bends.
+	# Legs: thighs swing opposite each other, the knee of the back leg bends. Running: the
+	# front knee comes up high, the back leg pushes off further, and the shin of the leg
+	# swinging forward kicks up behind (the left leg swings forward while cos > 0).
 	var thigh_swing: float = 0.42 * s * stand
 	var knee_l: float = (0.55 * maxf(0.0, -cos(walk_phase + 0.6))) * walk * stand
 	var knee_r: float = (0.55 * maxf(0.0, cos(walk_phase + 0.6))) * walk * stand
-	_rot(&"ThighL", -thigh_swing - 1.7 * crouch)
-	_rot(&"ThighR", thigh_swing - 1.7 * crouch)
-	_rot(&"ShinL", knee_l + 2.3 * crouch)
-	_rot(&"ShinR", knee_r + 2.3 * crouch)
+	var sl: float = sin(walk_phase)
+	var run_thigh_l: float = -RUN_KNEE_LIFT * maxf(0.0, sl) + RUN_PUSH_OFF * maxf(0.0, -sl)
+	var run_thigh_r: float = -RUN_KNEE_LIFT * maxf(0.0, -sl) + RUN_PUSH_OFF * maxf(0.0, sl)
+	var run_knee_l: float = RUN_KNEE_STANCE + RUN_BACK_KICK * pow(maxf(0.0, cos(walk_phase - 0.35)), 1.5)
+	var run_knee_r: float = RUN_KNEE_STANCE + RUN_BACK_KICK * pow(maxf(0.0, -cos(walk_phase - 0.35)), 1.5)
+	_rot(&"ThighL", lerpf(-thigh_swing, run_thigh_l, r) - 1.7 * crouch)
+	_rot(&"ThighR", lerpf(thigh_swing, run_thigh_r, r) - 1.7 * crouch)
+	_rot(&"ShinL", lerpf(knee_l, run_knee_l, r) + 2.3 * crouch)
+	_rot(&"ShinR", lerpf(knee_r, run_knee_r, r) + 2.3 * crouch)
 
-	# Hips: drop when crouching, bob a little with the stride.
+	# Hips: drop when crouching, bob a little with the stride. Running: they bounce, lowest
+	# at mid-stance (legs together) and highest in the flight between steps (legs apart),
+	# where the feet leave the ground.
 	var hips: int = _bones.get(&"Hips", -1)
 	if hips >= 0:
-		var drop: float = CROUCH_DROP * crouch + 0.025 * (1.0 - lift) * walk * stand
-		skeleton.set_bone_pose_position(hips, _hips_rest + Vector3(0.0, -drop, 0.04 * crouch))
-		skeleton.set_bone_pose_rotation(hips, Quaternion(Vector3.UP, 0.08 * s))
+		var drop: float = CROUCH_DROP * crouch + 0.025 * (1.0 - lift) * walk * stand * (1.0 - r)
+		var bounce: float = r * (RUN_BOUNCE * pow(absf(sl), 2.0) - RUN_SINK)
+		skeleton.set_bone_pose_position(hips, _hips_rest + Vector3(0.0, bounce - drop, 0.04 * crouch))
+		skeleton.set_bone_pose_rotation(hips, Quaternion(Vector3.UP, (0.08 + 0.06 * r) * s))
 
-	# Spine leans forward in a crouch; head counters the lean and follows the pitch.
-	_rot(&"Spine", 0.04 * walk + 0.5 * crouch + 0.15 * cover)
+	# Spine leans forward in a crouch and when running; the head counters the lean and
+	# follows the pitch.
+	_rot(&"Spine", 0.04 * walk + RUN_LEAN * r + 0.5 * crouch + 0.15 * cover)
 	var head: int = _bones.get(&"Head", -1)
 	if head >= 0:
 		skeleton.set_bone_pose_rotation(head, Quaternion(Vector3.UP, head_yaw)
-				* Quaternion(Vector3.RIGHT, -0.3 * crouch + 0.45 * cover - head_pitch))
+				* Quaternion(Vector3.RIGHT, -0.3 * crouch - 0.6 * RUN_LEAN * r + 0.45 * cover - head_pitch))
 
-	# Arms: swing opposite the legs; in cover they go up over the head.
-	var arm_swing: float = 0.38 * s * stand * (1.0 - cover)
-	var elbow: float = -0.15 - 0.25 * walk
-	_arm(&"UpperArmL", &"ForearmL", arm_swing, elbow, cover, 1.0)
-	_arm(&"UpperArmR", &"ForearmR", -arm_swing, elbow, cover, -1.0)
+	# Arms: swing opposite the legs; in cover they go up over the head. Running: elbows
+	# bent about 90 degrees, pumping hard forward and back.
+	var arms: float = stand * (1.0 - cover)
+	var arm_l: float = lerpf(0.38 * s, RUN_ARM_SWING * s - RUN_ARM_FORWARD * walk, r) * arms
+	var arm_r: float = lerpf(-0.38 * s, -RUN_ARM_SWING * s - RUN_ARM_FORWARD * walk, r) * arms
+	var elbow: float = lerpf(-0.15 - 0.25 * walk, -RUN_ELBOW, r)
+	_arm(&"UpperArmL", &"ForearmL", arm_l, elbow, cover, 1.0)
+	_arm(&"UpperArmR", &"ForearmR", arm_r, elbow, cover, -1.0)
 
 
 func _arm(upper: StringName, fore: StringName, swing: float, elbow: float, cover: float, side: float) -> void:
