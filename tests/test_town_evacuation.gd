@@ -254,3 +254,30 @@ func test_after_a_slip_only_walking_in_again_starts_the_crowd() -> void:
 	player.free()
 	_free(controller)
 	state.free()
+## While a mission screen or a phone notification is open the crowd is held still
+## (ScreenFlow -> TownEvacuation.hold_crowd -> Pedestrian.set_held); released, they carry on.
+func test_held_pedestrian_does_not_move() -> void:
+	var state: Node = GameStateScript.new()
+	var ped: Pedestrian = PedestrianScene.instantiate()
+	ped.state = state
+	ped.waypoints = PackedVector3Array([Vector3(0, 0, 0), Vector3(20, 0, 0)])
+	_add(ped)
+	var at: Vector3 = ped.position
+	ped.set_held(true)
+	check(ped.held, "held")
+	ped._physics_process(1.0)
+	check(ped.position.is_equal_approx(at), "does not move while held: %s" % ped.position)
+	ped.set_held(false)
+	check(not ped.held, "released")
+	ped.step(1.0)
+	check(ped.position.x > at.x + 0.5, "walks on once released: %s" % ped.position)
+	_free(ped)
+	state.free()
+
+
+func test_hold_crowd_outside_the_tree_is_harmless() -> void:
+	var controller: TownEvacuation = ControllerScene.instantiate()
+	controller.hold_crowd(true)
+	controller.hold_crowd(false)
+	check(true, "no error")
+	controller.free()

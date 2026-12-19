@@ -181,6 +181,8 @@ var _friend_message_shown: bool = false
 var _grandma: OldLady = null
 ## Mission 3's screen: true from stepping out (EVACUATION) until it is shown; once per run.
 var _mission3_pending: bool = false
+## True while the townspeople are held still (see crowd_should_hold()).
+var _crowd_held: bool = false
 var _mission3_shown: bool = false
 
 
@@ -365,8 +367,21 @@ func can_review_mission() -> bool:
 			and not _friend_message_pending
 
 
-func review_mission(key: StringName) -> void:
-	if not can_review_mission() or not ScreenTexts.has_message(key):
+## True when the mission screen can open straight from a Profile / Bag / Guide overlay: the
+## player is already frozen by the overlay, so only a free, normal moment counts (no message
+## screen up, not the title, not the quake).
+func can_review_from_overlay(key: StringName) -> bool:
+	return ScreenTexts.has_message(key) and not message_screen.visible and not title_screen.visible \
+			and GameState.current_phase != GameState.Phase.QUAKE
+
+
+## from_overlay: opened from an overlay with [M] (the overlay has just closed and the player
+## stays frozen). Otherwise the player must be exploring.
+func review_mission(key: StringName, from_overlay: bool = false) -> void:
+	if from_overlay:
+		if not can_review_from_overlay(key):
+			return
+	elif not can_review_mission() or not ScreenTexts.has_message(key):
 		return
 	_reviewing_mission = true
 	_put_phone_away()
@@ -378,6 +393,18 @@ func review_mission(key: StringName) -> void:
 
 func is_reviewing_mission() -> bool:
 	return _reviewing_mission and message_screen.visible
+
+
+## The player jumps from the re-read mission screen straight to an overlay ([P] / [B] / [G]):
+## the screen closes but the player stays frozen (the overlay takes over). Only the screen opened
+## with [M]; the mission screens of the flow (Game Start, Mission 2 and 3, after a time slip) never
+## switch. Returns true when it was the re-read screen.
+func leave_mission_review() -> bool:
+	if not is_reviewing_mission():
+		return false
+	message_screen.close()
+	_reviewing_mission = false
+	return true
 
 
 ## [M] again closes the mission screen, like [E].
@@ -486,6 +513,7 @@ func _free_grandma() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_crowd_hold()
 	# The free-mode phone is only out while the player explores: an overlay, the bag UI, a
 	# message screen, the debrief (they all freeze the player) or a new quake put it away.
 	if _free_phone_out and not _player_is_exploring():
@@ -898,6 +926,20 @@ func _on_flashlight_toggled(on: bool) -> void:
 	if not is_instance_valid(player) or not "camera" in player:
 		return
 	PhoneFlashlight.set_on(player.camera as Camera3D, on)
+
+
+## True while a mission screen (MessageScreen) or a phone notification (alert or Chat App
+## message) is open: the townspeople stand still meanwhile.
+func crowd_should_hold() -> bool:
+	return message_screen.visible or smartphone.is_alert_mode() or smartphone.is_message_mode()
+
+
+func _update_crowd_hold() -> void:
+	var hold: bool = crowd_should_hold()
+	if hold == _crowd_held:
+		return
+	_crowd_held = hold
+	get_tree().call_group(TownEvacuation.GROUP, &"hold_crowd", hold)
 
 
 func _freeze_player(frozen: bool) -> void:
