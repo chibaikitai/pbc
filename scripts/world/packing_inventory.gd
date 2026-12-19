@@ -72,6 +72,15 @@ func grant_item(id: String) -> bool:
 	return true
 
 
+## Takes an item out of the collection again (a shelf item returned to the hand).
+func remove_item(id: String) -> bool:
+	if not collected_ids.has(id):
+		return false
+	collected_ids.erase(id)
+	changed.emit()
+	return true
+
+
 func store_held_item() -> bool:
 	if not has_backpack or held_id.is_empty():
 		return false
