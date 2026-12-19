@@ -360,6 +360,11 @@ const TEXT: Dictionary[String, String] = {
 	"screen.elevator_slip": "You should never take the elevator after an earthquake.",
 	# The player's own words after the preparation (Mission 1): a hint to go to bed, not an order.
 	"screen.sleepy": "(Yawn) I'm getting really sleepy.",
+	# The old lady's opening scene (Game Start, before Screen 03): she jokes about an earthquake.
+	"screen.grandma.name": "Old Lady",
+	"screen.grandma.line_1": "Moshimo... What if... there will be an earthquake in near time...?",
+	"screen.grandma.line_2": "Hahaha! I'm just joking, son.",
+	"screen.grandma.line_3": "Take care.",
 }
 
 
