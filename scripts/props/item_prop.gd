@@ -15,7 +15,9 @@ const BEAM_ENERGY: float = 3.0
 const BEAM_ANGLE_DEGREES: float = 26.0
 const ZIPPER_ANIMATION: StringName = &"ZipperOpenClose"
 const ZIPPER_SPEED: float = 1.4
-const CHARGE_SECONDS: float = 3.0
+## The phone is charged while the battery sits in the bag; the player is told when it is done.
+const CHARGE_SECONDS: float = 300.0
+const FIRST_AID_TILT_DEGREES: float = 40.0
 ## Where the first aid contents lie when the pouch is open (model space, in front of it).
 const FIRST_AID_OUT: Dictionary = {
 	"BandAid": [Vector3(-0.048, 0.002, 0.072), -14.0],
@@ -76,6 +78,8 @@ func _ready() -> void:
 			hold_basis = _setup_flashlight(model)
 		Kind.FIRST_AID:
 			_setup_first_aid(model)
+			# Tilted towards the player so the open pouch and its contents face the camera.
+			hold_basis = Basis(Vector3.RIGHT, deg_to_rad(FIRST_AID_TILT_DEGREES))
 	if not pickable:
 		return
 	item = ShelfItemProp.new()
@@ -247,8 +251,12 @@ func _charge_phone() -> void:
 	_charging = true
 	item.use_label = ""
 	_set_glow(true)
-	_tell("Charging your phone...")
-	await phone.charge_to(1.0, CHARGE_SECONDS).finished
+	# The battery goes into the bag and charges the phone there.
+	item.put_in_bag()
+	await item.bagged
+	_tell("Charging your phone in the bag. It will be done in 5 minutes.")
+	phone.charge_to(1.0, CHARGE_SECONDS)
+	await get_tree().create_timer(CHARGE_SECONDS).timeout
 	_charging = false
 	_set_glow(false)
 	item.use_label = "Charge Phone"
