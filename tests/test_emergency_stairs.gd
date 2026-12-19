@@ -33,13 +33,32 @@ func test_stairs_open_again_after_a_time_slip() -> void:
 	stairs.free()
 
 
-func test_stairs_lines_have_time_to_read() -> void:
-	# About 0.06 s per character plus 1.5 s, at least 2.5 s (#158).
+func test_reading_time_rule() -> void:
+	check_eq(EmergencyStairs.reading_seconds("1F"), EmergencyStairs.READ_MIN_SECONDS, "short line gets the minimum")
+	var long_line: String = "x".repeat(100)
+	check(absf(EmergencyStairs.reading_seconds(long_line) - 100.0 * EmergencyStairs.READ_SECONDS_PER_CHAR) < 0.001, "long line: per character")
+
+
+func test_descent_lines_stay_long_enough_to_read() -> void:
+	# #158: the line on the way down is on screen at least its reading time.
 	var stairs: EmergencyStairs = EmergencyStairs.new()
-	var going_down: String = GameText.get_text("prompt.stairs.descending")
-	var down_seconds: float = 0.6 + stairs.floor_seconds * stairs.floors.size()
-	check(down_seconds >= maxf(2.5, going_down.length() * 0.06 + 1.5), "going down line stays long enough")
-	var arrived: String = GameText.get_text("prompt.stairs.arrived")
-	check(EmergencyStairs.ARRIVED_READ_SECONDS >= arrived.length() * 0.06 + 1.5, "arrival line stays long enough")
-	check(stairs.arrive_pause_seconds <= 1.25, "control comes back quickly on the ground floor (#157)")
+	var line: String = GameText.get_text("prompt.stairs.descending")
+	check(stairs.descending_line_seconds() >= EmergencyStairs.reading_seconds(line), "descending line readable")
+	check(EmergencyStairs.reading_seconds(line) >= EmergencyStairs.READ_MIN_SECONDS, "at least the minimum")
+	# The floor count itself already covers the reading time, so no extra wait in the dark.
+	var planned: float = stairs.fade_out_seconds + float(stairs.floors.size()) * stairs.floor_seconds
+	check(planned >= EmergencyStairs.reading_seconds(line), "floor count covers the line")
+	for key: String in ["prompt.stairs.descending", "prompt.stairs.arrived"]:
+		var text: String = GameText.get_text(key)
+		check(text.length() <= 60, "short line: " + key)
+		check(text.to_ascii_buffer().get_string_from_ascii() == text, "ASCII: " + key)
+	stairs.free()
+
+
+func test_ground_floor_wait_is_short() -> void:
+	# #157: control comes back right after the fade-in; the arrival line stays while walking.
+	var stairs: EmergencyStairs = EmergencyStairs.new()
+	check(stairs.ground_floor_wait_seconds() <= 1.0, "player moves within a second on 1F")
+	var whole: float = stairs.descending_line_seconds() + stairs.ground_floor_wait_seconds()
+	check(whole <= 4.5, "whole descent stays short: %.2f s" % whole)
 	stairs.free()

@@ -8,8 +8,10 @@ Texts are in `assets/data/game_text.gd` (`prompt.stairs.*`).
 | During the quake (on the landing) | [Door] Take cover! Do not exit during quake |
 | After the quake, standing on the landing | Stay low on the stairs! Hold [C] to crouch, then go down. |
 | Crouching | Keep low... hold the handrail. |
-| Descending (black screen) | Going down. Stay low. (stays on screen; 5F, 4F, 3F, 2F, 1F appear under it, 0.5 s each) |
-| Arrived (after the quake only) | You are on the ground floor. Head outside calmly. (control returns after about 1.8 s; the line stays 4.5 s) |
+| Descending (black screen) | Walk down slowly. Hold the handrail. Do not run. (stays on screen through the 0.5 s fade and the floor count; 5F, 4F, 3F, 2F, 1F appear in large type above it, 0.5 s each; at least its reading time) |
+| Arrived (after the quake only) | You are on the ground floor. Now leave the building. (control returns after the 0.5 s fade in; the line stays for its reading time while the player walks) |
+
+Reading time for these lines: 0.06 s per character, at least 2.5 s (`EmergencyStairs.reading_seconds()`).
 
 ## Flow
 
