@@ -119,10 +119,18 @@ const TEXT: Dictionary[String, String] = {
 	# Alerts app: the earthquake alert (docs/content/smartphone_alert.md, verbatim).
 	"phone.alert.title": "EARTHQUAKE INFORMATION",
 	"phone.alert.line_occurred": "An earthquake has occurred.",
-	"phone.alert.line_intensity": "Seismic intensity in your area: 5 Upper (Japanese: shindo 5-kyo)",
-	"phone.alert.line_evacuation": "Evacuation area: None designated in this message.",
-	"phone.alert.line_tsunami": "Tsunami: There is no risk of a tsunami from this earthquake.",
-	"phone.alert.line_official": "Check official information and stay calm.",
+	# The alert card: what happened, where and how big, the maximum intensity big, the tsunami
+	# status, and what to do now.
+	"phone.alert.location_label": "Location",
+	"phone.alert.location_value": "Tokyo",
+	"phone.alert.magnitude_label": "Magnitude",
+	"phone.alert.magnitude_value": "5.8",
+	"phone.alert.intensity_caption": "Maximum Seismic Intensity",
+	"phone.alert.intensity_value": "5+",
+	"phone.alert.tsunami_label": "Tsunami",
+	"phone.alert.tsunami_value": "No tsunami warning has been issued.",
+	"phone.alert.advice_1": "Check your surroundings.",
+	"phone.alert.advice_2": "Be prepared for aftershocks.",
 	# The small banner shown while the phone vibrates, before the Alerts app opens.
 	"phone.alert.banner_label": "Emergency alert",
 	# Before the earthquake (no alert received yet).
