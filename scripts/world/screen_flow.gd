@@ -49,7 +49,7 @@ enum Step {
 	## The player took the elevator after the quake and it stopped between floors: the text says
 	## why that was wrong, then the clock runs back (TIME_REWIND), as for the apartment fire.
 	ELEVATOR_SLIP,
-	## On the way home (PREP): the player walks into the ground-floor lobby (FriendMessageTrigger)
+	## On the way home (PREP): the player calls the elevator on the ground floor (ElevatorController.called_to_floor)
 	## and their friend's Chat App message arrives on the phone. The player is frozen while it is
 	## read; closing the phone goes back to EXPLORE_PREP. Once per run. The phase stays PREP.
 	FRIEND_MESSAGE,
@@ -171,7 +171,7 @@ var _slip_running: bool = false
 var _alert_delay_left: float = 0.0
 ## True while the phone is out in free mode (taken out with phone_toggle).
 var _free_phone_out: bool = false
-## The friend's message: true from walking into the lobby until it is shown, and once shown
+## The friend's message: true from calling the elevator on 1F until it is shown, and once shown
 ## (it comes once per run).
 var _friend_message_pending: bool = false
 ## True while a mission screen opened with [M] is up (see review_mission()).
@@ -642,8 +642,10 @@ func _show_phone_alert() -> void:
 	smartphone.show_alert()
 
 
-## The player walked into the lobby. The friend's message comes once per run, on the way home.
-func _on_friend_message_trigger() -> void:
+## The player called the elevator on a floor; on 1F the friend's message comes once per run, on the way home.
+func _on_elevator_called(floor_num: int) -> void:
+	if floor_num != 1:
+		return
 	if _friend_message_shown or _friend_message_pending or title_screen.visible:
 		return
 	if GameState.current_phase != GameState.Phase.PREP:
@@ -736,11 +738,11 @@ func _connect_town() -> void:
 			as EntranceExitTrigger
 	if entrance != null and not entrance.player_exited.is_connected(_on_entrance_exited):
 		entrance.player_exited.connect(_on_entrance_exited)
-	# The lobby trigger for the friend's Chat App message (in apartment_1k.tscn).
-	var lobby: FriendMessageTrigger = get_tree().get_first_node_in_group(FriendMessageTrigger.GROUP) \
-			as FriendMessageTrigger
-	if lobby != null and not lobby.player_entered.is_connected(_on_friend_message_trigger):
-		lobby.player_entered.connect(_on_friend_message_trigger)
+	# The elevator's 1F call sends the friend's Chat App message.
+	var elevator: ElevatorController = get_tree().get_first_node_in_group(ElevatorController.GROUP) \
+			as ElevatorController
+	if elevator != null and not elevator.called_to_floor.is_connected(_on_elevator_called):
+		elevator.called_to_floor.connect(_on_elevator_called)
 
 
 ## The player stepped out of the building after the quake. With the gas or the breaker still on
