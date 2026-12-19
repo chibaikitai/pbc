@@ -201,6 +201,7 @@ func start_puzzle(skip_overview: bool = false) -> void:
 ## The overview's Start: the board opens and the current fills the routes.
 func _begin_board() -> void:
 	overview_active = false
+	GameSounds.play_once(self, &"minigame_start")
 	_time = 0.0
 	_fill_start = 0.0
 	_intro = true
@@ -228,6 +229,8 @@ func flip_switch(cell: int) -> BreakerGrid.FlipResult:
 		if grid.state(i) == BreakerGrid.SwitchState.OPEN:
 			open_before.append(i)
 	var result: BreakerGrid.FlipResult = grid.flip(cell)
+	if grid.is_solved() and result != BreakerGrid.FlipResult.IGNORED:
+		GameSounds.play_once(self, &"minigame_complete")
 	if result == BreakerGrid.FlipResult.IGNORED:
 		if was_burnt and not grid.is_solved():
 			_set_hint(GameText.get_text("screen.breaker.hint_burnt"), WARN_COLOR)

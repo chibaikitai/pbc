@@ -1,0 +1,62 @@
+extends "res://tests/unit_test_base.gd"
+## The generated sounds (GameSounds): each exists, is audible, does not clip, has the right length
+## and loops cleanly. Checked by numbers; how they sound is judged by ear.
+
+const IDS: Array[StringName] = [&"crowd", &"bell", &"pickup", &"quake", &"siren", &"heartbeat",
+		&"rewind", &"minigame_start", &"minigame_complete", &"stairs"]
+
+
+func _samples(wav: AudioStreamWAV) -> PackedFloat32Array:
+	var out: PackedFloat32Array = PackedFloat32Array()
+	out.resize(wav.data.size() / 2)
+	for i: int in out.size():
+		out[i] = wav.data.decode_s16(i * 2) / 32768.0
+	return out
+
+
+func test_every_sound_is_audible_and_not_clipped() -> void:
+	for id: StringName in IDS:
+		var wav: AudioStreamWAV = GameSounds.stream(id)
+		var s: PackedFloat32Array = _samples(wav)
+		var peak: float = 0.0
+		for v: float in s:
+			peak = maxf(peak, absf(v))
+		check(s.size() > 1000, "%s has samples" % id)
+		check(peak > 0.3 and peak < 0.95, "%s peak %.2f is audible, not clipped" % [id, peak])
+		check(GameSounds.VOLUME_DB.has(id), "%s has a volume" % id)
+
+
+func test_loops_are_flagged() -> void:
+	for id: StringName in IDS:
+		var wav: AudioStreamWAV = GameSounds.stream(id)
+		var looping: bool = wav.loop_mode == AudioStreamWAV.LOOP_FORWARD
+		check_eq(looping, GameSounds.is_looping(id), "%s loop flag" % id)
+
+
+func test_lengths() -> void:
+	var rate: float = GameSounds.MIX_RATE
+	check(absf(_samples(GameSounds.stream(&"heartbeat")).size() / rate - GameSounds.HEARTBEAT_SECONDS) < 0.01,
+			"heartbeat length")
+	check(absf(_samples(GameSounds.stream(&"siren")).size() / rate - GameSounds.SIREN_SECONDS) < 0.01,
+			"siren length")
+	check(absf(_samples(GameSounds.stream(&"rewind")).size() / rate - GameSounds.REWIND_SECONDS) < 0.01,
+			"rewind length")
+
+
+func test_loops_have_no_click_at_the_seam() -> void:
+	for id: StringName in [&"heartbeat", &"stairs", &"siren"]:
+		var s: PackedFloat32Array = _samples(GameSounds.stream(id))
+		check(absf(s[0] - s[s.size() - 1]) < 0.2, "%s seam is smooth" % id)
+	var crowd: PackedFloat32Array = _samples(GameSounds.stream(&"crowd"))
+	var step: float = absf(crowd[0] - crowd[crowd.size() - 1])
+	check(step < 0.5, "crowd seam is smooth")
+
+
+func test_one_shots_end_quietly() -> void:
+	for id: StringName in [&"bell", &"pickup", &"minigame_start", &"minigame_complete", &"rewind"]:
+		var s: PackedFloat32Array = _samples(GameSounds.stream(id))
+		check(absf(s[s.size() - 1]) < 0.05, "%s ends quietly" % id)
+
+
+func test_sounds_are_cached() -> void:
+	check(GameSounds.stream(&"bell") == GameSounds.stream(&"bell"), "same stream twice")
