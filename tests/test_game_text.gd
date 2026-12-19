@@ -79,6 +79,14 @@ func test_formatted_text_is_unchanged() -> void:
 	check_eq(GameText.get_text("screen.minigame.completed"), "MISSION COMPLETED", "minigame completed")
 
 
+## Chat App text (the friend's message on the way home): the two format strings and the objective.
+func test_chat_app_text() -> void:
+	check_eq(GameText.format("phone.chat.typing", ["Yuki"]), "Yuki is typing...", "typing line")
+	check_eq(GameText.format("phone.chat.banner_title", ["Yuki"]), "New message from Yuki", "banner title")
+	check_eq(GameText.get_text("objective.pack_bag"), "Pack your emergency bag", "pack the bag objective")
+	check_eq(GameText.get_text("phone.app.chat"), "Chat App", "app name")
+
+
 func test_missing_key_is_visible() -> void:
 	check(not GameText.has_text("prompt.no_such_key"), "key is missing")
 	check_eq(GameText.get_text("prompt.no_such_key"), "[[prompt.no_such_key]]", "get_text marker")
