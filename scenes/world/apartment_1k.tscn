@@ -576,7 +576,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.05, 2.9, 2.4)
 [node name="Interactables" type="Node3D" parent="." unique_id=304633572]
 
 [node name="CircuitBreaker" parent="Interactables" unique_id=1696096933 instance=ExtResource("3_fc6vu")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.65, 1.7, -3.6)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.65, 1.7, -3.6)
 
 [node name="ExitDoor" parent="Interactables" unique_id=1738700635 instance=ExtResource("2_0u7lr")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.1, -4.22)

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cdk6yuu4yvf38" path="res://scripts/core/toggle_interactable.gd" id="1_vwtcd"]
 [ext_resource type="Material" path="res://assets/materials/appliance_grey.tres" id="2_box_mat"]
 [ext_resource type="Material" path="res://assets/materials/emergency_accent.tres" id="3_switch_mat"]
+[ext_resource type="Texture2D" uid="uid://cf0xxjefka3jr" path="res://assets/textures/high_voltage_sign.png" id="4_sign_tex"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_y5uh5"]
 size = Vector3(0.6, 0.5, 0.2)
@@ -12,6 +13,16 @@ size = Vector3(0.6, 0.5, 0.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_switch"]
 size = Vector3(0.08, 0.18, 0.06)
+
+[sub_resource type="QuadMesh" id="QuadMesh_sign"]
+size = Vector2(0.17, 0.17)
+
+[sub_resource type="StandardMaterial3D" id="Material_sign"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+albedo_texture = ExtResource("4_sign_tex")
+roughness = 0.8
+texture_filter = 2
 
 [node name="CircuitBreaker" type="StaticBody3D" unique_id=1605366666 node_paths=PackedStringArray("visual_node")]
 collision_layer = 3
@@ -30,6 +41,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.11)
 [node name="SwitchMesh" type="MeshInstance3D" parent="SwitchPivot" unique_id=185166703]
 mesh = SubResource("BoxMesh_switch")
 surface_material_override/0 = ExtResource("3_switch_mat")
+
+[node name="HighVoltageSign" type="MeshInstance3D" parent="." unique_id=185166704]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.08, 0.101)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_sign")
+surface_material_override/0 = SubResource("Material_sign")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1336627894]
 shape = SubResource("BoxShape3D_vwtcd")
