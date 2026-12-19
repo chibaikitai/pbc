@@ -524,6 +524,7 @@ static func return_unpacked(packed_ids: Array[String]) -> Array[ShelfItemProp]:
 			bagged_ids.remove_at(at)
 		item.restore_to_shelf()
 		returned.append(item)
+	sync_claimed()  # a returned bread brings its Calorie Friends back
 	return returned
 
 
