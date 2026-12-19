@@ -12,7 +12,6 @@
 [ext_resource type="PackedScene" path="res://scenes/props/sliding_glass_door.tscn" id="10_sliding_door"]
 [ext_resource type="PackedScene" path="res://scenes/props/fire_glow.tscn" id="91_fire_glow"]
 [ext_resource type="PackedScene" path="res://scenes/props/mirror.tscn" id="11_mirror"]
-[ext_resource type="PackedScene" uid="uid://shfa8nfibmuw" path="res://scenes/props/cover_table.tscn" id="17_cover_table"]
 [ext_resource type="PackedScene" path="res://scenes/props/interior_door.tscn" id="18_interior_door"]
 [ext_resource type="Material" path="res://assets/materials/wall_matte.tres" id="20_wall_mat"]
 [ext_resource type="Material" path="res://assets/materials/light_glow.tres" id="21_light_glow_mat"]
@@ -52,7 +51,6 @@
 [ext_resource type="PackedScene" path="res://scenes/props/kitchen_run.tscn" id="40_kitchen_run"]
 [ext_resource type="PackedScene" path="res://scenes/props/clothes_rack.tscn" id="97_clothes_rack"]
 [ext_resource type="PackedScene" path="res://scenes/props/chest_drawers.tscn" id="98_chest_drawers"]
-[ext_resource type="PackedScene" path="res://scenes/props/items/first_aid.tscn" id="item_first_aid"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/mobile_battery.tscn" id="item_mobile_battery"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/toiletries.tscn" id="item_toiletries"]
 [ext_resource type="PackedScene" path="res://scenes/world/home_arrival.tscn" id="home_arrival"]
@@ -523,9 +521,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.1, -0.875)
 [node name="Desk" parent="Props/MainRoom" unique_id=33041291 instance=ExtResource("29_desk")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.49, 0.1, -0.33)
 
-[node name="CoverTable" parent="Props/MainRoom" unique_id=417659622 instance=ExtResource("17_cover_table")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.1, 0.013719171)
-
 [node name="ClothesRack" parent="Props/MainRoom" instance=ExtResource("97_clothes_rack")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.21, 0.1, 0.08)
 
@@ -778,9 +773,6 @@ visible = false
 [node name="DebriefUI" parent="DebriefLayer" unique_id=581036685 instance=ExtResource("9_debrief")]
 
 [node name="Items" type="Node3D" parent="."]
-
-[node name="first_aid" parent="Items" instance=ExtResource("item_first_aid")]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 1.4, 1.482, -0.87)
 
 [node name="mobile_battery" parent="Items" instance=ExtResource("item_mobile_battery")]
 transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -2.0, 0.82, 0.12)

@@ -211,6 +211,7 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.autolock.unlock": "[E] Unlock Autolock (Room 601 Key)",
 	"prompt.autolock.open_exit": "[E] Open Autolock Door (Exit)",
 	"prompt.autolock.door_open": "[Autolock] Door Open",
+	"prompt.item.put_in_bag": "[T] Put in Bag",
 
 	# Elevator buttons. %d is a floor number; %s is a floor label.
 	"prompt.elevator.seismic_stop": "[Elevator] Seismic Stop Active",

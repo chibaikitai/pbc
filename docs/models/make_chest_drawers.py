@@ -267,62 +267,31 @@ def sock_roll(x, z, y, colour, length=0.09, r=0.026):
 
 
 def contents(index, inner):
-    """Clothes inside drawer `index` (node space)."""
+    """Clothes inside drawer `index` (node space). Only the two bottom drawers hold clothes:
+    the five above hold emergency gear that the scene places (dividers and items)."""
     xi, y0 = inner["x"], inner["y"]
     z0, z1 = inner["z0"], inner["z1"]       # front (higher z) .. back
     zm = (z0 + z1) / 2
-    depth = z0 - z1
     out = []
-    if index >= 5:  # the two extra large drawers repeat the T-shirt and jeans drawers
-        index -= 3
-    if index == 0:  # small top-left: rolled socks in rows
-        cols = [(0.15, 0.15, 0.17), (0.85, 0.85, 0.83), (0.42, 0.45, 0.52), (0.62, 0.28, 0.25),
-                (0.25, 0.32, 0.45), (0.70, 0.66, 0.58), (0.20, 0.20, 0.22), (0.55, 0.62, 0.48)]
-        k = 0
-        for row in range(4):
-            for col in range(3):
-                x = -xi + 0.06 + col * 0.105
-                z = z0 - 0.04 - row * 0.072
-                out += sock_roll(x, z, y0, cols[k % len(cols)])
-                k += 1
-    elif index == 1:  # small top-right: folded underwear + a small pouch
-        cols = [(0.92, 0.92, 0.90), (0.30, 0.34, 0.46), (0.68, 0.70, 0.74), (0.86, 0.74, 0.70)]
-        for i, c in enumerate(cols):
-            x = -xi + 0.085 + (i % 2) * 0.155
-            z = z0 - 0.065 - (i // 2) * 0.13
-            out += folded_stack(x, z, y0, [0.14, 0.11], [c, c, tuple(cc * 0.95 for cc in c)], 0.016)
-        pouch = rounded_box([0.07, 0.05, 0.1], 0.022, [xi - 0.05, y0 + 0.025, z1 + 0.07])
-        out.append((pouch, (0.55, 0.42, 0.30)))
-        zip_ = plain_box([0.072, 0.006, 0.004], [xi - 0.05, y0 + 0.042, z1 + 0.07 + 0.048])
-        out.append((zip_, (0.80, 0.78, 0.70)))
-    elif index == 2:  # T-shirts: three stacks
+    if index == 5:  # T-shirts on the left, rolled socks on the right
         stacks = [
             [(0.93, 0.93, 0.91), (0.93, 0.93, 0.91), (0.20, 0.22, 0.26), (0.93, 0.93, 0.91)],
             [(0.35, 0.47, 0.64), (0.58, 0.60, 0.62), (0.35, 0.47, 0.64), (0.66, 0.36, 0.34)],
-            [(0.22, 0.22, 0.24), (0.86, 0.80, 0.62), (0.48, 0.58, 0.44), (0.22, 0.22, 0.24)],
         ]
         for i, cols in enumerate(stacks):
-            x = -xi + 0.12 + i * 0.235
-            out += folded_stack(x, zm, y0, [0.21, 0.28], cols, 0.028)
-    elif index == 3:  # jeans and a hoodie
+            out += folded_stack(-xi + 0.12 + i * 0.235, zm, y0, [0.21, 0.28], cols, 0.028)
+        sock_cols = [(0.15, 0.15, 0.17), (0.85, 0.85, 0.83), (0.42, 0.45, 0.52), (0.62, 0.28, 0.25),
+                     (0.25, 0.32, 0.45), (0.70, 0.66, 0.58), (0.20, 0.20, 0.22), (0.55, 0.62, 0.48)]
+        k = 0
+        for row in range(4):
+            for col in range(3):
+                out += sock_roll(0.16 + col * 0.075, z0 - 0.04 - row * 0.072, y0, sock_cols[k % len(sock_cols)])
+                k += 1
+    elif index == 6:  # jeans on the left, a hoodie in the middle; the spare clothes bag goes on the right
         jeans = [(0.20, 0.28, 0.45), (0.27, 0.36, 0.55), (0.14, 0.18, 0.30)]
         out += folded_stack(-xi + 0.13, zm, y0, [0.24, 0.29], jeans, 0.034)
-        out += folded_stack(-xi + 0.38, zm, y0, [0.22, 0.29],
-                            [(0.40, 0.42, 0.40), (0.20, 0.28, 0.45)], 0.034)
         hoodie = [(0.62, 0.62, 0.60), (0.55, 0.20, 0.22)]
-        out += folded_stack(xi - 0.115, zm, y0, [0.21, 0.29], hoodie, 0.04)
-    else:  # towels (rolled + folded) and pyjamas
-        towels = [(0.95, 0.94, 0.90), (0.62, 0.78, 0.82), (0.95, 0.94, 0.90)]
-        out += folded_stack(-xi + 0.13, zm, y0, [0.24, 0.29], towels, 0.04)
-        for i, c in enumerate([(0.98, 0.84, 0.70), (0.62, 0.78, 0.82), (0.80, 0.86, 0.74)]):
-            roll = trimesh.creation.cylinder(radius=0.035, height=0.24, sections=10)
-            roll.apply_translation([-xi + 0.31 + i * 0.075, y0 + 0.035, zm])
-            out.append((roll, c))
-            swirl = trimesh.creation.annulus(r_min=0.012, r_max=0.02, height=0.002, sections=10)
-            swirl.apply_translation([-xi + 0.31 + i * 0.075, y0 + 0.035, zm + 0.121])
-            out.append((swirl, tuple(cc * 0.8 for cc in c)))
-        pj = [(0.70, 0.74, 0.86), (0.70, 0.74, 0.86)]
-        out += folded_stack(xi - 0.11, zm, y0, [0.2, 0.27], pj, 0.03)
+        out += folded_stack(0.0, zm, y0, [0.21, 0.29], hoodie, 0.04)
     # Keep everything inside the box.
     for m, _ in out:
         assert m.bounds[1][1] < inner["h"] + y0, ("too tall", index, m.bounds)
@@ -363,13 +332,17 @@ def main():
         dm = textured_mesh(parts, oak)
         tf = trimesh.transformations.translation_matrix([(d["x0"] + d["x1"]) / 2, d["y0"], FRONT_Z])
         scene.add_geometry(dm, node_name=d["name"], geom_name=d["name"], transform=tf)
-        cm = coloured_mesh(contents(i, inner))
-        scene.add_geometry(cm, node_name=d["name"] + "Contents", geom_name=d["name"] + "Contents",
-                           parent_node_name=d["name"])
-        tris += len(dm.faces) + len(cm.faces)
+        clothes = contents(i, inner)
+        tris += len(dm.faces)
+        cm = None
+        if clothes:
+            cm = coloured_mesh(clothes)
+            scene.add_geometry(cm, node_name=d["name"] + "Contents", geom_name=d["name"] + "Contents",
+                               parent_node_name=d["name"])
+            tris += len(cm.faces)
         print("%s: front x %.3f..%.3f y %.4f..%.4f, node (%.3f, %.4f, %.2f), %d + %d tris" % (
             d["name"], d["x0"], d["x1"], d["y0"], d["y1"], (d["x0"] + d["x1"]) / 2, d["y0"], FRONT_Z,
-            len(dm.faces), len(cm.faces)))
+            len(dm.faces), len(cm.faces) if cm is not None else 0))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     scene.export(OUT, include_normals=True)
     dedupe_images(OUT)
