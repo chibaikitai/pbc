@@ -6,7 +6,8 @@ extends Node
 ##
 ## It also owns the smartphone (Screen 11, #12): the automatic alert after the shaking stops,
 ## taking the phone out with phone_toggle while exploring, and the phone flashlight.
-## It also runs Screen 12 (#13), the nearby-fire announcement, right after the alert is closed.
+## It also runs Screen 12 (#13) right after the alert is closed: the view turns to the window, the
+## red fire glow starts, then "It looks like there is a fire nearby..." appears (no announcement).
 ## The phone itself never reads GameState and never freezes the player; this node does both.
 
 enum Step {
@@ -20,7 +21,7 @@ enum Step {
 	## Screen 11 (#12): the earthquake alert on the smartphone. Shown in MITIGATION, about a
 	## second after the player continues from Screen 10. The phase stays MITIGATION.
 	PHONE_ALERT,
-	## Screen 12 (#13): the nearby-fire announcement (subtitles) while the window glows red.
+	## Screen 12 (#13): the view turns to the window, the glow starts, and the fire text shows.
 	## Shown in MITIGATION after the player closes the phone alert. The phase stays MITIGATION.
 	FIRE_ANNOUNCEMENT,
 	## Screen 13 (#14): the Mission 2 briefing after the fire announcement. Continue opens
@@ -36,7 +37,7 @@ signal step_changed(step: Step)
 signal preparation_result_finished
 ## The player pressed Continue on the Safety Check screen. Screen 11 (smartphone alert) hooks in here.
 signal safety_check_finished
-## The nearby-fire announcement ended. Screen 13 (Mission 2 intro) follows it.
+## The fire text of Screen 12 ended. Screen 13 (Mission 2 intro) follows it.
 signal fire_announcement_finished
 ## The player continued past the elevator-trap Game Over screen. The final result follows.
 signal elevator_trap_finished
@@ -52,6 +53,11 @@ const STEP_MESSAGE_KEYS: Dictionary = {
 const NEXT_STEP: Dictionary = {
 	Step.MISSION1_INTRO: Step.EXPLORE_PREP,
 }
+
+## Screen 12: seconds the view takes to turn to the window, and the pause after the red glow
+## starts (about its fade-in) before the text appears.
+const FIRE_VIEW_SECONDS: float = 1.2
+const FIRE_TEXT_DELAY: float = 1.5
 
 ## Seconds between continuing from Screen 10 and the phone alert.
 const PHONE_ALERT_DELAY: float = 1.0
@@ -74,6 +80,7 @@ var _last_phase: GameState.Phase = GameState.Phase.PREP
 var _safety_check_shown: bool = false
 ## True from continuing past Screen 10 until the alert is shown.
 var _alert_pending: bool = false
+var _fire_tween: Tween = null
 var _alert_delay_left: float = 0.0
 ## True while the phone is out in free mode (taken out with phone_toggle).
 var _free_phone_out: bool = false
@@ -237,6 +244,7 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 	elif new_phase == GameState.Phase.PREP:
 		# reset_run(): a new run must not inherit a pending alert or the fire glow.
 		_alert_pending = false
+		_kill_fire_tween()
 		get_tree().call_group(FireGlow.GROUP, &"stop")
 
 
@@ -259,9 +267,46 @@ func _on_phone_alert_closed() -> void:
 func _show_fire_announcement() -> void:
 	_put_phone_away()
 	_freeze_player(true)
-	# The window glows red from the moment the fire breaks out.
+	# 1) the view turns to the window, 2) the window glows red, 3) the text appears.
+	_kill_fire_tween()
+	var start_yaw: float = player.rotation.y
+	var start_pitch: float = (player.get_node("Head") as Node3D).rotation.x
+	var target: Vector2 = _window_view_angles()
+	_fire_tween = create_tween()
+	_fire_tween.tween_method(_turn_view.bind(start_yaw, start_pitch, target),
+			0.0, 1.0, FIRE_VIEW_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_fire_tween.tween_callback(_start_fire_glow)
+	_fire_tween.tween_interval(FIRE_TEXT_DELAY)
+	_fire_tween.tween_callback(fire_announcement_screen.start)
+
+
+## Yaw (x) and head pitch (y), in radians, that look at the fire glow beyond the window.
+## Without a glow node, or without a player, the view stays where it is.
+func _window_view_angles() -> Vector2:
+	var head: Node3D = player.get_node("Head") as Node3D
+	var glow: FireGlow = get_tree().get_first_node_in_group(FireGlow.GROUP) as FireGlow
+	if glow == null:
+		return Vector2(player.rotation.y, head.rotation.x)
+	var dir: Vector3 = glow.haze.global_position - head.global_position
+	var flat: float = Vector2(dir.x, dir.z).length()
+	# The player faces -Z at yaw 0.
+	return Vector2(atan2(-dir.x, -dir.z), clampf(atan2(dir.y, flat), deg_to_rad(-30.0), deg_to_rad(30.0)))
+
+
+func _turn_view(t: float, start_yaw: float, start_pitch: float, target: Vector2) -> void:
+	if not is_instance_valid(player):
+		return
+	player.rotation.y = lerp_angle(start_yaw, target.x, t)
+	(player.get_node("Head") as Node3D).rotation.x = lerpf(start_pitch, target.y, t)
+
+
+func _start_fire_glow() -> void:
 	get_tree().call_group(FireGlow.GROUP, &"start")
-	fire_announcement_screen.start()
+
+
+func _kill_fire_tween() -> void:
+	if _fire_tween != null and _fire_tween.is_valid():
+		_fire_tween.kill()
 
 
 func _on_fire_announcement_finished() -> void:
