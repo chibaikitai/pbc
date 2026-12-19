@@ -2,16 +2,23 @@
 
     python3 -B docs/models/make_town_school.py
 
-Writes assets/models/town/{school_gym,school_gate,school_fence}.glb.
+Writes assets/models/town/{school_gym,school_gym_door_leaf,school_gate,school_fence}.glb.
 
-Night look: the gym's upper and lower windows, the open entrance (a small lit "room" behind
-the doorway: wooden floor, blue mats and blankets, cardboard partitions, a basketball
-backboard), the lit canopy underside and the canopy lamp carry emissive textures, so the gym
-reads from far away under dim moonlight. The building carries no signs or notices.
+The gym is 34 m (x) x 22 m (z), 9.5 m to the eaves, ridge 13 m. Its entrance is a 4 m x 2.7 m
+doorway (x -2..2) in the middle of the +Z long side, left as an empty opening into a lit
+room. The doors are a separate model, school_gym_door_leaf (one steel sliding leaf, 2.0 x
+2.7 x 0.06 m, origin at its bottom centre): the game places two leaves closing the doorway
+(DOOR_LEAF_Z, centres x = -1 and +1, the right one turned 180 degrees about Y so both
+handles sit at the meeting edge) and slides them apart into the wall when they are opened.
+
+Night look: the gym's upper and lower windows, the lit room behind the doorway (wooden
+floor, blue mats and blankets, cardboard partitions, a basketball backboard), the lit canopy
+underside, the canopy lamp and the door leaves' small windows carry emissive textures, so the
+gym reads from far away under dim moonlight. The building carries no signs or notices.
 No real lights are added.
 
 COLLISION_SCHOOL lists axis-aligned boxes ((size), (centre)) in model coordinates for the
-town scene. ENTRANCE_POINT is a spot just in front of the open gym doors (for a
+town scene. ENTRANCE_POINT is a spot under the canopy just in front of the doors (for a
 "reached the shelter" trigger).
 """
 
@@ -30,12 +37,15 @@ from town_common import box, export, merge, new_image, plain, srgb, textured, wi
 # Axis-aligned collision boxes: ((sx, sy, sz), (cx, cy, cz)) in model coordinates.
 COLLISION_SCHOOL = {
     "school_gym": [
-        # Main hall; its front face is at the doorway / slid-open door leaves (z = 9.1), so
-        # the player can walk under the canopy up to the open doors.
-        ((26.0, 11.5, 18.1), (0.0, 5.75, -0.05)),
+        # Main hall up to the inner end of the doorway reveal (z = 10.75), so the player can
+        # step into the 4 m doorway up to the door leaves (z = 10.9, own collision).
+        ((34.0, 13.0, 21.75), (0.0, 6.5, -0.125)),
+        # Front wall either side of the doorway (z 10.75..11, the doorway line).
+        ((15.0, 9.5, 0.25), (-9.5, 4.75, 10.875)),
+        ((15.0, 9.5, 0.25), (9.5, 4.75, 10.875)),
         # Canopy posts.
-        ((0.14, 2.8, 0.14), (-2.85, 1.4, 11.85)),
-        ((0.14, 2.8, 0.14), (2.85, 1.4, 11.85)),
+        ((0.14, 2.8, 0.14), (-2.85, 1.4, 13.85)),
+        ((0.14, 2.8, 0.14), (2.85, 1.4, 13.85)),
     ],
     "school_gate": [
         ((0.6, 1.8, 0.6), (-2.3, 0.9, 0.0)),     # left pillar (name plate, lamp)
@@ -47,8 +57,12 @@ COLLISION_SCHOOL = {
     ],
 }
 
-# Just in front of the open gym doors, under the canopy (model coordinates).
-ENTRANCE_POINT = (0.0, 0.0, 10.0)
+# Under the canopy, just in front of the gym doors (model coordinates).
+ENTRANCE_POINT = (0.0, 0.0, 12.0)
+
+# Door leaves (school_gym_door_leaf): centre plane z, inside the doorway reveal
+# (wall face z = 11.0, reveal back to z = 10.75); closed leaves span x -2..0 and 0..2.
+DOOR_LEAF_Z = 10.9
 
 JP_FONT = "/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf"
 EN_FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -191,24 +205,26 @@ def night_material(name, base, emis, strength=1.0, rough=0.8, metal=0.0):
 
 # ================================================================ gym
 
-GW, GD, GH, RIDGE = 26.0, 18.0, 8.5, 11.5     # walls, eaves, ridge
+GW, GD, GH, RIDGE = 34.0, 22.0, 9.5, 13.0     # walls, eaves, ridge
 HW, HD = GW / 2, GD / 2
 DOOR_W, DOOR_H = 4.0, 2.7                     # open doorway x -2..2
-ROOM = dict(x=3.5, z0=4.0, h=5.0)             # lit room behind the doorway
+ROOM = dict(x=3.5, z0=HD - 5.0, h=5.0)        # lit room behind the doorway (4.75 m deep)
 WALL_T = 0.25                                 # visible wall thickness at the doorway
 CANOPY = dict(w=6.0, depth=3.0, y0=2.8, y1=3.3)
 
-BAY_L = GW / 8                                # 3.25 m window bays on the long sides
-BAY_S = GD / 6                                # 3.0 m bays on the short sides
+BAY_L = GW / 11                               # 3.09 m window bays on the long sides (odd:
+                                              # the doorway sits in the middle bay)
+BAY_S = GD / 7                                # 3.14 m bays on the short sides
 
 WALL = (226, 214, 184)
 WALL_DARK = (205, 192, 162)
 PLINTH = (128, 120, 108)
 FRAME = (176, 180, 182)
+DOOR_STEEL = (0.3, 0.37, 0.35)                # painted steel (sRGB 0..1), leaves + door frame
 
 
 # ---------------------------------------------------------------- facade texture
-# Two window bays x full wall height (0..8.5 m). Base = cream concrete, aluminium frames
+# Two window bays x full wall height (0..9.5 m). Base = cream concrete, aluminium frames
 # and glass; emission = lit windows only (black elsewhere).
 
 FW, FH = 512, 1024
@@ -244,11 +260,11 @@ def facade_texture(seed=7):
         b.line([_fx(xm) + 11, 0, _fx(xm) + 11, FH], fill=(236, 226, 200), width=1)
     b.rectangle([0, _fy(0.5), FW, FH], fill=PLINTH)
     b.line([0, _fy(0.5), FW, _fy(0.5)], fill=(100, 94, 84), width=2)
-    b.rectangle([0, 0, FW, _fy(8.15)], fill=(196, 184, 156))
+    b.rectangle([0, 0, FW, _fy(9.15)], fill=(196, 184, 156))
     b.rectangle([0, _fy(2.15), FW, _fy(2.05)], fill=(200, 188, 160))
     b.line([0, _fy(2.05), FW, _fy(2.05)], fill=(150, 140, 118), width=2)
-    b.rectangle([0, _fy(4.55), FW, _fy(4.45)], fill=(200, 188, 160))
-    b.line([0, _fy(4.45), FW, _fy(4.45)], fill=(150, 140, 118), width=2)
+    b.rectangle([0, _fy(5.0), FW, _fy(4.9)], fill=(200, 188, 160))
+    b.line([0, _fy(4.9), FW, _fy(4.9)], fill=(150, 140, 118), width=2)
 
     def window(x0, y0, x1, y1, cols, rows, lit_top, lit_bot, catwalk=False, curtain=None, transom=0.0):
         X0, X1, Y1, Y0 = _fx(x0), _fx(x1), _fy(y0), _fy(y1)  # Y0 = top row
@@ -299,8 +315,8 @@ def facade_texture(seed=7):
     for k in range(2):
         ox = k * BAY_L
         # tall upper window (with the catwalk railing seen inside)
-        window(ox + 0.5, 5.0, ox + BAY_L - 0.5, 7.85, 2, 1, warm_top, warm_bot, catwalk=True,
-               curtain=None if k == 0 else (ox + 0.5, ox + 1.1), transom=0.75)
+        window(ox + 0.45, 5.4, ox + BAY_L - 0.45, 8.85, 2, 1, warm_top, warm_bot, catwalk=True,
+               curtain=None if k == 0 else (ox + 0.5, ox + 1.1), transom=0.85)
         # low ventilation window near the floor
         window(ox + 0.75, 0.65, ox + BAY_L - 0.75, 1.55, 2, 1, (236, 222, 190), (205, 180, 140))
     return base, emis
@@ -473,7 +489,7 @@ def make_gym():
     inter = night_material("Interior", ibase, iemis, rough=0.6)
     roofm = textured("Roof", roof_texture(), metal=0.35, rough=0.55)
 
-    # ---- walls (facade texture: u = metres / two bays, v = height / 8.5 m)
+    # ---- walls (facade texture: u = metres / two bays, v = height / 9.5 m)
     walls = []
 
     def wall_front(xa, xb, ya, yb):
@@ -484,10 +500,10 @@ def make_gym():
     wall_front(-HW, -dw, 0, GH)
     wall_front(dw, HW, 0, GH)
     wall_front(-dw, dw, DOOR_H, GH)
-    # back (seen from -Z: u runs from x = +13 to -13)
+    # back (seen from -Z: u runs from x = +17 to -17)
     uvb = [(0, 0), (GW / (2 * BAY_L), 0), (GW / (2 * BAY_L), 1), (0, 1)]
     walls.append(quad((HW, 0, -HD), (-HW, 0, -HD), (-HW, GH, -HD), (HW, GH, -HD), uvb))
-    # sides (+X seen from +X: u runs from z = +9 to -9)
+    # sides (+X seen from +X: u runs from z = +11 to -11)
     us = GD / (2 * BAY_S)
     walls.append(quad((HW, 0, HD), (HW, 0, -HD), (HW, GH, -HD), (HW, GH, HD), [(0, 0), (us, 0), (us, 1), (0, 1)]))
     walls.append(quad((-HW, 0, -HD), (-HW, 0, HD), (-HW, GH, HD), (-HW, GH, -HD), [(0, 0), (us, 0), (us, 1), (0, 1)]))
@@ -515,12 +531,12 @@ def make_gym():
         roofs.append(mesh(v, hull.faces, uv))
     parts.append(("Roof", with_material(merge(roofs), roofm)))
 
-    plain_bits = {"trim": [], "pipe": [], "door": [], "glass": [], "post": [], "dark": []}
+    plain_bits = {"trim": [], "pipe": [], "door": [], "post": [], "dark": []}
     plain_bits["trim"].append(box((2 * rx + 0.04, 0.16, 0.4), (0, RIDGE + th * 0.5 + 0.02, 0)))  # ridge cap
     # gutters + downpipes
     for sz in (1, -1):
         plain_bits["pipe"].append(box((2 * rx - 0.2, 0.16, 0.16), (0, eave_y - th * 0.5 - 0.06, sz * (HD + ov - 0.1))))
-        for x in (-HW + 0.35, -6.5, 6.5, HW - 0.35):
+        for x in (-HW + 0.35, -2.5 * BAY_L, 2.5 * BAY_L, HW - 0.35):  # corners + pilasters
             z = sz * (HD + 0.08)
             plain_bits["pipe"].append(box((0.1, eave_y - 0.4, 0.1), (x, (eave_y - 0.4) / 2 + 0.05, z)))
             plain_bits["pipe"].append(box((0.1, 0.1, ov - 0.1), (x, eave_y - 0.4, sz * (HD + 0.08 + (ov - 0.18) / 2))))
@@ -539,24 +555,23 @@ def make_gym():
             v = vb.vertices @ R.T + (a + bpt) / 2
             plain_bits["trim"].append(mesh(v, vb.faces))
 
-    # ---- entrance: door leaves slid open, jambs, threshold, canopy, posts
+    # ---- entrance: an empty doorway (the leaves are school_gym_door_leaf), jambs,
+    # threshold, canopy, posts
     for sx in (-1, 1):
-        cx = sx * (dw + 0.04 + 0.95)
-        plain_bits["door"].append(box((1.9, DOOR_H - 0.04, 0.06), (cx, (DOOR_H - 0.04) / 2 + 0.02, HD + 0.06)))
-        # glass vision panel (dark) and handle
-        plain_bits["glass"].append(box((0.9, 0.9, 0.012), (cx, 1.65, HD + 0.095)))
-        plain_bits["trim"].append(box((0.04, 0.4, 0.04), (sx * (dw + 0.18), 1.05, HD + 0.11)))
-        # jamb reveal (faces the opening) and track end posts
-        plain_bits["trim"].append(quad((sx * dw, 0, HD - WALL_T), (sx * dw, 0, HD), (sx * dw, DOOR_H, HD),
-                                       (sx * dw, DOOR_H, HD - WALL_T)) if sx < 0 else
-                                  quad((sx * dw, 0, HD), (sx * dw, 0, HD - WALL_T), (sx * dw, DOOR_H, HD - WALL_T),
-                                       (sx * dw, DOOR_H, HD)))
-    plain_bits["trim"].append(quad((-dw, DOOR_H, HD), (dw, DOOR_H, HD), (dw, DOOR_H, HD - WALL_T), (-dw, DOOR_H, HD - WALL_T)))
-    plain_bits["trim"].append(quad((-dw, 0.03, HD - WALL_T), (dw, 0.03, HD - WALL_T), (dw, 0.03, HD), (-dw, 0.03, HD)))
-    plain_bits["post"].append(box((8.3, 0.08, 0.1), (0, DOOR_H + 0.04, HD + 0.1)))  # door track
-    # door-frame trim around the opening (proud of the wall)
+        # jamb reveals (face into the opening)
+        if sx < 0:
+            plain_bits["trim"].append(quad((-dw, 0, HD), (-dw, 0, HD - WALL_T), (-dw, DOOR_H, HD - WALL_T), (-dw, DOOR_H, HD)))
+        else:
+            plain_bits["trim"].append(quad((dw, 0, HD - WALL_T), (dw, 0, HD), (dw, DOOR_H, HD), (dw, DOOR_H, HD - WALL_T)))
+    # head soffit (faces down) and threshold (faces up)
+    plain_bits["trim"].append(quad((-dw, DOOR_H, HD - WALL_T), (dw, DOOR_H, HD - WALL_T), (dw, DOOR_H, HD), (-dw, DOOR_H, HD)))
+    plain_bits["trim"].append(quad((-dw, 0.03, HD), (dw, 0.03, HD), (dw, 0.03, HD - WALL_T), (-dw, 0.03, HD - WALL_T)))
+    # door-frame trim around the opening (proud of the wall), painted like the door leaves
     for sx in (-1, 1):
-        plain_bits["post"].append(box((0.08, DOOR_H, 0.05), (sx * (dw + 0.04), DOOR_H / 2, HD + 0.025)))
+        plain_bits["door"].append(box((0.08, DOOR_H + 0.08, 0.05), (sx * (dw + 0.04), (DOOR_H + 0.08) / 2, HD + 0.025)))
+    plain_bits["door"].append(box((DOOR_W + 0.16, 0.08, 0.05), (0, DOOR_H + 0.04, HD + 0.025)))
+    # the leaves' track inside the head of the doorway, running on into the wall
+    plain_bits["dark"].append(box((DOOR_W, 0.02, 0.1), (0, DOOR_H - 0.01, DOOR_LEAF_Z)))
 
     cw, cd = CANOPY["w"], CANOPY["depth"]
     cy0, cy1 = CANOPY["y0"], CANOPY["y1"]
@@ -588,8 +603,8 @@ def make_gym():
         IA.quad(R_SIDE, (rx_, 0, z0), (rx_, 0, z1), (rx_, rh, z1), (rx_, rh, z0)),
     ]
     # cardboard partitions standing in the room (1.2 m high)
-    for size, c in (((1.9, 1.2, 0.03), (-2.3, 0.63, 6.2)), ((0.03, 1.2, 1.5), (-1.35, 0.63, 6.95)),
-                    ((1.6, 1.2, 0.03), (2.55, 0.63, 5.4)), ((0.03, 1.2, 1.2), (1.75, 0.63, 6.0))):
+    for size, c in (((1.9, 1.2, 0.03), (-2.3, 0.63, z0 + 2.2)), ((0.03, 1.2, 1.5), (-1.35, 0.63, z0 + 2.95)),
+                    ((1.6, 1.2, 0.03), (2.55, 0.63, z0 + 1.4)), ((0.03, 1.2, 1.2), (1.75, 0.63, z0 + 2.0))):
         cb = box(size, c)
         cb.metadata["uv"] = np.asarray(cb.metadata["uv"]) / np.array([2.0, 1.25])
         inter_parts.append(remap(cb, IA, R_CARD, inset=4))
@@ -597,11 +612,97 @@ def make_gym():
     parts.append(("Interior", with_material(merge(inter_parts), inter)))
     parts.append(solid("Trim", (0.6, 0.6, 0.6), plain_bits["trim"], metal=0.3, rough=0.5))
     parts.append(solid("Pipe", (0.55, 0.56, 0.55), plain_bits["pipe"], metal=0.2, rough=0.6))
-    parts.append(solid("Door", (0.46, 0.55, 0.56), plain_bits["door"], metal=0.4, rough=0.45))
-    parts.append(solid("DoorGlass", (0.75, 0.68, 0.52), plain_bits["glass"], rough=0.2))
+    parts.append(solid("Door", DOOR_STEEL, plain_bits["door"], metal=0.4, rough=0.45))
     parts.append(solid("Post", (0.7, 0.71, 0.72), plain_bits["post"], metal=0.3, rough=0.5))
     parts.append(solid("Slab", (0.55, 0.54, 0.52), plain_bits["dark"], rough=0.9))
     export(parts, "school_gym")
+
+
+# ================================================================ door leaf
+
+LEAF_W, LEAF_H, LEAF_T = 2.0, 2.7, 0.06
+LEAF_WIN = (0.0, 1.6, 0.4, 0.5)               # window centre x, y and size (eye height)
+LEAF_HANDLE_X = 0.8                           # handle near the meeting edge (+x)
+LA = Atlas(256, 512)
+R_LFACE = (0, 0, 192, 512)                    # one face of the leaf (2.0 x 2.7 m)
+R_LSTEEL = (200, 0, 256, 64)                  # flat steel patch for the edges
+
+
+def leaf_texture():
+    steel = tuple(int(c * 255) for c in DOOR_STEEL)
+    base = new_image(256, 512, steel)
+    emis = new_image(256, 512, (0, 0, 0))
+    b, e = ImageDraw.Draw(base), ImageDraw.Draw(emis)
+    fw, fh = 192, 512
+
+    def px(xm):
+        return int(round((xm + LEAF_W / 2) / LEAF_W * fw))
+
+    def py(ym):
+        return int(round(fh - ym / LEAF_H * fh))
+
+    rng = random.Random(11)
+    p = base.load()
+    for _ in range(2500):                     # faint paint mottling
+        x, y = rng.randrange(fw), rng.randrange(fh)
+        k = rng.randint(-6, 6)
+        p[x, y] = tuple(max(0, min(255, v + k)) for v in p[x, y])
+    hi = tuple(min(255, c + 22) for c in steel)
+    lo = tuple(max(0, c - 22) for c in steel)
+    # outer stile / rail frame
+    b.rectangle([0, 0, fw - 1, fh - 1], outline=lo, width=3)
+    b.rectangle([4, 4, fw - 5, fh - 5], outline=hi, width=1)
+    # pressed panels below and above the window
+    for y0, y1 in ((0.25, 1.25), (2.0, 2.55)):
+        b.rectangle([px(-0.82), py(y1), px(0.82), py(y0)], outline=hi, width=2)
+        b.rectangle([px(-0.82) + 3, py(y1) + 3, px(0.82) + 3, py(y0) + 3], outline=lo, width=1)
+    # kick plate
+    b.rectangle([2, py(0.2), fw - 3, fh - 3], fill=tuple(max(0, c - 12) for c in steel))
+    b.line([2, py(0.2), fw - 3, py(0.2)], fill=hi, width=1)
+    # the canopy lamp (outside) / the hall lights (inside) spill onto the leaf: a faint warm
+    # emission of the painted face, brighter towards the top, so it reads at night
+    fp, ep = base.load(), emis.load()
+    for y in range(fh):
+        k = 0.16 + 0.22 * (1.0 - y / fh)
+        for x in range(fw):
+            r, g, bb = fp[x, y]
+            ep[x, y] = (int(r * k * 1.15), int(g * k * 1.05), int(bb * k * 0.9))
+    # window: frame, warm wired glass lit from the gym behind (bright emission)
+    wx, wy, ww, wh = LEAF_WIN
+    X0, X1, Y0, Y1 = px(wx - ww / 2), px(wx + ww / 2), py(wy + wh / 2), py(wy - wh / 2)
+    b.rectangle([X0 - 4, Y0 - 4, X1 + 4, Y1 + 4], fill=(150, 154, 152))
+    gw, gh = X1 - X0 + 1, Y1 - Y0 + 1
+    glass = Image.new("RGB", (gw, gh))
+    g = ImageDraw.Draw(glass)
+    for y in range(gh):
+        t = y / max(1, gh - 1)
+        g.line([0, y, gw, y], fill=tuple(int(a * (1 - t) + c * t) for a, c in zip((255, 238, 200), (232, 196, 140))))
+    for k in range(-gh, gw + gh, 9):          # faint diamond wire grid
+        g.line([k, 0, k + gh, gh], fill=(200, 172, 124), width=1)
+        g.line([k, 0, k - gh, gh], fill=(200, 172, 124), width=1)
+    emis.paste(glass, (X0, Y0))
+    base.paste(glass.point(lambda v: int(v * 0.85)), (X0, Y0))
+    # edge patch
+    b.rectangle(R_LSTEEL, fill=lo)
+    return base, emis
+
+
+def make_door_leaf():
+    lb, le = leaf_texture()
+    leafm = night_material("DoorLeaf", lb, le, rough=0.45, metal=0.25)
+    faces, edges = box_split((LEAF_W, LEAF_H, LEAF_T), (0, LEAF_H / 2, 0), ["front", "back"])
+    leaf = [remap(faces, LA, R_LFACE, inset=0.5), LA.point(edges, R_LSTEEL)]
+    handle = []
+    for sz in (1, -1):                        # vertical bar handle on both faces
+        z = sz * (LEAF_T / 2 + 0.045)
+        handle.append(box((0.025, 0.36, 0.025), (LEAF_HANDLE_X, 1.05, z)))
+        for y in (0.9, 1.2):
+            handle.append(box((0.02, 0.02, 0.045), (LEAF_HANDLE_X, y, sz * (LEAF_T / 2 + 0.0225))))
+    parts = [
+        ("DoorLeaf", with_material(merge(leaf), leafm)),
+        solid("Handle", (0.72, 0.73, 0.72), handle, metal=0.6, rough=0.35),
+    ]
+    export(parts, "school_gym_door_leaf")
 
 
 # ================================================================ gate
@@ -723,10 +824,13 @@ def make_fence():
 
 def main():
     make_gym()
+    make_door_leaf()
     make_gate()
     make_fence()
     print("COLLISION_SCHOOL =", COLLISION_SCHOOL)
-    print("ENTRANCE_POINT (in front of the open gym doors) =", ENTRANCE_POINT)
+    print("ENTRANCE_POINT (under the canopy, in front of the gym doors) =", ENTRANCE_POINT)
+    print("DOOR_LEAF_Z = %.2f; closed leaves: centres x = -1.0 and +1.0 (doorway x -2..2), "
+          "y = 0; right leaf turned 180 deg about Y" % DOOR_LEAF_Z)
 
 
 if __name__ == "__main__":

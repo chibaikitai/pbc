@@ -1,7 +1,8 @@
 class_name Smartphone
 extends CanvasLayer
 ## The in-game smartphone (Screen 11, #12). It slides up from the bottom-right corner.
-## Free mode (open_phone): a home screen with five apps (Clips is a made-up short-video feed); the arrow keys move the
+## Free mode (open_phone): a home screen with six apps (Clips is a made-up short-video feed, Map shows
+## the town and where the player is); the arrow keys move the
 ## selection, Enter opens an app, Backspace goes back or puts the phone away.
 ## Alert mode (show_alert): the phone vibrates and rings, rises on its own and opens the
 ## Alerts app; E (or Enter / Space / Backspace) closes it.
@@ -48,6 +49,7 @@ const APP_COLORS: Dictionary[String, Color] = {
 	PhoneHome.APP_FLASHLIGHT: Color(0.96, 0.7, 0.08),
 	PhoneHome.APP_CONTROLS: Color(0.36, 0.42, 0.52),
 	PhoneHome.APP_CLIPS: Color(0.96, 0.3, 0.45),
+	PhoneHome.APP_MAP: Color(0.2, 0.66, 0.38),
 }
 const ALERT_LINE_KEYS: Array[String] = [
 	"phone.alert.line_occurred",
@@ -80,6 +82,8 @@ var home: PhoneHome = PhoneHome.new()
 ## The Clips app's feed and its full-screen view (shown over the wallpaper, under the status bar).
 var feed: PhoneFeed = PhoneFeed.new()
 var clips_view: PhoneClipsView
+## The Map app's map. ScreenFlow feeds it the player's pose through set_map_pose().
+var map_view: PhoneMapView
 
 var _open: bool = false
 var _alert_mode: bool = false
@@ -229,6 +233,13 @@ func is_alert_mode() -> bool:
 	return _alert_mode
 
 
+## Where the player is and which way they face, for the Map app (the phone never reads the
+## player itself). ScreenFlow calls this every frame while the phone is out.
+func set_map_pose(world_position: Vector3, forward: Vector3) -> void:
+	if map_view != null:
+		map_view.set_pose(world_position, forward)
+
+
 # --- Input --------------------------------------------------------------------------
 
 const NAV_ACTIONS: Array[StringName] = [&"phone_up", &"phone_down", &"phone_left", &"phone_right"]
@@ -303,6 +314,11 @@ func _handle_home_action(action: StringName) -> void:
 func _handle_app_action(action: StringName) -> void:
 	if home.current_app == PhoneHome.APP_CLIPS and action != &"phone_back":
 		_handle_clips_action(action)
+		return
+	# Map: Up / Down zoom in and out instead of scrolling.
+	if home.current_app == PhoneHome.APP_MAP and action in [&"phone_up", &"phone_down"]:
+		if map_view.zoom(1 if action == &"phone_up" else -1):
+			_play(&"nav")
 		return
 	match action:
 		&"phone_up":
@@ -523,6 +539,10 @@ func _refresh_hints() -> void:
 		hint_left.text = "%s   %s" % [GameText.format("phone.hint.like", [select_key]),
 				GameText.format("phone.hint.next", [InputLabels.for_action(&"phone_down")])]
 		hint_right.text = GameText.format("phone.hint.back", [back_key])
+	elif home.current_app == PhoneHome.APP_MAP:
+		hint_left.text = GameText.format("phone.hint.zoom",
+				[InputLabels.for_action(&"phone_up"), InputLabels.for_action(&"phone_down")])
+		hint_right.text = GameText.format("phone.hint.back", [back_key])
 	elif home.current_app == PhoneHome.APP_FLASHLIGHT:
 		hint_left.text = GameText.format("phone.hint.toggle", [select_key])
 		hint_right.text = GameText.format("phone.hint.back", [back_key])
@@ -704,6 +724,7 @@ func _build_pages() -> void:
 	_pages[PhoneHome.APP_SHINDO] = _build_shindo_page()
 	_pages[PhoneHome.APP_FLASHLIGHT] = _build_flashlight_page()
 	_pages[PhoneHome.APP_CONTROLS] = _build_controls_page()
+	_pages[PhoneHome.APP_MAP] = _build_map_page()
 	for app_id: String in _pages:
 		_pages[app_id].name = "Page_" + app_id
 		app_body.add_child(_pages[app_id])
@@ -798,6 +819,19 @@ func _build_flashlight_page() -> VBoxContainer:
 	_flashlight_state = _label("", 4.0)
 	_flashlight_state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	page.add_child(_flashlight_state)
+	return page
+
+
+func _build_map_page() -> VBoxContainer:
+	var page: VBoxContainer = _page_column()
+	map_view = PhoneMapView.new()
+	map_view.name = "MapView"
+	map_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_child(map_view)
+	var caption: Label = _label(GameText.get_text("phone.map.caption"), 3.4)
+	caption.add_theme_color_override("font_color", MUTED_COLOR)
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(caption)
 	return page
 
 
@@ -983,6 +1017,8 @@ func _apply_style() -> void:
 	for accent: ColorRect in _alert_accents:
 		accent.custom_minimum_size.x = _px(0.8)
 		accent.get_parent().add_theme_constant_override("separation", _px(1.8))
+	if map_view != null:
+		map_view.custom_minimum_size.y = _px(46.0)
 	if _shindo_bar != null:
 		_shindo_bar.custom_minimum_size.y = _px(7.0)
 		_shindo_bar.queue_redraw()
