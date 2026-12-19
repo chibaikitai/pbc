@@ -5,6 +5,9 @@ extends OverlayScreen
 
 signal packing_finished
 
+## "Are you sure?" box shown when the player ends packing (button or [E]); Yes finishes, No goes back.
+var confirm_box: Control
+
 ## The preparation is over once the earthquake has started: the bag can still be opened to look
 ## at, but not changed (Mission 2). Only PREP lets the player pack.
 static func is_locked_in_phase(phase: int) -> bool:
@@ -290,7 +293,7 @@ func _ready() -> void:
 	grid.icons = icons
 	ready_button = Button.new()
 	ready_button.text = GameText.get_text("screen.bag.finish")
-	ready_button.pressed.connect(_on_finish)
+	ready_button.pressed.connect(_ask_finish)
 	bag_layout.add_child(ready_button)
 	bag.changed.connect(_refresh)
 	opening = BagOpening.new()
@@ -298,6 +301,7 @@ func _ready() -> void:
 	opening.mouse_filter = Control.MOUSE_FILTER_STOP
 	opening.visible = false
 	add_child(opening)
+	_build_confirm()
 	_refresh()
 
 
@@ -325,10 +329,99 @@ func _finish_opening() -> void:
 func close() -> void:
 	if is_instance_valid(opening_tween):
 		opening_tween.kill()
+	if is_instance_valid(confirm_box):
+		confirm_box.visible = false
 	super.close()
 
 
+func _build_confirm() -> void:
+	confirm_box = Control.new()
+	confirm_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	confirm_box.mouse_filter = Control.MOUSE_FILTER_STOP
+	confirm_box.visible = false
+	add_child(confirm_box)
+	var dim: ColorRect = ColorRect.new()
+	dim.color = Color(0.0, 0.0, 0.0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	confirm_box.add_child(dim)
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	confirm_box.add_child(center)
+	var panel: PanelContainer = PanelContainer.new()
+	var panel_style: StyleBoxFlat = StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.12, 0.13, 0.15)
+	panel_style.set_border_width_all(3)
+	panel_style.border_color = Color(0.76, 0.46, 0.20)
+	panel_style.set_corner_radius_all(12)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	center.add_child(panel)
+	var margin: MarginContainer = MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 32)
+	margin.add_theme_constant_override("margin_right", 32)
+	margin.add_theme_constant_override("margin_top", 24)
+	margin.add_theme_constant_override("margin_bottom", 24)
+	panel.add_child(margin)
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 16)
+	margin.add_child(box)
+	var question: Label = Label.new()
+	question.text = GameText.get_text("screen.bag.confirm_question")
+	question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	question.add_theme_font_size_override("font_size", 28)
+	box.add_child(question)
+	var hint: Label = Label.new()
+	hint.text = GameText.get_text("screen.bag.confirm_hint")
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(hint)
+	var buttons: HBoxContainer = HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 24)
+	box.add_child(buttons)
+	var yes: Button = Button.new()
+	yes.text = GameText.get_text("screen.bag.confirm_yes")
+	yes.pressed.connect(_confirm_finish)
+	buttons.add_child(yes)
+	var no: Button = Button.new()
+	no.text = GameText.get_text("screen.bag.confirm_no")
+	no.pressed.connect(_cancel_finish)
+	buttons.add_child(no)
+
+
+func _ask_finish() -> void:
+	if _locked:
+		return
+	confirm_box.visible = true
+
+
+func _confirm_finish() -> void:
+	confirm_box.visible = false
+	_on_finish()
+
+
+func _cancel_finish() -> void:
+	confirm_box.visible = false
+
+
+func _is_key(event: InputEvent, key: Key) -> bool:
+	return event is InputEventKey and event.pressed and not event.echo and (event.keycode == key or event.physical_keycode == key)
+
+
 func _input(event: InputEvent) -> void:
+	if visible and is_instance_valid(confirm_box) and confirm_box.visible:
+		# The E press that opened the box was consumed there; this runs on the next key event.
+		if _is_key(event, KEY_E) or _is_key(event, KEY_ENTER) or _is_key(event, KEY_KP_ENTER):
+			get_viewport().set_input_as_handled()
+			_confirm_finish()
+		elif _is_key(event, KEY_ESCAPE) or _is_key(event, KEY_BACKSPACE):
+			get_viewport().set_input_as_handled()
+			_cancel_finish()
+		return
+	if visible and not _locked and _is_key(event, KEY_E):
+		get_viewport().set_input_as_handled()
+		_ask_finish()
+		return
 	if visible and not _locked and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
 		rotated = not rotated
 		grid.rotated = rotated
