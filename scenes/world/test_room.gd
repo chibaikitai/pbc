@@ -23,7 +23,7 @@ var quake_hint: Label
 ## The one-line mission strip at the top left: chip ("Mission 1-1") and the current objective.
 var mission_panel: PanelContainer
 var mission_chip: Label
-var mission_text: Label
+var mission_text: KeywordLabel
 ## The game starts outside the building: until the player walks into their flat (HomeArrival),
 ## the PREP objective says "go to your home" (top left), then "pack your emergency bag" until the
 ## bag is packed; after that the banner is empty until the quake. Local to this controller.
@@ -256,7 +256,7 @@ func _update_mission_strip() -> void:
 		return
 	# "Mission 1-1: Go Home" -> the chip keeps only "Mission 1-1".
 	mission_chip.text = GameText.get_text(MissionRules.title_key(mission)).split(":")[0]
-	mission_text.text = GameText.get_text(MissionRules.objective_key(mission))
+	mission_text.set_marked_text(GameText.get_marked(MissionRules.objective_key(mission)))
 
 
 func _build_mission_strip() -> void:
@@ -285,9 +285,10 @@ func _build_mission_strip() -> void:
 	mission_chip.add_theme_color_override("font_color", MISSION_ACCENT)
 	mission_chip.add_theme_font_size_override("font_size", MISSION_CHIP_SIZE)
 	row.add_child(mission_chip)
-	mission_text = Label.new()
-	mission_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mission_text.add_theme_font_size_override("font_size", MISSION_TEXT_SIZE)
+	mission_text = KeywordLabel.new()
+	# One line, as wide as its text (the strip grows with it).
+	mission_text.autowrap_mode = TextServer.AUTOWRAP_OFF
+	mission_text.set_font_size(MISSION_TEXT_SIZE)
 	row.add_child(mission_text)
 	$HUD.add_child(mission_panel)
 
