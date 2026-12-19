@@ -124,9 +124,9 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.stairs.close": "[E] Close Emergency Stairs Door",
 	"prompt.stairs.hint_crouch": "Stay low on the stairs! Hold [%s] to crouch, then go down.",
 	"prompt.stairs.keep_low": "Keep low... hold the handrail.",
-	"prompt.stairs.descending": "Going down the emergency stairs. Stay low.",
+	"prompt.stairs.descending": "Going down. Stay low.",
 	"prompt.stairs.floor": "%dF",
-	"prompt.stairs.arrived": "You reached the ground floor. Now get out of the building!",
+	"prompt.stairs.arrived": "You are on the ground floor. Head outside calmly.",
 
 	# Sliding drawers, cabinets and kitchen appliances
 	"prompt.drawer.open": "[E] Open Drawer",
