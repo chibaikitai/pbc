@@ -3,17 +3,16 @@ extends Node3D
 ## Screen 19 (#20): the emergency stairs, the safe way down after the earthquake.
 ##
 ## Before the simulation (PREP) going down is plain: no posture, nothing recorded, the run goes on.
-## The door is in the corridor wall right of the elevator; behind it is a small landing.
-## Behind the stairwell door the player stands on the landing (the StairsTop trigger). The
-## instruction asks them to stay low: crouching for a moment starts the descent, standing up
-## keeps the hint on screen. The descent is a short scene (fade, floor numbers 5F..1F) that
-## ends outside the building on the ground floor, where the run ends as a Game Clear through
-## GameState.complete_evacuation() (the level controller shows Screen 20). The route is
-## recorded as Route.STAIRS so the scoring and the final review can see it.
-## The elevator is never involved.
+## Behind the stairwell door at the end of the corridor the player stands on the landing (the
+## StairsTop trigger). After the quake the instruction asks them to stay low: crouching for a
+## moment starts the descent, standing up keeps the hint on screen. The descent is a short scene
+## (fade, floor numbers 5F..1F) that ends on the ground floor right next to the elevator, with
+## control back. The route is recorded as Route.STAIRS (phase EVACUATION) so the scoring and the
+## final review can see it. The run does not end here: reaching the evacuation shelter does
+## (ShelterGoal). The elevator is never involved.
 
 signal descent_started
-## The player stands outside on the ground floor and the run is about to end.
+## The player stands on the ground floor next to the elevator, with control back.
 signal descent_finished
 
 ## Seconds the player must stay crouched on the landing before going down.
@@ -22,9 +21,9 @@ signal descent_finished
 @export var floors: Array[int] = [5, 4, 3, 2, 1]
 @export var floor_seconds: float = 0.55
 ## Where the player stands, and which way they look, after reaching the ground floor.
-@export var ground_position: Vector3 = Vector3(1.1, -14.85, -11.6)
+@export var ground_position: Vector3 = Vector3(4.25, -14.85, -4.7)
 @export var ground_yaw_deg: float = 0.0
-@export var arrive_pause_seconds: float = 1.6
+@export var arrive_pause_seconds: float = 2.5
 
 var is_descending: bool = false
 var is_finished: bool = false
@@ -108,25 +107,22 @@ func _descend() -> void:
 	player.global_position = ground_position
 	player.velocity = Vector3.ZERO
 	player.rotation.y = deg_to_rad(ground_yaw_deg)
-	# Before the simulation (PREP) nothing is shown outside; after the quake the arrival is said.
+	# Before the simulation (PREP) nothing is shown; after the quake the arrival is said.
 	if evacuating:
 		_show_hint(GameText.get_text("prompt.stairs.arrived"))
 	else:
 		_hint.visible = false
 	await _fade_to(0.0, 0.8)
-	await get_tree().create_timer(arrive_pause_seconds).timeout
+	await get_tree().create_timer(arrive_pause_seconds if evacuating else 0.0).timeout
 	_hint.visible = false
 	descent_finished.emit()
-	if not evacuating:
-		# Just a trip downstairs before the simulation: give control back, nothing is recorded.
-		player.set("can_move", true)
-		is_descending = false
-		_player = null
-		set_process(false)
-		return
-	is_finished = true
+	# The player stands on the ground floor next to the elevator with control back. The run
+	# is not cleared here: reaching the evacuation shelter ends it (ShelterGoal).
+	player.set("can_move", true)
+	is_descending = false
+	_player = null
 	set_process(false)
-	GameState.complete_evacuation()
+	is_finished = evacuating
 
 
 func _fade_to(alpha: float, seconds: float) -> void:
