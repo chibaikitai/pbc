@@ -169,10 +169,14 @@ const TEXT: Dictionary[String, String] = {
 
 	# Bag packing screen (Screen 06, #7)
 	"screen.bag.title": "PACK YOUR EMERGENCY BAG - EXPERIMENT",
-	"screen.bag.instruction": "Drag items into or around the bag. Click to select or remove. R rotates. B closes.",
+	"screen.bag.instruction": "Drag items into or around the bag. Click to select or remove. R rotates. E finishes. B closes.",
 	"screen.bag.inventory_title": "INVENTORY - COLLECTED ITEMS",
 	"screen.bag.finish": "FINISH PREPARATION",
 	"screen.bag.ready_to_sleep": "READY TO SLEEP",
+	"screen.bag.confirm_question": "Are you sure?",
+	"screen.bag.confirm_hint": "Finish packing and go on? You cannot change the bag after this.",
+	"screen.bag.confirm_yes": "Yes [E]",
+	"screen.bag.confirm_no": "No [Esc]",
 	"screen.bag.finished": "PREPARATION FINISHED",
 	"screen.bag.locked_status": "The bag is packed. You cannot change it now.",
 	"screen.bag.rotated_yes": "yes",
