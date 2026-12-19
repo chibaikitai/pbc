@@ -271,7 +271,7 @@ func test_power_distances_follow_the_current() -> void:
 func test_puzzle_full_solve_reports_finished_once() -> void:
 	var puzzle: BreakerPuzzle = _new_puzzle()
 	puzzle.forced_layout = 0
-	puzzle.start_puzzle()
+	puzzle.start_puzzle(true)
 	check(puzzle.is_open(), "open after start")
 	check_eq(puzzle.title_label.text, GameText.get_text("screen.breaker.title"), "title")
 	check_eq(puzzle.hint_label.text, GameText.get_text("screen.breaker.hint_start"), "start hint")
@@ -302,7 +302,7 @@ func test_puzzle_full_solve_reports_finished_once() -> void:
 
 func test_puzzle_cursor_stays_on_the_grid() -> void:
 	var puzzle: BreakerPuzzle = _new_puzzle()
-	puzzle.start_puzzle()
+	puzzle.start_puzzle(true)
 	for _i: int in range(6):
 		puzzle.move_cursor(Vector2i.LEFT)
 		puzzle.move_cursor(Vector2i.UP)
@@ -317,7 +317,7 @@ func test_puzzle_cursor_stays_on_the_grid() -> void:
 func test_puzzle_cancel_and_retry() -> void:
 	var puzzle: BreakerPuzzle = _new_puzzle()
 	puzzle.forced_layout = 0
-	puzzle.start_puzzle()
+	puzzle.start_puzzle(true)
 	puzzle.flip_switch(_cell(0, 0))
 	puzzle.flip_switch(_cell(0, 1))
 	puzzle.cancel_puzzle()
@@ -325,7 +325,7 @@ func test_puzzle_cancel_and_retry() -> void:
 	check(not puzzle.is_open(), "closed after cancel")
 	puzzle.forced_layout = -1
 	puzzle.rng.seed = 5
-	puzzle.start_puzzle()
+	puzzle.start_puzzle(true)
 	check(puzzle.is_open() and not puzzle.grid.is_solved(), "retry opens a fresh board")
 	check_eq(puzzle.grid.flips_left, puzzle.grid.budget, "full budget again")
 	for cell: int in range(BreakerGrid.CELL_COUNT):
