@@ -1,6 +1,6 @@
 class_name ItemCatalog
 extends RefCounted
-## The single catalog of the 29 candidate items, in the team specification's order.
+## The single catalog of the 29 candidate items plus 11 bookshelf items, in the team specification's order.
 ## Kept as code (not 29 .tres files) so the list is easy to review and merge in a PR.
 ## Spec and reasons for each item: docs/ITEMS.md.
 ##
@@ -11,7 +11,7 @@ extends RefCounted
 ## Returned ItemDefinition objects are shared: treat them as read-only.
 
 const BAG_COLUMNS: int = 5
-const BAG_ROWS: int = 6
+const BAG_ROWS: int = 8
 
 const P := ItemDefinition.Priority
 
@@ -31,7 +31,7 @@ const ITEM_TABLE: Array = [
 	["valuables", "Valuables (Cash and ID)", Vector2i(1, 2), P.TOP_PRIORITY,
 		"Coins, 1,000-yen bills, and an ID card."],
 	# Correct ②: Semi-Essential
-	["first_aid", "First Aid Kit", Vector2i(1, 2), P.SEMI_ESSENTIAL,
+	["first_aid", "First Aid Kit", Vector2i(2, 2), P.SEMI_ESSENTIAL,
 		"Bandages, gauze, and disinfectant."],
 	["regular_medication", "Regular Medication", Vector2i(1, 1), P.SEMI_ESSENTIAL,
 		"Medicine you take every day."],
@@ -78,13 +78,44 @@ const ITEM_TABLE: Array = [
 		"A favorite glass mug."],
 	["photo_album", "Graduation Photo Album", Vector2i(2, 2), P.TRAP,
 		"A thick graduation photo album."],
+	# Bookshelf items: taken from the shelf in the apartment, not placed as pickups.
+	# Priority is provisional (TRAP) until the research member confirms it (docs/ITEMS.md).
+	["dinosaur_plush", "Dinosaur Plush", Vector2i(2, 2), P.TRAP,
+		"A soft dinosaur toy from the bookshelf."],
+	["photo_frame", "Photo Frame", Vector2i(1, 2), P.TRAP,
+		"A framed photo from the bookshelf."],
+	["book_03", "Book 1", Vector2i(1, 2), P.TRAP,
+		"A book from the bookshelf."],
+	["book_12", "Book 2", Vector2i(1, 2), P.TRAP,
+		"A book from the bookshelf."],
+	["book_13", "Book 3", Vector2i(1, 2), P.TRAP,
+		"A book from the bookshelf."],
+	["book_14", "Book 4", Vector2i(1, 2), P.TRAP,
+		"A book from the bookshelf."],
+	["book_15", "Book 5", Vector2i(1, 2), P.TRAP,
+		"A book from the bookshelf."],
+	["book_16", "Book 6", Vector2i(1, 2), P.TRAP,
+		"A book from the bookshelf."],
+	["book_21", "Book 7", Vector2i(1, 2), P.TRAP,
+		"A book from the bookshelf."],
+	["book_28", "Book 8", Vector2i(1, 2), P.TRAP,
+		"A book from the bookshelf."],
+	["book_29", "Book 9", Vector2i(1, 2), P.TRAP,
+		"A book from the bookshelf."],
+]
+
+## Items the player takes from the bookshelf (see BookshelfProp). They have no pickup spot and
+## are never auto-given, so PackingPickupSpawner skips them.
+const SHELF_ITEM_IDS: Array[String] = [
+	"dinosaur_plush", "photo_frame",
+	"book_03", "book_12", "book_13", "book_14", "book_15", "book_16", "book_21", "book_28", "book_29",
 ]
 
 static var _items: Array[ItemDefinition] = []
 static var _by_id: Dictionary[String, ItemDefinition] = {}
 
 
-## All 29 items, in specification order.
+## All items (the 29 candidates, then the bookshelf items), in specification order.
 static func all_items() -> Array[ItemDefinition]:
 	_ensure_built()
 	return _items.duplicate()

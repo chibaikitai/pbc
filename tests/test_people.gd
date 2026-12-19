@@ -1,6 +1,7 @@
 extends "res://tests/unit_test_base.gd"
-## Pedestrians (waypoint walking, quake cover) and the mirror-only player avatar
-## (coat switch, render layer). Autoloads are not loaded in --script mode, so each test
+## Pedestrians (waypoint walking, quake cover, waiting and running to the school once
+## start_evacuation() is called) and the mirror-only player avatar (coat switch, render
+## layer). Autoloads are not loaded in --script mode, so each test
 ## hands the node its own GameState instance.
 
 const GameStateScript = preload("res://autoloads/game_state.gd")
@@ -77,34 +78,102 @@ func test_pedestrian_stops_and_covers_in_the_quake() -> void:
 	for i: int in 20:
 		ped.step(0.1)
 	check(is_equal_approx(ped.cover_amount, 0.0), "stands up again")
-	check(ped.position.x > stopped.x + 0.5, "walks on after the quake")
+	check(ped.position.distance_to(stopped) < 0.001, "stays where they are after the quake")
 	_free(ped, state)
 
 
-func test_pedestrian_runs_to_the_school_after_the_quake() -> void:
+func test_pedestrian_waits_after_the_quake_until_called() -> void:
+	var state: Node = GameStateScript.new()
+	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, 0), Vector3(10, 0, 0)])
+	var ped: Pedestrian = _new_pedestrian(state, points)
+	ped.evac_route = PackedVector3Array([Vector3(-6, 0, 0), Vector3(-6, 0, 8)])
+	check(ped.is_in_group(Pedestrian.EVACUEE_GROUP), "joins the town_evacuees group")
+	ped.step(1.0)
+	check(not ped.evacuating, "walks normally before the quake")
+	state.set_phase(GameStateScript.Phase.QUAKE)
+	for i: int in 10:
+		ped.step(0.1)
+	check(not ped.evacuating, "takes cover during the quake, no running yet")
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	var stopped: Vector3 = ped.position
+	for i: int in 100:
+		ped.step(0.1)
+	check(not ped.evacuating, "does not run off on their own after the quake")
+	check(ped.position.distance_to(stopped) < 0.001, "stands where they stopped: %s" % ped.position)
+	check(is_equal_approx(ped.cover_amount, 0.0), "standing up")
+	state.set_phase(GameStateScript.Phase.EVACUATION)
+	for i: int in 20:
+		ped.step(0.1)
+	check(not ped.evacuating, "the EVACUATION phase alone does not start them either")
+	_free(ped, state)
+
+
+func test_pedestrian_runs_to_the_school_when_called() -> void:
 	var state: Node = GameStateScript.new()
 	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, 0), Vector3(10, 0, 0)])
 	var ped: Pedestrian = _new_pedestrian(state, points)
 	ped.evac_route = PackedVector3Array([Vector3(-6, 0, 0), Vector3(-6, 0, 8)])
 	ped.run_speed = 3.0
-	ped.step(1.0)
-	check(not ped.evacuating, "walks normally before the quake")
+	ped.reaction_delay = 1.0
+	ped.wait_yaw = PI / 2.0
 	state.set_phase(GameStateScript.Phase.QUAKE)
-	ped.step(0.1)
-	check(not ped.evacuating, "takes cover during the quake, no running yet")
 	for i: int in 10:
 		ped.step(0.1)
 	state.set_phase(GameStateScript.Phase.MITIGATION)
 	for i: int in 10:
 		ped.step(0.1)
-	check(ped.evacuating, "starts to evacuate once the shaking stops")
+	var stopped: Vector3 = ped.position
+	ped.start_evacuation()
+	for i: int in 5:
+		ped.step(0.1)
+	check(not ped.evacuating, "waits out the reaction delay")
+	check(ped.position.distance_to(stopped) < 0.001, "still standing during the delay")
+	for i: int in 6:
+		ped.step(0.1)
+	check(ped.evacuating, "starts running after the reaction delay")
+	check(ped.position.distance_to(stopped) > 0.1, "moving: %s" % ped.position)
 	for i: int in 80:
 		ped.step(0.1)
 	check(ped.arrived, "reaches the end of the route")
 	check(ped.position.is_equal_approx(Vector3(-6, 0, 8)), "waits at the last point: %s" % ped.position)
 	for i: int in 20:
 		ped.step(0.1)
-	check(absf(angle_difference(ped.rotation.y, PI / 2.0)) < 0.05, "turns to face the gym (+X): %s" % ped.rotation.y)
+	check(absf(angle_difference(ped.rotation.y, PI / 2.0)) < 0.05, "turns to wait_yaw: %s" % ped.rotation.y)
+	_free(ped, state)
+
+
+func test_pedestrian_crosses_to_the_road_middle_first() -> void:
+	var state: Node = GameStateScript.new()
+	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, -17), Vector3(10, 0, -17)])
+	var ped: Pedestrian = _new_pedestrian(state, points, 4.0)
+	ped.evac_route = PackedVector3Array([Vector3(-20, 0, -19.6), Vector3(-20, 0, 0)])
+	ped.evac_cross = true
+	ped.evac_cross_z = -19.6
+	ped.run_speed = 2.0
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	ped.start_evacuation()
+	ped.step(0.1)
+	check(ped.evacuating, "running")
+	check(ped.evac_route[0].is_equal_approx(Vector3(4, 0, -19.6)), "first crosses at its own x: %s" % ped.evac_route[0])
+	for i: int in 6:
+		ped.step(0.1)
+	check(absf(ped.position.x - 4.0) < 0.001, "straight across the lanes, no diagonal: %s" % ped.position)
+	for i: int in 20:
+		ped.step(0.1)
+	check(absf(ped.position.z + 19.6) < 0.001 and ped.position.x < 4.0, "then along the middle: %s" % ped.position)
+	_free(ped, state)
+
+
+func test_pedestrian_without_route_stays_put_when_called() -> void:
+	var state: Node = GameStateScript.new()
+	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, 0), Vector3(10, 0, 0)])
+	var ped: Pedestrian = _new_pedestrian(state, points)
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	ped.start_evacuation()
+	for i: int in 30:
+		ped.step(0.1)
+	check(not ped.evacuating, "no evac_route: no running")
+	check(ped.position.is_equal_approx(Vector3.ZERO), "stays where they are: %s" % ped.position)
 	_free(ped, state)
 
 

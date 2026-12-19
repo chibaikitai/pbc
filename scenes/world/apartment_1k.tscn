@@ -21,11 +21,11 @@
 [ext_resource type="PackedScene" uid="uid://c7mmm2wehracr" path="res://scenes/props/wall_light_switch.tscn" id="24_wall_switch"]
 [ext_resource type="PackedScene" path="res://scenes/props/bookshelf.tscn" id="96_bookshelf"]
 [ext_resource type="PackedScene" path="res://scenes/props/wall_shelf.tscn" id="25_wall_shelf"]
-[ext_resource type="PackedScene" path="res://scenes/props/washroom_vanity.tscn" id="26_washroom_vanity"]
+[ext_resource type="PackedScene" path="res://scenes/props/washstand.tscn" id="26_washroom_vanity"]
 [ext_resource type="PackedScene" path="res://scenes/props/washing_machine.tscn" id="27_washing_machine"]
 [ext_resource type="PackedScene" path="res://scenes/props/bed.tscn" id="28_bed"]
 [ext_resource type="PackedScene" path="res://scenes/props/study_desk.tscn" id="29_desk"]
-[ext_resource type="PackedScene" path="res://scenes/props/toilet_fixture.tscn" id="32_toilet_fixture"]
+[ext_resource type="PackedScene" path="res://scenes/props/toilet_room.tscn" id="32_toilet_fixture"]
 [ext_resource type="PackedScene" path="res://scenes/props/bathtub.tscn" id="33_bathtub"]
 [ext_resource type="PackedScene" path="res://scenes/world/ground_lobby.tscn" id="34_ground_lobby"]
 [ext_resource type="PackedScene" path="res://scenes/world/neighborhood.tscn" id="98_neighborhood"]
@@ -53,6 +53,9 @@
 [ext_resource type="PackedScene" path="res://scenes/props/kitchen_run.tscn" id="40_kitchen_run"]
 [ext_resource type="PackedScene" path="res://scenes/props/clothes_rack.tscn" id="97_clothes_rack"]
 [ext_resource type="PackedScene" path="res://scenes/props/chest_drawers.tscn" id="98_chest_drawers"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/first_aid.tscn" id="item_first_aid"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/mobile_battery.tscn" id="item_mobile_battery"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/toiletries.tscn" id="item_toiletries"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -448,6 +451,8 @@ light_data = ExtResource("2_prbg3")
 
 [node name="Props" type="Node3D" parent="." unique_id=1582637530]
 
+[node name="PackingSpots" type="Node3D" parent="."]
+
 [node name="Exterior" type="Node3D" parent="Props" unique_id=1250144091]
 
 [node name="DummyDoorLeft" parent="Props/Exterior" unique_id=233511718 instance=ExtResource("2_0u7lr")]
@@ -475,7 +480,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.1, 1.7)
 [node name="InteriorDoors" type="Node3D" parent="Props" unique_id=1135721509]
 
 [node name="ToiletDoor" parent="Props/InteriorDoors" unique_id=862854629 instance=ExtResource("18_interior_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.75, 0.1, -2.35)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.67, 0.1, -2.35)
+slide_distance = -0.92
 
 [node name="WashroomDoor" parent="Props/InteriorDoors" unique_id=694651781 instance=ExtResource("18_interior_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.1, 1.2)
@@ -492,11 +498,11 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.8, 0.1, 1.85)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.6, 3.37)
 
 [node name="WashroomVanity" parent="Props/Washroom" unique_id=697268920 instance=ExtResource("26_washroom_vanity")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.1, 1.8)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0.1, 1.8)
 
 [node name="WashroomMirror" parent="Props/Washroom" unique_id=2118350772 instance=ExtResource("11_mirror")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.48, 1.6, 1.8)
-mirror_size = Vector2(0.7, 1.1)
+mirror_size = Vector2(0.56, 1.1)
 
 [node name="WashingMachine" parent="Props/Washroom" unique_id=661638918 instance=ExtResource("27_washing_machine")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0.1, 3.15)
@@ -529,7 +535,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0.1, -2.08)
 [node name="Toilet" type="Node3D" parent="Props" unique_id=301849644]
 
 [node name="ToiletFixture" parent="Props/Toilet" unique_id=881779753 instance=ExtResource("32_toilet_fixture")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.1, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.1, -3.14)
 
 [node name="Shower" type="Node3D" parent="Props" unique_id=966640540]
 
@@ -566,6 +572,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.65, 1.7, -3.6)
 
 [node name="ExitDoor" parent="Interactables" unique_id=1738700635 instance=ExtResource("2_0u7lr")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.1, -4.22)
+requires_evacuation_prep = true
 
 [node name="LightSwitches" type="Node3D" parent="Interactables" unique_id=156953447]
 
@@ -624,10 +631,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -2.5)
 light_color = Color(1, 0.96, 0.89, 1)
 light_energy = 0.662
 light_indirect_energy = 0.0
-shadow_enabled = true
-shadow_bias = 0.02
-shadow_normal_bias = 0.4
-shadow_blur = 3.0
 omni_range = 3.5
 omni_attenuation = 1.2
 
@@ -641,10 +644,6 @@ surface_material_override/0 = ExtResource("21_light_glow_mat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3262726, 2.6, -1.838193)
 light_color = Color(1, 0.95, 0.87, 1)
 light_energy = 0.5
-shadow_enabled = true
-shadow_bias = 0.02
-shadow_normal_bias = 0.4
-shadow_blur = 3.0
 omni_range = 3.6
 omni_attenuation = 1.2
 
@@ -671,11 +670,6 @@ surface_material_override/0 = ExtResource("21_light_glow_mat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 2.6, -0.05)
 light_color = Color(1, 0.96, 0.89, 1)
 light_energy = 0.85
-shadow_enabled = true
-shadow_bias = 0.02
-shadow_normal_bias = 0.4
-shadow_opacity = 0.35
-shadow_blur = 3.0
 omni_range = 4.8
 omni_attenuation = 1.2
 
@@ -696,10 +690,6 @@ surface_material_override/0 = ExtResource("21_light_glow_mat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 2.6, 2.4)
 light_color = Color(0.96, 0.98, 1, 1)
 light_energy = 0.8
-shadow_enabled = true
-shadow_bias = 0.02
-shadow_normal_bias = 0.4
-shadow_blur = 3.0
 omni_range = 2.8
 omni_attenuation = 1.2
 
@@ -713,10 +703,6 @@ surface_material_override/0 = ExtResource("21_light_glow_mat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 2.6, 2.4)
 light_color = Color(0.96, 0.98, 1, 1)
 light_energy = 0.8
-shadow_enabled = true
-shadow_bias = 0.02
-shadow_normal_bias = 0.4
-shadow_blur = 3.0
 omni_range = 2.6
 omni_attenuation = 1.2
 
@@ -782,3 +768,14 @@ layer = 20
 visible = false
 
 [node name="DebriefUI" parent="DebriefLayer" unique_id=581036685 instance=ExtResource("9_debrief")]
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="first_aid" parent="Items" instance=ExtResource("item_first_aid")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 1.4, 1.482, -0.87)
+
+[node name="mobile_battery" parent="Items" instance=ExtResource("item_mobile_battery")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -2.0, 0.82, 0.12)
+
+[node name="toiletries" parent="Items" instance=ExtResource("item_toiletries")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.46, 1.05, 1.58)

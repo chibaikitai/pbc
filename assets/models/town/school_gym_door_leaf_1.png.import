@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cn6nt1tyb4k2t"
-path="res://.godot/imported/school_gym_door_leaf_1.png-7cfd4eaeee5bcff13964051d81d9ecdd.ctex"
+path.s3tc="res://.godot/imported/school_gym_door_leaf_1.png-7cfd4eaeee5bcff13964051d81d9ecdd.s3tc.ctex"
+path.etc2="res://.godot/imported/school_gym_door_leaf_1.png-7cfd4eaeee5bcff13964051d81d9ecdd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6f9cfd3d0982238d3191f597afd6a07f"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/town/school_gym_door_leaf_1.png"
-dest_files=["res://.godot/imported/school_gym_door_leaf_1.png-7cfd4eaeee5bcff13964051d81d9ecdd.ctex"]
+dest_files=["res://.godot/imported/school_gym_door_leaf_1.png-7cfd4eaeee5bcff13964051d81d9ecdd.s3tc.ctex", "res://.godot/imported/school_gym_door_leaf_1.png-7cfd4eaeee5bcff13964051d81d9ecdd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

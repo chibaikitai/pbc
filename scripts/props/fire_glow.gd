@@ -1,7 +1,7 @@
 class_name FireGlow
 extends Node3D
-## The window glows red when a fire breaks out nearby (Screen 12, #13): a red haze beyond the
-## balcony plus one red light on the balcony. Call start() to begin and stop() for a new run.
+## The window glows red when a fire breaks out nearby (Screen 12, #13): one red light on the
+## balcony (there is no red panel; the flames are FireFlames). Call start() to begin and stop() for a new run.
 ## ScreenFlow finds it through the "fire_glow" group, so it needs no scene reference.
 ## WebGL light budget: one OmniLight3D, no shadows, short range, never baked.
 
@@ -9,13 +9,14 @@ const GROUP: StringName = &"fire_glow"
 ## Seconds to fade in, and the time of one flicker.
 const FADE_SECONDS: float = 1.5
 const FLICKER_SECONDS: float = 0.9
+## Half the width of the balcony sliding door opening (the cutout is 1.6 m wide).
+const WINDOW_HALF_WIDTH: float = 0.8
 const LIGHT_ENERGY_HIGH: float = 1.6
 const LIGHT_ENERGY_LOW: float = 1.0
-const HAZE_ALPHA_HIGH: float = 0.75
-const HAZE_ALPHA_LOW: float = 0.55
 
 @onready var light: OmniLight3D = %GlowLight
-@onready var haze: MeshInstance3D = %Haze
+@onready var look_target: Marker3D = %LookTarget
+@onready var window_target: Marker3D = %WindowTarget
 
 var _tween: Tween
 var _active: bool = false
@@ -28,6 +29,26 @@ func _ready() -> void:
 
 func is_active() -> bool:
 	return _active
+
+
+## Where the view should look to see the fire.
+func look_point() -> Vector3:
+	return look_target.global_position
+
+
+## What to look at from `from` to see the fire at `fire_point` through the balcony window.
+## The window faces +Z. If the straight line to the fire crosses the window plane inside the
+## opening the player can see it, so look at the fire; otherwise (for example at the desk, where
+## the line hits the wall beside the window) look at the middle of the window instead.
+func aim_point(from: Vector3, fire_point: Vector3) -> Vector3:
+	# FireGlow sits at the origin of the apartment, so the local position is the world position.
+	var window: Vector3 = window_target.position
+	var span: float = fire_point.z - from.z
+	if absf(span) > 0.001:
+		var crossing_x: float = from.x + (fire_point.x - from.x) * (window.z - from.z) / span
+		if absf(crossing_x - window.x) <= WINDOW_HALF_WIDTH:
+			return fire_point
+	return window
 
 
 func start() -> void:
@@ -50,10 +71,6 @@ func stop() -> void:
 func _apply(amount: float) -> void:
 	light.visible = amount > 0.0
 	light.light_energy = LIGHT_ENERGY_HIGH * amount
-	var material: StandardMaterial3D = haze.get_surface_override_material(0) as StandardMaterial3D
-	if material != null:
-		material.albedo_color.a = HAZE_ALPHA_HIGH * amount
-	haze.visible = amount > 0.0
 
 
 func _start_flicker() -> void:
@@ -68,9 +85,6 @@ func _start_flicker() -> void:
 ## `t` 1 = brightest, 0 = dimmest.
 func _flicker(t: float) -> void:
 	light.light_energy = lerpf(LIGHT_ENERGY_LOW, LIGHT_ENERGY_HIGH, t)
-	var material: StandardMaterial3D = haze.get_surface_override_material(0) as StandardMaterial3D
-	if material != null:
-		material.albedo_color.a = lerpf(HAZE_ALPHA_LOW, HAZE_ALPHA_HIGH, t)
 
 
 func _kill_tween() -> void:

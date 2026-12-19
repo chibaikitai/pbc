@@ -17,8 +17,6 @@ size = Vector3(0.08, 0.18, 0.06)
 collision_layer = 3
 script = ExtResource("1_vwtcd")
 target_flag = "breaker"
-off_prompt = "[E] Close Main Breaker"
-on_prompt = "[E] Turn On Main Breaker"
 visual_node = NodePath("SwitchPivot")
 toggled_rotation_deg = Vector3(60, 0, 0)
 

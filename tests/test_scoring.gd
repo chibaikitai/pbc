@@ -2,8 +2,8 @@ extends "res://tests/unit_test_base.gd"
 ## Scoring and ResponseRecord (#31).
 
 const ALL_TOP: Array = ["water_500ml", "no_cook_food", "flashlight", "power_bank", "portable_toilet", "valuables"]
-## The best bag: every correct item except toilet_paper and towel (94 raw points).
-const BEST_BAG: Array = ALL_TOP + ["first_aid", "regular_medication", "clothing", "rain_cold_gear", "portable_radio", "work_gloves", "toiletries", "whistle", "pen_notebook"]
+## Every useful item fits in the expanded bag (100 raw points).
+const BEST_BAG: Array = ALL_TOP + ["first_aid", "regular_medication", "clothing", "rain_cold_gear", "portable_radio", "work_gloves", "toiletries", "toilet_paper", "towel", "whistle", "pen_notebook"]
 
 
 func test_empty_bag_scores_zero() -> void:
@@ -15,7 +15,7 @@ func test_empty_bag_scores_zero() -> void:
 func test_known_bags() -> void:
 	var top: Scoring.PreparationResult = Scoring.calculate_preparation(ids(ALL_TOP))
 	check_eq(top.raw_score, 60, "all top raw")
-	check_eq(top.score, 64, "all top scaled")
+	check_eq(top.score, 60, "all top scaled")
 	check_eq(Scoring.calculate_preparation(ids(["whistle", "first_aid"])).score, 7, "3 + 4 raw")
 	check_eq(Scoring.calculate_preparation(ids(["guitar", "water_2l"])).score, 0, "traps clamp at 0")
 
@@ -39,7 +39,7 @@ func test_correct_items_sum_to_100() -> void:
 
 
 func test_best_raw_constant_matches_the_bag() -> void:
-	# 0/1 knapsack over the correct items with the bag's 30 cells.
+	# 0/1 knapsack over the correct items with the bag's capacity.
 	var best: Array[int] = []
 	best.resize(BagGrid.CAPACITY + 1)
 	best.fill(0)
@@ -63,6 +63,7 @@ func test_best_bag_fits_and_scores_100() -> void:
 					if not placed and bag.place(ItemCatalog.get_item(id), Vector2i(x, y), rotated):
 						placed = true
 	check_eq(bag.packed_item_ids().size(), BEST_BAG.size(), "every best-bag item fits")
+	check_eq(bag.used_cells(), 38, "all useful items occupy 38 cells")
 	check_eq(Scoring.calculate_preparation(bag.packed_item_ids()).score, 100, "best bag score")
 
 

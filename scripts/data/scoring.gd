@@ -17,11 +17,9 @@ extends RefCounted
 ##                     (11 items = 40)
 ##     TRAP            -5 each (TRAP_PENALTY, team decision)
 ##   Unknown and duplicate IDs score nothing.
-##   Scaling (team decision): all 17 correct items need 36 cells but the bag has
-##   30, so the best possible bag is worth 94 raw points (all top items, leaving out
-##   toilet_paper and towel). The score is raw * 100 / 94, rounded and clamped to
-##   0..100, so a best-possible bag scores 100. Update PREPARATION_BEST_RAW if item
-##   sizes or points change (a test checks it against the bag).
+##   All 17 useful items fit in the 40-cell bag and total 100 raw points.
+##   The score is scaled to 0..100; update PREPARATION_BEST_RAW if sizes or
+##   points change (a test checks it against the bag).
 ##
 ## Response Score (0-100):
 ##     Took cover during the quake            +30 down to +10, by how fast (see below)
@@ -57,8 +55,8 @@ const SEMI_ESSENTIAL_LOW_POINTS: Dictionary[String, int] = {
 }
 const TRAP_PENALTY: int = 5
 const PREPARATION_MAX: int = 100
-## Highest raw total any bag that fits in 5 x 6 can reach.
-const PREPARATION_BEST_RAW: int = 94
+## Highest raw total any bag that fits in 5 x 8 can reach.
+const PREPARATION_BEST_RAW: int = 100
 
 const TOOK_COVER_POINTS: int = 30
 const COVER_MIN_POINTS: int = 10

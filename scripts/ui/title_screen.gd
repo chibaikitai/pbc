@@ -9,7 +9,7 @@ extends CanvasLayer
 ##
 ## Keyboard: Up / Down (or W / S) choose, Enter / Space / E select, G opens the guide.
 ## The guide closes with Escape, G, E, Enter, Space, Backspace or a click.
-## While the title is open it consumes every key, so no game key (F5 quake, F9 / F10, phone,
+## While the title is open it consumes every key, so no game key (F5 quake, F6 / F7 / F9 / F10, phone,
 ## overlays, interact) acts behind it.
 
 signal start_pressed

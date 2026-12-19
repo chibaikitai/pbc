@@ -27,7 +27,7 @@ const TEXT: Dictionary[String, String] = {
 	# Small hints under it. %s is the key name from InputLabels.
 	"objective.quake_crouch_hint": "[%s] Crouch",
 	"objective.quake_leave_bed_hint": "[%s] Get out of bed",
-	"objective.mitigation": "Shut off gas & breaker, pack your bag, then head to the exit",
+	"objective.mitigation": "Take your bag and get out of the building",
 	"objective.evacuation": "All safety checks done - evacuate to the Sakura Elementary School gym. Follow the signs!",
 	"objective.enter_gym": "The shelter is open - go inside the gym.",
 
@@ -61,6 +61,11 @@ const TEXT: Dictionary[String, String] = {
 	# Emergency bag
 	"prompt.bag.pack": "[E] Pack Emergency Bag",
 	"prompt.bag.repack": "[E] Repack Emergency Bag",
+	"prompt.bag.pickup": "[E] Pick Up Backpack",
+	"prompt.pickup.item": "[E] Pick Up %s",
+	"notice.pickup.held": "Holding %s - [T] Store in inventory",
+	"notice.pickup.need_bag": "Holding %s - find the backpack first",
+	"notice.pickup.shelf_need_bag": "Find the backpack, or [E] put the item back",
 
 	# Clothes rack coat
 	"prompt.coat.wear": "[E] Put On Coat",
@@ -72,6 +77,7 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.door.evacuate": "[E] Evacuate Apartment",
 	"prompt.door.prep_first": "[Door] Complete preparation first",
 	"prompt.door.no_exit_quake": "[Door] Take cover! Do not exit during quake",
+	"prompt.door.not_ready": "[Door] You are not ready to evacuate yet",
 	"prompt.gym_door.open": "[E] Open the Gym Doors (Evacuation Shelter)",
 	"prompt.gym_door.locked": "[Gym Doors] Locked",
 	# Emergency stairs (Screen 19, #20).
@@ -96,6 +102,34 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.switch.turn_off": "[E] Turn Off %s",
 	"prompt.switch.no_power": "[Switch] No Power",
 	"prompt.microwave.no_power": "[Microwave] No Power",
+
+	# Gas valve (Screen 15) and main breaker (Screen 16): they can be shut off once the
+	# shaking has stopped, and they stay off for the rest of the run.
+	"prompt.gas.shut_off": "[E] Close Gas Valve",
+	"prompt.gas.done": "[Gas Valve] Closed",
+	"prompt.gas.after_quake": "[Gas Valve] Close it after an earthquake",
+	"prompt.breaker.shut_off": "[E] Turn Off Main Breaker",
+	"prompt.breaker.done": "[Main Breaker] Off",
+	"prompt.breaker.after_quake": "[Main Breaker] Turn it off after an earthquake",
+
+	# Breaker switchboard mini-game (Screen 16, #17). %s is a key name, %d is volts.
+	"screen.breaker.title": "TURN OFF THE BREAKER",
+	"screen.breaker.instruction": "Cut every live line to the apartment before the power comes back. Each flip uses power from the bar.",
+	"screen.breaker.keys": "[Arrows] Move\n[%s] Flip (or click)\n[Esc] Back",
+	"screen.breaker.feed_label": "FEED",
+	"screen.breaker.apartment_label": "APARTMENT",
+	"screen.breaker.bar_label": "POWER",
+	"screen.breaker.meter_value": "%d V",
+	"screen.breaker.on": "ON",
+	"screen.breaker.off": "OFF",
+	"screen.breaker.hint_start": "The glowing lines carry power from the FEED to the APARTMENT. Flip switches OFF to cut them.",
+	"screen.breaker.hint_cut": "That line is dead, but power still reaches the apartment.",
+	"screen.breaker.hint_restored": "Switch back ON. Power can flow through it again.",
+	"screen.breaker.hint_arced": "Sparks! That switch is broken. Cut around it.",
+	"screen.breaker.hint_burnt": "That switch is burnt out and cannot be cut. Cut around it.",
+	"screen.breaker.hint_tripped": "Out of power: the circuit tripped and every switch reset.",
+	"screen.breaker.success_title": "POWER OFF",
+	"screen.breaker.success_body": "You cut the power to the apartment. When the power comes back after an earthquake, damaged wires and fallen heaters can start fires. Always turn off the main breaker before you leave.",
 
 	# Autolock buttons
 	"prompt.autolock.unlock": "[E] Unlock Autolock (Room 601 Key)",
@@ -214,6 +248,11 @@ const TEXT: Dictionary[String, String] = {
 	# Nearby fire noticed (Screen 12, #13): shown after the view turns to the window and the
 	# red glow has started (docs/content/fire_announcement.md).
 	"screen.fire_notice": "It looks like there is a fire nearby...",
+	# The player's own apartment burns (seen from the street after leaving with the gas or the
+	# breaker still on). The causes are hints, never instructions (HomeFire).
+	"screen.home_fire.seen": "A room on the 6th floor is on fire. That is your apartment!",
+	"screen.home_fire.breaker": "It seems an electrical leak started the fire.",
+	"screen.home_fire.gas": "It seems leaking gas started the fire.",
 }
 
 

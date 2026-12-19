@@ -42,4 +42,4 @@ Accessed 2026-12-18.
 - TMG, 「地震発生時の行動から生活再建までのポイント」: if a large fire threatens the area
   and you feel in danger, evacuate to a temporary gathering place or evacuation site.
   https://www.bousai.metro.tokyo.lg.jp/bousai/1000026/1005642.html
-- Team items list (`docs/ITEMS.md`): 5 × 6 bag = 30 spaces.
+- Team items list (`docs/ITEMS.md`): 5 × 8 bag = 40 spaces.

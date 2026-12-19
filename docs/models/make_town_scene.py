@@ -132,6 +132,9 @@ GYM_DOOR = (SHELTER_X - GYM_DOOR_Z, SHELTER_Z, -90)   # world x, z, yaw
 GYM_GOAL = (SHELTER_X, SHELTER_Z, -90)                # world x, z, yaw
 # The school gate on the back street (z 40 .. 45): a 4 m opening at x = GATE_X.
 GATE_X = 0.0
+# The burning house seen from the balcony (scenes/props/fire_flames.tscn, FireFlames, #97):
+# flames and smoke on the roof of HouseC7 (world x, y, z).
+FIRE_FLAMES = (8.9, 6.4, 13.0)
 
 # (model, x, z, yaw degrees)
 BUILDINGS = [
@@ -294,44 +297,144 @@ DECOR_PLACES += SKYLINE_RING
 # (variant, loop of waypoints (x, z), speed m/s, start offset m along the loop).
 # Variants: 0 office man, 1 office woman, 2 grandma, 3 high school student, 4 parka.
 # The routes keep to the white-line walking strips at the road edges (clear of the lamp
-# and pole line at z -16.35 / -22.85 and of the evacuation signs) and to the side roads
-# and the back street; a loop of two points walks there and back.
+# and pole line at z -16.35 / -22.85 and of the evacuation signs), the 1019 store's
+# forecourt, the side roads (strips x +-34.4 / +-37.6) and the back street (z 41.3 /
+# 43.7); a loop of two points walks there and back. Lines on the main road may cross
+# x = 0 (the apartment entrance): after the quake everyone stands still until the player
+# comes out, then runs off within a few seconds.
 PEDESTRIANS = [
-    (0, [(-30.0, -16.95), (28.0, -16.95)], 1.4, 5.0),          # apartment side of the main road
-    (3, [(26.0, -17.55), (-22.0, -17.55)], 1.3, 30.0),          # same side, a little further out
+    # Main road, apartment side (z -16.95 / -17.55 / -18.15).
+    (0, [(-30.0, -16.95), (28.0, -16.95)], 1.4, 5.0),
+    (3, [(26.0, -17.55), (-22.0, -17.55)], 1.3, 30.0),
     (2, [(-31.3, -18.15), (-1.5, -18.15), (-1.5, -21.65), (-31.3, -21.65)], 1.05, 30.0),  # round the crossings
-    (1, [(30.0, -22.3), (-27.0, -22.3)], 1.25, 20.0),           # far side, past the shops
-    (4, [(2.0, -21.7), (30.0, -21.7)], 1.3, 14.0),              # far side, east of the crossing
-    (2, [(4.0, -18.15), (24.0, -18.15)], 0.95, 9.0),            # an old lady near the apartment
-    (1, [(-4.0, -24.3), (10.0, -24.3)], 1.15, 3.0),             # in front of the 1019 store
-    (3, [(-37.6, -14.0), (-37.6, 36.0)], 1.35, 12.0),           # west side road
-    (4, [(37.6, 34.0), (37.6, -14.0)], 1.3, 8.0),               # east side road
-    (0, [(-30.0, 41.3), (30.0, 41.3)], 1.4, 40.0),              # back street, school side
+    (2, [(4.0, -18.15), (24.0, -18.15)], 0.95, 9.0),
+    (1, [(-60.0, -16.95), (-40.0, -16.95)], 1.2, 4.0),
+    (4, [(-34.0, -17.55), (-8.0, -17.55)], 1.35, 10.0),
+    (0, [(40.0, -17.55), (65.0, -17.55)], 1.4, 7.0),
+    (3, [(-12.0, -16.95), (12.0, -16.95)], 1.45, 15.0),
+    (1, [(10.0, -18.15), (30.0, -18.15)], 1.2, 2.0),
+    (4, [(-55.0, -18.15), (-38.0, -18.15)], 1.3, 6.0),
+    (2, [(45.0, -16.95), (60.0, -16.95)], 0.9, 3.0),
+    (0, [(15.0, -16.95), (35.0, -16.95)], 1.3, 9.0),
+    (4, [(-50.0, -17.55), (-65.0, -17.55)], 1.25, 3.0),
+    (3, [(-14.0, -18.15), (-28.0, -18.15)], 1.4, 4.0),
+    (1, [(-24.0, -16.95), (-4.0, -16.95)], 1.15, 17.0),
+    (0, [(-18.0, -17.55), (6.0, -17.55)], 1.4, 21.0),
+    (4, [(9.0, -16.95), (-15.0, -16.95)], 1.3, 6.0),
+    (2, [(-8.0, -18.15), (-26.0, -18.15)], 0.9, 7.0),
+    # Main road, far side (z -21.65 / -22.3), past the shops.
+    (1, [(30.0, -22.3), (-27.0, -22.3)], 1.25, 20.0),
+    (4, [(2.0, -21.7), (30.0, -21.7)], 1.3, 14.0),
+    (0, [(-60.0, -22.3), (-40.0, -22.3)], 1.35, 8.0),
+    (2, [(-30.0, -21.65), (-10.0, -21.65)], 1.0, 12.0),
+    (3, [(40.0, -21.65), (68.0, -21.65)], 1.5, 11.0),
+    (4, [(-24.0, -22.3), (-4.0, -22.3)], 1.3, 2.0),
+    (1, [(50.0, -22.3), (36.0, -22.3)], 1.15, 4.0),
+    (1, [(-45.0, -21.65), (-70.0, -21.65)], 1.2, 9.0),
+    (2, [(20.0, -21.65), (5.0, -21.65)], 0.85, 2.0),
+    (0, [(-6.0, -22.3), (14.0, -22.3)], 1.35, 13.0),
+    (3, [(-16.0, -21.65), (6.0, -21.65)], 1.5, 5.0),
+    (1, [(8.0, -22.3), (-12.0, -22.3)], 1.2, 16.0),
+    # In front of the 1019 store (its forecourt, z -24 .. -29).
+    (1, [(-4.0, -24.3), (10.0, -24.3)], 1.15, 3.0),
+    (3, [(4.0, -28.6), (9.0, -28.6)], 0.8, 1.0),
+    (3, [(9.5, -27.2), (5.5, -27.2)], 0.75, 2.5),
+    # West side road (x = -36).
+    (3, [(-37.6, -14.0), (-37.6, 36.0)], 1.35, 12.0),
+    (0, [(-34.4, 30.0), (-34.4, -12.0)], 1.4, 20.0),
+    (2, [(-37.6, 0.0), (-37.6, 25.0)], 0.9, 5.0),
+    (1, [(-34.4, 5.0), (-34.4, 38.0)], 1.2, 15.0),
+    # East side road (x = +36).
+    (4, [(37.6, 34.0), (37.6, -14.0)], 1.3, 8.0),
+    (1, [(34.4, -12.0), (34.4, 30.0)], 1.2, 25.0),
+    (3, [(37.6, 0.0), (37.6, 38.0)], 1.45, 3.0),
+    # Back street, school side (z 40 .. 45).
+    (0, [(-30.0, 41.3), (30.0, 41.3)], 1.4, 40.0),
+    (2, [(25.0, 43.7), (-25.0, 43.7)], 0.95, 20.0),
+    (1, [(-28.0, 43.7), (-5.0, 43.7)], 1.2, 10.0),
+    (4, [(5.0, 41.3), (28.0, 41.3)], 1.3, 6.0),
+    (0, [(-20.0, 41.3), (-8.0, 41.3)], 1.25, 3.0),
 ]
 PEDESTRIAN_SCENE = "res://scenes/props/pedestrian.tscn"
+TOWN_EVACUATION_SCENE = "res://scenes/world/town_evacuation.tscn"
 
-# After the quake everyone runs to the school ground (the evacuation site): along their own
-# line to a side road (or the back street), up to the back street, through the school gate
-# and to a waiting spot beside the gym doors. The spots leave the player's way from the
-# gate to the doors (x 0, then z 66) free.
-EVAC_WAIT_SPOTS = [(5.5, 60.5), (7.5, 60.5), (5.5, 62.5), (7.5, 62.5), (6.5, 58.6),
-                   (5.5, 69.5), (7.5, 69.5), (5.5, 71.5), (7.5, 71.5), (6.5, 73.5)]
-PEDESTRIAN_RUN_SPEEDS = {0: 3.4, 1: 3.0, 2: 1.8, 3: 3.8, 4: 3.4}   # by variant (grandma: slow)
+# After the quake everyone stands still where they are. When the player steps out of the
+# apartment building, TownEvacuation (scripts/world/town_evacuation.gd) calls
+# start_evacuation() on the group "town_evacuees" and, after a short reaction delay each,
+# they run to the school ground (the evacuation site): along their own line to a side
+# road (main-road people west of x = 14 take the west one, like the player), up it to
+# the back street, through the school gate and to a waiting spot. Each runs in their own
+# lane so the crowd does not move in single file.
+# Waiting spots on the school ground (free ground x -33 .. 10.5, z 47 .. 72: the gym is
+# east of x 10.5, the main building north of z 72). They leave the player's way from the
+# gate to the doors clear (x -1.5 .. 1.5 for z 47 .. 66, then z 64 .. 68 for x 0 .. 10.5)
+# and keep off the goals, the tetsubo, the junglegym, the flagpole and the choreidai.
+# (x, z, group): "door_s" / "door_n" beside the gym doors, "track" west of the gate path.
+def _evac_wait_spots():
+    spots = []
+    for row, z in enumerate((60.6, 61.8, 63.0)):            # south of the doors' approach
+        for col, x in enumerate((4.9, 6.0, 7.1, 8.2, 9.3)):
+            spots.append((x + 0.3 * (row % 2), z, "door_s"))
+    for row, z in enumerate((69.2, 70.4, 71.4)):             # north of it, before the main building
+        for col, x in enumerate((3.2, 4.4, 5.6, 6.8, 8.0, 9.2)):
+            spots.append((x + 0.3 * (row % 2), z, "door_n"))
+    for row, z in enumerate((51.2, 52.6, 54.0, 55.4, 56.8, 58.2)):   # the track, west of the path
+        for col, x in enumerate((-3.2, -4.5, -5.8, -7.1, -8.4)):
+            spots.append((x - 0.4 * (row % 2), z, "track"))
+    return spots
 
 
-def pedestrian_evac_route(points, spot):
+EVAC_WAIT_SPOTS = _evac_wait_spots()
+PEDESTRIAN_RUN_SPEEDS = {0: 3.4, 1: 3.0, 2: 1.8, 3: 3.9, 4: 3.4}   # by variant (grandma: slow)
+GYM_DOORS_XZ = (GYM_DOOR[0], GYM_DOOR[1])
+EVAC_SIDE_SPLIT_X = 14.0      # main-road people west of this run to the west side road
+# Main-road people run along the middle of the road (z -16.1 .. -23.1): stopped cars sit in
+# the lanes at about z -17.6 and -21.6.
+MAIN_ROAD_RUN_Z = -19.6
+
+
+def _jitter(i, salt, lo, hi):
+    """A fixed pseudo-random number in lo .. hi for pedestrian i (no random module)."""
+    v = math.sin(i * 12.9898 + salt * 78.233) * 43758.5453
+    return lo + (v - math.floor(v)) * (hi - lo)
+
+
+def pedestrian_spot(i):
+    """Waiting spot for pedestrian i: spread over the three groups, never shared."""
+    order = sorted(range(len(EVAC_WAIT_SPOTS)), key=lambda k: _jitter(k, 9, 0.0, 1.0))
+    return EVAC_WAIT_SPOTS[order[i % len(order)]]
+
+
+def pedestrian_evac_route(i, points, spot):
     xs = [p[0] for p in points]
     zs = [p[1] for p in points]
     mx, mz = sum(xs) / len(xs), sum(zs) / len(zs)
-    if max(zs) < 0:                       # main road: along their line to the nearer side road
-        side = -36.0 if mx < 0 else 36.0
-        z = zs[0] if len(set(zs)) == 1 else -19.6   # middle of the main road (z -16.1 .. -23.1)
-        route = [(side, z), (side, 42.5)]
+    side_lane = round(_jitter(i, 1, -1.8, 1.8), 2)     # across a side road
+    back_lane = round(_jitter(i, 2, -1.6, 1.6), 2)     # across the back street
+    gate_lane = round(_jitter(i, 3, -1.2, 1.2), 2)     # through the 4 m gate
+    back_z = 42.5 + back_lane
+    if max(zs) < 0:                       # main road: cross to its middle, then along it
+        # Pedestrian.evac_cross puts a first point at their own x on MAIN_ROAD_RUN_Z (the
+        # middle of the road, between the lanes where the cars stop after the quake).
+        side = (-36.0 if mx < EVAC_SIDE_SPLIT_X else 36.0) + side_lane
+        route = [(side, MAIN_ROAD_RUN_Z), (side, back_z)]
     elif len(set(xs)) == 1:               # a side road: straight along it
-        route = [(xs[0], 42.5)]
+        route = [(xs[0], back_z)]
     else:                                 # the back street: along it to the gate
-        route = [(GATE_X, mz)]
-    return route + [(GATE_X, 42.5), (GATE_X, 47.0), (GATE_X, 51.0), spot]
+        route, back_z = [], mz
+    route += [(GATE_X + gate_lane, back_z), (GATE_X + gate_lane, 47.0), (GATE_X + gate_lane, 51.0)]
+    x, z, group = spot
+    if group != "track":                  # beside the gym doors: up the path, then across
+        route.append((GATE_X + gate_lane, z))
+    route.append((x, z))
+    return route
+
+
+def pedestrian_wait_yaw(i, spot):
+    """Yaw (radians) a waiting pedestrian faces: towards the gym doors, a little off."""
+    x, z, _ = spot
+    dx, dz = GYM_DOORS_XZ[0] - x, GYM_DOORS_XZ[1] - z
+    return math.atan2(dx, dz) + _jitter(i, 4, -0.35, 0.35)
 
 
 def pedestrian_nodes():
@@ -339,6 +442,8 @@ def pedestrian_nodes():
     lines = ['[node name="Pedestrians" type="Node3D" parent="."]', ""]
     for i, (variant, points, speed, offset) in enumerate(PEDESTRIANS):
         pts = ", ".join("%g, 0, %g" % (x, z) for x, z in points)
+        spot = pedestrian_spot(i)
+        run = PEDESTRIAN_RUN_SPEEDS[variant] * _jitter(i, 5, 0.9, 1.1)
         lines += ['[node name="Pedestrian%d" parent="Pedestrians" instance=ExtResource("1_pedestrian")]' % (i + 1),
                   "transform = %s" % xform(0, points[0][0], 0, points[0][1]),
                   "variant = %d" % variant,
@@ -346,8 +451,77 @@ def pedestrian_nodes():
                   "walk_speed = %g" % speed,
                   "start_offset = %g" % offset,
                   "evac_route = PackedVector3Array(%s)" % ", ".join(
-                      "%g, 0, %g" % p for p in pedestrian_evac_route(points, EVAC_WAIT_SPOTS[i])),
-                  "run_speed = %g" % PEDESTRIAN_RUN_SPEEDS[variant], ""]
+                      "%g, 0, %g" % p for p in pedestrian_evac_route(i, points, spot)),
+                  "run_speed = %.2f" % run] + (
+                     ["evac_cross = true", "evac_cross_z = %g" % MAIN_ROAD_RUN_Z] if max(p[1] for p in points) < 0 else []) + [
+                  "reaction_delay = %.2f" % _jitter(i, 6, 0.0, 3.0),
+                  "wait_yaw = %.3f" % pedestrian_wait_yaw(i, spot), ""]
+    return lines
+
+
+# Cars driving through the town (scenes/props/moving_car.tscn, MovingCar). Japan drives on
+# the LEFT: on the main road (z -16.1 .. -23.1, centre -19.6) a car heading +X keeps to the
+# lane at z -21.35 and one heading -X to z -17.85; on the side roads (x = +-36, 5 m wide) a
+# car heading +Z keeps to x = centre + 1.25, one heading -Z to x = centre - 1.25. Only the
+# west side road's northbound lane (x -34.75) and the east side road's southbound lane
+# (x 34.75) are used: the pedestrians walk the other edge (x -37.6 / 37.6). Every route
+# starts and ends at the end of a road (+-80), outside the boundary walls, where the car
+# is hidden and jumps back to the start. Corners are rounded (CAR_CORNER_RADIUS).
+# Lanes are clear of the parked cars, lamps, poles and signs in STREET_PROPS.
+CAR_LANE_EAST, CAR_LANE_WEST = -21.35, -17.85      # main road lanes (z), heading +X / -X
+CAR_LANE_NORTH, CAR_LANE_SOUTH = -34.75, 34.75     # side road lanes (x), heading +Z / -Z
+CAR_END = 80.0
+CAR_CORNER_RADIUS = 3.0
+CAR_ROUTES = {
+    "east": [(-CAR_END, CAR_LANE_EAST), (CAR_END, CAR_LANE_EAST)],
+    "west": [(CAR_END, CAR_LANE_WEST), (-CAR_END, CAR_LANE_WEST)],
+    # Left turns off the main road onto a side road.
+    "east_then_south": [(-CAR_END, CAR_LANE_EAST), (CAR_LANE_SOUTH, CAR_LANE_EAST), (CAR_LANE_SOUTH, -CAR_END)],
+    "west_then_north": [(CAR_END, CAR_LANE_WEST), (CAR_LANE_NORTH, CAR_LANE_WEST), (CAR_LANE_NORTH, CAR_END)],
+    # Down the east side road, left onto the main road past the apartment.
+    "south_then_west": [(CAR_LANE_SOUTH, CAR_END), (CAR_LANE_SOUTH, CAR_LANE_WEST), (-CAR_END, CAR_LANE_WEST)],
+    # Straight up the west side road, across the main road.
+    "north": [(CAR_LANE_NORTH, -CAR_END), (CAR_LANE_NORTH, CAR_END)],
+}
+# (variant, route, speed km/h, start offset m along the route). Variants: 0 kei, 1 sedan,
+# 2 taxi, 3 delivery van. Offsets keep cars sharing a lane at least 25 m apart.
+CARS = [
+    (1, "east", 32, 10.0), (0, "east", 28, 70.0), (3, "east", 30, 125.0), (2, "east_then_south", 30, 40.0),
+    (2, "west", 34, 20.0), (1, "west", 30, 85.0), (0, "west", 27, 140.0), (3, "west_then_north", 28, 50.0),
+    (0, "south_then_west", 25, 20.0), (1, "south_then_west", 26, 70.0),
+    (1, "north", 26, 30.0), (0, "north", 24, 100.0),
+]
+CAR_SCENE = "res://scenes/props/moving_car.tscn"
+
+
+def car_route(points, radius=CAR_CORNER_RADIUS):
+    """The route with each corner rounded by a curve of about `radius` (x, z points)."""
+    out = [points[0]]
+    for a, c, b in zip(points, points[1:], points[2:]):
+        din = (c[0] - a[0], c[1] - a[1])
+        dout = (b[0] - c[0], b[1] - c[1])
+        lin, lout = math.hypot(*din), math.hypot(*dout)
+        r = min(radius, lin / 2, lout / 2)
+        p0 = (c[0] - din[0] / lin * r, c[1] - din[1] / lin * r)
+        p2 = (c[0] + dout[0] / lout * r, c[1] + dout[1] / lout * r)
+        for i in range(6):
+            t = i / 5
+            out.append(tuple(round((1 - t) ** 2 * p0[k] + 2 * t * (1 - t) * c[k] + t * t * p2[k], 3) for k in (0, 1)))
+    out.append(points[-1])
+    return out
+
+
+def car_nodes():
+    """Nodes for the Cars group (the ext_resource id is "1_moving_car")."""
+    lines = ['[node name="Cars" type="Node3D" parent="."]', ""]
+    for i, (variant, route, speed, offset) in enumerate(CARS):
+        pts = car_route(CAR_ROUTES[route])
+        lines += ['[node name="Car%d" parent="Cars" instance=ExtResource("1_moving_car")]' % (i + 1),
+                  "transform = %s" % xform(0, pts[0][0], 0, pts[0][1]),
+                  "variant = %d" % variant,
+                  "route = PackedVector3Array(%s)" % ", ".join("%g, 0, %g" % p for p in pts),
+                  "speed_kmh = %g" % speed,
+                  "start_offset = %g" % offset, ""]
     return lines
 
 
@@ -420,9 +594,12 @@ def neighborhood(scene_paths):
             used.append(model)
     lines = ["[gd_scene format=3]", "",
              '[ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]',
+             '[ext_resource type="PackedScene" path="res://scenes/props/fire_flames.tscn" id="99_fire_flames"]',
              '[ext_resource type="PackedScene" path="res://scenes/props/gym_door.tscn" id="1_gym_door"]',
              '[ext_resource type="PackedScene" path="res://scenes/world/gym_shelter_goal.tscn" id="1_gym_goal"]',
-             '[ext_resource type="PackedScene" path="%s" id="1_pedestrian"]' % PEDESTRIAN_SCENE]
+             '[ext_resource type="PackedScene" path="%s" id="1_pedestrian"]' % PEDESTRIAN_SCENE,
+             '[ext_resource type="PackedScene" path="%s" id="1_moving_car"]' % CAR_SCENE,
+             '[ext_resource type="PackedScene" path="%s" id="1_town_evacuation"]' % TOWN_EVACUATION_SCENE]
     for i, model in enumerate(used):
         path = scene_paths.get(model, "res://assets/models/town/%s.glb" % model)
         lines.append('[ext_resource type="PackedScene" path="%s" id="%d_%s"]' % (path, i + 2, model))
@@ -440,8 +617,13 @@ def neighborhood(scene_paths):
                   "transform = %s" % xform(0, x, 6, z), 'shape = SubResource("Box_wall_%s")' % shape, ""]
     lines += ['[node name="GymDoor" parent="." instance=ExtResource("1_gym_door")]',
               "transform = %s" % xform(GYM_DOOR[2], GYM_DOOR[0], 0, GYM_DOOR[1]), "",
+              '[node name="FireFlames" parent="." instance=ExtResource("99_fire_flames")]',
+              "transform = %s" % xform(0, *FIRE_FLAMES), "",
               '[node name="GymShelterGoal" parent="." node_paths=PackedStringArray("door") instance=ExtResource("1_gym_goal")]',
               "transform = %s" % xform(GYM_GOAL[2], GYM_GOAL[0], 0, GYM_GOAL[1]), 'door = NodePath("../GymDoor")', ""]
+    # The town crowd starts evacuating when the player steps out of the apartment building
+    # after the quake (scenes/world/town_evacuation.tscn, at the neighbourhood's origin).
+    lines += ['[node name="TownEvacuation" parent="." instance=ExtResource("1_town_evacuation")]', ""]
     for group, items in (("Buildings", BUILDINGS), ("StreetProps", STREET_PROPS), ("Decor", DECOR_PLACES)):
         lines += ['[node name="%s" type="Node3D" parent="."]' % group, ""]
         count = {}
@@ -451,6 +633,7 @@ def neighborhood(scene_paths):
             lines += ['[node name="%s" parent="%s" instance=ExtResource("%d_%s")]' % (name, group, used.index(model) + 2, model),
                       "transform = %s" % xform(yaw, x, 0, z), ""]
     lines += pedestrian_nodes()
+    lines += car_nodes()
     return "\n".join(lines).rstrip() + "\n"
 
 

@@ -5,12 +5,19 @@ extends Interactable
 @export var door_width: float = 1.0
 @export var open_angle_deg: float = -95.0
 @export var open_duration: float = 0.45
+## When not zero the door slides this far along its local X axis instead of swinging on a hinge.
+@export var slide_distance: float = 0.0
 @export var trigger_evacuation: bool = false
+## The apartment's entrance door: after the quake (MITIGATION) it stays shut until the player
+## has taken the bag. The gas valve and the breaker are NOT required: leaving them on makes the
+## apartment burn (see HomeFire), which sends the player back in time.
+@export var requires_evacuation_prep: bool = false
 
 var is_open: bool = false
 var _closed_transform: Transform3D
 var _hinge_world_pos: Vector3
 var _current_angle_rad: float = 0.0
+var _current_slide: float = 0.0
 var _tween: Tween = null
 
 
@@ -23,9 +30,31 @@ func _ready() -> void:
 		collision_layer = 1
 
 
+## What the player needs before the door opens: the bag.
+static func evacuation_ready(has_bag: bool) -> bool:
+	return has_bag
+
+
+## True when the player has taken the backpack (the old bag-packing flow counts when the
+## packing inventory does not exist).
+func _evacuation_ready() -> bool:
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	var has_bag: bool = inventory.has_backpack if inventory != null else GameState.bag_packed
+	return evacuation_ready(has_bag)
+
+
+## The door is locked: it is the entrance door, the quake is over, it is still shut, and the
+## player is not ready to evacuate.
+func _is_locked_for_prep() -> bool:
+	return requires_evacuation_prep and not is_open \
+			and GameState.current_phase == GameState.Phase.MITIGATION and not _evacuation_ready()
+
+
 func get_prompt() -> String:
 	if not is_interactable:
 		return ""
+	if _is_locked_for_prep():
+		return GameText.get_text("prompt.door.not_ready")
 	if trigger_evacuation:
 		match GameState.current_phase:
 			GameState.Phase.PREP:
@@ -39,6 +68,8 @@ func get_prompt() -> String:
 
 func interact(interactor: Node) -> void:
 	if not is_interactable:
+		return
+	if _is_locked_for_prep():
 		return
 	if trigger_evacuation:
 		if GameState.current_phase in [GameState.Phase.MITIGATION, GameState.Phase.EVACUATION]:
@@ -61,8 +92,12 @@ func set_open(open: bool) -> void:
 	if _tween and _tween.is_running():
 		_tween.kill()
 
-	var target_rad := deg_to_rad(open_angle_deg) if is_open else 0.0
 	_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if slide_distance != 0.0:
+		var to_slide: float = slide_distance if is_open else 0.0
+		_tween.tween_method(_apply_slide, _current_slide, to_slide, open_duration)
+		return
+	var target_rad := deg_to_rad(open_angle_deg) if is_open else 0.0
 	_tween.tween_method(_apply_hinge_angle, _current_angle_rad, target_rad, open_duration)
 
 
@@ -73,4 +108,12 @@ func _apply_hinge_angle(angle_rad: float) -> void:
 	global_transform = Transform3D(
 		rot * _closed_transform.basis,
 		_hinge_world_pos + rot * offset_from_hinge
+	)
+
+
+func _apply_slide(amount: float) -> void:
+	_current_slide = amount
+	global_transform = Transform3D(
+		_closed_transform.basis,
+		_closed_transform.origin + _closed_transform.basis.x * amount
 	)

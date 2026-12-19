@@ -9,18 +9,18 @@ func item(id: String) -> ItemDefinition:
 func test_empty_bag() -> void:
 	var bag: BagGrid = BagGrid.new()
 	check_eq(bag.used_cells(), 0, "used")
-	check_eq(bag.free_cells(), 30, "free")
+	check_eq(bag.free_cells(), 40, "free")
 	check(bag.packed_item_ids().is_empty(), "no ids")
 
 
 func test_rejects_out_of_bounds() -> void:
 	var bag: BagGrid = BagGrid.new()
 	check(not bag.can_place(item("guitar"), Vector2i(4, 0), false), "2x3 at column 4")
-	check(not bag.can_place(item("guitar"), Vector2i(3, 4), false), "2x3 at row 4")
+	check(not bag.can_place(item("guitar"), Vector2i(3, 6), false), "2x3 at row 6")
 	check(not bag.can_place(item("whistle"), Vector2i(-1, 0), false), "negative cell")
 	check(not bag.can_place(item("whistle"), Vector2i(5, 0), false), "column 5")
-	check(not bag.can_place(item("whistle"), Vector2i(0, 6), false), "row 6")
-	check(bag.can_place(item("guitar"), Vector2i(3, 3), false), "2x3 in the bottom-right corner")
+	check(not bag.can_place(item("whistle"), Vector2i(0, 8), false), "row 8")
+	check(bag.can_place(item("guitar"), Vector2i(3, 5), false), "2x3 in the bottom-right corner")
 	check(not bag.can_place(null, Vector2i.ZERO, false), "null item")
 
 
@@ -60,7 +60,7 @@ func test_remove() -> void:
 	check_eq(bag.used_cells(), 0, "used after remove")
 
 
-func test_used_cells_match_placements_and_never_exceed_30() -> void:
+func test_used_cells_match_placements_and_never_exceed_capacity() -> void:
 	var bag: BagGrid = BagGrid.new()
 	for definition: ItemDefinition in ItemCatalog.all_items():
 		var placed: bool = false
@@ -69,14 +69,14 @@ func test_used_cells_match_placements_and_never_exceed_30() -> void:
 				for rotated: bool in [false, true]:
 					if not placed and bag.place(definition, Vector2i(x, y), rotated):
 						placed = true
-		check(bag.used_cells() <= BagGrid.CAPACITY, "over 30 after " + definition.id)
+		check(bag.used_cells() <= BagGrid.CAPACITY, "over capacity after " + definition.id)
 		var occupied: int = 0
 		for y: int in BagGrid.ROWS:
 			for x: int in BagGrid.COLUMNS:
 				if bag.item_at(Vector2i(x, y)) != "":
 					occupied += 1
 		check_eq(bag.used_cells(), occupied, "used vs occupied after " + definition.id)
-	check_eq(bag.used_cells(), 30, "greedy fill reaches 30")
+	check_eq(bag.used_cells(), BagGrid.CAPACITY, "greedy fill reaches capacity")
 
 
 func test_returned_placements_are_copies() -> void:

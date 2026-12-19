@@ -4,6 +4,7 @@ extends "res://tests/unit_test_base.gd"
 
 const ScreenScene: PackedScene = preload("res://scenes/ui/fire_announcement_screen.tscn")
 const GlowScene: PackedScene = preload("res://scenes/props/fire_glow.tscn")
+const FlamesScene: PackedScene = preload("res://scenes/props/fire_flames.tscn")
 
 var _finished_count: int = 0
 
@@ -72,5 +73,45 @@ func test_glow_starts_and_stops() -> void:
 	glow.stop()
 	check(not glow.is_active(), "inactive after stop")
 	check(not glow.light.visible, "light off after stop")
-	check(not glow.haze.visible, "haze hidden after stop")
+	glow.free()
+
+
+func test_fire_flames_are_off_until_started_and_stop_again() -> void:
+	var flames: FireFlames = FlamesScene.instantiate()
+	_add(flames)
+	check(flames.is_in_group(FireGlow.GROUP), "found through the fire_glow group")
+	check(not flames.is_active(), "off at first")
+	check(not flames.visible, "hidden at first")
+	flames.start()
+	check(flames.is_active() and flames.visible, "started")
+	if flames.is_inside_tree():
+		check(flames.flames.emitting and flames.smoke.emitting, "flames and smoke emit")
+	flames.stop()
+	check(not flames.is_active() and not flames.visible, "stopped for a new run")
+	if flames.is_inside_tree():
+		check(not flames.flames.emitting and not flames.smoke.emitting, "nothing emits")
+	flames.free()
+
+
+func test_fire_flames_stay_within_the_web_budget() -> void:
+	var flames: FireFlames = FlamesScene.instantiate()
+	check(flames.find_children("*", "Light3D", true, false).is_empty(), "no real lights")
+	check(flames.find_children("*", "GPUParticles3D", true, false).is_empty(), "CPU particles only")
+	var total: int = 0
+	for node: Node in flames.find_children("*", "CPUParticles3D", true, false):
+		total += (node as CPUParticles3D).amount
+	check(total <= 100, "at most 100 particles, got %d" % total)
+	flames.free()
+
+
+func test_view_aims_at_the_window_when_the_wall_blocks_the_fire() -> void:
+	var glow: FireGlow = GlowScene.instantiate()
+	_add(glow)
+	var fire: Vector3 = Vector3(8.9, -8.5, 13.0)
+	# Desk side: the line to the fire hits the wall beside the window.
+	var desk: Vector3 = Vector3(-2.5, 1.7, -0.3)
+	check(glow.aim_point(desk, fire).is_equal_approx(glow.window_target.position), "desk: look at the window")
+	# Near the window: the line passes through the opening.
+	var bed: Vector3 = Vector3(2.4, 1.7, 0.9)
+	check(glow.aim_point(bed, fire).is_equal_approx(fire), "near the window: look at the fire")
 	glow.free()

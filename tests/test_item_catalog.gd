@@ -2,8 +2,8 @@ extends "res://tests/unit_test_base.gd"
 ## ItemCatalog / ItemDefinition (#29).
 
 
-func test_has_29_items() -> void:
-	check_eq(ItemCatalog.all_items().size(), 29, "item count")
+func test_has_29_items_plus_11_shelf_items() -> void:
+	check_eq(ItemCatalog.all_items().size(), 40, "item count")
 
 
 func test_ids_are_unique_snake_case() -> void:
@@ -23,7 +23,8 @@ func test_ids_used_in_code_are_kept() -> void:
 func test_every_item_fits_the_bag() -> void:
 	for item: ItemDefinition in ItemCatalog.all_items():
 		check(item.size.x >= 1 and item.size.y >= 1, "empty size: " + item.id)
-		check(item.size.x <= BagGrid.COLUMNS and item.size.y <= BagGrid.ROWS, "too big for 5x6: " + item.id)
+		check(item.size.x <= BagGrid.COLUMNS and item.size.y <= BagGrid.ROWS, "too big for bag: " + item.id)
+	check_eq(ItemCatalog.get_item("first_aid").size, Vector2i(2, 2), "first aid size")
 
 
 func test_every_item_has_text() -> void:
@@ -35,7 +36,7 @@ func test_every_item_has_text() -> void:
 func test_priority_counts() -> void:
 	check_eq(ItemCatalog.items_with_priority(ItemDefinition.Priority.TOP_PRIORITY).size(), 6, "top priority")
 	check_eq(ItemCatalog.items_with_priority(ItemDefinition.Priority.SEMI_ESSENTIAL).size(), 11, "semi-essential")
-	check_eq(ItemCatalog.items_with_priority(ItemDefinition.Priority.TRAP).size(), 12, "traps")
+	check_eq(ItemCatalog.items_with_priority(ItemDefinition.Priority.TRAP).size(), 23, "traps")
 
 
 func test_lookup() -> void:
@@ -55,4 +56,21 @@ func test_spec_order() -> void:
 
 func test_callers_cannot_change_the_list() -> void:
 	ItemCatalog.all_items().clear()
-	check_eq(ItemCatalog.all_items().size(), 29, "catalog size after clearing a copy")
+	check_eq(ItemCatalog.all_items().size(), 40, "catalog size after clearing a copy")
+
+
+func test_shelf_items_are_in_the_catalog() -> void:
+	for id: String in ItemCatalog.SHELF_ITEM_IDS:
+		check(ItemCatalog.has_item(id), "%s is in the catalog" % id)
+		check(ResourceLoader.exists("res://assets/images/bag_items/%s.png" % id), "%s has a 2D image" % id)
+
+
+func test_shelf_item_ids_match_the_bookshelf() -> void:
+	var shelf: BookshelfProp = BookshelfProp.new()
+	var mapped: Array = shelf.catalog_ids.values()
+	check_eq(mapped.size(), ItemCatalog.SHELF_ITEM_IDS.size(), "every shelf object has a catalog ID")
+	for id: String in ItemCatalog.SHELF_ITEM_IDS:
+		check(mapped.has(id), "%s is mapped to a shelf object" % id)
+	for node_name: String in shelf.pickable_items:
+		check(shelf.catalog_ids.has(node_name), "%s has a catalog ID" % node_name)
+	shelf.free()

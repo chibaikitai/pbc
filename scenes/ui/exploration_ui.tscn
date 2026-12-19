@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/profile_screen.tscn" id="3_profile"]
 [ext_resource type="PackedScene" path="res://scenes/ui/guide_screen.tscn" id="4_guide"]
 [ext_resource type="Script" path="res://scripts/ui/bag_contents_overlay.gd" id="5_bag"]
+[ext_resource type="PackedScene" path="res://scenes/ui/bag_packing_experiment.tscn" id="6_bag_packing"]
 
 [node name="ExplorationUI" type="Node"]
 script = ExtResource("1_expl")
@@ -38,12 +39,8 @@ layer = 5
 [node name="ProfileOverlay" parent="OverlayLayer" instance=ExtResource("3_profile")]
 unique_name_in_owner = true
 
-[node name="BagOverlay" parent="OverlayLayer" instance=ExtResource("2_overlay")]
+[node name="BagOverlay" parent="OverlayLayer" instance=ExtResource("6_bag_packing")]
 unique_name_in_owner = true
-script = ExtResource("5_bag")
-title = "Bag"
-body = "Emergency bag packing. (Placeholder)"
-toggle_action = &"bag_toggle"
 
 [node name="GuideOverlay" parent="OverlayLayer" instance=ExtResource("4_guide")]
 unique_name_in_owner = true

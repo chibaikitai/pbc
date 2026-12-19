@@ -1,9 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]
+[ext_resource type="PackedScene" path="res://scenes/props/fire_flames.tscn" id="99_fire_flames"]
 [ext_resource type="PackedScene" path="res://scenes/props/gym_door.tscn" id="1_gym_door"]
 [ext_resource type="PackedScene" path="res://scenes/world/gym_shelter_goal.tscn" id="1_gym_goal"]
 [ext_resource type="PackedScene" path="res://scenes/props/pedestrian.tscn" id="1_pedestrian"]
+[ext_resource type="PackedScene" path="res://scenes/props/moving_car.tscn" id="1_moving_car"]
+[ext_resource type="PackedScene" path="res://scenes/world/town_evacuation.tscn" id="1_town_evacuation"]
 [ext_resource type="PackedScene" path="res://scenes/world/town/house_a.tscn" id="2_house_a"]
 [ext_resource type="PackedScene" path="res://scenes/world/town/shop_laundry.tscn" id="3_shop_laundry"]
 [ext_resource type="PackedScene" path="res://scenes/world/town/shop_closed.tscn" id="4_shop_closed"]
@@ -85,9 +88,18 @@ shape = SubResource("Box_wall_z")
 [node name="GymDoor" parent="." instance=ExtResource("1_gym_door")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.6, 0, 66)
 
+[node name="FireFlames" parent="." instance=ExtResource("99_fire_flames")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 6.4, 13)
+
+[node name="HomeFireFlames" parent="." instance=ExtResource("99_fire_flames")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0.5, 15.6, -4.8)
+group_name = &"home_fire"
+
 [node name="GymShelterGoal" parent="." node_paths=PackedStringArray("door") instance=ExtResource("1_gym_goal")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5, 0, 66)
 door = NodePath("../GymDoor")
+
+[node name="TownEvacuation" parent="." instance=ExtResource("1_town_evacuation")]
 
 [node name="Buildings" type="Node3D" parent="."]
 
@@ -634,8 +646,12 @@ variant = 0
 waypoints = PackedVector3Array(-30, 0, -16.95, 28, 0, -16.95)
 walk_speed = 1.4
 start_offset = 5
-evac_route = PackedVector3Array(-36, 0, -16.95, -36, 0, 42.5, 0, 0, 42.5, 0, 0, 47, 0, 0, 51, 5.5, 0, 60.5)
-run_speed = 3.4
+evac_route = PackedVector3Array(-37.14, 0, -19.6, -37.14, 0, 40.99, -0.55, 0, 40.99, -0.55, 0, 47, -0.55, 0, 51, -0.55, 0, 70.4, 3.5, 0, 70.4)
+run_speed = 3.10
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.92
+wait_yaw = 1.924
 
 [node name="Pedestrian2" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -17.55)
@@ -643,8 +659,12 @@ variant = 3
 waypoints = PackedVector3Array(26, 0, -17.55, -22, 0, -17.55)
 walk_speed = 1.3
 start_offset = 30
-evac_route = PackedVector3Array(36, 0, -17.55, 36, 0, 42.5, 0, 0, 42.5, 0, 0, 47, 0, 0, 51, 7.5, 0, 60.5)
-run_speed = 3.8
+evac_route = PackedVector3Array(-35.14, 0, -19.6, -35.14, 0, 41.14, -0.19, 0, 41.14, -0.19, 0, 47, -0.19, 0, 51, -4.9, 0, 58.2)
+run_speed = 3.63
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.45
+wait_yaw = 1.332
 
 [node name="Pedestrian3" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.3, 0, -18.15)
@@ -652,68 +672,617 @@ variant = 2
 waypoints = PackedVector3Array(-31.3, 0, -18.15, -1.5, 0, -18.15, -1.5, 0, -21.65, -31.3, 0, -21.65)
 walk_speed = 1.05
 start_offset = 30
-evac_route = PackedVector3Array(-36, 0, -19.6, -36, 0, 42.5, 0, 0, 42.5, 0, 0, 47, 0, 0, 51, 5.5, 0, 62.5)
-run_speed = 1.8
+evac_route = PackedVector3Array(-35.77, 0, -19.6, -35.77, 0, 42.07, -0.49, 0, 42.07, -0.49, 0, 47, -0.49, 0, 51, -6.2, 0, 55.4)
+run_speed = 1.66
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 0.11
+wait_yaw = 1.035
 
 [node name="Pedestrian4" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -22.3)
-variant = 1
-waypoints = PackedVector3Array(30, 0, -22.3, -27, 0, -22.3)
-walk_speed = 1.25
-start_offset = 20
-evac_route = PackedVector3Array(36, 0, -22.3, 36, 0, 42.5, 0, 0, 42.5, 0, 0, 47, 0, 0, 51, 7.5, 0, 62.5)
-run_speed = 3
-
-[node name="Pedestrian5" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -21.7)
-variant = 4
-waypoints = PackedVector3Array(2, 0, -21.7, 30, 0, -21.7)
-walk_speed = 1.3
-start_offset = 14
-evac_route = PackedVector3Array(36, 0, -21.7, 36, 0, 42.5, 0, 0, 42.5, 0, 0, 47, 0, 0, 51, 6.5, 0, 58.6)
-run_speed = 3.4
-
-[node name="Pedestrian6" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -18.15)
 variant = 2
 waypoints = PackedVector3Array(4, 0, -18.15, 24, 0, -18.15)
 walk_speed = 0.95
 start_offset = 9
-evac_route = PackedVector3Array(36, 0, -18.15, 36, 0, 42.5, 0, 0, 42.5, 0, 0, 47, 0, 0, 51, 5.5, 0, 69.5)
-run_speed = 1.8
+evac_route = PackedVector3Array(35.84, 0, -19.6, 35.84, 0, 41.97, 0.97, 0, 41.97, 0.97, 0, 47, 0.97, 0, 51, -4.5, 0, 56.8)
+run_speed = 1.91
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 0.07
+wait_yaw = 0.698
+
+[node name="Pedestrian5" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -16.95)
+variant = 1
+waypoints = PackedVector3Array(-60, 0, -16.95, -40, 0, -16.95)
+walk_speed = 1.2
+start_offset = 4
+evac_route = PackedVector3Array(-36.82, 0, -19.6, -36.82, 0, 43.91, 0.28, 0, 43.91, 0.28, 0, 47, 0.28, 0, 51, 0.28, 0, 69.2, 9.2, 0, 69.2)
+run_speed = 2.82
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.47
+wait_yaw = 2.454
+
+[node name="Pedestrian6" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, -17.55)
+variant = 4
+waypoints = PackedVector3Array(-34, 0, -17.55, -8, 0, -17.55)
+walk_speed = 1.35
+start_offset = 10
+evac_route = PackedVector3Array(-34.84, 0, -19.6, -34.84, 0, 42.62, 0.98, 0, 42.62, 0.98, 0, 47, 0.98, 0, 51, 0.98, 0, 60.6, 9.3, 0, 60.6)
+run_speed = 3.19
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 0.26
+wait_yaw = 0.073
 
 [node name="Pedestrian7" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -17.55)
+variant = 0
+waypoints = PackedVector3Array(40, 0, -17.55, 65, 0, -17.55)
+walk_speed = 1.4
+start_offset = 7
+evac_route = PackedVector3Array(36.91, 0, -19.6, 36.91, 0, 42.72, 0.45, 0, 42.72, 0.45, 0, 47, 0.45, 0, 51, 0.45, 0, 71.4, 4.4, 0, 71.4)
+run_speed = 3.52
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 0.78
+wait_yaw = 2.619
+
+[node name="Pedestrian8" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -16.95)
+variant = 3
+waypoints = PackedVector3Array(-12, 0, -16.95, 12, 0, -16.95)
+walk_speed = 1.45
+start_offset = 15
+evac_route = PackedVector3Array(-35.99, 0, -19.6, -35.99, 0, 42.71, -0.91, 0, 42.71, -0.91, 0, 47, -0.91, 0, 51, -0.91, 0, 69.2, 5.6, 0, 69.2)
+run_speed = 4.24
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 0.43
+wait_yaw = 2.090
+
+[node name="Pedestrian9" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -18.15)
+variant = 1
+waypoints = PackedVector3Array(10, 0, -18.15, 30, 0, -18.15)
+walk_speed = 1.2
+start_offset = 2
+evac_route = PackedVector3Array(36.08, 0, -19.6, 36.08, 0, 42.74, 0.83, 0, 42.74, 0.83, 0, 47, 0.83, 0, 51, -6.2, 0, 52.6)
+run_speed = 3.10
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.01
+wait_yaw = 0.550
+
+[node name="Pedestrian10" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 0, -18.15)
+variant = 4
+waypoints = PackedVector3Array(-55, 0, -18.15, -38, 0, -18.15)
+walk_speed = 1.3
+start_offset = 6
+evac_route = PackedVector3Array(-35.92, 0, -19.6, -35.92, 0, 42.72, -1.06, 0, 42.72, -1.06, 0, 47, -1.06, 0, 51, -1.06, 0, 69.2, 6.8, 0, 69.2)
+run_speed = 3.72
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 1.25
+wait_yaw = 2.271
+
+[node name="Pedestrian11" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, -16.95)
+variant = 2
+waypoints = PackedVector3Array(45, 0, -16.95, 60, 0, -16.95)
+walk_speed = 0.9
+start_offset = 3
+evac_route = PackedVector3Array(34.27, 0, -19.6, 34.27, 0, 42.11, -0.51, 0, 42.11, -0.51, 0, 47, -0.51, 0, 51, -0.51, 0, 60.6, 6, 0, 60.6)
+run_speed = 1.93
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.22
+wait_yaw = 0.760
+
+[node name="Pedestrian12" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -16.95)
+variant = 0
+waypoints = PackedVector3Array(15, 0, -16.95, 35, 0, -16.95)
+walk_speed = 1.3
+start_offset = 9
+evac_route = PackedVector3Array(36.33, 0, -19.6, 36.33, 0, 43.83, 0.58, 0, 43.83, 0.58, 0, 47, 0.58, 0, 51, 0.58, 0, 63, 6, 0, 63)
+run_speed = 3.42
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.53
+wait_yaw = 1.159
+
+[node name="Pedestrian13" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -17.55)
+variant = 4
+waypoints = PackedVector3Array(-50, 0, -17.55, -65, 0, -17.55)
+walk_speed = 1.25
+start_offset = 3
+evac_route = PackedVector3Array(-35.6, 0, -19.6, -35.6, 0, 43.5, 0.32, 0, 43.5, 0.32, 0, 47, 0.32, 0, 51, -7.5, 0, 55.4)
+run_speed = 3.69
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.09
+wait_yaw = 1.133
+
+[node name="Pedestrian14" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -18.15)
+variant = 3
+waypoints = PackedVector3Array(-14, 0, -18.15, -28, 0, -18.15)
+walk_speed = 1.4
+start_offset = 4
+evac_route = PackedVector3Array(-36.36, 0, -19.6, -36.36, 0, 41.53, -0.88, 0, 41.53, -0.88, 0, 47, -0.88, 0, 51, -8.8, 0, 58.2)
+run_speed = 3.92
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.64
+wait_yaw = 0.853
+
+[node name="Pedestrian15" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -16.95)
+variant = 1
+waypoints = PackedVector3Array(-24, 0, -16.95, -4, 0, -16.95)
+walk_speed = 1.15
+start_offset = 17
+evac_route = PackedVector3Array(-34.74, 0, -19.6, -34.74, 0, 43.29, -1.05, 0, 43.29, -1.05, 0, 47, -1.05, 0, 51, -1.05, 0, 61.8, 6.3, 0, 61.8)
+run_speed = 2.89
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 1.47
+wait_yaw = 0.742
+
+[node name="Pedestrian16" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -17.55)
+variant = 0
+waypoints = PackedVector3Array(-18, 0, -17.55, 6, 0, -17.55)
+walk_speed = 1.4
+start_offset = 21
+evac_route = PackedVector3Array(-36.57, 0, -19.6, -36.57, 0, 43.03, -0.7, 0, 43.03, -0.7, 0, 47, -0.7, 0, 51, -5.8, 0, 56.8)
+run_speed = 3.53
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.51
+wait_yaw = 0.955
+
+[node name="Pedestrian17" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -16.95)
+variant = 4
+waypoints = PackedVector3Array(9, 0, -16.95, -15, 0, -16.95)
+walk_speed = 1.3
+start_offset = 6
+evac_route = PackedVector3Array(-36.28, 0, -19.6, -36.28, 0, 43.96, -0.02, 0, 43.96, -0.02, 0, 47, -0.02, 0, 51, -0.02, 0, 69.2, 4.4, 0, 69.2)
+run_speed = 3.43
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 0.96
+wait_yaw = 1.867
+
+[node name="Pedestrian18" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -18.15)
+variant = 2
+waypoints = PackedVector3Array(-8, 0, -18.15, -26, 0, -18.15)
+walk_speed = 0.9
+start_offset = 7
+evac_route = PackedVector3Array(-36.94, 0, -19.6, -36.94, 0, 42.36, -0.14, 0, 42.36, -0.14, 0, 47, -0.14, 0, 51, -0.14, 0, 61.8, 9.6, 0, 61.8)
+run_speed = 1.79
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.66
+wait_yaw = 0.210
+
+[node name="Pedestrian19" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -22.3)
+variant = 1
+waypoints = PackedVector3Array(30, 0, -22.3, -27, 0, -22.3)
+walk_speed = 1.25
+start_offset = 20
+evac_route = PackedVector3Array(-34.25, 0, -19.6, -34.25, 0, 43.86, -0.82, 0, 43.86, -0.82, 0, 47, -0.82, 0, 51, -8.4, 0, 51.2)
+run_speed = 2.72
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.04
+wait_yaw = 0.792
+
+[node name="Pedestrian20" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -21.7)
+variant = 4
+waypoints = PackedVector3Array(2, 0, -21.7, 30, 0, -21.7)
+walk_speed = 1.3
+start_offset = 14
+evac_route = PackedVector3Array(36.76, 0, -19.6, 36.76, 0, 42.5, -1.14, 0, 42.5, -1.14, 0, 47, -1.14, 0, 51, -1.14, 0, 71.4, 8, 0, 71.4)
+run_speed = 3.67
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.82
+wait_yaw = 2.970
+
+[node name="Pedestrian21" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -22.3)
+variant = 0
+waypoints = PackedVector3Array(-60, 0, -22.3, -40, 0, -22.3)
+walk_speed = 1.35
+start_offset = 8
+evac_route = PackedVector3Array(-34.68, 0, -19.6, -34.68, 0, 42.58, -0.87, 0, 42.58, -0.87, 0, 47, -0.87, 0, 51, -0.87, 0, 69.2, 3.2, 0, 69.2)
+run_speed = 3.70
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 1.75
+wait_yaw = 2.200
+
+[node name="Pedestrian22" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -21.65)
+variant = 2
+waypoints = PackedVector3Array(-30, 0, -21.65, -10, 0, -21.65)
+walk_speed = 1
+start_offset = 12
+evac_route = PackedVector3Array(-34.73, 0, -19.6, -34.73, 0, 42.49, 0.29, 0, 42.49, 0.29, 0, 47, 0.29, 0, 51, -3.2, 0, 51.2)
+run_speed = 1.84
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.67
+wait_yaw = 0.700
+
+[node name="Pedestrian23" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -21.65)
+variant = 3
+waypoints = PackedVector3Array(40, 0, -21.65, 68, 0, -21.65)
+walk_speed = 1.5
+start_offset = 11
+evac_route = PackedVector3Array(34.36, 0, -19.6, 34.36, 0, 41.23, 0.69, 0, 41.23, 0.69, 0, 47, 0.69, 0, 51, 0.69, 0, 61.8, 8.5, 0, 61.8)
+run_speed = 4.12
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 0.62
+wait_yaw = 0.783
+
+[node name="Pedestrian24" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -22.3)
+variant = 4
+waypoints = PackedVector3Array(-24, 0, -22.3, -4, 0, -22.3)
+walk_speed = 1.3
+start_offset = 2
+evac_route = PackedVector3Array(-35.54, 0, -19.6, -35.54, 0, 41.17, -0.74, 0, 41.17, -0.74, 0, 47, -0.74, 0, 51, -0.74, 0, 60.6, 7.1, 0, 60.6)
+run_speed = 3.48
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 0.60
+wait_yaw = 0.525
+
+[node name="Pedestrian25" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -22.3)
+variant = 1
+waypoints = PackedVector3Array(50, 0, -22.3, 36, 0, -22.3)
+walk_speed = 1.15
+start_offset = 4
+evac_route = PackedVector3Array(37.56, 0, -19.6, 37.56, 0, 42.22, -0.78, 0, 42.22, -0.78, 0, 47, -0.78, 0, 51, -0.78, 0, 70.4, 9.5, 0, 70.4)
+run_speed = 3.16
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 1.86
+wait_yaw = 3.100
+
+[node name="Pedestrian26" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0, -21.65)
+variant = 1
+waypoints = PackedVector3Array(-45, 0, -21.65, -70, 0, -21.65)
+walk_speed = 1.2
+start_offset = 9
+evac_route = PackedVector3Array(-36.98, 0, -19.6, -36.98, 0, 43.71, -0.97, 0, 43.71, -0.97, 0, 47, -0.97, 0, 51, -3.2, 0, 54)
+run_speed = 3.19
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 0.22
+wait_yaw = 0.817
+
+[node name="Pedestrian27" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -21.65)
+variant = 2
+waypoints = PackedVector3Array(20, 0, -21.65, 5, 0, -21.65)
+walk_speed = 0.85
+start_offset = 2
+evac_route = PackedVector3Array(-35.04, 0, -19.6, -35.04, 0, 42.74, 1.18, 0, 42.74, 1.18, 0, 47, 1.18, 0, 51, -3.6, 0, 52.6)
+run_speed = 1.73
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.71
+wait_yaw = 1.145
+
+[node name="Pedestrian28" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -22.3)
+variant = 0
+waypoints = PackedVector3Array(-6, 0, -22.3, 14, 0, -22.3)
+walk_speed = 1.35
+start_offset = 13
+evac_route = PackedVector3Array(-37.24, 0, -19.6, -37.24, 0, 41.38, -1.03, 0, 41.38, -1.03, 0, 47, -1.03, 0, 51, -1.03, 0, 71.4, 6.8, 0, 71.4)
+run_speed = 3.18
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.42
+wait_yaw = 2.464
+
+[node name="Pedestrian29" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -21.65)
+variant = 3
+waypoints = PackedVector3Array(-16, 0, -21.65, 6, 0, -21.65)
+walk_speed = 1.5
+start_offset = 5
+evac_route = PackedVector3Array(-34.52, 0, -19.6, -34.52, 0, 42.64, 0.73, 0, 42.64, 0.73, 0, 47, 0.73, 0, 51, 0.73, 0, 70.4, 7.1, 0, 70.4)
+run_speed = 4.25
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 2.53
+wait_yaw = 2.504
+
+[node name="Pedestrian30" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -22.3)
+variant = 1
+waypoints = PackedVector3Array(8, 0, -22.3, -12, 0, -22.3)
+walk_speed = 1.2
+start_offset = 16
+evac_route = PackedVector3Array(-37.16, 0, -19.6, -37.16, 0, 43.36, -0.27, 0, 43.36, -0.27, 0, 47, -0.27, 0, 51, -7.1, 0, 56.8)
+run_speed = 3.29
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 0.75
+wait_yaw = 1.132
+
+[node name="Pedestrian31" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -24.3)
 variant = 1
 waypoints = PackedVector3Array(-4, 0, -24.3, 10, 0, -24.3)
 walk_speed = 1.15
 start_offset = 3
-evac_route = PackedVector3Array(36, 0, -24.3, 36, 0, 42.5, 0, 0, 42.5, 0, 0, 47, 0, 0, 51, 7.5, 0, 69.5)
-run_speed = 3
+evac_route = PackedVector3Array(-36.56, 0, -19.6, -36.56, 0, 40.95, 0.61, 0, 40.95, 0.61, 0, 47, 0.61, 0, 51, -3.6, 0, 55.4)
+run_speed = 3.09
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 1.03
+wait_yaw = 0.747
 
-[node name="Pedestrian8" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+[node name="Pedestrian32" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -28.6)
+variant = 3
+waypoints = PackedVector3Array(4, 0, -28.6, 9, 0, -28.6)
+walk_speed = 0.8
+start_offset = 1
+evac_route = PackedVector3Array(-35.77, 0, -19.6, -35.77, 0, 42.92, 0.81, 0, 42.92, 0.81, 0, 47, 0.81, 0, 51, 0.81, 0, 60.6, 8.2, 0, 60.6)
+run_speed = 4.24
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 1.87
+wait_yaw = 0.350
+
+[node name="Pedestrian33" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -27.2)
+variant = 3
+waypoints = PackedVector3Array(9.5, 0, -27.2, 5.5, 0, -27.2)
+walk_speed = 0.75
+start_offset = 2.5
+evac_route = PackedVector3Array(-36.48, 0, -19.6, -36.48, 0, 41.02, -0.01, 0, 41.02, -0.01, 0, 47, -0.01, 0, 51, -0.01, 0, 61.8, 7.4, 0, 61.8)
+run_speed = 3.97
+evac_cross = true
+evac_cross_z = -19.6
+reaction_delay = 1.74
+wait_yaw = 0.985
+
+[node name="Pedestrian34" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.6, 0, -14)
 variant = 3
 waypoints = PackedVector3Array(-37.6, 0, -14, -37.6, 0, 36)
 walk_speed = 1.35
 start_offset = 12
-evac_route = PackedVector3Array(-37.6, 0, 42.5, 0, 0, 42.5, 0, 0, 47, 0, 0, 51, 5.5, 0, 71.5)
-run_speed = 3.8
+evac_route = PackedVector3Array(-37.6, 0, 42.16, -0.83, 0, 42.16, -0.83, 0, 47, -0.83, 0, 51, -3.6, 0, 58.2)
+run_speed = 4.04
+reaction_delay = 1.38
+wait_yaw = 0.719
 
-[node name="Pedestrian9" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+[node name="Pedestrian35" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.4, 0, 30)
+variant = 0
+waypoints = PackedVector3Array(-34.4, 0, 30, -34.4, 0, -12)
+walk_speed = 1.4
+start_offset = 20
+evac_route = PackedVector3Array(-34.4, 0, 41.52, -0.27, 0, 41.52, -0.27, 0, 47, -0.27, 0, 51, -0.27, 0, 61.8, 5.2, 0, 61.8)
+run_speed = 3.50
+reaction_delay = 0.38
+wait_yaw = 1.148
+
+[node name="Pedestrian36" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.6, 0, 0)
+variant = 2
+waypoints = PackedVector3Array(-37.6, 0, 0, -37.6, 0, 25)
+walk_speed = 0.9
+start_offset = 5
+evac_route = PackedVector3Array(-37.6, 0, 43.23, 0.46, 0, 43.23, 0.46, 0, 47, 0.46, 0, 51, 0.46, 0, 71.4, 3.2, 0, 71.4)
+run_speed = 1.70
+reaction_delay = 0.77
+wait_yaw = 2.302
+
+[node name="Pedestrian37" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.4, 0, 5)
+variant = 1
+waypoints = PackedVector3Array(-34.4, 0, 5, -34.4, 0, 38)
+walk_speed = 1.2
+start_offset = 15
+evac_route = PackedVector3Array(-34.4, 0, 43.21, 1.04, 0, 43.21, 1.04, 0, 47, 1.04, 0, 51, 1.04, 0, 70.4, 8.3, 0, 70.4)
+run_speed = 3.17
+reaction_delay = 2.88
+wait_yaw = 2.826
+
+[node name="Pedestrian38" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.6, 0, 34)
 variant = 4
 waypoints = PackedVector3Array(37.6, 0, 34, 37.6, 0, -14)
 walk_speed = 1.3
 start_offset = 8
-evac_route = PackedVector3Array(37.6, 0, 42.5, 0, 0, 42.5, 0, 0, 47, 0, 0, 51, 7.5, 0, 71.5)
-run_speed = 3.4
+evac_route = PackedVector3Array(37.6, 0, 43.5, -0.87, 0, 43.5, -0.87, 0, 47, -0.87, 0, 51, -5.8, 0, 51.2)
+run_speed = 3.65
+reaction_delay = 2.94
+wait_yaw = 0.670
 
-[node name="Pedestrian10" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+[node name="Pedestrian39" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.4, 0, -12)
+variant = 1
+waypoints = PackedVector3Array(34.4, 0, -12, 34.4, 0, 30)
+walk_speed = 1.2
+start_offset = 25
+evac_route = PackedVector3Array(34.4, 0, 42.38, 0.41, 0, 42.38, 0.41, 0, 47, 0.41, 0, 51, 0.41, 0, 70.4, 4.7, 0, 70.4)
+run_speed = 3.27
+reaction_delay = 0.44
+wait_yaw = 2.261
+
+[node name="Pedestrian40" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.6, 0, 0)
+variant = 3
+waypoints = PackedVector3Array(37.6, 0, 0, 37.6, 0, 38)
+walk_speed = 1.45
+start_offset = 3
+evac_route = PackedVector3Array(37.6, 0, 42.3, -0.34, 0, 42.3, -0.34, 0, 47, -0.34, 0, 51, -4.9, 0, 55.4)
+run_speed = 3.72
+reaction_delay = 2.70
+wait_yaw = 0.776
+
+[node name="Pedestrian41" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 41.3)
 variant = 0
 waypoints = PackedVector3Array(-30, 0, 41.3, 30, 0, 41.3)
 walk_speed = 1.4
 start_offset = 40
-evac_route = PackedVector3Array(0, 0, 41.3, 0, 0, 42.5, 0, 0, 47, 0, 0, 51, 6.5, 0, 73.5)
-run_speed = 3.4
+evac_route = PackedVector3Array(-0.32, 0, 41.3, -0.32, 0, 47, -0.32, 0, 51, -7.1, 0, 51.2)
+run_speed = 3.10
+reaction_delay = 0.83
+wait_yaw = 1.092
+
+[node name="Pedestrian42" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 43.7)
+variant = 2
+waypoints = PackedVector3Array(25, 0, 43.7, -25, 0, 43.7)
+walk_speed = 0.95
+start_offset = 20
+evac_route = PackedVector3Array(0.4, 0, 43.7, 0.4, 0, 47, 0.4, 0, 51, 0.4, 0, 70.4, 5.9, 0, 70.4)
+run_speed = 1.93
+reaction_delay = 0.77
+wait_yaw = 2.286
+
+[node name="Pedestrian43" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 43.7)
+variant = 1
+waypoints = PackedVector3Array(-28, 0, 43.7, -5, 0, 43.7)
+walk_speed = 1.2
+start_offset = 10
+evac_route = PackedVector3Array(-1.01, 0, 43.7, -1.01, 0, 47, -1.01, 0, 51, -1.01, 0, 69.2, 8, 0, 69.2)
+run_speed = 2.98
+reaction_delay = 2.32
+wait_yaw = 2.516
+
+[node name="Pedestrian44" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 41.3)
+variant = 4
+waypoints = PackedVector3Array(5, 0, 41.3, 28, 0, 41.3)
+walk_speed = 1.3
+start_offset = 6
+evac_route = PackedVector3Array(-1.07, 0, 41.3, -1.07, 0, 47, -1.07, 0, 51, -7.5, 0, 52.6)
+run_speed = 3.12
+reaction_delay = 0.73
+wait_yaw = 0.797
+
+[node name="Pedestrian45" parent="Pedestrians" instance=ExtResource("1_pedestrian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 41.3)
+variant = 0
+waypoints = PackedVector3Array(-20, 0, 41.3, -8, 0, 41.3)
+walk_speed = 1.25
+start_offset = 3
+evac_route = PackedVector3Array(-0.63, 0, 41.3, -0.63, 0, 47, -0.63, 0, 51, -0.63, 0, 71.4, 9.2, 0, 71.4)
+run_speed = 3.21
+reaction_delay = 2.96
+wait_yaw = 2.646
+
+[node name="Cars" type="Node3D" parent="."]
+
+[node name="Car1" parent="Cars" instance=ExtResource("1_moving_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -21.35)
+variant = 1
+route = PackedVector3Array(-80, 0, -21.35, 80, 0, -21.35)
+speed_kmh = 32
+start_offset = 10
+
+[node name="Car2" parent="Cars" instance=ExtResource("1_moving_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -21.35)
+variant = 0
+route = PackedVector3Array(-80, 0, -21.35, 80, 0, -21.35)
+speed_kmh = 28
+start_offset = 70
+
+[node name="Car3" parent="Cars" instance=ExtResource("1_moving_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -21.35)
+variant = 3
+route = PackedVector3Array(-80, 0, -21.35, 80, 0, -21.35)
+speed_kmh = 30
+start_offset = 125
+
+[node name="Car4" parent="Cars" instance=ExtResource("1_moving_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -21.35)
+variant = 2
+route = PackedVector3Array(-80, 0, -21.35, 31.75, 0, -21.35, 32.83, 0, -21.47, 33.67, 0, -21.83, 34.27, 0, -22.43, 34.63, 0, -23.27, 34.75, 0, -24.35, 34.75, 0, -80)
+speed_kmh = 30
+start_offset = 40
+
+[node name="Car5" parent="Cars" instance=ExtResource("1_moving_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -17.85)
+variant = 2
+route = PackedVector3Array(80, 0, -17.85, -80, 0, -17.85)
+speed_kmh = 34
+start_offset = 20
+
+[node name="Car6" parent="Cars" instance=ExtResource("1_moving_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -17.85)
+variant = 1
+route = PackedVector3Array(80, 0, -17.85, -80, 0, -17.85)
+speed_kmh = 30
+start_offset = 85
+
+[node name="Car7" parent="Cars" instance=ExtResource("1_moving_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -17.85)
+variant = 0
+route = PackedVector3Array(80, 0, -17.85, -80, 0, -17.85)
+speed_kmh = 27
+start_offset = 140
+
+[node name="Car8" parent="Cars" instance=ExtResource("1_moving_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -17.85)
+variant = 3
+route = PackedVector3Array(80, 0, -17.85, -31.75, 0, -17.85, -32.83, 0, -17.73, -33.67, 0, -17.37, -34.27, 0, -16.77, -34.63, 0, -15.93, -34.75, 0, -14.85, -34.75, 0, 80)
+speed_kmh = 28
+start_offset = 50
+
+[node name="Car9" parent="Cars" instance=ExtResource("1_moving_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.75, 0, 80)
+variant = 0
+route = PackedVector3Array(34.75, 0, 80, 34.75, 0, -14.85, 34.63, 0, -15.93, 34.27, 0, -16.77, 33.67, 0, -17.37, 32.83, 0, -17.73, 31.75, 0, -17.85, -80, 0, -17.85)
+speed_kmh = 25
+start_offset = 20
+
+[node name="Car10" parent="Cars" instance=ExtResource("1_moving_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.75, 0, 80)
+variant = 1
+route = PackedVector3Array(34.75, 0, 80, 34.75, 0, -14.85, 34.63, 0, -15.93, 34.27, 0, -16.77, 33.67, 0, -17.37, 32.83, 0, -17.73, 31.75, 0, -17.85, -80, 0, -17.85)
+speed_kmh = 26
+start_offset = 70
+
+[node name="Car11" parent="Cars" instance=ExtResource("1_moving_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.75, 0, -80)
+variant = 1
+route = PackedVector3Array(-34.75, 0, -80, -34.75, 0, 80)
+speed_kmh = 26
+start_offset = 30
+
+[node name="Car12" parent="Cars" instance=ExtResource("1_moving_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.75, 0, -80)
+variant = 0
+route = PackedVector3Array(-34.75, 0, -80, -34.75, 0, 80)
+speed_kmh = 24
+start_offset = 100

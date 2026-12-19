@@ -5,7 +5,7 @@ bag puzzle (Screen 06), and scored on Screens 07 and 20.
 
 - **Code:** `scripts/data/item_catalog.gd` (`ItemCatalog`) builds `ItemDefinition` resources
   (`scripts/data/item_definition.gd`). Keep this table and `ITEM_TABLE` in sync.
-- **Bag:** 5 columns × 6 rows = 30 cells.
+- **Bag:** 5 columns × 8 rows = 40 cells.
 - **Size** is width × height in cells, as `Vector2i(width, height)`.
 - **Priority is hidden:** never show it, or the reasons below, in the exploration or packing UI.
 - **IDs are stable:** `GameState.packed_items` stores them, so never rename one.
@@ -32,7 +32,7 @@ The item data does not store points: the rules and the scaling to 100 live in
 
 | # | ID | Name | Size | Pts |
 |---|---|---|---|---|
-| 7 | `first_aid` | First aid kit | 1×2 | 4 |
+| 7 | `first_aid` | First aid kit | 2×2 | 4 |
 | 8 | `regular_medication` | Regular medication | 1×1 | 4 |
 | 9 | `clothing` | Clothing (underwear, socks) | 2×2 | 4 |
 | 10 | `rain_cold_gear` | Rain & cold gear (emergency foil blanket, hand warmers, etc.) | 2×2 | 4 |
@@ -61,10 +61,26 @@ The item data does not store points: the rules and the scaling to 100 live in
 | 28 | `glass_mug` | Glass mug *(bulky / personal)* | 1×2 | Dangerous if it shatters while moving |
 | 29 | `photo_album` | Thick graduation photo album *(bulky / personal)* | 2×2 | Paper stacks are extremely heavy |
 
+## Bookshelf items — 11 items (provisional `TRAP`)
+
+Objects on the apartment bookshelf that the player can take with [E] and store with [T]. They are
+**not** part of the team's 29-item specification: the priority below is a placeholder and needs
+the research member's decision. They are never given automatically (see `ItemCatalog.SHELF_ITEM_IDS`).
+Each of the nine books on the shelf is its own item, numbered in the order of `BookshelfProp.pickable_items`.
+
+| ID | Name | Size | Priority |
+|---|---|---|---|
+| `dinosaur_plush` | Dinosaur plush | 2×2 | `TRAP` (provisional) |
+| `photo_frame` | Photo frame | 1×2 | `TRAP` (provisional) |
+| `book_03` … `book_29` | Book 1 … Book 9 (shelf meshes `Book_03`, `Book_12`, `Book_13`, `Book_14`, `Book_15`, `Book_16`, `Book_21`, `Book_28`, `Book_29`) | 1×2 each | `TRAP` (provisional) |
+
+They have no feedback line yet (`docs/content/item_feedback.md`): the education member must write one from an official source before they are scored with feedback.
+Their 2D images in `assets/images/bag_items/` are simple placeholders to be replaced by the graphics member.
+
 ## Space check
 
-All 17 correct items together need **36 cells** (Top Priority 11 + Semi-Essential 25), more than
-the bag's 30, so the player must leave some Semi-Essential items out.
+All 17 correct items together need **38 cells** (Top Priority 11 + Semi-Essential 27).
+They can all fit in the 40-cell bag with a suitable arrangement, leaving two cells free.
 
 ## ID notes
 
