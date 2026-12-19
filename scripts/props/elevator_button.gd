@@ -53,7 +53,7 @@ func interact(interactor: Node) -> void:
 					elevator.set_open(false)
 			"floor":
 				if elevator.has_method("go_to_floor"):
-					elevator.go_to_floor(target_floor)
+					elevator.go_to_floor(target_floor, true)
 			"call":
 				if elevator.has_method("call_to_floor"):
 					elevator.call_to_floor(target_floor)
