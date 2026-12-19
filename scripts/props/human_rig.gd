@@ -75,11 +75,16 @@ func bone_point(bone_name: StringName, local_offset: Vector3) -> Vector3:
 	return skeleton.global_transform * (skeleton.get_bone_global_pose(idx) * local_offset)
 
 
-## Puts every mesh under `model` on the given render layers and turns its shadows off.
+## Puts `model` itself (when it is a mesh) and every mesh under it on the given render layers
+## and turns their shadows off. The root counts too: a held shelf item is a single
+## MeshInstance3D, and its mirror copy must not stay on the first-person layer (#161).
 static func set_layers(model: Node, layers: int) -> void:
 	if model == null:
 		return
-	for node: Node in model.find_children("*", "GeometryInstance3D", true, false):
+	var nodes: Array[Node] = model.find_children("*", "GeometryInstance3D", true, false)
+	if model is GeometryInstance3D:
+		nodes.append(model)
+	for node: Node in nodes:
 		var geom: GeometryInstance3D = node as GeometryInstance3D
 		geom.layers = layers
 		geom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

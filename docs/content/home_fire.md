@@ -14,7 +14,7 @@ any case). The view turns up by itself to a room on the 6th floor, which is burn
 
 | Line | Text | When |
 |---|---|---|
-| 1 | A room on the 6th floor is on fire. That is your apartment! | always |
+| 1 | A room on the 6th floor is on fire. That is your room! | always |
 | 2 | It seems an electrical leak started the fire. | breaker still on (gas off) |
 | 2 | It seems leaking gas started the fire. | gas still open (breaker off) |
 | 2 | It seems an electrical leak and a gas leak started the fire. | both still on |
@@ -33,7 +33,7 @@ Until what is named is prevented, the Current Mission reads (`ScreenTexts.PROFIL
 
 | Cause | Text |
 |---|---|
-| Breaker | Mission: Prevent the Electrical Leak / Your apartment caught fire after you left. Do not let it happen again. |
+| Breaker | Mission: Prevent the Electrical Leak / Your room caught fire after you left. Do not let it happen again. |
 | Gas | Mission: Prevent the Gas Leak / (same second line) |
 | Both | Mission: Prevent the Electrical and Gas Leaks / (same second line) |
 

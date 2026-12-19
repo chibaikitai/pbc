@@ -105,7 +105,6 @@ const TEXT: Dictionary[String, String] = {
 	"notice.item.phone_charged": "Your phone is fully charged (100%)",
 
 	# Bed
-	"prompt.bed.sleep": "[E] Sleep",
 	"prompt.bed.wake": "[E] Get Up",
 
 	# Clothes rack coat
@@ -375,7 +374,7 @@ const TEXT: Dictionary[String, String] = {
 	"screen.fire_notice": "It looks like there is a fire nearby...",
 	# The player's own apartment burns (seen from the street after leaving with the gas or the
 	# breaker still on). The causes are hints, never instructions (HomeFire).
-	"screen.home_fire.seen": "A room on the 6th floor is on fire. That is your apartment!",
+	"screen.home_fire.seen": "A room on the 6th floor is on fire. That is your room!",
 	"screen.home_fire.breaker": "It seems an electrical leak started the fire.",
 	"screen.home_fire.gas": "It seems leaking gas started the fire.",
 	"screen.home_fire.both": "It seems an electrical leak and a gas leak started the fire.",
