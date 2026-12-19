@@ -113,10 +113,8 @@ func _on_state_changed() -> void:
 	if GameState.current_phase != GameState.Phase.EVACUATION:
 		# Also after a time slip (back in MITIGATION): the way out starts over.
 		stepped_out = false
-	if GameState.current_phase == GameState.Phase.MITIGATION \
-			and GameState.bag_packed \
-			and GameState.gas_shut_off \
-			and GameState.breaker_shut_off:
+	if MissionRules.should_start_evacuation(GameState.current_phase, GameState.bag_packed,
+			GameState.gas_shut_off, GameState.breaker_shut_off):
 		GameState.set_phase(GameState.Phase.EVACUATION)
 		return
 
