@@ -221,9 +221,10 @@ func test_cards_explain_each_choice() -> void:
 	check(cover.explanation.contains(ScoreTexts.get_review("review_cover_done")), "cover note")
 	check(cover.explanation.contains(ScoreTexts.get_review("review_no_rush")), "no rush belongs to taking cover")
 	check_eq(by_title["Left the gas on"].explanation, ScoreTexts.get_review("review_gas_breaker_missed"), "gas note")
-	var water_left_out: String = ScoreTexts.DETAIL_LEFT_OUT_FORMAT % ItemCatalog.get_item("power_bank").display_name
-	check(by_title.has(water_left_out), "a useful item left out has a card")
-	check_eq(by_title[water_left_out].points, 0, "left out gives no points")
+	var left_out: DebriefUIScript.DetailCard = by_title[ItemCatalog.get_item("power_bank").display_name]
+	check(left_out.left_out and not left_out.has_points, "a useful item left out has a dimmed card without points")
+	check_eq(left_out.heading, ScoreTexts.DETAIL_LEFT_OUT_FORMAT % left_out.title, "the heading says it was left out")
+	check_eq(left_out.points, 0, "left out gives no points")
 
 
 func test_bag_card_comes_first_without_points() -> void:

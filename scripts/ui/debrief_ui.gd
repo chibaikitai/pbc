@@ -31,10 +31,15 @@ class DetailCard:
 	var points: int = 0
 	var has_points: bool = true
 	var explanation: String = ""
+	## A useful item the player left out: shown dimmed, without points.
+	var left_out: bool = false
+	## The heading over the explanation (the title, or "Left out: <item>").
+	var heading: String = ""
 
 	func _init(p_section: Section, p_title: String, p_points: int, p_explanation: String, p_has_points: bool = true) -> void:
 		section = p_section
 		title = p_title
+		heading = p_title
 		points = p_points
 		explanation = p_explanation
 		has_points = p_has_points
@@ -211,8 +216,11 @@ static func build_cards(result: Scoring.FinalResult) -> Array[DetailCard]:
 		cards.append(DetailCard.new(Section.PREPARATION, _item_name(line.subject), line.points, _item_note(line.subject)))
 	for line: Scoring.ScoreLine in result.preparation.lines:
 		if line.reason_key == Scoring.REASON_MISSED_USEFUL and ScoreTexts.get_item_feedback(line.subject) != "":
-			cards.append(DetailCard.new(Section.PREPARATION, ScoreTexts.DETAIL_LEFT_OUT_FORMAT % _item_name(line.subject),
-					0, _item_note(line.subject)))
+			var left: DetailCard = DetailCard.new(Section.PREPARATION, _item_name(line.subject), 0,
+					_item_note(line.subject), false)
+			left.left_out = true
+			left.heading = ScoreTexts.DETAIL_LEFT_OUT_FORMAT % left.title
+			cards.append(left)
 	for line: Scoring.ScoreLine in result.response.lines:
 		var label: String = ScoreTexts.get_detail_label("%s.%s" % [line.subject, detail_state(line)])
 		if label == "":
@@ -327,10 +335,15 @@ func _make_card_button(card: DetailCard) -> Button:
 	title.text = card.title
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	title.clip_text = true
-	title.add_theme_font_size_override("font_size", 17)
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.add_theme_font_size_override("font_size", 16)
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(title)
+	if card.left_out:
+		# Dimmed and without points, so the whole name fits and it is clear it was not packed.
+		button.modulate = Color(1, 1, 1, 0.55)
+		button.add_theme_stylebox_override("normal", _card_style(Color(0.1, 0.13, 0.19), Color(0.22, 0.27, 0.36), 1))
+	button.tooltip_text = card.title
 	if card.has_points:
 		var points: Label = Label.new()
 		points.text = format_points(card.points)
@@ -354,7 +367,7 @@ static func _card_style(fill: Color, border: Color, width: int) -> StyleBoxFlat:
 
 
 func _on_card_pressed(card: DetailCard) -> void:
-	_show_note(card.title, card.explanation)
+	_show_note(card.heading, card.explanation)
 
 
 func _show_note(title: String, text: String) -> void:
