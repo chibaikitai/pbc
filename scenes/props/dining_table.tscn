@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cvwj5vwe0vlmx" path="res://scripts/world/cover_zone.gd" id="1_cover"]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.5, 0.31, 0.17, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.06, 0.06, 0.07, 1)
+roughness = 0.6
+metallic = 0.3
+
+[sub_resource type="BoxMesh" id="M_Top"]
+size = Vector3(1.0, 0.04, 0.85)
+
+[sub_resource type="BoxShape3D" id="S_Top"]
+size = Vector3(1.0, 0.04, 0.85)
+
+[sub_resource type="BoxMesh" id="M_Leg0"]
+size = Vector3(0.04, 0.82, 0.04)
+
+[sub_resource type="BoxShape3D" id="S_Leg0"]
+size = Vector3(0.04, 0.82, 0.04)
+
+[sub_resource type="BoxMesh" id="M_Leg1"]
+size = Vector3(0.04, 0.82, 0.04)
+
+[sub_resource type="BoxShape3D" id="S_Leg1"]
+size = Vector3(0.04, 0.82, 0.04)
+
+[sub_resource type="BoxMesh" id="M_Leg2"]
+size = Vector3(0.04, 0.82, 0.04)
+
+[sub_resource type="BoxShape3D" id="S_Leg2"]
+size = Vector3(0.04, 0.82, 0.04)
+
+[sub_resource type="BoxMesh" id="M_Leg3"]
+size = Vector3(0.04, 0.82, 0.04)
+
+[sub_resource type="BoxShape3D" id="S_Leg3"]
+size = Vector3(0.04, 0.82, 0.04)
+
+[sub_resource type="BoxMesh" id="M_RailFront"]
+size = Vector3(0.9, 0.025, 0.025)
+
+[sub_resource type="BoxShape3D" id="S_RailFront"]
+size = Vector3(0.9, 0.025, 0.025)
+
+[sub_resource type="BoxMesh" id="M_RailBack"]
+size = Vector3(0.9, 0.025, 0.025)
+
+[sub_resource type="BoxShape3D" id="S_RailBack"]
+size = Vector3(0.9, 0.025, 0.025)
+
+[sub_resource type="BoxShape3D" id="S_Zone"]
+size = Vector3(0.8, 0.7, 0.7)
+
+[node name="DiningTable" type="StaticBody3D"]
+collision_layer = 1
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
+mesh = SubResource("M_Top")
+surface_material_override/0 = SubResource("Wood")
+
+[node name="TopCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
+shape = SubResource("S_Top")
+
+[node name="Leg0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.41, -0.375)
+mesh = SubResource("M_Leg0")
+surface_material_override/0 = SubResource("Metal")
+
+[node name="Leg0Col" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.41, -0.375)
+shape = SubResource("S_Leg0")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.41, -0.375)
+mesh = SubResource("M_Leg1")
+surface_material_override/0 = SubResource("Metal")
+
+[node name="Leg1Col" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.41, -0.375)
+shape = SubResource("S_Leg1")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.41, 0.375)
+mesh = SubResource("M_Leg2")
+surface_material_override/0 = SubResource("Metal")
+
+[node name="Leg2Col" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.41, 0.375)
+shape = SubResource("S_Leg2")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.41, 0.375)
+mesh = SubResource("M_Leg3")
+surface_material_override/0 = SubResource("Metal")
+
+[node name="Leg3Col" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.41, 0.375)
+shape = SubResource("S_Leg3")
+
+[node name="RailFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7899999999999999, 0.375)
+mesh = SubResource("M_RailFront")
+surface_material_override/0 = SubResource("Metal")
+
+[node name="RailFrontCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7899999999999999, 0.375)
+shape = SubResource("S_RailFront")
+
+[node name="RailBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7899999999999999, -0.375)
+mesh = SubResource("M_RailBack")
+surface_material_override/0 = SubResource("Metal")
+
+[node name="RailBackCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7899999999999999, -0.375)
+shape = SubResource("S_RailBack")
+
+[node name="CoverZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_cover")
+
+[node name="Shape" type="CollisionShape3D" parent="CoverZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("S_Zone")

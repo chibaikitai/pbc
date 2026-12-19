@@ -56,6 +56,8 @@
 [ext_resource type="PackedScene" path="res://scenes/world/home_arrival.tscn" id="home_arrival"]
 [ext_resource type="PackedScene" path="res://scenes/world/friend_message_trigger.tscn" id="friend_message_trigger"]
 [ext_resource type="PackedScene" path="res://scenes/props/door_nameplate.tscn" id="99_door_nameplate"]
+[ext_resource type="PackedScene" path="res://scenes/props/dining_table.tscn" id="100_dining_table"]
+[ext_resource type="PackedScene" path="res://scenes/props/dining_chair.tscn" id="101_dining_chair"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -526,6 +528,12 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.21, 0.1, 0.08)
 
 [node name="ChestDrawers" parent="Props/MainRoom" instance=ExtResource("98_chest_drawers")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.565, 0.1, -0.827)
+
+[node name="DiningTable" parent="Props/MainRoom" instance=ExtResource("100_dining_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.1, -0.3)
+
+[node name="DiningChair" parent="Props/MainRoom" instance=ExtResource("101_dining_chair")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.15, 0.1, -0.3)
 
 [node name="Kitchen" type="Node3D" parent="Props" unique_id=1871224734]
 
