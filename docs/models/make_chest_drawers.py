@@ -4,17 +4,17 @@
     python3 -B docs/models/make_chest_drawers.py
 
 Writes assets/models/chest_drawers.glb: a light "shabby oak" chest, 0.80 m wide,
-0.85 m tall and 0.40 m deep (top 0.82 x 0.415 with a small overhang), with two small
-drawers in the top row and three full-width drawers below. The fronts have no handles;
+1.36 m tall and 0.40 m deep (top 0.82 x 0.415 with a small overhang), with two small
+drawers in the top row and five full-width drawers below. The fronts have no handles;
 a thin dark finger groove runs under each front.
 
 Nodes (all under the glTF root):
   Carcass          sides, top, bottom, back, rails, plinth (oak) + CarcassGrooves (dark)
-  Drawer0..Drawer4 one drawer each, an open-top box (front, sides, back, bottom).
+  Drawer0..Drawer6 one drawer each, an open-top box (front, sides, back, bottom).
                    The node origin is the centre of the bottom edge of the drawer FRONT
                    face, so the scene slides the node along +Z to open it.
     DrawerNContents  folded clothes inside (one vertex-coloured mesh per drawer)
-Drawer0 / Drawer1 are the small top-left / top-right drawers, Drawer2..Drawer4 the
+Drawer0 / Drawer1 are the small top-left / top-right drawers, Drawer2..Drawer6 the
 large ones from top to bottom (DRAWERS below has the exact positions).
 
 Conventions as in town_common.py: metres, y = 0 is the floor, the front faces +Z, the
@@ -38,7 +38,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "assets", "models", "chest_drawers.glb")
 RNG = np.random.default_rng(7)
 
-W, H, D = 0.80, 0.85, 0.40          # carcass outside
+W, H, D = 0.80, 1.36, 0.40          # carcass outside (as tall as the bookshelf next to it)
 T = 0.018                            # side / front board thickness
 TOP_T = 0.03                         # top board
 PLINTH_H = 0.06
@@ -54,14 +54,15 @@ WOOD_TILE = (0.85, 0.85)             # metres per texture tile
 Y_TOP_IN = H - TOP_T                 # underside of the top (0.82)
 Y_BOT_IN = PLINTH_H + BOTTOM_T       # top of the bottom board (0.078)
 ROW_TOP_H = 0.148
-ROW_H = (Y_TOP_IN - Y_BOT_IN - ROW_TOP_H - 4 * GROOVE) / 3   # 0.18
+N_LARGE = 5                          # full-width drawers below the small ones
+ROW_H = (Y_TOP_IN - Y_BOT_IN - ROW_TOP_H - (N_LARGE + 1) * GROOVE) / N_LARGE   # 0.20
 
 
 def _rows():
     """List of drawers: dict(name, x0, x1, y0, y1) for the FRONT panel, top row first."""
     out = []
     y1 = Y_TOP_IN
-    heights = [ROW_TOP_H, ROW_H, ROW_H, ROW_H]
+    heights = [ROW_TOP_H] + [ROW_H] * N_LARGE
     for r, h in enumerate(heights):
         y0 = y1 - h
         if r == 0:
@@ -272,6 +273,8 @@ def contents(index, inner):
     zm = (z0 + z1) / 2
     depth = z0 - z1
     out = []
+    if index >= 5:  # the two extra large drawers repeat the T-shirt and jeans drawers
+        index -= 3
     if index == 0:  # small top-left: rolled socks in rows
         cols = [(0.15, 0.15, 0.17), (0.85, 0.85, 0.83), (0.42, 0.45, 0.52), (0.62, 0.28, 0.25),
                 (0.25, 0.32, 0.45), (0.70, 0.66, 0.58), (0.20, 0.20, 0.22), (0.55, 0.62, 0.48)]

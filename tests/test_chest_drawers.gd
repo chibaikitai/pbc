@@ -1,9 +1,9 @@
 extends "res://tests/unit_test_base.gd"
-## Chest of drawers (scenes/props/chest_drawers.tscn): five drawers that slide out
+## Chest of drawers (scenes/props/chest_drawers.tscn): seven drawers that slide out
 ## one at a time, and the SlidingDrawer prompts from GameText.
 
 const CHEST: PackedScene = preload("res://scenes/props/chest_drawers.tscn")
-const NAMES: Array[String] = ["Drawer0", "Drawer1", "Drawer2", "Drawer3", "Drawer4"]
+const NAMES: Array[String] = ["Drawer0", "Drawer1", "Drawer2", "Drawer3", "Drawer4", "Drawer5", "Drawer6"]
 
 
 func _drawer(chest: Node, drawer_name: String) -> SlidingDrawer:
@@ -18,7 +18,7 @@ func _chest() -> Node3D:
 	return chest
 
 
-func test_five_drawers_on_the_interact_layer() -> void:
+func test_seven_drawers_on_the_interact_layer() -> void:
 	var chest: Node3D = _chest()
 	check(chest is StaticBody3D, "root is a static body")
 	check_eq((chest as StaticBody3D).collision_layer, 1, "carcass on the world layer")
