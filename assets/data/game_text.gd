@@ -73,6 +73,15 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.switch.no_power": "[Switch] No Power",
 	"prompt.microwave.no_power": "[Microwave] No Power",
 
+	# Gas valve (Screen 15) and main breaker (Screen 16): they can be shut off once the
+	# shaking has stopped, and they stay off for the rest of the run.
+	"prompt.gas.shut_off": "[E] Close Gas Valve",
+	"prompt.gas.done": "[Gas Valve] Closed",
+	"prompt.gas.after_quake": "[Gas Valve] Close it after an earthquake",
+	"prompt.breaker.shut_off": "[E] Turn Off Main Breaker",
+	"prompt.breaker.done": "[Main Breaker] Off",
+	"prompt.breaker.after_quake": "[Main Breaker] Turn it off after an earthquake",
+
 	# Breaker panel mini-game (Screen 16, #17). %s is a breaker or key name, %d is volts.
 	"screen.breaker.title": "TURN OFF THE BREAKER",
 	"screen.breaker.instruction": "Turn off the MAIN breaker to cut the power to the whole apartment before you leave.",

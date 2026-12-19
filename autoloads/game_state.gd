@@ -8,7 +8,6 @@ enum Phase {
 	EVACUATION	# run out the exit door, go outside, maybe to the evacuation site
 }
 signal bag_packing_requested
-signal gas_puzzle_requested
 signal evacuation_completed
 signal phase_changed(new_phase: Phase)
 signal state_changed
@@ -58,7 +57,11 @@ func set_phase(new_phase: Phase) -> void:
 func request_bag_packing() -> void:
 	bag_packing_requested.emit()
 
+## The gas valve mini-game (Screen 15) calls this on success. A repeat does nothing, so the
+## response action is recorded once.
 func set_gas_shut_off(value: bool) -> void:
+	if gas_shut_off == value:
+		return
 	gas_shut_off = value
 	state_changed.emit()
 

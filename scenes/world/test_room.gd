@@ -17,7 +17,6 @@ var quake_hint: Label
 func _ready() -> void:
 	GameState.reset_run()
 	GameState.bag_packing_requested.connect(_on_bag_packing_requested)
-	GameState.gas_puzzle_requested.connect(_on_gas_puzzle_requested)
 	GameState.evacuation_completed.connect(_on_evacuation_completed)
 	GameState.state_changed.connect(_on_state_changed)
 	if is_instance_valid(bag_ui):
@@ -44,7 +43,7 @@ func _ready() -> void:
 	breaker_puzzle = preload("res://scenes/ui/breaker_puzzle.tscn").instantiate() as BreakerPuzzle
 	puzzle_layer.add_child(breaker_puzzle)
 	breaker_puzzle.finished.connect(_on_breaker_puzzle_finished)
-	# The breaker (and other shut-off props) ask for their mini-game; this controller opens it.
+	# The gas valve and the breaker ask for their mini-game; this controller opens it.
 	for prop: Node in get_tree().get_nodes_in_group(ToggleInteractable.GROUP):
 		prop.connect(&"shut_off_requested", _on_shut_off_requested)
 
@@ -145,8 +144,9 @@ func _on_bag_packing_requested() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _on_gas_puzzle_requested() -> void:
-	if not player.can_move:
+## Screen 15 (#16): the gas valve dials. The player is frozen while it is open.
+func _open_gas_puzzle() -> void:
+	if not player.can_move or gas_puzzle.visible:
 		return
 	player.can_move = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -156,12 +156,14 @@ func _on_gas_puzzle_requested() -> void:
 func _on_gas_puzzle_finished(success: bool) -> void:
 	if success:
 		GameState.set_gas_shut_off(true)
-	player.can_move = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_resume_after_puzzle()
 
 
+## Screen 14 (#15): E on the gas valve opens Screen 15, E on the breaker opens Screen 16.
 func _on_shut_off_requested(target_flag: String) -> void:
-	if target_flag == "breaker":
+	if target_flag == "gas":
+		_open_gas_puzzle()
+	elif target_flag == "breaker":
 		_open_breaker_puzzle()
 
 

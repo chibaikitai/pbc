@@ -19,8 +19,6 @@ size = Vector3(0.14, 0.026, 0.026)
 [node name="GasValve" type="StaticBody3D" unique_id=1208174181 node_paths=PackedStringArray("visual_node")]
 collision_layer = 3
 script = ExtResource("1_wqa5e")
-off_prompt = "[E] Close Gas Valve"
-on_prompt = "[E] Open Gas Valve"
 visual_node = NodePath("HandlePivot")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=695615102]
