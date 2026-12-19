@@ -81,6 +81,33 @@ func test_pedestrian_stops_and_covers_in_the_quake() -> void:
 	_free(ped, state)
 
 
+func test_pedestrian_runs_to_the_school_after_the_quake() -> void:
+	var state: Node = GameStateScript.new()
+	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, 0), Vector3(10, 0, 0)])
+	var ped: Pedestrian = _new_pedestrian(state, points)
+	ped.evac_route = PackedVector3Array([Vector3(-6, 0, 0), Vector3(-6, 0, 8)])
+	ped.run_speed = 3.0
+	ped.step(1.0)
+	check(not ped.evacuating, "walks normally before the quake")
+	state.set_phase(GameStateScript.Phase.QUAKE)
+	ped.step(0.1)
+	check(not ped.evacuating, "takes cover during the quake, no running yet")
+	for i: int in 10:
+		ped.step(0.1)
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	for i: int in 10:
+		ped.step(0.1)
+	check(ped.evacuating, "starts to evacuate once the shaking stops")
+	for i: int in 80:
+		ped.step(0.1)
+	check(ped.arrived, "reaches the end of the route")
+	check(ped.position.is_equal_approx(Vector3(-6, 0, 8)), "waits at the last point: %s" % ped.position)
+	for i: int in 20:
+		ped.step(0.1)
+	check(absf(angle_difference(ped.rotation.y, PI / 2.0)) < 0.05, "turns to face the gym (+X): %s" % ped.rotation.y)
+	_free(ped, state)
+
+
 func test_pedestrian_without_game_state_just_walks() -> void:
 	var ped: Pedestrian = PedestrianScene.instantiate()
 	ped.waypoints = PackedVector3Array([Vector3(0, 0, 0), Vector3(2, 0, 0)])

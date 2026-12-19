@@ -3,7 +3,8 @@ extends AnimatableBody3D
 ## A person walking around the town at night (scenes/props/pedestrian.tscn). Walks a
 ## loop of waypoints at a steady pace, turning smoothly at the corners, with a simple
 ## limb swing (HumanRig). During the QUAKE phase they stop, crouch and cover their head;
-## after it they walk on. Placed by docs/models/make_town_scene.py (PEDESTRIANS) in
+## once the shaking stops (MITIGATION / EVACUATION) they run along `evac_route` to the
+## school ground (the evacuation site) and wait there, facing the gym. Placed by docs/models/make_town_scene.py (PEDESTRIANS) in
 ## scenes/world/neighborhood.tscn.
 ##
 ## The body is a thin capsule on layer 1 so the player cannot walk through them; it is
@@ -22,6 +23,10 @@ const MATERIAL: Material = preload("res://assets/materials/person_night.tres")
 const STRIDE: float = 1.35
 const TURN_SPEED: float = 5.0
 const COVER_BLEND_SPEED: float = 2.5
+## Running: bigger limb swing than walking (HumanRig walk amount) and longer strides.
+const RUN_STRIDE: float = 1.5
+## Where they face once they reach the school ground: +X, towards the gym doors.
+const ARRIVED_YAW: float = PI / 2.0
 ## Beyond this distance from the camera the mesh is not drawn.
 const DRAW_DISTANCE: float = 70.0
 
@@ -32,6 +37,11 @@ const DRAW_DISTANCE: float = 70.0
 @export_range(0.5, 2.0) var walk_speed: float = 1.3
 ## Metres along the loop where this pedestrian starts.
 @export var start_offset: float = 0.0
+## After the quake: points to run through to the school ground, in the parent's local
+## space. The first point must be reachable in a straight line from anywhere on the
+## loop; the last one is where they wait. Empty = they just walk on.
+@export var evac_route: PackedVector3Array = PackedVector3Array()
+@export_range(1.0, 5.0) var run_speed: float = 3.2
 
 ## The GameState autoload. Found in _ready (read through the tree, not the autoload
 ## name, so unit tests can hand in their own instance).
@@ -41,8 +51,14 @@ var model: Node3D = null
 var cover_amount: float = 0.0
 var walk_phase: float = 0.0
 
+## True once they have started running to the school.
+var evacuating: bool = false
+## True once they have reached the last point of evac_route.
+var arrived: bool = false
+
 var _rig: HumanRig = HumanRig.new()
 var _target: int = 0
+var _evac_target: int = 0
 var _yaw: float = 0.0
 
 
@@ -74,15 +90,66 @@ func is_sheltering() -> bool:
 	return phase == GameStateScript.Phase.QUAKE
 
 
+## True after the quake (MITIGATION or EVACUATION): time to go to the school.
+func should_evacuate() -> bool:
+	if state == null or evac_route.is_empty():
+		return false
+	var phase: int = state.get(&"current_phase")
+	return phase == GameStateScript.Phase.MITIGATION or phase == GameStateScript.Phase.EVACUATION
+
+
 ## Advances the pedestrian by delta seconds (called every physics frame).
 func step(delta: float) -> void:
 	var shelter: bool = is_sheltering()
 	cover_amount = move_toward(cover_amount, 1.0 if shelter else 0.0, delta * COVER_BLEND_SPEED)
+	if not shelter and not evacuating and should_evacuate():
+		evacuating = true
+		_evac_target = 0
+	if evacuating:
+		var running: bool = cover_amount <= 0.0 and not arrived
+		if running:
+			_run(delta)
+		elif arrived:
+			_yaw = wrapf(rotate_toward(_yaw, ARRIVED_YAW, TURN_SPEED * delta), -PI, PI)
+			rotation = Vector3(0.0, _yaw, 0.0)
+		_rig.apply(walk_phase, RUN_STRIDE * (1.0 - cover_amount) if running else 0.0, cover_amount, cover_amount, 0.0)
+		return
 	var moving: bool = cover_amount <= 0.0 and waypoints.size() >= 2
 	if moving:
 		_walk(delta)
 	var walk: float = (1.0 - cover_amount) if moving else 0.0
 	_rig.apply(walk_phase, walk, cover_amount, cover_amount, 0.0)
+
+
+## Runs along evac_route (no loop); stops at the last point.
+func _run(delta: float) -> void:
+	var budget: float = run_speed * delta
+	var pos: Vector3 = position
+	var guard: int = 0
+	while budget > 0.0 and guard < 8 and not arrived:
+		guard += 1
+		var goal: Vector3 = evac_route[_evac_target]
+		goal.y = pos.y
+		var to_goal: Vector3 = goal - pos
+		var dist: float = to_goal.length()
+		if dist <= budget:
+			pos = goal
+			budget -= dist
+			if _evac_target == evac_route.size() - 1:
+				arrived = true
+			else:
+				_evac_target += 1
+		else:
+			pos += to_goal / dist * budget
+			budget = 0.0
+	if not arrived:
+		var dir: Vector3 = evac_route[_evac_target] - pos
+		dir.y = 0.0
+		if dir.length_squared() > 0.0001:
+			_yaw = rotate_toward(_yaw, atan2(dir.x, dir.z), TURN_SPEED * 1.5 * delta)
+	position = pos
+	rotation = Vector3(0.0, _yaw, 0.0)
+	walk_phase = fmod(walk_phase + run_speed / (STRIDE * RUN_STRIDE) * PI * delta, TAU)
 
 
 func _walk(delta: float) -> void:

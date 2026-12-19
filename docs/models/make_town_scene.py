@@ -310,6 +310,29 @@ PEDESTRIANS = [
 ]
 PEDESTRIAN_SCENE = "res://scenes/props/pedestrian.tscn"
 
+# After the quake everyone runs to the school ground (the evacuation site): along their own
+# line to a side road (or the back street), up to the back street, through the school gate
+# and to a waiting spot beside the gym doors. The spots leave the player's way from the
+# gate to the doors (x 0, then z 66) free.
+EVAC_WAIT_SPOTS = [(5.5, 60.5), (7.5, 60.5), (5.5, 62.5), (7.5, 62.5), (6.5, 58.6),
+                   (5.5, 69.5), (7.5, 69.5), (5.5, 71.5), (7.5, 71.5), (6.5, 73.5)]
+PEDESTRIAN_RUN_SPEEDS = {0: 3.4, 1: 3.0, 2: 1.8, 3: 3.8, 4: 3.4}   # by variant (grandma: slow)
+
+
+def pedestrian_evac_route(points, spot):
+    xs = [p[0] for p in points]
+    zs = [p[1] for p in points]
+    mx, mz = sum(xs) / len(xs), sum(zs) / len(zs)
+    if max(zs) < 0:                       # main road: along their line to the nearer side road
+        side = -36.0 if mx < 0 else 36.0
+        z = zs[0] if len(set(zs)) == 1 else -19.6   # middle of the main road (z -16.1 .. -23.1)
+        route = [(side, z), (side, 42.5)]
+    elif len(set(xs)) == 1:               # a side road: straight along it
+        route = [(xs[0], 42.5)]
+    else:                                 # the back street: along it to the gate
+        route = [(GATE_X, mz)]
+    return route + [(GATE_X, 42.5), (GATE_X, 47.0), (GATE_X, 51.0), spot]
+
 
 def pedestrian_nodes():
     """Nodes for the Pedestrians group (the ext_resource id is "1_pedestrian")."""
@@ -321,7 +344,10 @@ def pedestrian_nodes():
                   "variant = %d" % variant,
                   "waypoints = PackedVector3Array(%s)" % pts,
                   "walk_speed = %g" % speed,
-                  "start_offset = %g" % offset, ""]
+                  "start_offset = %g" % offset,
+                  "evac_route = PackedVector3Array(%s)" % ", ".join(
+                      "%g, 0, %g" % p for p in pedestrian_evac_route(points, EVAC_WAIT_SPOTS[i])),
+                  "run_speed = %g" % PEDESTRIAN_RUN_SPEEDS[variant], ""]
     return lines
 
 
