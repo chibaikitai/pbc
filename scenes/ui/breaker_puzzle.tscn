@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/breaker_puzzle.gd" id="1_bp"]
+[ext_resource type="Script" path="res://scripts/ui/breaker_intro.gd" id="2_bi"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint"]
 content_margin_left = 18.0
@@ -109,3 +110,14 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.78, 0.8, 0.84, 1)
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
+
+[node name="Overview" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+visible = false
+script = ExtResource("2_bi")

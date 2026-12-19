@@ -88,6 +88,8 @@ var _flow: Dictionary = {}
 var _fill_start: float = -100.0
 var _fill_from: float = 0.0
 var _intro: bool = false
+## True while the overview is on screen (the board is not live yet).
+var overview_active: bool = false
 ## Wires that just lost power and fade out.
 var _fading: Array[int] = []
 var _fade_start: float = -100.0
@@ -114,12 +116,16 @@ var _success_overlay: Control
 @onready var hint_panel: PanelContainer = %HintPanel
 @onready var hint_label: Label = %HintLabel
 @onready var keys_label: Label = %KeysLabel
+## The overview (BreakerIntro) comes first; Start opens the board, Esc closes the breaker.
+@onready var overview: BreakerIntro = $Overview
 
 
 func _ready() -> void:
 	visible = false
 	set_process(false)
 	rng.randomize()
+	overview.start_pressed.connect(_begin_board)
+	overview.cancelled.connect(_on_overview_cancelled)
 	board.draw.connect(_draw_board)
 	board.gui_input.connect(_on_board_gui_input)
 	board.resized.connect(board.queue_redraw)
@@ -150,7 +156,8 @@ func is_open() -> bool:
 	return visible
 
 
-func start_puzzle() -> void:
+## Opens the breaker: the overview first, or straight to the board with `skip_overview`.
+func start_puzzle(skip_overview: bool = false) -> void:
 	if forced_layout >= 0:
 		grid.load_layout(forced_layout)
 	else:
@@ -180,8 +187,29 @@ func start_puzzle() -> void:
 	keys_label.text = GameText.format("screen.breaker.keys", [InputLabels.for_action(&"interact")])
 	_set_hint(GameText.get_text("screen.breaker.hint_start"), ACCENT)
 	visible = true
+	if skip_overview:
+		overview_active = false
+		set_process(true)
+		board.queue_redraw()
+		return
+	overview_active = true
+	set_process(false)
+	overview.open()
+	board.queue_redraw()
+
+
+## The overview's Start: the board opens and the current fills the routes.
+func _begin_board() -> void:
+	overview_active = false
+	_time = 0.0
+	_fill_start = 0.0
+	_intro = true
 	set_process(true)
 	board.queue_redraw()
+
+
+func _on_overview_cancelled() -> void:
+	_close(false)
 
 
 func cancel_puzzle() -> void:
@@ -281,7 +309,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or overview_active:
 		return
 	if event is InputEventKey and (event as InputEventKey).echo:
 		get_viewport().set_input_as_handled()
@@ -320,7 +348,7 @@ func _is_backspace(event: InputEvent) -> bool:
 
 
 func _on_board_gui_input(event: InputEvent) -> void:
-	if not visible or grid.is_solved() or not event is InputEventMouse:
+	if not visible or overview_active or grid.is_solved() or not event is InputEventMouse:
 		return
 	var cell: int = _cell_at((event as InputEventMouse).position)
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and _intro:
@@ -343,6 +371,8 @@ func _on_board_gui_input(event: InputEvent) -> void:
 
 func _close(success: bool) -> void:
 	visible = false
+	overview_active = false
+	overview.close()
 	set_process(false)
 	finished.emit(success)
 

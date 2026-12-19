@@ -1,34 +1,40 @@
 extends Control
-## Screen 15 (#16): close the gas valve. Five concentric dials are tapped clockwise to close
-## the supply line while idle dials slowly slip open; reports the outcome via `finished`.
+## Screen 15 (#16): close the gas valve. Three concentric dials are grabbed with the mouse and
+## spun until every one reads 100% (see GasValveRules). A closed dial stays closed until it is
+## grabbed again. Reports the outcome via `finished`.
 
 signal finished(success: bool)
 
-const KEY_POOL: Array[Key] = [KEY_R, KEY_T, KEY_Y, KEY_U, KEY_F, KEY_G, KEY_H, KEY_J, KEY_V, KEY_B, KEY_N, KEY_M]
-const RING_COLORS: Array[Color] = [Color("c0a47b"), Color("a8a9a1"), Color("ba9575"), Color("c4b59c"), Color("999c95")]
+## The overview (GasValveIntro) comes first; Start begins the dials, Esc closes the valve.
+@onready var intro: GasValveIntro = $Intro
+
+const RING_COLORS: Array[Color] = [Color("c0a47b"), Color("a8a9a1"), Color("ba9575")]
 const LABEL_KEYS: Array[String] = [
 	"screen.gas.dial_1",
 	"screen.gas.dial_2",
 	"screen.gas.dial_3",
-	"screen.gas.dial_4",
-	"screen.gas.dial_5",
 ]
-const ACTIVE_GRACE: float = 0.8
-var keys: Array[Key] = []
-var starts: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
-var progress: Array[int] = [0, 0, 0, 0, 0]
-var targets: Array[int] = [0, 0, 0, 0, 0]
-var closed: Array[bool] = [false, false, false, false, false]
-var reopen_remaining: float = 0.0
-var last_active: int = -1
-var active_time: float = 0.0
+
+## Angle (radians) of each dial's mark, and the hidden angle that closes it.
+var angles: Array[float] = [0.0, 0.0, 0.0]
+var targets: Array[float] = [0.0, 0.0, 0.0]
+var closed: Array[bool] = [false, false, false]
+## The dial being dragged (-1: none) and the dial under the cursor (-1: none).
+## True while the overview is on screen (the dials are not live yet).
+var intro_active: bool = false
+var dragging: int = -1
+var hovered: int = -1
 var elapsed: float = 0.0
 var solved: bool = false
 var finish_timer: float = 0.0
+## Mouse angle minus dial angle at the moment of the grab, so the dial does not jump.
+var _grab_offset: float = 0.0
 
 
 func _ready() -> void:
 	set_process(false)
+	intro.start_pressed.connect(_begin_dials)
+	intro.cancelled.connect(_on_intro_cancelled)
 	var blur: ColorRect = ColorRect.new()
 	blur.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	blur.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -48,20 +54,37 @@ func _start_if_standalone() -> void:
 		start_puzzle()
 
 
-func start_puzzle() -> void:
-	var pool: Array[Key] = KEY_POOL.duplicate()
-	pool.shuffle()
-	keys.clear()
-	for i: int in range(GasValveRules.DIAL_COUNT):
-		keys.append(pool[i])
-	for i: int in range(GasValveRules.DIAL_COUNT):
-		starts[i] = randf_range(0.0, TAU)
-		progress[i] = 0
-		targets[i] = randi_range(GasValveRules.MIN_STEPS, GasValveRules.MAX_STEPS)
+## Opens the valve screen: the overview first, or straight to the dials with `skip_intro`.
+func start_puzzle(skip_intro: bool = false) -> void:
+	visible = true
+	dragging = -1
+	hovered = -1
+	solved = false
+	for i: int in GasValveRules.DIAL_COUNT:
 		closed[i] = false
-	reopen_remaining = randf_range(GasValveRules.REOPEN_MIN_INTERVAL, GasValveRules.REOPEN_MAX_INTERVAL)
-	last_active = -1
-	active_time = 0.0
+	if skip_intro:
+		_begin_dials()
+		return
+	intro_active = true
+	set_process(false)
+	intro.open()
+	queue_redraw()
+
+
+func _on_intro_cancelled() -> void:
+	intro_active = false
+	_close(false)
+
+
+## The overview's Start: new random dials, and the minigame is live.
+func _begin_dials() -> void:
+	intro_active = false
+	for i: int in GasValveRules.DIAL_COUNT:
+		angles[i] = randf() * TAU
+		targets[i] = GasValveRules.target_for(angles[i], randf(), randf())
+		closed[i] = false
+	dragging = -1
+	hovered = -1
 	elapsed = 0.0
 	solved = false
 	finish_timer = 0.0
@@ -70,33 +93,77 @@ func start_puzzle() -> void:
 	queue_redraw()
 
 
-func _input(event: InputEvent) -> void:
-	if not visible or not event is InputEventKey:
-		return
-	var key_event: InputEventKey = event as InputEventKey
-	if solved:
-		get_viewport().set_input_as_handled()
-		return
-	if key_event.keycode == KEY_ESCAPE and key_event.pressed and not key_event.echo:
-		_close(false)
-		get_viewport().set_input_as_handled()
-		return
-	for i: int in range(GasValveRules.DIAL_COUNT):
-		if key_event.physical_keycode == keys[i] or (key_event.physical_keycode == KEY_NONE and key_event.keycode == keys[i]):
-			if key_event.pressed and not key_event.echo:
-				_turn(i, -1 if key_event.shift_pressed else 1)
-			get_viewport().set_input_as_handled()
-			return
+## Centre and radius of the valve wheel for the current size (the _draw layout).
+func valve_center() -> Vector2:
+	return Vector2(size.x * 0.47, size.y * 0.56)
 
 
-func _turn(index: int, direction: int = 1) -> void:
-	progress[index] = GasValveRules.advance(progress[index], direction)
-	last_active = index
-	active_time = ACTIVE_GRACE
-	closed[index] = progress[index] == targets[index]
-	if closed[index] and _closed_count() == GasValveRules.DIAL_COUNT:
+func valve_radius() -> float:
+	return minf(size.x * 0.23, size.y * 0.34)
+
+
+## Mouse press at `point` (this control's own coordinates): grab the ring under it.
+func grab(point: Vector2) -> void:
+	if solved or intro_active:
+		return
+	var offset: Vector2 = point - valve_center()
+	var index: int = GasValveRules.ring_at(offset.length(), valve_radius())
+	if index < 0:
+		return
+	dragging = index
+	hovered = index
+	_grab_offset = offset.angle() - angles[index]
+	closed[index] = false
+	queue_redraw()
+
+
+## Mouse moved to `point`: turn the grabbed dial after it (or just highlight the ring under it).
+func drag_to(point: Vector2) -> void:
+	var offset: Vector2 = point - valve_center()
+	if dragging < 0:
+		hovered = GasValveRules.ring_at(offset.length(), valve_radius())
+		queue_redraw()
+		return
+	angles[dragging] = fposmod(offset.angle() - _grab_offset, TAU)
+	queue_redraw()
+
+
+## Mouse released: the dial stays where it was let go; inside the tolerance it closes.
+func release() -> void:
+	if dragging < 0:
+		return
+	var index: int = dragging
+	dragging = -1
+	closed[index] = GasValveRules.is_closed(angles[index], targets[index])
+	if _closed_count() == GasValveRules.DIAL_COUNT:
 		solved = true
 	queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	if not visible or intro_active:
+		return
+	if solved:
+		if event is InputEventKey or event is InputEventMouseButton:
+			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey:
+		var key_event: InputEventKey = event as InputEventKey
+		if key_event.keycode == KEY_ESCAPE and key_event.pressed and not key_event.echo:
+			_close(false)
+			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton:
+		var button: InputEventMouseButton = event as InputEventMouseButton
+		if button.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if button.pressed:
+			grab(button.position - global_position)
+		else:
+			release()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion:
+		drag_to((event as InputEventMouseMotion).position - global_position)
 
 
 func _process(delta: float) -> void:
@@ -106,26 +173,7 @@ func _process(delta: float) -> void:
 		if finish_timer >= 3.0:
 			_close(true)
 			return
-	elif active_time > 0.0:
-		var active_delta: float = minf(delta, active_time)
-		active_time -= delta
-		reopen_remaining -= active_delta
-		if reopen_remaining <= 0.0:
-			_reopen_one()
-			reopen_remaining = randf_range(GasValveRules.REOPEN_MIN_INTERVAL, GasValveRules.REOPEN_MAX_INTERVAL)
 	queue_redraw()
-
-
-func _reopen_one() -> void:
-	var candidates: Array[int] = []
-	for i: int in range(GasValveRules.DIAL_COUNT):
-		if i != last_active and progress[i] > 0:
-			candidates.append(i)
-	if candidates.is_empty():
-		return
-	var index: int = candidates[randi_range(0, candidates.size() - 1)]
-	progress[index] = GasValveRules.reopen(progress[index], targets[index])
-	closed[index] = false
 
 
 func _closed_count() -> int:
@@ -139,16 +187,17 @@ func _closed_count() -> int:
 func _close(success: bool) -> void:
 	visible = false
 	set_process(false)
+	dragging = -1
 	finished.emit(success)
 
 
 func _draw() -> void:
-	if not visible or keys.size() != GasValveRules.DIAL_COUNT:
+	if not visible or intro_active:
 		return
 	var font: Font = ThemeDB.fallback_font
 	var s: float = minf(size.x / 1152.0, size.y / 648.0)
-	var center: Vector2 = Vector2(size.x * 0.47, size.y * 0.56)
-	var radius: float = minf(size.x * 0.23, size.y * 0.34)
+	var center: Vector2 = valve_center()
+	var radius: float = valve_radius()
 	var gas: float = GasValveRules.gas_fraction(_closed_count())
 	var cream: Color = Color("fff0d0")
 	var green: Color = Color("68e6a4")
@@ -188,14 +237,16 @@ func _draw() -> void:
 		var direction: Vector2 = Vector2.from_angle(TAU * float(tick) / 48.0)
 		draw_line(center + direction * radius * 0.94, center + direction * radius * (0.90 if tick % 4 == 0 else 0.92), Color("efd8aa"), 1.5 * s, true)
 	for i: int in range(GasValveRules.DIAL_COUNT):
-		var r: float = radius * (0.84 - float(i) * 0.16)
+		var r: float = GasValveRules.ring_radius(i, radius)
 		var ring_color: Color = green if closed[i] else RING_COLORS[i]
+		if i == dragging or i == hovered:
+			draw_arc(center, r, 0.0, TAU, 96, Color(1.0, 0.95, 0.7, 0.28 if i == hovered else 0.45), radius * 0.15, true)
 		if closed[i]:
 			draw_arc(center, r, 0.0, TAU, 96, Color(0.35, 1.0, 0.6, 0.20), radius * 0.14, true)
 		draw_arc(center, r, 0.0, TAU, 96, Color("14262b"), radius * 0.13, true)
 		draw_arc(center, r, 0.0, TAU, 96, ring_color.darkened(0.35), radius * 0.10, true)
 		draw_arc(center, r - radius * 0.018, 0.0, TAU, 96, ring_color, radius * 0.04, true)
-		var mark: Vector2 = Vector2.from_angle(GasValveRules.angle_for_progress(starts[i], progress[i]))
+		var mark: Vector2 = Vector2.from_angle(angles[i])
 		draw_line(center + mark * (r - radius * 0.055), center + mark * (r + radius * 0.055), Color("19353c"), radius * 0.055, true)
 		draw_line(center + mark * (r - radius * 0.045), center + mark * (r + radius * 0.045), Color("fff1c7"), radius * 0.03, true)
 	draw_circle(center, radius * 0.105, Color("233b3e"))
@@ -205,7 +256,7 @@ func _draw() -> void:
 		draw_circle(bolt, radius * 0.026, Color("e3be8a"))
 		draw_line(bolt - Vector2(radius * 0.015, 0), bolt + Vector2(radius * 0.015, 0), Color("384444"), 2.0 * s)
 	_draw_gauge(font, gas, s)
-	_draw_key_guides(font, s)
+	_draw_dial_panels(font, s)
 	draw_string(font, Vector2(size.x * 0.04, size.y * 0.96), GameText.get_text("screen.gas.back"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(10, int(15 * s)), cream)
 	if solved:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.09, 0.08, 0.84))
@@ -234,19 +285,16 @@ func _draw_gauge(font: Font, gas: float, s: float) -> void:
 	draw_string(font, box.position + Vector2(box.size.x * 0.48, box.size.y * 0.68), GameText.get_text("screen.gas.closed_state"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(9, int(12 * s)), Color("b6ccc0"))
 
 
-func _draw_key_guides(font: Font, s: float) -> void:
-	for i: int in range(GasValveRules.DIAL_COUNT):
-		var box: Rect2 = Rect2(size.x * 0.735, size.y * (0.245 + float(i) * 0.125), size.x * 0.23, size.y * 0.11)
+func _draw_dial_panels(font: Font, s: float) -> void:
+	for i: int in GasValveRules.DIAL_COUNT:
+		var box: Rect2 = Rect2(size.x * 0.735, size.y * (0.27 + float(i) * 0.19), size.x * 0.23, size.y * 0.16)
 		var color: Color = Color("68e6a4") if closed[i] else RING_COLORS[i]
+		var fraction: float = GasValveRules.alignment_fraction(angles[i], targets[i])
 		draw_rect(box, Color("20383c"))
 		draw_rect(box, color.darkened(0.2), false, 2.0 * s)
 		draw_string(font, box.position + Vector2(box.size.x * 0.08, box.size.y * 0.28), GameText.get_text(LABEL_KEYS[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(10, int(16 * s)), color)
-		var bounce: float = 0.0 if closed[i] else maxf(0.0, sin(elapsed * 20.0 + float(i))) * 4.0 * s
-		var key_box: Rect2 = Rect2(box.position + Vector2(box.size.x * 0.08, box.size.y * 0.38 + bounce), Vector2(box.size.y * 0.43, box.size.y * 0.43))
-		draw_rect(key_box.grow(3.0 * s), color.darkened(0.5))
-		draw_rect(key_box, color)
-		draw_string(font, key_box.position + Vector2(0, key_box.size.y * 0.75), OS.get_keycode_string(keys[i]), HORIZONTAL_ALIGNMENT_CENTER, key_box.size.x, maxi(12, int(21 * s)), Color("193037"))
-		draw_string(font, box.position + Vector2(box.size.x * 0.36, box.size.y * 0.62), GameText.get_text("screen.gas.closed_state" if closed[i] else "screen.gas.tap_hint"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(9, int(14 * s)), color)
-		var bar: Rect2 = Rect2(box.position + Vector2(box.size.x * 0.36, box.size.y * 0.73), Vector2(box.size.x * 0.55, box.size.y * 0.09))
+		draw_string(font, box.position + Vector2(box.size.x * 0.08, box.size.y * 0.66), "%d%%" % GasValveRules.percent(angles[i], targets[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(14, int(30 * s)), color)
+		draw_string(font, box.position + Vector2(box.size.x * 0.50, box.size.y * 0.66), GameText.get_text("screen.gas.closed_state" if closed[i] else "screen.gas.drag_hint"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(9, int(13 * s)), Color("b6c9be"))
+		var bar: Rect2 = Rect2(box.position + Vector2(box.size.x * 0.08, box.size.y * 0.80), Vector2(box.size.x * 0.84, box.size.y * 0.09))
 		draw_rect(bar, Color("10272c"))
-		draw_rect(Rect2(bar.position, Vector2(bar.size.x * GasValveRules.alignment_fraction(progress[i], targets[i]), bar.size.y)), color)
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * fraction, bar.size.y)), color)
