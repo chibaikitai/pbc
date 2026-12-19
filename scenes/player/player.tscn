@@ -8,6 +8,9 @@
 radius = 0.35
 height = 1.8
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_clear"]
+radius = 0.25
+
 [node name="Player" type="CharacterBody3D" unique_id=267641796]
 script = ExtResource("1_8afob")
 
@@ -33,9 +36,10 @@ collide_with_areas = true
 
 [node name="PlayerAvatar" parent="." instance=ExtResource("3_avatar")]
 
-[node name="StandCheck" type="RayCast3D" parent="." unique_id=1898522931]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-target_position = Vector3(0, 1.4, 0)
+[node name="ClearCheck" type="ShapeCast3D" parent="." unique_id=1898522931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("SphereShape3D_clear")
+target_position = Vector3(0, 1.25, 0)
 collision_mask = 1
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=428665460]
