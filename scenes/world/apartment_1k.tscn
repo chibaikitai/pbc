@@ -56,7 +56,6 @@
 [ext_resource type="PackedScene" path="res://scenes/world/home_arrival.tscn" id="home_arrival"]
 [ext_resource type="PackedScene" path="res://scenes/world/friend_message_trigger.tscn" id="friend_message_trigger"]
 [ext_resource type="PackedScene" path="res://scenes/props/door_nameplate.tscn" id="99_door_nameplate"]
-[ext_resource type="PackedScene" path="res://scenes/props/dining_table.tscn" id="100_dining_table"]
 [ext_resource type="PackedScene" path="res://scenes/props/dining_chair.tscn" id="101_dining_chair"]
 [ext_resource type="PackedScene" path="res://scenes/props/door_close_zone.tscn" id="102_door_close_zone"]
 
@@ -529,7 +528,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.3592274, 0.1, 0.08)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.1, -0.875)
 
 [node name="Desk" parent="Props/MainRoom" unique_id=33041291 instance=ExtResource("29_desk")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.49, 0.1, -0.33)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.16478175, 0.1, 1.0859203)
 
 [node name="ClothesRack" parent="Props/MainRoom" instance=ExtResource("97_clothes_rack")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.21, 0.1, 0.08)
@@ -537,11 +536,8 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.21, 0.1, 0.08)
 [node name="ChestDrawers" parent="Props/MainRoom" instance=ExtResource("98_chest_drawers")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.29, 0.1, 0.726)
 
-[node name="DiningTable" parent="Props/MainRoom" instance=ExtResource("100_dining_table")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.1, 0.2)
-
 [node name="DiningChair" parent="Props/MainRoom" instance=ExtResource("101_dining_chair")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.26, 0.1, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.100488, 0.1, 0.46631026)
 
 [node name="Kitchen" type="Node3D" parent="Props" unique_id=1871224734]
 
@@ -791,7 +787,7 @@ visible = false
 [node name="Items" type="Node3D" parent="."]
 
 [node name="mobile_battery" parent="Items" instance=ExtResource("item_mobile_battery")]
-transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -2.0, 0.82, 0.12)
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -0.32167137, 0.82, 0.5759542)
 
 [node name="toiletries" parent="Items" instance=ExtResource("item_toiletries")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.46, 1.05, 1.58)

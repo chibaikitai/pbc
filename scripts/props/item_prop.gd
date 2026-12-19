@@ -39,6 +39,10 @@ const FIRST_AID_OUT: Dictionary = {
 @export var model_scale: float = 1.0
 ## Switch off the lights that come with the model (flashlight and battery start "off").
 @export var lights_off: bool = false
+## The item has no light at all: every light and glowing surface in the model is switched off,
+## also while it is used. A plain checkbox on the item, so an editor re-save of the room scene
+## cannot undo it (it wrote empty hide_nodes / dark_nodes arrays over the scene's own values).
+@export var no_light: bool = false
 ## False keeps the dark_nodes meshes unlit even while the item is being used (no LED glow).
 @export var glow_when_used: bool = true
 ## Stand the item with its light pointing straight down (flashlight on the desk).
@@ -67,6 +71,14 @@ func _ready() -> void:
 	if not is_equal_approx(model_scale, 1.0):
 		for child: Node in model.get_children():
 			(child as Node3D).scale *= model_scale
+	if no_light:
+		for light: Node in model.find_children("*", "Light3D", true, false):
+			(light as Light3D).visible = false
+		var beam_visual: Node3D = model.find_child("BeamVisual", true, false) as Node3D
+		if beam_visual != null:
+			beam_visual.visible = false
+		for mesh: Node in model.find_children("*", "MeshInstance3D", true, false):
+			_switch_off_glow(mesh as MeshInstance3D)
 	for node_name: String in hide_nodes:
 		var node: Node3D = model.find_child(node_name, true, false) as Node3D
 		if node != null:
@@ -270,7 +282,7 @@ func _charge_phone() -> void:
 # --- Glow -------------------------------------------------------------------------------
 
 func _set_glow(on: bool) -> void:
-	if on and not glow_when_used:
+	if on and (no_light or not glow_when_used):
 		return
 	for material: StandardMaterial3D in _glow_materials:
 		material.emission_enabled = on
