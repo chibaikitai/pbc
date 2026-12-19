@@ -340,6 +340,12 @@ func _open_gas_puzzle() -> void:
 func _on_gas_puzzle_finished(success: bool) -> void:
 	if success:
 		GameState.set_gas_shut_off(true)
+	# A check from the stove cabinet (GasCheckTarget) stands the player up first, then gives control back.
+	var check: GasCheckTarget = get_tree().get_first_node_in_group(GasCheckTarget.GROUP) as GasCheckTarget
+	if check != null and check.is_checking():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		check.stand_up()
+		return
 	_resume_after_puzzle()
 
 

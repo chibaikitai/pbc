@@ -164,6 +164,7 @@ const TEXT: Dictionary[String, String] = {
 	# Gas valve (Screen 15) and main breaker (Screen 16): they can be shut off once the
 	# shaking has stopped, and they stay off for the rest of the run.
 	"prompt.gas.shut_off": "[E] Close Gas Valve",
+	"prompt.gas.check": "[E] Check the gas valve",
 	"prompt.gas.done": "[Gas Valve] Closed",
 	"prompt.gas.after_quake": "[Gas Valve] Close it after an earthquake",
 	"prompt.breaker.shut_off": "[E] Turn Off Main Breaker",
