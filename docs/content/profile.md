@@ -18,7 +18,7 @@ Show the line for the current mission:
 | Mission | Text |
 |---|---|
 | 1 | Mission 1: Prepare. Find disaster supplies and pack your emergency bag. |
-| 2 | Mission 2: Prepare to Evacuate. Get ready and leave the building safely. |
+| 2 | Mission 2: Evacuate from the Building. Get ready and leave the building safely. |
 
 ## Evacuation-area information — key `profile_area`
 
