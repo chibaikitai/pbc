@@ -15,6 +15,10 @@ const AVATAR_LAYER_BIT: int = 1 << (AVATAR_LAYER - 1)
 const STRIDE: float = 1.3
 const STAND_HEAD_Y: float = 1.6
 const CROUCH_HEAD_Y: float = 0.65
+## Head height while ducking under the study desk (player.gd DUCK_HEAD_Y): the body goes into the
+## cover pose (arms over the head) and sinks a little so it stays under the 0.66 m tabletop.
+const DUCK_HEAD_Y: float = 0.42
+const DUCK_SINK: float = 0.22
 ## Where the palm is, in the right forearm bone's space (the forearm hangs along -Y).
 const HAND_OFFSET: Vector3 = Vector3(0.0, -0.3, 0.04)
 const MATERIAL: Material = preload("res://assets/materials/person.tres")
@@ -26,6 +30,9 @@ var wearing_coat: bool = false
 ## Set by the player each frame through velocity; tests may drive it directly.
 var walk_amount: float = 0.0
 var crouch_amount: float = 0.0
+## 0..1 between the normal crouch and ducking under the desk.
+var duck_amount: float = 0.0
+var _rest_y: float = 0.0
 var walk_phase: float = 0.0
 ## 0..1: the right arm is raised because the player is carrying a shelf / item pickup.
 var hold_amount: float = 0.0
@@ -43,6 +50,7 @@ var _copied_item: ShelfItemProp = null
 
 
 func _ready() -> void:
+	_rest_y = position.y
 	HumanRig.set_layers(plain_model, AVATAR_LAYER_BIT)
 	HumanRig.set_layers(coat_model, AVATAR_LAYER_BIT)
 	HumanRig.set_material(plain_model, MATERIAL)
@@ -86,9 +94,11 @@ func _process(delta: float) -> void:
 		var crouch_target: float = clampf(
 			(STAND_HEAD_Y - _head.position.y) / (STAND_HEAD_Y - CROUCH_HEAD_Y), 0.0, 1.0)
 		crouch_amount = crouch_target
+		duck_amount = clampf((CROUCH_HEAD_Y - _head.position.y) / (CROUCH_HEAD_Y - DUCK_HEAD_Y), 0.0, 1.0)
+		position.y = _rest_y - DUCK_SINK * duck_amount
 	var holding: bool = ShelfItemProp.held != null
 	hold_amount = move_toward(hold_amount, 1.0 if holding else 0.0, delta * 6.0)
-	_active_rig().apply(walk_phase, walk_amount, crouch_amount, 0.0, pitch * 0.6, 0.0, 0.0, hold_amount)
+	_active_rig().apply(walk_phase, walk_amount, crouch_amount, duck_amount, pitch * 0.6, 0.0, 0.0, hold_amount)
 	_update_held_copy()
 
 

@@ -60,6 +60,8 @@ This guide logs every active rule applied across `disastergame` from our two ins
   - Use Scene Unique Nodes (`%ObjectiveLabel`, `%DebugStatusLabel` with `unique_name_in_owner = true`) for UI labels wrapped in layout containers so layout refactors never break script paths.
   - Use typed `@export var target_light: Node3D` / `@export var player: CharacterBody3D` for cross-branch references in level scenes (remember `node_paths=PackedStringArray(...)` when editing `.tscn` files by hand).
 
+- **Desk cover & leg injury:** in `QUAKE` only the study desk counts as cover (`QuakeController.require_cover_zone = true` in `apartment_1k.tscn`): the player must crouch inside `Props/MainRoom/Desk/CoverZone`. `StudyDeskProp` (`scenes/props/study_desk.tscn`, `scripts/props/study_desk.gd`) has an open space under the top (colliders `TopCollision` / side and back panels, underside at 0.66 m), and its chair is an `AnimatableBody3D` (`ChairBody`) that rolls about 1 m away when the quake starts: `QuakeController.trigger_quake()` calls `on_quake_started()` on the group `quake_furniture` (other furniture that should move in the quake joins it). The desk's `DuckZone` (`scripts/world/duck_zone.gd`, reaches 1 m in front of the desk) sets `player.in_duck_zone`, so a crouch there becomes a lower duck stance (capsule 0.55 m, radius 0.27, head 0.42; the player stays ducked until `ClearCheck` finds headroom) and the avatar takes the arms-over-head cover pose. If the quake ends without cover the leg is hurt for the rest of the run: `InjuryRules.is_leg_injured(phase, took_cover_in_quake)` (`scripts/data/injury_rules.gd`, tested) -> `test_room.gd` `_update_injury()` sets `player.injured` (speed x0.6, `InjuryRules.speed_factor()`) and shows `InjuryVignette` (`scenes/ui/injury_vignette.tscn`, CanvasLayer 1, red border shader `assets/shaders/injury_vignette.gdshader`; it flashes, then stays as a faint pulsing edge). No `GameState` field: it is derived from `took_cover_in_quake`, which a time slip keeps.
+
 ---
 
 ## 3. Materials, Camera & Lighting Setup
@@ -87,7 +89,7 @@ This guide logs every active rule applied across `disastergame` from our two ins
 ## 4. HUD, `CanvasLayer` Ordering & Control Layout (`godot-control-layout`)
 
 - **Explicit `CanvasLayer` stack:**
-  - `Layer 1`: `HUD` (top objective banner), `Player/CanvasLayer` (crosshair & interaction prompt), `ExplorationUI/ShortcutLayer` (bottom shortcut bar), `PackingInventory` pickup hint, and `CoatNotice`
+  - `Layer 1`: `HUD` (top objective banner), `Player/CanvasLayer` (crosshair & interaction prompt), `ExplorationUI/ShortcutLayer` (bottom shortcut bar), `PackingInventory` pickup hint, `CoatNotice`, and `InjuryVignette` (red leg-injury border, made by `test_room.gd`)
   - `Layer 2`: `DebugUI` (top-left phase/status readout; hidden by default, `F3` toggles it in debug builds)
   - `Layer 3`: `BookshelfProp` 3D item pickup / bag hint bar
   - `Layer 5`: `ExplorationUI/OverlayLayer` (Profile / Bag packing / Guide overlays opened with `profile_toggle`, `bag_toggle`, `guide_toggle`, closed by pressing the same key again) and `BedProp` sleep fade overlay
