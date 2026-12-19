@@ -8,8 +8,8 @@ extends Node
 ## Longest the shaking lasts when the player takes no cover (seconds).
 @export var quake_duration: float = 15.0
 @export var shake_intensity: float = 0.08
-## There is no desk in the room yet, so crouching alone counts as taking cover.
-## Turn this on once the desk (with its CoverZone) exists.
+## Only crouching inside a CoverZone (under the study desk) counts as taking cover. Off: crouching
+## anywhere counts (kept for test rooms without a desk).
 @export var require_cover_zone: bool = false
 ## Quiet time after the player takes cover, before the result screen (seconds).
 @export var calm_delay: float = 1.5
@@ -44,6 +44,8 @@ func trigger_quake() -> void:
 	_is_shaking = true
 	_elapsed = 0.0
 	GameState.set_phase(GameState.Phase.QUAKE)
+	# Furniture that reacts to the shaking (the study desk's chair rolls away from the desk).
+	get_tree().call_group(&"quake_furniture", &"on_quake_started")
 
 
 func _process(delta: float) -> void:
@@ -60,7 +62,8 @@ func _process(delta: float) -> void:
 		_end_quake()
 
 
-## Protective action: crouching (later: under the desk or under the futon). Not while in bed.
+## Protective action: crouching under the desk (inside a CoverZone, when `require_cover_zone`).
+## Not while in bed.
 func _player_is_protected() -> bool:
 	if not is_instance_valid(player) or _player_is_in_bed():
 		return false

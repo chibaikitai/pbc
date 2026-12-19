@@ -73,11 +73,11 @@ const MESSAGES: Dictionary = {
 	# player took cover (ScreenFlow._message_key).
 	&"quake_avoided": {
 		"title": "Well done",
-		"body": "You appear to be uninjured.",
+		"body": "You took cover under the desk.\nYou appear to be uninjured.",
 	},
 	&"quake_hit": {
-		"title": "Minor injury",
-		"body": "You were hit by something.\nYou appear to be slightly injured.",
+		"title": "Leg injury",
+		"body": "You did not take cover under the desk.\nSomething fell on your leg. You will move more slowly.",
 	},
 }
 

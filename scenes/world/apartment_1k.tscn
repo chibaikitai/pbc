@@ -747,6 +747,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, -14.9, -11.3)
 [node name="QuakeController" type="Node" parent="." unique_id=392721257 node_paths=PackedStringArray("player")]
 script = ExtResource("8_quake")
 player = NodePath("../Player")
+require_cover_zone = true
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1492702038]
 
