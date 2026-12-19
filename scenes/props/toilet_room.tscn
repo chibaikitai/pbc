@@ -45,34 +45,124 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.825, 0.01)
 shape = SubResource("Shape_door")
 
 [node name="toilet_paper" parent="." instance=ExtResource("3_paper")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.637, 0.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 1.637, 0.22)
 
 [node name="Stock1" parent="." instance=ExtResource("5_stock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.522, 0.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 1.522, 0.11)
 
 [node name="Stock2" parent="." instance=ExtResource("5_stock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.522, 0.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 1.522, 0.22)
 
 [node name="Stock3" parent="." instance=ExtResource("5_stock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 1.522, 0.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.165, 1.522, 0.11)
 
 [node name="Stock4" parent="." instance=ExtResource("5_stock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.637, 0.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.165, 1.522, 0.22)
 
 [node name="Stock5" parent="." instance=ExtResource("5_stock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 1.637, 0.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 1.522, 0.11)
 
 [node name="Stock6" parent="." instance=ExtResource("5_stock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.846, 0.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 1.522, 0.22)
 
 [node name="Stock7" parent="." instance=ExtResource("5_stock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.846, 0.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 1.522, 0.11)
 
 [node name="Stock8" parent="." instance=ExtResource("5_stock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.961, 0.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 1.522, 0.22)
 
 [node name="Stock9" parent="." instance=ExtResource("5_stock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.961, 0.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.165, 1.522, 0.11)
+
+[node name="Stock10" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.165, 1.522, 0.22)
+
+[node name="Stock11" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 1.522, 0.11)
+
+[node name="Stock12" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 1.522, 0.22)
+
+[node name="Stock13" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 1.637, 0.11)
+
+[node name="Stock14" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 1.637, 0.22)
+
+[node name="Stock15" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.165, 1.637, 0.11)
+
+[node name="Stock16" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.165, 1.637, 0.22)
+
+[node name="Stock17" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 1.637, 0.11)
+
+[node name="Stock18" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 1.637, 0.22)
+
+[node name="Stock19" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 1.637, 0.11)
+
+[node name="Stock20" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.165, 1.637, 0.11)
+
+[node name="Stock21" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.165, 1.637, 0.22)
+
+[node name="Stock22" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 1.637, 0.11)
+
+[node name="Stock23" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.275, 1.637, 0.22)
+
+[node name="Stock24" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 1.846, 0.11)
+
+[node name="Stock25" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 1.846, 0.22)
+
+[node name="Stock26" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.165, 1.846, 0.11)
+
+[node name="Stock27" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.165, 1.846, 0.22)
+
+[node name="Stock28" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 1.846, 0.11)
+
+[node name="Stock29" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 1.846, 0.22)
+
+[node name="Stock30" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 1.846, 0.11)
+
+[node name="Stock31" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 1.846, 0.22)
+
+[node name="Stock32" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 1.961, 0.11)
+
+[node name="Stock33" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 1.961, 0.22)
+
+[node name="Stock34" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.165, 1.961, 0.11)
+
+[node name="Stock35" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.165, 1.961, 0.22)
+
+[node name="Stock36" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 1.961, 0.11)
+
+[node name="Stock37" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 1.961, 0.22)
+
+[node name="Stock38" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 1.961, 0.11)
+
+[node name="Stock39" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 1.961, 0.22)
 
 [node name="portable_toilet" parent="." instance=ExtResource("4_portable")]
-transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 0.24, 1.848, 0.17)
+transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 0.28, 1.848, 0.17)
