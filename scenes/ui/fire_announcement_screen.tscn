@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/fire_announcement_screen.gd" id="1_fire"]
+[ext_resource type="Script" path="res://scripts/ui/keyword_label.gd" id="2_kw"]
 
 [node name="FireAnnouncementScreen" type="CanvasLayer"]
 layer = 15
@@ -41,12 +42,16 @@ theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 14
 
-[node name="SubtitleLabel" type="Label" parent="Root/Margin/Panel/Inner"]
+[node name="SubtitleLabel" type="RichTextLabel" parent="Root/Margin/Panel/Inner"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/normal_font_size = 28
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+script = ExtResource("2_kw")

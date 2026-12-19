@@ -50,7 +50,7 @@ func test_dialogue_box_steps_through_lines() -> void:
 	check(box.is_open(), "open")
 	check_eq(box.current_index(), 0, "first line")
 	check_eq(box.name_label.text, "Old Lady", "name tag text")
-	check_eq(box.line_label.text, GameText.get_text("screen.grandma.line_1"), "first text")
+	check_eq(box.line_label.get_plain_text(), GameText.get_text("screen.grandma.line_1"), "first text")
 	box.advance()
 	check_eq(box.current_index(), 1, "second line")
 	box.advance()
