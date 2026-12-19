@@ -39,6 +39,8 @@ const TEXT: Dictionary[String, String] = {
 	"mission.title.1_2": "Mission 1-2: Prepare for the Earthquake",
 	"mission.title.2": "Mission 2: Evacuate from the Building",
 	"mission.title.3": "Mission 3: Evacuate to the Shelter",
+	"mission.title.2_no_elevator": "Mission 2: Get Out Without the Elevator",
+	"mission.objective.2_no_elevator": "Get out of the building by the stairs",
 	"mission.title.2p_breaker": "Mission 2+: Prevent the Electrical Leak",
 	"mission.title.2p_gas": "Mission 2+: Prevent the Gas Leak",
 	"mission.title.2p_both": "Mission 2+: Prevent the Electrical and Gas Leaks",
