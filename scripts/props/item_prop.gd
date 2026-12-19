@@ -39,6 +39,8 @@ const FIRST_AID_OUT: Dictionary = {
 @export var model_scale: float = 1.0
 ## Switch off the lights that come with the model (flashlight and battery start "off").
 @export var lights_off: bool = false
+## False keeps the dark_nodes meshes unlit even while the item is being used (no LED glow).
+@export var glow_when_used: bool = true
 ## Stand the item with its light pointing straight down (flashlight on the desk).
 @export var light_down: bool = false
 @export var pickable: bool = true
@@ -268,6 +270,8 @@ func _charge_phone() -> void:
 # --- Glow -------------------------------------------------------------------------------
 
 func _set_glow(on: bool) -> void:
+	if on and not glow_when_used:
+		return
 	for material: StandardMaterial3D in _glow_materials:
 		material.emission_enabled = on
 
