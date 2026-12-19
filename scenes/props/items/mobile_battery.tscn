@@ -10,6 +10,8 @@ catalog_item_id = "power_bank"
 display_name = "Mobile Battery"
 lights_off = true
 hide_nodes = PackedStringArray("BeamVisual")
-dark_nodes = PackedStringArray("LED")
+dark_nodes = PackedStringArray("LED", "BatteryCells")
+glow_when_used = false
+no_light = true
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
