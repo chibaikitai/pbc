@@ -49,6 +49,7 @@ var _toast_tween: Tween = null
 
 
 func _ready() -> void:
+	add_to_group(&"pickup_hud")  # other pickups (ItemProp) show their hints through this node
 	ShelfItemProp.clear_bag()  # a fresh apartment is a fresh run
 	_build_hint()
 	var model: Node = get_node_or_null(model_path)
@@ -61,10 +62,7 @@ func _ready() -> void:
 			continue
 		var item := ShelfItemProp.new()
 		item.setup(mesh, pickable_items[node_name], take_prompt, put_back_prompt, catalog_ids.get(node_name, ""))
-		item.taken.connect(_on_item_taken)
-		item.put_back.connect(_hide_hint)
-		item.bagged.connect(_on_item_bagged.bind(item.item_name))
-		item.bag_refused.connect(_on_bag_refused.bind(item.item_name))
+		adopt(item)
 	GameState.phase_changed.connect(_on_phase_changed)
 	_bind_inventory.call_deferred()
 
@@ -78,6 +76,14 @@ func _bind_inventory() -> void:
 func _on_inventory_changed() -> void:
 	if ShelfItemProp.held != null and not ShelfItemProp.busy:
 		_on_item_taken()
+
+
+## Shows the hold / bag hints for `item` (also for items that are not on this shelf).
+func adopt(item: ShelfItemProp) -> void:
+	item.taken.connect(_on_item_taken)
+	item.put_back.connect(_hide_hint)
+	item.bagged.connect(_on_item_bagged.bind(item.item_name))
+	item.bag_refused.connect(_on_bag_refused.bind(item.item_name))
 
 
 func get_prompt() -> String:
@@ -102,6 +108,10 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	ShelfItemProp.bag_contents.back().take_out_of_bag()
+
+
+func _exit_tree() -> void:
+	ShelfItemProp.clear_bag()  # bagged items live outside the tree: free them with the scene
 
 
 func _on_phase_changed(_new_phase: GameState.Phase) -> void:

@@ -5,6 +5,6 @@
 
 [node name="bread" type="Node3D"]
 script = ExtResource("1_item")
-
+display_name = "Bread"
 
 [node name="Model" parent="." instance=ExtResource("2_model")]

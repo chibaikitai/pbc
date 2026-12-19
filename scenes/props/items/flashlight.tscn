@@ -5,8 +5,10 @@
 
 [node name="flashlight" type="Node3D"]
 script = ExtResource("1_item")
+display_name = "Flashlight"
+lights_off = true
 hide_nodes = PackedStringArray("BeamVisual")
+dark_nodes = PackedStringArray("LED", "GlassLens", "Reflector")
+model_scale = 0.125
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
-; The Blender model is 10x too big (its root is scaled by 10): a real flashlight is about 15 cm.
-transform = Transform3D(0.125, 0, 0, 0, 0.125, 0, 0, 0, 0.125, 0, 0, 0)

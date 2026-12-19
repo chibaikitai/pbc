@@ -52,8 +52,6 @@
 [ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_thermostat.glb" id="bp_thermostat"]
 [ext_resource type="PackedScene" path="res://scenes/props/kitchen_run.tscn" id="40_kitchen_run"]
 [ext_resource type="PackedScene" path="res://scenes/props/clothes_rack.tscn" id="97_clothes_rack"]
-[ext_resource type="PackedScene" path="res://scenes/props/items/bread.tscn" id="item_bread"]
-[ext_resource type="PackedScene" path="res://scenes/props/items/calorie_friends.tscn" id="item_calorie_friends"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/first_aid.tscn" id="item_first_aid"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/flashlight.tscn" id="item_flashlight"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/mobile_battery.tscn" id="item_mobile_battery"]
@@ -788,12 +786,6 @@ visible = false
 [node name="DebriefUI" parent="DebriefLayer" unique_id=581036685 instance=ExtResource("9_debrief")]
 
 [node name="Items" type="Node3D" parent="."]
-
-[node name="bread" parent="Items" instance=ExtResource("item_bread")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.2, 1.02, -1.75)
-
-[node name="calorie_friends" parent="Items" instance=ExtResource("item_calorie_friends")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.808, -0.87)
 
 [node name="first_aid" parent="Items" instance=ExtResource("item_first_aid")]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 1.4, 1.482, -0.87)

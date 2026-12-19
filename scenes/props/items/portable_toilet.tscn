@@ -5,6 +5,6 @@
 
 [node name="portable_toilet" type="Node3D"]
 script = ExtResource("1_item")
-
+display_name = "Portable Toilet"
 
 [node name="Model" parent="." instance=ExtResource("2_model")]

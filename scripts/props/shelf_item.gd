@@ -44,7 +44,7 @@ var item_id: String = ""
 var take_prompt: String = "[E] Take Out %s"
 var put_back_prompt: String = "[E] Put Back %s"
 
-var _mesh: MeshInstance3D = null
+var _visual: Node3D = null  # the mesh (or whole model) that is shown and carried
 var _shape: CollisionShape3D = null
 var _aabb: AABB = AABB()
 var _home_parent: Node = null
@@ -58,23 +58,43 @@ var _attached: bool = false  # true once the item sits in the hand and follows i
 
 ## Wraps `mesh` (already a child of the shelf model) so it can be targeted and taken.
 func setup(mesh: MeshInstance3D, display_name: String, take_text: String, put_back_text: String, catalog_item_id: String = "") -> void:
+	_setup_visual(mesh, mesh.get_aabb(), display_name, take_text, put_back_text, catalog_item_id)
+
+
+## Wraps a whole item model (several meshes under `model`, e.g. a flashlight) the same way.
+## The model keeps its place under its parent; its box is the merged box of its visible meshes.
+func setup_model(model: Node3D, display_name: String, take_text: String, put_back_text: String, catalog_item_id: String = "") -> void:
+	var box: AABB = AABB()
+	var first: bool = true
+	var to_local: Transform3D = model.global_transform.affine_inverse()
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		if not mesh.is_visible_in_tree():
+			continue
+		var part: AABB = to_local * mesh.global_transform * mesh.get_aabb()
+		box = part if first else box.merge(part)
+		first = false
+	_setup_visual(model, box, display_name, take_text, put_back_text, catalog_item_id)
+
+
+func _setup_visual(visual: Node3D, box: AABB, display_name: String, take_text: String, put_back_text: String, catalog_item_id: String) -> void:
 	item_name = display_name
 	item_id = catalog_item_id
 	take_prompt = take_text
 	put_back_prompt = put_back_text
-	_mesh = mesh
-	_aabb = mesh.get_aabb()
-	_home_parent = mesh.get_parent()
-	_home_transform = mesh.transform
-	name = "Item_" + String(mesh.name)
+	_visual = visual
+	_aabb = box
+	_home_parent = visual.get_parent()
+	_home_transform = visual.transform
+	name = "Item_" + String(visual.name)
 	_home_parent.add_child(self)
 	transform = _home_transform
-	mesh.reparent(self, false)
-	mesh.transform = Transform3D.IDENTITY
+	visual.reparent(self, false)
+	visual.transform = Transform3D.IDENTITY
 	_shape = CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = _aabb.size + Vector3.ONE * COLLISION_MARGIN
-	_shape.shape = box
+	var shape_box := BoxShape3D.new()
+	shape_box.size = _aabb.size + Vector3.ONE * COLLISION_MARGIN
+	_shape.shape = shape_box
 	_shape.position = _aabb.get_center()
 	add_child(_shape)
 	var lying_flat: bool = _aabb.size.y < _aabb.size.z * 0.5
@@ -219,11 +239,11 @@ func _take(interactor: Node) -> void:
 	busy = true
 	_attached = false
 	_shape.disabled = true
-	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_set_shadows(false)
 	# Move the origin to the model's centre without moving the picture, then into camera space.
 	var centre: Vector3 = _aabb.get_center()
 	var world: Transform3D = global_transform * Transform3D(Basis.IDENTITY, centre)
-	_mesh.position = -centre
+	_visual.position = -centre
 	get_parent().remove_child(self)
 	_camera.add_child(self)
 	global_transform = world
@@ -249,8 +269,8 @@ func _finish_return() -> void:
 	get_parent().remove_child(self)
 	_home_parent.add_child(self)
 	transform = _home_transform
-	_mesh.position = Vector3.ZERO
-	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_visual.position = Vector3.ZERO
+	_set_shadows(true)
 	_shape.disabled = false
 	busy = false
 	if _hand != null:
@@ -312,6 +332,16 @@ func _anchor_local() -> Vector3:
 	if _hand != null:
 		return _camera.global_transform.affine_inverse() * _hand.anchor_position() + _hold_offset
 	return FALLBACK_ANCHOR
+
+
+## Turns the shadows of the item's meshes on or off (a carried item should not shadow the room).
+func _set_shadows(on: bool) -> void:
+	var setting: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_ON \
+		if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if _visual is GeometryInstance3D:
+		(_visual as GeometryInstance3D).cast_shadow = setting
+	for node: Node in _visual.find_children("*", "GeometryInstance3D", true, false):
+		(node as GeometryInstance3D).cast_shadow = setting
 
 
 ## Where the item's centre has to be (in camera space) to sit at its shelf spot.
