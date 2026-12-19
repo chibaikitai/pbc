@@ -78,6 +78,18 @@ func _on_phase_changed(_new_phase: int) -> void:
 			return
 
 
+## Time slip (ScreenFlow): the clock went back to just after the quake, so the crowd is back
+## where it stood then (every evacuee that has reset_after_time_slip()) and the evacuation can
+## start again when the player next reaches the ground floor.
+func reset_after_time_slip() -> void:
+	started = false
+	if not is_inside_tree():
+		return
+	for node: Node in get_tree().get_nodes_in_group(EVACUEE_GROUP):
+		if node.has_method(&"reset_after_time_slip"):
+			node.call(&"reset_after_time_slip")
+
+
 ## The player is out on the street: start the crowd's evacuation, once, after the quake.
 func player_left_building() -> void:
 	if started or not is_after_quake():

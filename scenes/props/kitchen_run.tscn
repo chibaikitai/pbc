@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/props/cabinet_door.gd" id="2_door"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/bread.tscn" id="item_bread"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/calorie_friends.tscn" id="item_calorie"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/cup_ramen.tscn" id="item_cup_ramen"]
 [ext_resource type="PackedScene" path="res://scenes/props/gas_valve.tscn" id="3_gas_valve"]
 [ext_resource type="Script" path="res://scripts/props/light_switch.gd" id="4_light_switch"]
 [ext_resource type="Material" path="res://assets/materials/appliance_grey.tres" id="5_grey"]
@@ -336,3 +337,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.39, -0.22)
 
 [node name="CalorieFriends" parent="Model/Kitchen/Drawer1" instance=ExtResource("item_calorie")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.39, -0.22)
+
+[node name="CupRamen" parent="Model/Kitchen/Drawer1" instance=ExtResource("item_cup_ramen")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.39, -0.34)
