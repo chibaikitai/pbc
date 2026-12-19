@@ -38,6 +38,11 @@ const START_METHOD: StringName = &"start_evacuation"
 var state: Node = null
 ## True once the evacuation has been started (it never fires twice).
 var started: bool = false
+## Set by a time slip: the player was in the trigger when the clock went back and is then
+## moved back up into the building, so the list of overlapping bodies is stale until the
+## player walks in again. Until then a phase change (the rewind to MITIGATION, and straight on
+## to EVACUATION when everything is done) must not start the crowd.
+var _wait_for_entry: bool = false
 
 
 func _ready() -> void:
@@ -64,13 +69,14 @@ static func is_player(body: Node) -> bool:
 
 func _on_body_entered(body: Node3D) -> void:
 	if is_player(body):
+		_wait_for_entry = false
 		if is_after_quake():
 			player_stepped_out.emit()
 		player_left_building()
 
 
 func _on_phase_changed(_new_phase: int) -> void:
-	if started or not is_after_quake() or not is_inside_tree() or not monitoring:
+	if started or _wait_for_entry or not is_after_quake() or not is_inside_tree() or not monitoring:
 		return
 	for body: Node3D in get_overlapping_bodies():
 		if is_player(body):
@@ -83,6 +89,7 @@ func _on_phase_changed(_new_phase: int) -> void:
 ## start again when the player next reaches the ground floor.
 func reset_after_time_slip() -> void:
 	started = false
+	_wait_for_entry = true
 	if not is_inside_tree():
 		return
 	for node: Node in get_tree().get_nodes_in_group(EVACUEE_GROUP):

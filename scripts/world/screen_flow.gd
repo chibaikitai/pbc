@@ -947,10 +947,12 @@ func _on_time_slip_black() -> void:
 	get_tree().call_group(ElevatorController.GROUP, &"reset_after_time_slip")
 	# The way down the stairs is open again (the descent was finished before the slip).
 	get_tree().call_group(EmergencyStairs.GROUP, &"reset_after_time_slip")
-	# The townspeople are back where they stood after the quake, not yet evacuating; they run
-	# again once the player reaches the ground floor.
-	get_tree().call_group(TownEvacuation.GROUP, &"reset_after_time_slip")
 	GameState.rewind_to_mitigation()
+	# The townspeople start over (walking their loops) and run again once the player next
+	# reaches the ground floor. After the rewind: it can change the phase (back to
+	# MITIGATION, and on to EVACUATION when everything is done) while the player still
+	# stands in the town, which must not start the crowd again at once.
+	get_tree().call_group(TownEvacuation.GROUP, &"reset_after_time_slip")
 	_alert_pending = false
 	_home_fire_armed = false
 	# The entrance door shuts again, so the player has to open it to leave once more.
