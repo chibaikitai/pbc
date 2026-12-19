@@ -30,7 +30,8 @@ const TEXT: Dictionary[String, String] = {
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
 	"objective.quake_take_cover": "EARTHQUAKE! Protect yourself!",
 	# Small hints under it. %s is the key name from InputLabels.
-	"objective.quake_crouch_hint": "[%s] Crouch under the desk",
+	"objective.quake_crouch_hint": "[%s] Take cover under the desk",
+	"prompt.desk.take_cover": "[%s] Take cover under the desk",
 	"objective.quake_leave_bed_hint": "[%s] Get out of bed",
 	"objective.mitigation": "Take your bag and get out of the building",
 	"objective.evacuation": "All safety checks done - evacuate to the Sakura Elementary School gym. Follow the signs!",
