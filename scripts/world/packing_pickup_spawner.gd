@@ -25,6 +25,8 @@ func _ready() -> void:
 		spots = get_parent().get_node_or_null(SPOTS_NODE)
 	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
 	for item: ItemDefinition in ItemCatalog.all_items():
+		if ItemCatalog.SHELF_ITEM_IDS.has(item.id):
+			continue  # taken from the bookshelf instead
 		var marker: Marker3D = null
 		if spots != null:
 			marker = spots.get_node_or_null(item.id) as Marker3D

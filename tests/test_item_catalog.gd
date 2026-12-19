@@ -2,8 +2,8 @@ extends "res://tests/unit_test_base.gd"
 ## ItemCatalog / ItemDefinition (#29).
 
 
-func test_has_29_items() -> void:
-	check_eq(ItemCatalog.all_items().size(), 29, "item count")
+func test_has_29_items_plus_3_shelf_items() -> void:
+	check_eq(ItemCatalog.all_items().size(), 32, "item count")
 
 
 func test_ids_are_unique_snake_case() -> void:
@@ -36,7 +36,7 @@ func test_every_item_has_text() -> void:
 func test_priority_counts() -> void:
 	check_eq(ItemCatalog.items_with_priority(ItemDefinition.Priority.TOP_PRIORITY).size(), 6, "top priority")
 	check_eq(ItemCatalog.items_with_priority(ItemDefinition.Priority.SEMI_ESSENTIAL).size(), 11, "semi-essential")
-	check_eq(ItemCatalog.items_with_priority(ItemDefinition.Priority.TRAP).size(), 12, "traps")
+	check_eq(ItemCatalog.items_with_priority(ItemDefinition.Priority.TRAP).size(), 15, "traps")
 
 
 func test_lookup() -> void:
@@ -56,4 +56,10 @@ func test_spec_order() -> void:
 
 func test_callers_cannot_change_the_list() -> void:
 	ItemCatalog.all_items().clear()
-	check_eq(ItemCatalog.all_items().size(), 29, "catalog size after clearing a copy")
+	check_eq(ItemCatalog.all_items().size(), 32, "catalog size after clearing a copy")
+
+
+func test_shelf_items_are_in_the_catalog() -> void:
+	for id: String in ItemCatalog.SHELF_ITEM_IDS:
+		check(ItemCatalog.has_item(id), "%s is in the catalog" % id)
+		check(ResourceLoader.exists("res://assets/images/bag_items/%s.png" % id), "%s has a 2D image" % id)

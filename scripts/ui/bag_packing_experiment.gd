@@ -361,6 +361,10 @@ func _refresh() -> void:
 		return
 	for child: Node in item_list.get_children():
 		child.queue_free()
+	for placement: BagGrid.Placement in bag.placements():
+		if not _has_collected(placement.item_id):
+			bag.remove(placement.item_id)  # e.g. a shelf item taken back out of the bag
+			return  # remove() re-runs _refresh through bag.changed
 	for item: ItemDefinition in ItemCatalog.all_items():
 		if not _has_collected(item.id) or bag.is_placed(item.id):
 			continue

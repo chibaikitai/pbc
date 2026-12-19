@@ -8,6 +8,8 @@ func test_every_item_but_toilet_paper_has_feedback() -> void:
 	for id: String in ItemCatalog.all_ids():
 		if id == "toilet_paper":
 			check(not ScoreTexts.has_item_feedback(id), "toilet_paper has no feedback line (team decision)")
+		elif ItemCatalog.SHELF_ITEM_IDS.has(id):
+			check(not ScoreTexts.has_item_feedback(id), "%s has no feedback line yet (needs education review)" % id)
 		else:
 			check(ScoreTexts.get_item_feedback(id) != "", "feedback for %s" % id)
 

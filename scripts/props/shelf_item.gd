@@ -8,13 +8,16 @@ extends Interactable
 ## [R] takes the most recently bagged item back out of the bag into the hand (see
 ## `BookshelfProp`). Only one item is held at a time. The hand is the player's `FirstPersonHand`; without one the
 ## item still works, it just floats at a fixed spot.
-## Bagged items are only recorded in `bagged_ids` for now (the bag screen is still a placeholder).
+## Bagged items are recorded in `bagged_ids` and, when the item has a catalog entry (ItemCatalog),
+## also added to `PackingInventory` so the packing screen can show and place them.
 ## Items are built at runtime by `BookshelfProp` from the shelf model; nothing here touches
 ## GameState fields.
 
 signal taken
 signal put_back
 signal bagged
+## Emitted when [T] is pressed for an item whose catalog entry is already in the bag (one per kind).
+signal bag_refused
 
 const FALLBACK_ANCHOR: Vector3 = Vector3(0.2, -0.16, -0.6)  # camera space, no hand
 const STASH_ANCHOR: Vector3 = Vector3(0.40, -0.62, -0.38)  # camera space, bag is below the screen
@@ -125,6 +128,9 @@ func _input(event: InputEvent) -> void:
 	if inventory != null and (not inventory.has_backpack or (is_instance_valid(inventory.player) and not inventory.player.get("can_move"))):
 		return
 	get_viewport().set_input_as_handled()
+	if inventory != null and inventory.collected_ids.has(catalog_id()):
+		bag_refused.emit()  # the catalog holds one of each kind
+		return
 	put_in_bag()
 
 
@@ -154,6 +160,11 @@ func _in_take_range() -> bool:
 	return _flat_distance(camera.global_position, global_transform * _aabb.get_center()) <= TAKE_RANGE
 
 
+## The item's ItemCatalog ID: the display name in snake_case, e.g. "dinosaur_plush".
+func catalog_id() -> String:
+	return item_name.to_lower().replace(" ", "_")
+
+
 func is_held() -> bool:
 	return held == self
 
@@ -180,7 +191,10 @@ func put_in_bag() -> void:
 		return
 	busy = true
 	_attached = false
-	bagged_ids.append(item_name.to_lower().replace(" ", "_"))
+	bagged_ids.append(catalog_id())
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	if inventory != null:
+		inventory.grant_item(catalog_id())  # ignored when the item has no catalog entry
 	if _hand != null:
 		_hand.go(&"stash", BAG_SECONDS)
 	var start: Transform3D = transform
@@ -256,6 +270,9 @@ func take_out_of_bag() -> void:
 	_attached = false
 	bag_contents.erase(self)
 	bagged_ids.pop_back()
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	if inventory != null:
+		inventory.remove_item(catalog_id())
 	_camera.add_child(self)
 	held = self
 	var start: Transform3D = Transform3D(_hold_basis.scaled(Vector3.ONE * 0.2), STASH_ANCHOR)

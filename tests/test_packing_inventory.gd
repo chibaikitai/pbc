@@ -30,6 +30,15 @@ func test_grant_item_collects_without_backpack() -> void:
 	inventory.free()
 
 
+func test_remove_item_undoes_a_grant() -> void:
+	var inventory: PackingInventory = PackingInventory.new()
+	inventory.grant_item("book")
+	check(inventory.remove_item("book"), "granted item can be removed")
+	check(not inventory.remove_item("book"), "removing twice does nothing")
+	check(inventory.collected_ids.is_empty(), "inventory is empty again")
+	inventory.free()
+
+
 func test_invalid_item_and_empty_hand() -> void:
 	var inventory: PackingInventory = PackingInventory.new()
 	check(not inventory.take_item("not_an_item"), "unknown item rejected")

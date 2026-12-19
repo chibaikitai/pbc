@@ -61,6 +61,22 @@ The item data does not store points: the rules and the scaling to 100 live in
 | 28 | `glass_mug` | Glass mug *(bulky / personal)* | 1×2 | Dangerous if it shatters while moving |
 | 29 | `photo_album` | Thick graduation photo album *(bulky / personal)* | 2×2 | Paper stacks are extremely heavy |
 
+## Bookshelf items — 3 items (provisional `TRAP`)
+
+Objects on the apartment bookshelf that the player can take with [E] and store with [T]. They are
+**not** part of the team's 29-item specification: the priority below is a placeholder and needs
+the research member's decision. They are never given automatically (see `ItemCatalog.SHELF_ITEM_IDS`).
+The catalog holds one of each kind, so only one of the nine books can be stored.
+
+| ID | Name | Size | Priority |
+|---|---|---|---|
+| `dinosaur_plush` | Dinosaur plush | 2×2 | `TRAP` (provisional) |
+| `photo_frame` | Photo frame | 1×2 | `TRAP` (provisional) |
+| `book` | Book | 1×2 | `TRAP` (provisional) |
+
+They have no feedback line yet (`docs/content/item_feedback.md`): the education member must write one from an official source before they are scored with feedback.
+Their 2D images in `assets/images/bag_items/` are simple placeholders to be replaced by the graphics member.
+
 ## Space check
 
 All 17 correct items together need **38 cells** (Top Priority 11 + Semi-Essential 27).
