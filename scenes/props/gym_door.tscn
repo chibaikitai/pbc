@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/gym_door.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/town/school_gym_door_leaf.glb" id="2_leaf"]
+
+[sub_resource type="BoxShape3D" id="Box_doors"]
+size = Vector3(4, 2.7, 0.14)
+
+[node name="GymDoor" type="StaticBody3D"]
+collision_layer = 3
+script = ExtResource("1_script")
+
+[node name="LeftLeaf" parent="." instance=ExtResource("2_leaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)
+
+[node name="RightLeaf" parent="." instance=ExtResource("2_leaf")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+shape = SubResource("Box_doors")

@@ -51,8 +51,9 @@ COLLISION = {
     "evac_sign_up": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
     # The primary school (docs/models/make_town_school.py). The gym's collision front is at
     # z = 9.1 so the player can walk under the canopy up to the open doors.
-    "school_gym": [((26.0, 11.5, 18.1), (0, 5.75, -0.05)),
-                   ((0.14, 2.8, 0.14), (-2.85, 1.4, 11.85)), ((0.14, 2.8, 0.14), (2.85, 1.4, 11.85))],
+    "school_gym": [((34.0, 13.0, 21.75), (0, 6.5, -0.125)),
+                   ((15.0, 9.5, 0.25), (-9.5, 4.75, 10.875)), ((15.0, 9.5, 0.25), (9.5, 4.75, 10.875)),
+                   ((0.14, 2.8, 0.14), (-2.85, 1.4, 13.85)), ((0.14, 2.8, 0.14), (2.85, 1.4, 13.85))],
     "school_gate": [((0.6, 1.8, 0.6), (-2.3, 0.9, 0)), ((0.6, 1.8, 0.6), (2.3, 0.9, 0)),
                     ((4.1, 1.45, 0.12), (4.72, 0.725, -0.5))],
     "school_fence": [((10.0, 2.0, 0.2), (0, 1.0, 0))],
@@ -106,14 +107,16 @@ def far(model, x):
     return (model, x, FAR_FRONT - DEPTH[model] / 2 - OVERHANG.get(model, 0.0), 0)
 
 
-# The school gym, the evacuation shelter, turned -90 so its doors face west onto the
-# school ground (the gym's +Z front becomes world -X).
-SHELTER_X, SHELTER_Z = 23.0, 61.5
-# The end of the game: an Area3D "ShelterGoal" (scripts/world/shelter_goal.gd) fills the
-# space under the gym canopy in front of the open doors (the canopy reaches 12.3 m in
-# front of the gym's centre, the wall collision 9.1 m). Walking in after the quake is
-# a Game Clear.
-SHELTER_GOAL = ((SHELTER_X - 10.7, 1.25, SHELTER_Z), (2.8, 2.5, 5.0))   # centre, size
+# The school gym (34 x 22 m), the evacuation shelter, turned -90 so its doors face west
+# onto the school ground (the gym's +Z front becomes world -X).
+SHELTER_X, SHELTER_Z = 21.5, 66.0
+# The end of the game: the gym's sliding doors (scenes/props/gym_door.tscn, GymDoor) sit
+# in its doorway, GYM_DOOR_Z in front of the gym's centre in the gym's own coordinates
+# (see make_town_school.py). Shut until the quake; opening them after it is a Game Clear.
+GYM_DOOR_Z = 10.9
+GYM_DOOR = (SHELTER_X - GYM_DOOR_Z, SHELTER_Z, -90)   # world x, z, yaw
+# The school gate on the back street (z 40 .. 45): a 4 m opening at x = GATE_X.
+GATE_X = 0.0
 
 # (model, x, z, yaw degrees)
 BUILDINGS = [
@@ -153,16 +156,16 @@ BUILDINGS = [
     # between the side roads, see make_town_ground.py): the main building at the back
     # facing the ground, the gym on the east side with its doors towards the ground,
     # and the gate on the back street (z 40 .. 45).
-    ("school_main", -11.5, 76.0, 180),
-    ("school_gym", SHELTER_X, SHELTER_Z, -90), ("school_gate", 12.0, 47.0, 180),
+    ("school_main", -12.7, 77.0, 180),
+    ("school_gym", SHELTER_X, SHELTER_Z, -90), ("school_gate", GATE_X, 47.0, 180),
     ("school_choreidai", -11.0, 67.3, 180), ("school_flagpole", -17.0, 68.0, 0),
     ("school_goal", -29.0, 57.0, 90), ("school_goal", 3.0, 57.0, -90),
-    ("school_tetsubo", -25.0, 50.0, 0), ("school_junglegym", -3.0, 50.5, 0),
+    ("school_tetsubo", -25.0, 50.0, 0), ("school_junglegym", -29.0, 66.0, 0),
 ]
 # The school fence: 10 m segments along the back street (with the gate opening at
-# x 10 .. 14) and down both side roads. Where a run does not divide into 10 m, the
+# GATE_X +- 2) and down both side roads. Where a run does not divide into 10 m, the
 # last segment overlaps the one before and sits 4 cm back so the two never z-fight.
-FENCE_RUNS = [((-33.3, 10.0), 47.0, 0), ((14.0, 33.3), 47.0, 0),
+FENCE_RUNS = [((-33.3, GATE_X - 2.0), 47.0, 0), ((GATE_X + 2.0, 33.3), 47.0, 0),
               ((47.0, 77.0), -33.0, 90), ((47.0, 77.0), 33.0, 90)]
 for (a, b), line, yaw in FENCE_RUNS:
     starts = [a + 10.0 * i for i in range(int((b - a) // 10.0))]
@@ -188,9 +191,13 @@ EVAC_SIGNS = [
     (-33.0, -14.7, 90, (0, 1)),      # corner of the west side road: turn north
     (-33.2, 20.0, 180, (0, 1)),      # half way up the side road: straight on
     (-33.0, 38.3, 180, (1, 0)),      # corner of the back street: turn east
-    (15.2, 46.0, -90, (0, 1)),       # at the school gate: turn in
+    (GATE_X + 3.2, 46.0, -90, (0, 1)),   # at the school gate: turn in
 ]
 EVAC_MAP_BOARD = (-24.5, -16.6, 180)   # area map on the sidewalk, facing the main road
+# The route as a line (x, z) from the entrance to the gym doors, for the phone map
+# (make_phone_map.py) and walk tests.
+EVAC_ROUTE = [(0.0, -14.0), (0.0, -18.0), (-36.0, -18.0), (-36.0, 42.5), (GATE_X, 42.5),
+              (GATE_X, 47.0), (GATE_X, SHELTER_Z), (GYM_DOOR[0] - 1.2, SHELTER_Z)]
 
 
 def sign_arrow(yaw, way):
@@ -337,12 +344,11 @@ def neighborhood(scene_paths):
             used.append(model)
     lines = ["[gd_scene format=3]", "",
              '[ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]',
-             '[ext_resource type="Script" path="res://scripts/world/shelter_goal.gd" id="1_shelter_goal"]']
+             '[ext_resource type="PackedScene" path="res://scenes/props/gym_door.tscn" id="1_gym_door"]']
     for i, model in enumerate(used):
         path = scene_paths.get(model, "res://assets/models/town/%s.glb" % model)
         lines.append('[ext_resource type="PackedScene" path="%s" id="%d_%s"]' % (path, i + 2, model))
     lines += ["",
-              '[sub_resource type="BoxShape3D" id="Box_shelter_goal"]', "size = %s" % fmt_v(SHELTER_GOAL[1]), "",
               '[sub_resource type="BoxShape3D" id="Box_floor"]', "size = %s" % fmt_v((2 * BOUNDARY + 10, 0.2, 2 * BOUNDARY + 10)), "",
               '[sub_resource type="BoxShape3D" id="Box_wall_x"]', "size = %s" % fmt_v((0.5, 12, 2 * BOUNDARY)), "",
               '[sub_resource type="BoxShape3D" id="Box_wall_z"]', "size = %s" % fmt_v((2 * BOUNDARY, 12, 0.5)), "",
@@ -354,11 +360,8 @@ def neighborhood(scene_paths):
     for i, (shape, x, z) in enumerate([("x", -BOUNDARY, 0), ("x", BOUNDARY, 0), ("z", 0, -BOUNDARY), ("z", 0, BOUNDARY)]):
         lines += ['[node name="Boundary%d" type="CollisionShape3D" parent="GroundBody"]' % i,
                   "transform = %s" % xform(0, x, 6, z), 'shape = SubResource("Box_wall_%s")' % shape, ""]
-    lines += ['[node name="ShelterGoal" type="Area3D" parent="."]',
-              "transform = %s" % xform(0, *SHELTER_GOAL[0]), "collision_layer = 0", "collision_mask = 1",
-              'script = ExtResource("1_shelter_goal")', "",
-              '[node name="Collision" type="CollisionShape3D" parent="ShelterGoal"]',
-              'shape = SubResource("Box_shelter_goal")', ""]
+    lines += ['[node name="GymDoor" parent="." instance=ExtResource("1_gym_door")]',
+              "transform = %s" % xform(GYM_DOOR[2], GYM_DOOR[0], 0, GYM_DOOR[1]), ""]
     for group, items in (("Buildings", BUILDINGS), ("StreetProps", STREET_PROPS), ("Decor", DECOR_PLACES)):
         lines += ['[node name="%s" type="Node3D" parent="."]' % group, ""]
         count = {}
