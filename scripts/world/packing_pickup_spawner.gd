@@ -18,7 +18,9 @@ const GIVE_UNPLACED_ITEMS: bool = true
 
 func _ready() -> void:
 	var backpack: Node3D = BAG_SCENE.instantiate() as Node3D
-	backpack.position = Vector3(-0.85, 0.1, 0.35)
+	# For now it stands in front of the kitchen run, turned along the counter so the hallway stays open.
+	backpack.position = Vector3(-1.75, 0.1, -1.5)
+	backpack.rotation.y = PI / 2.0
 	add_child(backpack)
 	var spots: Node = null
 	if get_parent() != null:

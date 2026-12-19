@@ -490,6 +490,7 @@ slide_distance = -0.92
 
 [node name="WashroomDoor" parent="Props/InteriorDoors" unique_id=694651781 instance=ExtResource("18_interior_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.1, 1.2)
+slide_distance = 0.92
 
 [node name="ShowerDoor" parent="Props/InteriorDoors" unique_id=1875763061 instance=ExtResource("95_bath_door")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.8, 0.15, 1.85)
@@ -527,13 +528,13 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.49, 0.1, -0.33)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.21, 0.1, 0.08)
 
 [node name="ChestDrawers" parent="Props/MainRoom" instance=ExtResource("98_chest_drawers")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.565, 0.1, -0.827)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.29, 0.1, 0.726)
 
 [node name="DiningTable" parent="Props/MainRoom" instance=ExtResource("100_dining_table")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.1, -0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0.1, 0.126)
 
 [node name="DiningChair" parent="Props/MainRoom" instance=ExtResource("101_dining_chair")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.15, 0.1, -0.3)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.298, 0.1, 0.181)
 
 [node name="Kitchen" type="Node3D" parent="Props" unique_id=1871224734]
 
