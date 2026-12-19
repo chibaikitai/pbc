@@ -7,11 +7,19 @@ extends RefCounted
 ## headings stay plain.
 
 const MESSAGES: Dictionary = {
+	# Mission 1-1 (Game Start): go home. Mission 1-2 has its own screen, a step into the flat.
 	&"mission1_intro": {
-		"label": "MISSION 1",
-		"title": "Prepare",
-		"body": "You live alone in a small apartment in Tokyo (Room 601, 6F).\nYou are on your way home. Go home first.\nThen search the room for [kw]disaster supplies[/kw] and prepare your [kw]emergency bag[/kw].",
-		"goal": "Go home, then pack your [kw]emergency bag[/kw].",
+		"label": "MISSION 1-1",
+		"title": "Go Home",
+		"body": "You live alone in a small apartment in Tokyo (Room 601, 6F).\nYou are on your way home.",
+		"goal": "[kw]Go home[/kw] (Room 601, 6F).",
+	},
+	# Mission 1-2: opens when the player has walked a step into the flat.
+	&"mission1_2_intro": {
+		"label": "MISSION 1-2",
+		"title": "Prepare for the Earthquake",
+		"body": "You are home.\nSearch the room for [kw]disaster supplies[/kw].\nPrepare your [kw]emergency bag[/kw].",
+		"goal": "Pack your [kw]emergency bag[/kw].",
 	},
 	# Screen 13 (#14): the Mission 2 briefing after the fire announcement. Its prompt says
 	# "Start" (docs/content/missions.md); Continue opens Screen 14, the evacuation exploration.

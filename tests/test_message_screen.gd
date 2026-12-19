@@ -50,7 +50,7 @@ func test_game_over_style_still_works() -> void:
 
 
 func test_missions_have_a_label_and_a_goal() -> void:
-	for key: StringName in [&"mission1_intro", &"mission2_intro"]:
+	for key: StringName in [&"mission1_intro", &"mission1_2_intro", &"mission2_intro"]:
 		check(ScreenTexts.get_label(key).begins_with("MISSION"), "%s label" % key)
 		check(ScreenTexts.get_goal(key) != "", "%s goal" % key)
 	check_eq(ScreenTexts.get_label(&"quake_avoided"), "", "no label on the safety check")
