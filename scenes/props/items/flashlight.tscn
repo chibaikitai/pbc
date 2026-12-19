@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/item_prop.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/flashlight.glb" id="2_model"]
+
+[node name="flashlight" type="Node3D"]
+script = ExtResource("1_item")
+kind = 1
+catalog_item_id = "flashlight"
+display_name = "Flashlight"
+lights_off = true
+hide_nodes = PackedStringArray("BeamVisual")
+dark_nodes = PackedStringArray("LED", "GlassLens", "Reflector")
+model_scale = 0.125
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

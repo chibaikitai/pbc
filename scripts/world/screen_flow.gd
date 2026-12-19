@@ -67,10 +67,15 @@ const FIRE_TEXT_DELAY: float = 1.5
 
 ## Seconds between continuing from Screen 10 and the phone alert.
 const PHONE_ALERT_DELAY: float = 1.0
-## Debug: jump straight to the phone alert (Screen 11).
-const DEBUG_PHONE_ALERT_KEY: Key = KEY_F9
-## Debug: jump straight to the fire announcement (Screen 12).
-const DEBUG_FIRE_KEY: Key = KEY_F10
+## Debug jumps (debug builds only: the editor and `godot --path .`, never the exported release
+## build). Each key opens one screen from free exploration. F5 (force the quake) is in
+## QuakeController. Keep this table, docs/GODOT_RULES.md and README.md in step.
+const DEBUG_KEY_STEPS: Dictionary = {
+	KEY_F6: Step.MISSION1_INTRO,
+	KEY_F7: Step.MISSION2_INTRO,
+	KEY_F9: Step.PHONE_ALERT,
+	KEY_F10: Step.FIRE_ANNOUNCEMENT,
+}
 
 @export var player: CharacterBody3D
 ## Where to begin. Change it to test later screens when running the apartment scene directly (F6).
@@ -107,6 +112,8 @@ func _ready() -> void:
 	title_screen.start_pressed.connect(_on_title_start_pressed)
 	_last_phase = GameState.current_phase
 	GameState.phase_changed.connect(_on_phase_changed)
+	# The root viewport outlives a scene reload, so start with the 3D view on.
+	_set_world_rendering(true)
 	go_to(first_step(start_step))
 
 
@@ -175,6 +182,13 @@ func _show_title() -> void:
 	# The buttons take mouse clicks.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	title_screen.open()
+	# The title backdrop is opaque: skip drawing the 3D world behind it (WebGL draw calls).
+	_set_world_rendering(false)
+
+
+## Turns rendering of the 3D world on or off. Off only while the title screen covers it.
+func _set_world_rendering(on: bool) -> void:
+	get_viewport().disable_3d = not on
 
 
 ## Game Start: a new run from a clean state, then Screen 03 (Mission 1 introduction).
@@ -182,6 +196,7 @@ func _on_title_start_pressed() -> void:
 	if current_step != Step.TITLE:
 		return
 	title_screen.close()
+	_set_world_rendering(true)
 	GameState.reset_run()
 	game_started.emit()
 	# The click or key press is a user gesture, so the browser allows Pointer Lock here.
@@ -254,24 +269,40 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.echo:
 		return
-	if event is InputEventKey and event.pressed \
-			and (event.keycode == DEBUG_PHONE_ALERT_KEY or event.physical_keycode == DEBUG_PHONE_ALERT_KEY):
-		if _player_is_exploring() and not smartphone.is_open():
-			get_viewport().set_input_as_handled()
-			go_to(Step.PHONE_ALERT)
-		return
-	if event is InputEventKey and event.pressed \
-			and (event.keycode == DEBUG_FIRE_KEY or event.physical_keycode == DEBUG_FIRE_KEY):
-		if _player_is_exploring() and not smartphone.is_open():
-			get_viewport().set_input_as_handled()
-			go_to(Step.FIRE_ANNOUNCEMENT)
-		return
+	if OS.is_debug_build() and event is InputEventKey and event.pressed:
+		var jump: int = _debug_step_for(event)
+		if jump >= 0:
+			if _player_is_exploring() and not smartphone.is_open():
+				get_viewport().set_input_as_handled()
+				_debug_jump_to(jump as Step)
+			return
 	# The Smartphone is our child, so while it is open it gets (and handles) the key first.
 	if event.is_action_pressed(&"phone_toggle") and _can_open_phone():
 		# Handled, so the same Up press does not also move the phone's selection.
 		get_viewport().set_input_as_handled()
 		_free_phone_out = true
 		smartphone.open_phone()
+
+
+## The Step a debug key jumps to, or -1 when the key is not a debug key.
+func _debug_step_for(event: InputEventKey) -> int:
+	for key: Key in DEBUG_KEY_STEPS:
+		if event.keycode == key or event.physical_keycode == key:
+			return DEBUG_KEY_STEPS[key] as int
+	return -1
+
+
+## Jump to a screen as if the run had got there. The later screens (phone alert, fire, Mission 2)
+## belong to MITIGATION, so a jump from PREP moves the phase on; Mission 1 starts over: no pending
+## alert, no fire effects, and continuing it puts the phase back to PREP.
+func _debug_jump_to(step: Step) -> void:
+	if step == Step.MISSION1_INTRO:
+		_alert_pending = false
+		_kill_fire_tween()
+		get_tree().call_group(FireGlow.GROUP, &"stop")
+	elif GameState.current_phase == GameState.Phase.PREP:
+		GameState.set_phase(GameState.Phase.MITIGATION)
+	go_to(step)
 
 
 ## Free mode: Up takes the phone out while exploring. Same rule as ExplorationUI's
@@ -350,7 +381,13 @@ func _window_view_angles() -> Vector2:
 			break
 	if fire == null:
 		return Vector2(player.rotation.y, head.rotation.x)
-	var dir: Vector3 = fire.call(&"look_point") - head.global_position
+	var aim: Vector3 = fire.call(&"look_point")
+	# From a spot where the line to the fire hits the wall (the desk side), look at the window.
+	for node: Node in get_tree().get_nodes_in_group(FireGlow.GROUP):
+		if node.has_method(&"aim_point"):
+			aim = node.call(&"aim_point", head.global_position, aim)
+			break
+	var dir: Vector3 = aim - head.global_position
 	var flat: float = Vector2(dir.x, dir.z).length()
 	# The player faces -Z at yaw 0.
 	return Vector2(atan2(-dir.x, -dir.z), clampf(atan2(dir.y, flat), deg_to_rad(-30.0), deg_to_rad(30.0)))

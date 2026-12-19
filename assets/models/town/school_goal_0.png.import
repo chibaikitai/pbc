@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://psj6lhhjkuq"
-path="res://.godot/imported/school_goal_0.png-4dc77aa04ff57d80b36dcf2594dc930e.ctex"
+path.s3tc="res://.godot/imported/school_goal_0.png-4dc77aa04ff57d80b36dcf2594dc930e.s3tc.ctex"
+path.etc2="res://.godot/imported/school_goal_0.png-4dc77aa04ff57d80b36dcf2594dc930e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f984c4c3be0208d0f376cd01eafb5c0f"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/town/school_goal_0.png"
-dest_files=["res://.godot/imported/school_goal_0.png-4dc77aa04ff57d80b36dcf2594dc930e.ctex"]
+dest_files=["res://.godot/imported/school_goal_0.png-4dc77aa04ff57d80b36dcf2594dc930e.s3tc.ctex", "res://.godot/imported/school_goal_0.png-4dc77aa04ff57d80b36dcf2594dc930e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

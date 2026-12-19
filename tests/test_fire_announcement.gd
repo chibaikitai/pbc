@@ -102,3 +102,16 @@ func test_fire_flames_stay_within_the_web_budget() -> void:
 		total += (node as CPUParticles3D).amount
 	check(total <= 100, "at most 100 particles, got %d" % total)
 	flames.free()
+
+
+func test_view_aims_at_the_window_when_the_wall_blocks_the_fire() -> void:
+	var glow: FireGlow = GlowScene.instantiate()
+	_add(glow)
+	var fire: Vector3 = Vector3(8.9, -8.5, 13.0)
+	# Desk side: the line to the fire hits the wall beside the window.
+	var desk: Vector3 = Vector3(-2.5, 1.7, -0.3)
+	check(glow.aim_point(desk, fire).is_equal_approx(glow.window_target.position), "desk: look at the window")
+	# Near the window: the line passes through the opening.
+	var bed: Vector3 = Vector3(2.4, 1.7, 0.9)
+	check(glow.aim_point(bed, fire).is_equal_approx(fire), "near the window: look at the fire")
+	glow.free()

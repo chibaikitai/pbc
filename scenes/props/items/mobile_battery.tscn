@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/item_prop.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/mobile_battery.glb" id="2_model"]
+
+[node name="mobile_battery" type="Node3D"]
+script = ExtResource("1_item")
+kind = 3
+catalog_item_id = "power_bank"
+display_name = "Mobile Battery"
+lights_off = true
+hide_nodes = PackedStringArray("BeamVisual")
+dark_nodes = PackedStringArray("LED")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
