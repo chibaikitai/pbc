@@ -180,7 +180,7 @@ func _update_quake_alert() -> void:
 	if _player_is_in_bed():
 		quake_hint.text = GameText.format("objective.quake_leave_bed_hint", [InputLabels.for_action(&"interact")])
 	else:
-		quake_hint.text = GameText.format("objective.quake_crouch_hint", [InputLabels.for_action(&"crouch")])
+		quake_hint.text = GameText.format("objective.quake_crouch_hint", [InputLabels.for_action(&"interact")])
 
 
 func _player_is_in_bed() -> bool:
@@ -198,7 +198,7 @@ func _build_quake_alert() -> VBoxContainer:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title: Label = _make_alert_label(GameText.get_text("objective.quake_take_cover"), 44, Color(1.0, 0.15, 0.15))
 	var hint: Label = _make_alert_label(
-			GameText.format("objective.quake_crouch_hint", [InputLabels.for_action(&"crouch")]), 22, Color(1.0, 0.15, 0.15))
+			GameText.format("objective.quake_crouch_hint", [InputLabels.for_action(&"interact")]), 22, Color(1.0, 0.15, 0.15))
 	box.add_child(title)
 	box.add_child(hint)
 	quake_hint = hint
