@@ -14,19 +14,18 @@ const INJURY_VIGNETTE_SCENE: PackedScene = preload("res://scenes/ui/injury_vigne
 ## dark card, amber left edge, amber small chip, white text.
 const MISSION_ACCENT: Color = Color(1.0, 0.72, 0.2)
 const MISSION_CARD: Color = Color(0.09, 0.1, 0.13, 0.9)
-## The quake banner sits this many pixels above the screen centre (the prompt is just below it).
-const QUAKE_ALERT_RAISE: float = 140.0
 const MISSION_CHIP_SIZE: int = 18
 const MISSION_TEXT_SIZE: int = 22
 @onready var objective_label: Label = %ObjectiveLabel
 var gas_puzzle: Control
 var breaker_puzzle: BreakerPuzzle
+const QUAKE_ALERT_BOTTOM: float = 0.4 ## the quake alert uses the screen above this height (0..1)
 var quake_alert: VBoxContainer
 var quake_hint: Label
 ## The one-line mission strip at the top left: chip ("Mission 1-1") and the current objective.
 var mission_panel: PanelContainer
 var mission_chip: Label
-var mission_text: Label
+var mission_text: KeywordLabel
 ## The game starts outside the building: until the player walks into their flat (HomeArrival),
 ## the PREP objective says "go to your home" (top left), then "pack your emergency bag" until the
 ## bag is packed; after that the banner is empty until the quake. Local to this controller.
@@ -177,7 +176,7 @@ func _update_quake_alert() -> void:
 		quake_alert = _build_quake_alert()
 		$HUD.add_child(quake_alert)
 	quake_alert.visible = urgent
-	objective_label.visible = not urgent
+	objective_label.visible = not urgent and not debrief_layer.visible
 	# In bed the way out is [E]. Once up there is no line here: aiming at the desk shows
 	# "[E] Take cover under the desk" in red next to the crosshair (DeskCoverTarget).
 	quake_hint.visible = _player_is_in_bed()
@@ -193,13 +192,13 @@ func _player_is_in_bed() -> bool:
 
 
 ## A centered column: the instruction (large, red) and a small hint line (only in bed).
+## It fills only the upper part of the screen so it stays clear of the interaction prompt under the crosshair.
 func _build_quake_alert() -> VBoxContainer:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.anchor_bottom = QUAKE_ALERT_BOTTOM
+	box.offset_bottom = 0.0
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	# A little above the middle, so the prompt next to the crosshair (red "[E] Take cover under the
-	# desk" while aiming at the desk) is not covered by the banner.
-	box.offset_bottom = -QUAKE_ALERT_RAISE
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title: Label = _make_alert_label(GameText.get_text("objective.quake_take_cover"), 44, Color(1.0, 0.15, 0.15))
 	var hint: Label = _make_alert_label(
@@ -267,12 +266,14 @@ func _update_mission_strip() -> void:
 	if mission_panel == null:
 		_build_mission_strip()
 	var mission: String = _current_mission()
-	mission_panel.visible = mission != MissionRules.NONE
-	if mission == MissionRules.NONE:
+	# The result screen (Screen 20) hides the strip: it would show through the backdrop behind
+	# the run time in the top-left corner.
+	mission_panel.visible = mission != MissionRules.NONE and not debrief_layer.visible
+	if not mission_panel.visible:
 		return
 	# "Mission 1-1: Go Home" -> the chip keeps only "Mission 1-1".
 	mission_chip.text = GameText.get_text(MissionRules.title_key(mission)).split(":")[0]
-	mission_text.text = GameText.get_text(MissionRules.objective_key(mission))
+	mission_text.set_marked_text(GameText.get_marked(MissionRules.objective_key(mission)))
 
 
 func _build_mission_strip() -> void:
@@ -301,9 +302,10 @@ func _build_mission_strip() -> void:
 	mission_chip.add_theme_color_override("font_color", MISSION_ACCENT)
 	mission_chip.add_theme_font_size_override("font_size", MISSION_CHIP_SIZE)
 	row.add_child(mission_chip)
-	mission_text = Label.new()
-	mission_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mission_text.add_theme_font_size_override("font_size", MISSION_TEXT_SIZE)
+	mission_text = KeywordLabel.new()
+	# One line, as wide as its text (the strip grows with it).
+	mission_text.autowrap_mode = TextServer.AUTOWRAP_OFF
+	mission_text.set_font_size(MISSION_TEXT_SIZE)
 	row.add_child(mission_text)
 	$HUD.add_child(mission_panel)
 
@@ -401,10 +403,15 @@ func _show_debrief() -> void:
 	# Screen 20: the scores come from the recorded run data through the shared Scoring code.
 	var packed: Array[String] = GameState.packed_items
 	var record: ResponseRecord = GameState.get_response_record()
-	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome)
-	debrief_layer.visible = true
-	# The result screen is opaque: ScreenFlow stops drawing the 3D world behind it.
+	record.clear_seconds = screen_flow.run_seconds()
+	# The result screen is opaque: ScreenFlow stops drawing the 3D world behind it, and stops
+	# the run clock, so the time shown is the final one.
 	screen_flow.show_final_result_backdrop()
+	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome,
+			screen_flow.run_seconds())
+	debrief_layer.visible = true
+	_update_mission_strip()
+	objective_label.visible = false
 	player.can_move = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

@@ -34,7 +34,7 @@ res://
 │   └── ui/                     # title_screen, exploration_ui, bag_packing_experiment, puzzles, smartphone, debrief_ui
 └── scripts/
     ├── core/                   # Base classes (Interactable, ToggleInteractable)
-    ├── data/                   # Pure rules & typed data (ItemCatalog, BagGrid, Scoring, BreakerGrid, GasValveRules, HomeFire, MissionRules, ResponseRecord)
+    ├── data/                   # Pure rules & typed data (ItemCatalog, BagGrid, Scoring, BreakerGrid, GasValveRules, HomeFire, MissionRules, ResponseRecord, RunClock)
     ├── player/                 # First-person hand and player avatar
     ├── props/                  # Prop behaviors
     ├── ui/                     # UI controllers
@@ -89,7 +89,7 @@ res://
   - `Layer 3`: `BookshelfProp` 3D item pickup / bag hint bar
   - `Layer 5`: `ExplorationUI/OverlayLayer` (Profile / Bag packing / Guide overlays; opened and closed with the same key; `BagPackingExperiment` locks read-only outside `PREP`) and `BedProp` sleep fade overlay
   - `Layer 10`: `PuzzleLayer` (made by `test_room.gd`: the 3-dial gas valve puzzle, Screen 15, and the 4x4 breaker puzzle, Screen 16; only one of these is open at a time)
-  - `Layer 15`: `ScreenFlow/MessageScreen` (full-screen "text + [E] Continue" mission screens), `ScreenFlow/PrepResultScreen` (Screen 07 Preparation Score), `ScreenFlow/Smartphone` (Screen 11 phone; slides up in the bottom-right corner and is put away before any full-screen screen opens), `ScreenFlow/FireAnnouncementScreen` (Screen 12 nearby fire and home-fire cause lines over the live 3D view), `ScreenFlow/TimeRewindScreen` (backward clock during an apartment-fire time slip), `ScreenFlow/DialogueBox` (`scenes/ui/dialogue_box.tscn`, the old lady's opening lines) and `ScreenFlow/TitleScreen` (Screen 01 title with an opaque backdrop; its How to Play guide, Screen 02, opens inside it)
+  - `Layer 15`: `ScreenFlow/MessageScreen` (full-screen "text + [E] Continue" mission screens), `ScreenFlow/Smartphone` (Screen 11 phone; slides up in the bottom-right corner and is put away before any full-screen screen opens), `ScreenFlow/FireAnnouncementScreen` (Screen 12 nearby fire and home-fire cause lines over the live 3D view), `ScreenFlow/TimeRewindScreen` (backward clock during an apartment-fire time slip), `ScreenFlow/DialogueBox` (`scenes/ui/dialogue_box.tscn`, the old lady's opening lines) and `ScreenFlow/TitleScreen` (Screen 01 title with an opaque backdrop; its How to Play guide, Screen 02, opens inside it)
   - `Layer 20`: `DebriefLayer` (Screen 20 Final Result; its Details "Learn More" panel opens inside the same layer)
   - `Layer 30`: the `EmergencyStairs` descent overlay (black fade made in `emergency_stairs.gd`, above everything else)
 - **Layout & Pointer Lock:** Use `MarginContainer`/containers + anchors (no hardcoded pixel positions). Set `mouse_filter = Control.MOUSE_FILTER_IGNORE` (`2`) on all non-interactive HUD controls so clicks still capture Pointer Lock in WebGL.
@@ -168,6 +168,7 @@ python3 -m http.server 8060 --directory build/web   # then open http://localhost
 - All player-facing text (prompts, labels, alerts, learning explanations) must be in English.
 - Keep player-facing strings in a central text resource, not scattered across scripts. Use stable keys for shared text and keep text out of gameplay logic.
 - Script text goes in `GameText` (`assets/data/game_text.gd`): `GameText.get_text("prompt.door.open")`, or `GameText.format(key, [args])` for `%s` / `%d` slots. Keys are lower case and grouped by area (`objective.*`, `prompt.<prop>.<state>`, `sign.*`, `screen.*`, `notice.*`, `phone.*`; `debrief.*` / `edu.*` reserved). A missing key shows `[[key]]` and logs a warning. It is a static class, not an autoload, so data scripts and unit tests can use it.
+- **Key words (#185):** in subtitles and mission text, the few words that give the cause or the next action are wrapped in `[kw]...[/kw]` in `GameText` / `ScreenTexts` (`KeywordText`, `scripts/data/keyword_text.gd`; at most two per line). `GameText.get_text()` / `format()`, `ScreenTexts.get_body()` / `get_goal()` return plain text; `GameText.get_marked()` / `format_marked()`, `ScreenTexts.get_marked_body()` and the `goal` of `get_style()` keep the tags for a `KeywordLabel` (`scripts/ui/keyword_label.gd`, a `RichTextLabel` with the `[kw]` effect `KeywordEffect`: light yellow text and a dotted underline drawn as small rects, so it works in WebGL and with `visible_characters`). Shown in `FireAnnouncementScreen`, `DialogueBox`, `MessageScreen` rows and goal, the `MissionStrip`, the Profile mission and the Chat App bubbles. Any other text never shows the tags; a plain `Label` must use the plain getters.
 
 ### Game Over, Clear, and scoring
 - Route terminal outcomes through explicit Game Over and Game Clear states or screens so a finished run cannot continue the mission.

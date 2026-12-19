@@ -1147,8 +1147,12 @@ func _build_chat_page() -> VBoxContainer:
 		bubble.name = "Bubble"
 		bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var text: Label = _label(GameText.get_text(key), 3.3)
+		# Key words in the friend's messages are highlighted (KeywordText, #185).
+		var text: KeywordLabel = KeywordLabel.new()
+		text.set_marked_text(GameText.get_marked(key))
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.set_font_color(TEXT_COLOR)
+		_fonts[text] = 3.3
 		bubble.add_child(text)
 		page.add_child(bubble)
 		_chat_bubbles.append(bubble)
@@ -1316,7 +1320,11 @@ func _px(units: float) -> int:
 
 func _apply_style() -> void:
 	for control: Control in _fonts:
-		control.add_theme_font_size_override("font_size", maxi(8, roundi(_fonts[control] * _u)))
+		var font_px: int = maxi(8, roundi(_fonts[control] * _u))
+		if control is KeywordLabel:
+			(control as KeywordLabel).set_font_size(font_px)
+		else:
+			control.add_theme_font_size_override("font_size", font_px)
 
 	# Body: dark metal with a thin lighter rim and a soft shadow.
 	var body: StyleBoxFlat = _box(BODY_COLOR, 9.0)

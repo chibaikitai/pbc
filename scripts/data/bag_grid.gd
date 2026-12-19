@@ -11,7 +11,7 @@ extends RefCounted
 ##
 ## Usage:
 ##   var bag: BagGrid = BagGrid.new()
-##   var item: ItemDefinition = ItemCatalog.get_item("flashlight")
+##   var item: ItemDefinition = ItemCatalog.get_item("water_500ml")
 ##   if bag.can_place(item, Vector2i(0, 0), false):
 ##       bag.place(item, Vector2i(0, 0), false)
 ##   GameState.complete_bag_packing(bag.packed_item_ids())

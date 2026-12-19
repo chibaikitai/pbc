@@ -18,24 +18,23 @@ const PACKED_PREFIX: String = "You packed: "
 const ITEM_FEEDBACK: Dictionary[String, String] = {
 	"water_500ml": "Water: after a strong earthquake, the water supply may stop. Small bottles are light enough to carry.",
 	"no_cook_food": "No-cook food: gas and electricity may stop, and shops may have no supplies for days. Energy bars and pull-tab cans need no cooking or tools.",
-	"flashlight": "Flashlight: blackouts are common after strong shaking. You need light to move safely at night.",
 	"power_bank": "Power bank: your phone is how you get news and contact family. It may be days before you can charge it.",
 	"portable_toilet": "Portable toilet: in an apartment building, flushing a toilet may push dirty water into homes below if the pipes are damaged.",
 	"valuables": "Cash and ID: card payments may not work during a blackout. Keep coins too, and bring your ID or a copy of it.",
 	"first_aid": "First aid kit: broken glass and fallen objects cause many small injuries.",
 	"regular_medication": "Medication: it may be hard to see a doctor or get medicine for days.",
 	"clothing": "Spare clothes: clean underwear and socks help you stay healthy while you are away from home.",
-	"rain_cold_gear": "Rain and cold gear: you may have to wait outside or in a cold shelter. A foil blanket and hand warmers keep you warm.",
+	"aluminum_blanket": "Foil blanket: it is very light and keeps body heat in if you wait outside or in a cold shelter.",
+	"raincoat": "Raincoat: rain and wind take your body heat fast, and wet clothes make an evacuation harder.",
+	"heat_pack": "Hand warmers: cheap, light and quick to warm up when the night is cold.",
 	"portable_radio": "Radio: it gives you official news even when the internet and power are down.",
 	"work_gloves": "Work gloves: they protect your hands from broken glass and sharp debris.",
 	"toiletries": "Toiletries: you may not be able to take a bath. Wet wipes help you stay clean.",
 	"towel": "Towel: in smoke, cover your mouth and nose with it. It also keeps you dry and warm.",
 	"whistle": "Whistle: if you are trapped, a whistle lets people know where you are.",
 	"pen_notebook": "Pen and notebook: write down important information and leave messages when phones do not work.",
-	"cashless_card_case": "Cashless cards: credit cards and e-money may not work during a blackout. Bring cash instead.",
 	"canned_food_needs_opener": "Canned food without a pull tab: you cannot open it without a can opener. Choose pull-tab cans.",
 	"microwave_rice": "Microwavable rice: you cannot heat it when the power and gas are off.",
-	"charging_cables": "Charging cables: without a power bank or electricity, cables cannot charge your phone.",
 	"cup_noodles": "Cup noodles: you need hot water, and you may not be able to boil any.",
 	"water_2l": "A case of 2-liter bottles: it is too heavy to carry while you evacuate. Small bottles are better.",
 	"scented_candles": "Candles: aftershocks can knock them over and start a fire. Use a flashlight instead.",
@@ -76,6 +75,35 @@ const DETAILS_BUTTON: String = "Details"
 const LEARN_MORE_TITLE: String = "Learn More"
 const CLOSE_BUTTON: String = "Close"
 const BAG_HEADING: String = "Your emergency bag"
+## How long the run took (#187): minutes and seconds, e.g. "Time: 4:32".
+const TIME_FORMAT: String = "Time: %d:%02d"
+## Score details (#188): one line per scored point, e.g. "-5: Guitar" or "+30: Took cover".
+const SCORE_DETAILS_HEADING: String = "Score details"
+const DETAIL_LINE_FORMAT: String = "%s: %s"
+## Shown when no packed item changed the Preparation Score.
+const DETAIL_NO_ITEMS: String = "No items packed"
+## The right side of the result screen before a card is chosen, and for a card without a note.
+const DETAIL_PICK_HINT: String = "Choose an item on the left to see why it matters."
+const DETAIL_NO_NOTE: String = "No extra note for this item."
+## Preparation card of an item the player left out (0 points).
+const DETAIL_LEFT_OUT_FORMAT: String = "Left out: %s"
+
+## Labels of the Response Score lines, by "<Scoring line subject>.<done|missed|urgent>".
+## Lines without a label (the coat, which gives no points) are not listed.
+const DETAIL_LABELS: Dictionary[String, String] = {
+	"took_cover.done": "Took cover",
+	"took_cover.missed": "Did not take cover",
+	"gas.done": "Shut off the gas",
+	"gas.missed": "Left the gas on",
+	"gas.urgent": "Gas: left right away (danger)",
+	"breaker.done": "Turned off the breaker",
+	"breaker.missed": "Left the breaker on",
+	"breaker.urgent": "Breaker: left right away (danger)",
+	"route.done": "Used the stairs",
+	"route.missed": "Did not use the stairs",
+	"coat.done": "Put on a coat",
+	"time.done": "Clear time",
+}
 
 const REVIEW: Dictionary[String, String] = {
 	"review_title_clear": "GAME CLEAR!",
@@ -94,8 +122,63 @@ const REVIEW: Dictionary[String, String] = {
 	"review_urgent": "Your life comes first. If a fire is coming close, or you feel you are in danger, do not stop for the gas or breaker. Leave right away and go to a safe place.",
 	"review_stairs_done": "You used the stairs. Well done. In strong shaking, elevators stop automatically, and they may stay stopped until they are checked. People can be trapped inside.",
 	"review_elevator_trap": "You were trapped in the elevator. In strong shaking, elevators stop automatically, and they may stay stopped until they are checked. Use the stairs when you evacuate. If you are ever in an elevator when shaking starts, press all the floor buttons and get off at the first floor where it stops. If you are trapped, use the intercom to call for help.",
+	"review_late_gas_breaker": "You closed it, but only after the fire sent you back in time. Close the gas valve and turn off the breaker before you leave, so the fire never starts. Many earthquake fires are caused by electricity, including fires that start when the power comes back on.",
+	"review_late_stairs": "You took the stairs, but only after the elevator stopped and sent you back in time. In strong shaking, elevators stop automatically, and people can be trapped inside. Use the stairs the first time.",
+	"review_time": "A fast evacuation matters. You get full points for finishing in 6 minutes or less, and the points fall to 0 at 15 minutes.",
 	"review_coat_on": "You put on a coat before you left. Good thinking. After an earthquake you may wait outside or in a cold shelter for a long time, and long sleeves also protect your arms from broken glass.",
 }
+
+## Key phrases of the explanations on the result screen: DebriefUI.mark_keywords() wraps them in
+## [kw] tags (KeywordText), so they are light yellow with a dotted underline like the key words in
+## the subtitles and missions. Each phrase
+## must occur in a text (a test checks it, and that every text has at least one).
+const KEY_PHRASES: Array[String] = [
+	"Get under a strong table",
+	"your safety comes first",
+	"protect yourself first",
+	"Do not run outside",
+	"turn off the breaker",
+	"close the gas valve",
+	"turned off the breaker and closed the gas",
+	"caused by electricity",
+	"Your life comes first",
+	"Leave right away",
+	"elevators stop automatically",
+	"Use the stairs",
+	"use the intercom",
+	"long sleeves",
+	"before you leave",
+	"6 minutes or less",
+	"fall to 0 at 15 minutes",
+	"may not be able to boil any",
+	"water supply may stop",
+	"need no cooking",
+	"get news and contact family",
+	"dirty water into homes below",
+	"card payments may not work",
+	"broken glass and fallen objects",
+	"hard to see a doctor",
+	"clean underwear and socks",
+	"keeps body heat in",
+	"take your body heat",
+	"quick to warm up",
+	"official news",
+	"protect your hands",
+	"wet wipes",
+	"cover your mouth and nose",
+	"lets people know where you are",
+	"leave messages",
+	"without a can opener",
+	"cannot heat it",
+	"too heavy to carry",
+	"start a fire",
+	"far too big",
+	"does not work in a blackout",
+	"heavy and slows you down",
+	"can break while you move",
+	"very heavy",
+	"Keep digital copies",
+]
 
 ## Details panel sections, in order: [key, title, body].
 const LEARN_MORE: Array[Array] = [
@@ -112,3 +195,8 @@ const LEARN_MORE: Array[Array] = [
 
 static func get_review(key: String) -> String:
 	return REVIEW.get(key, "")
+
+
+## Label for a Response Score detail line, or "" when the key has none.
+static func get_detail_label(key: String) -> String:
+	return DETAIL_LABELS.get(key, "")
