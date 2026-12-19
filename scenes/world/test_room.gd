@@ -360,10 +360,12 @@ func _show_debrief() -> void:
 	# Screen 20: the scores come from the recorded run data through the shared Scoring code.
 	var packed: Array[String] = GameState.packed_items
 	var record: ResponseRecord = GameState.get_response_record()
-	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome)
-	debrief_layer.visible = true
-	# The result screen is opaque: ScreenFlow stops drawing the 3D world behind it.
+	# The result screen is opaque: ScreenFlow stops drawing the 3D world behind it, and stops
+	# the run clock, so the time shown is the final one.
 	screen_flow.show_final_result_backdrop()
+	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome,
+			screen_flow.run_seconds())
+	debrief_layer.visible = true
 	player.can_move = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

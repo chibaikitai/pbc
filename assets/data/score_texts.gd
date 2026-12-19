@@ -76,6 +76,28 @@ const DETAILS_BUTTON: String = "Details"
 const LEARN_MORE_TITLE: String = "Learn More"
 const CLOSE_BUTTON: String = "Close"
 const BAG_HEADING: String = "Your emergency bag"
+## How long the run took (#187): minutes and seconds, e.g. "Time: 4:32".
+const TIME_FORMAT: String = "Time: %d:%02d"
+## Score details (#188): one line per scored point, e.g. "-5: Guitar" or "+30: Took cover".
+const SCORE_DETAILS_HEADING: String = "Score details"
+const DETAIL_LINE_FORMAT: String = "%s: %s"
+## Shown when no packed item changed the Preparation Score.
+const DETAIL_NO_ITEMS: String = "No items packed"
+
+## Labels of the Response Score lines, by "<Scoring line subject>.<done|missed|urgent>".
+## Lines without a label (the coat, which gives no points) are not listed.
+const DETAIL_LABELS: Dictionary[String, String] = {
+	"took_cover.done": "Took cover",
+	"took_cover.missed": "Did not take cover",
+	"gas.done": "Shut off the gas",
+	"gas.missed": "Left the gas on",
+	"gas.urgent": "Gas: left right away (danger)",
+	"breaker.done": "Turned off the breaker",
+	"breaker.missed": "Left the breaker on",
+	"breaker.urgent": "Breaker: left right away (danger)",
+	"route.done": "Used the stairs",
+	"route.missed": "Did not use the stairs",
+}
 
 const REVIEW: Dictionary[String, String] = {
 	"review_title_clear": "GAME CLEAR!",
@@ -112,3 +134,8 @@ const LEARN_MORE: Array[Array] = [
 
 static func get_review(key: String) -> String:
 	return REVIEW.get(key, "")
+
+
+## Label for a Response Score detail line, or "" when the key has none.
+static func get_detail_label(key: String) -> String:
+	return DETAIL_LABELS.get(key, "")
