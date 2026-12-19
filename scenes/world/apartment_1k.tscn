@@ -534,10 +534,10 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.21, 0.1, 0.08)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.29, 0.1, 0.726)
 
 [node name="DiningTable" parent="Props/MainRoom" instance=ExtResource("100_dining_table")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.1, 0.085)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65106165, 0.1, 0.085)
 
 [node name="DiningChair" parent="Props/MainRoom" instance=ExtResource("101_dining_chair")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.43, 0.1, 0.085)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.067225635, 0.1, 0.085)
 
 [node name="Kitchen" type="Node3D" parent="Props" unique_id=1871224734]
 
