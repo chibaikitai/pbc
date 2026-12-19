@@ -29,6 +29,16 @@ const MODELS: Array[PackedScene] = [
 	preload("res://assets/models/people/ped_grandma.glb"),
 	preload("res://assets/models/people/ped_highschool.glb"),
 	preload("res://assets/models/people/ped_parka.glb"),
+	preload("res://assets/models/people/ped_office_man_b.glb"),
+	preload("res://assets/models/people/ped_office_woman_b.glb"),
+	preload("res://assets/models/people/ped_highschool_b.glb"),
+	preload("res://assets/models/people/ped_dad.glb"),
+	preload("res://assets/models/people/ped_mom.glb"),
+	preload("res://assets/models/people/ped_child_boy.glb"),
+	preload("res://assets/models/people/ped_child_girl.glb"),
+	preload("res://assets/models/people/ped_grandpa.glb"),
+	preload("res://assets/models/people/ped_young_woman.glb"),
+	preload("res://assets/models/people/ped_worker.glb"),
 ]
 const MATERIAL: Material = preload("res://assets/materials/person_night.tres")
 ## Inside the brightly lit gym hall the night material reads as black silhouettes: past
@@ -59,13 +69,25 @@ const DRAW_DISTANCE: float = 70.0
 ## Within this distance the limbs are posed every physics frame; further out every third.
 const POSE_FULL_DISTANCE: float = 28.0
 ## How far a running pedestrian keeps from a stopped car's sides (body radius and a margin).
-const CAR_CLEARANCE: float = 0.45
+const CAR_CLEARANCE: float = 0.28
+## Before the quake a walking pedestrian waits while a car is in the way: the point
+## CAR_YIELD_AHEAD metres ahead lies in a car's box widened by CAR_YIELD_MARGIN and
+## stretched forward by CAR_YIELD_TIME seconds of the car's speed (a car crossing the
+## crossing, or one about to). Checked every CAR_YIELD_CHECK seconds.
+const CAR_YIELD_AHEAD: float = 0.8
+const CAR_YIELD_MARGIN: float = 0.7
+const CAR_YIELD_TIME: float = 1.5
+const CAR_YIELD_CHECK: float = 0.15
+## They never wait longer than this (a car that stopped for them in turn has room to go).
+const CAR_YIELD_MAX_WAIT: float = 6.0
 ## The group TownEvacuation calls start_evacuation() on (cars join it too).
 const EVACUEE_GROUP: StringName = &"town_evacuees"
 ## How fast they sit down on the mat (sit amount per second).
 const SIT_SPEED: float = 1.1
 
-@export_enum("Office Man", "Office Woman", "Grandma", "High School", "Parka") var variant: int = 0
+@export_enum("Office Man", "Office Woman", "Grandma", "High School", "Parka", "Office Man B",
+		"Office Woman B", "High School B", "Dad", "Mom", "Child Boy", "Child Girl", "Grandpa",
+		"Young Woman", "Worker") var variant: int = 0
 ## Loop of points to walk through, in the parent's local space (y is ignored: the
 ## pedestrian stays at its own height). The last point leads back to the first.
 @export var waypoints: PackedVector3Array = PackedVector3Array()
@@ -140,7 +162,23 @@ var _pose_slot: int = 0
 ## The stopped cars (MovingCar, found in the group when they set off): from the parent's
 ## space into each car's own space, and each car's half length (x) and half width (z) plus
 ## CAR_CLEARANCE. Running, they step round them.
+## Where they stood when start_evacuation() was first called (after the quake, before running),
+## so a time slip can put them back: transform, route, ghost index and collision.
+var _saved: bool = false
+var _saved_transform: Transform3D = Transform3D.IDENTITY
+var _saved_yaw: float = 0.0
+var _saved_route: PackedVector3Array = PackedVector3Array()
+var _saved_ghost_index: int = -1
+var _saved_layer: int = 0
+var _saved_mask: int = 0
 var _car_inverse: Array[Transform3D] = []
+## Moving cars to give way to while walking (found once in the group).
+var _traffic: Array[MovingCar] = []
+var _traffic_found: bool = false
+var _yield_check: float = 0.0
+var _yield_wait: float = 0.0
+## True while waiting for a car to pass before the quake.
+var waiting_for_car: bool = false
 var _car_half: PackedVector2Array = PackedVector2Array()
 
 
@@ -203,8 +241,46 @@ func _phase() -> int:
 func start_evacuation() -> void:
 	if evacuation_called:
 		return
+	if not _saved:
+		_saved = true
+		_saved_transform = transform
+		_saved_yaw = _yaw
+		_saved_route = evac_route.duplicate()
+		_saved_ghost_index = evac_ghost_index
+		_saved_layer = collision_layer
+		_saved_mask = collision_mask
 	evacuation_called = true
 	_delay_left = reaction_delay
+
+
+## Time slip (TownEvacuation.reset_after_time_slip): back to where they stood after the quake,
+## before the evacuation started, standing and waiting for the call again. Does nothing if
+## they never started.
+func reset_after_time_slip() -> void:
+	if not _saved:
+		return
+	transform = _saved_transform
+	_yaw = _saved_yaw
+	evac_route = _saved_route.duplicate()
+	evac_ghost_index = _saved_ghost_index
+	collision_layer = _saved_layer
+	collision_mask = _saved_mask
+	evacuation_called = false
+	evacuating = false
+	arrived = false
+	entering_gym = false
+	seated = false
+	sit_amount = 0.0
+	speed = 0.0
+	run_amount = 0.0
+	_delay_left = 0.0
+	_evac_target = 0
+	_gym_target = 0
+	_idle_time = 0.0
+	if _indoor_material:
+		_indoor_material = false
+		if model != null:
+			HumanRig.set_material(model, MATERIAL)
 
 
 ## Running cadence in steps per second at `ground_speed` m/s.
@@ -318,7 +394,12 @@ func step(delta: float) -> void:
 		return
 	var moving: bool = cover_amount <= 0.0 and waypoints.size() >= 2
 	if moving:
-		_walk(delta)
+		_update_yield(delta)
+		if waiting_for_car:
+			moving = false
+			speed = 0.0
+		else:
+			_walk(delta)
 	_pose((1.0 - cover_amount) if moving else 0.0, 0.0)
 
 
@@ -354,8 +435,9 @@ func _run(delta: float) -> void:
 
 ## Walk cycle phase for the current speed: walking cadence blended into the running one.
 func _advance_phase(delta: float) -> void:
-	run_amount = run_blend(speed)
-	var cadence: float = lerpf(speed / STRIDE, run_cadence(speed), run_amount)
+	run_amount = run_blend(speed / maxf(_rig.body_scale, 0.3))
+	var legs: float = maxf(_rig.body_scale, 0.3)
+	var cadence: float = lerpf(speed / (STRIDE * legs), run_cadence(speed / legs), run_amount)
 	walk_phase = fmod(walk_phase + cadence * PI * delta, TAU)
 
 
@@ -464,7 +546,47 @@ func _walk(delta: float) -> void:
 		_yaw = rotate_toward(_yaw, want, TURN_SPEED * delta)
 	position = pos
 	rotation = Vector3(0.0, _yaw, 0.0)
-	walk_phase = fmod(walk_phase + walk_speed / STRIDE * PI * delta, TAU)
+	walk_phase = fmod(walk_phase + walk_speed / (STRIDE * maxf(_rig.body_scale, 0.3)) * PI * delta, TAU)
+
+
+## Decides (every CAR_YIELD_CHECK seconds) whether to wait for a car in the way.
+func _update_yield(delta: float) -> void:
+	if waiting_for_car:
+		_yield_wait += delta
+	_yield_check -= delta
+	if _yield_check > 0.0:
+		return
+	_yield_check = CAR_YIELD_CHECK
+	var wait: bool = _yield_wait < CAR_YIELD_MAX_WAIT and car_in_way()
+	if not wait:
+		_yield_wait = 0.0
+	waiting_for_car = wait
+
+
+## True if a car is where this pedestrian is about to step, or will be within
+## CAR_YIELD_TIME seconds (see CAR_YIELD_AHEAD).
+func car_in_way() -> bool:
+	if not _traffic_found:
+		_traffic_found = true
+		_traffic = cars.duplicate()
+		if _traffic.is_empty() and is_inside_tree():
+			for node: Node in get_tree().get_nodes_in_group(EVACUEE_GROUP):
+				if node is MovingCar:
+					_traffic.append(node as MovingCar)
+	if _traffic.is_empty():
+		return false
+	var xf: Transform3D = MovingCar._xf(self)
+	var ahead: Vector3 = xf.origin + Vector3(sin(_yaw), 0.0, cos(_yaw)) * CAR_YIELD_AHEAD
+	for car: MovingCar in _traffic:
+		if not is_instance_valid(car) or not car.visible:
+			continue
+		var local: Vector3 = MovingCar._xf(car).affine_inverse() * ahead
+		var size: Vector3 = MovingCar.SIZES[clampi(car.variant, 0, MovingCar.SIZES.size() - 1)]
+		var front: float = size.x + CAR_YIELD_MARGIN + car.speed * CAR_YIELD_TIME
+		if local.x > -size.x - CAR_YIELD_MARGIN and local.x < front \
+				and absf(local.z) < size.y + CAR_YIELD_MARGIN:
+			return true
+	return false
 
 
 ## Puts the pedestrian `offset` metres along the loop, facing the way on.

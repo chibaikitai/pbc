@@ -7,6 +7,11 @@ extends Interactable
 @export var open_duration: float = 0.45
 ## When not zero the door slides this far along its local X axis instead of swinging on a hinge.
 @export var slide_distance: float = 0.0
+## Moves the child "LeverHandle" to this local X (the handle on a door that has one) when
+## set_lever_x is on. A property on the door survives the editor re-saving the scene, which a
+## hand-made override of the child node did not.
+@export var set_lever_x: bool = false
+@export var lever_x: float = 0.32
 @export var trigger_evacuation: bool = false
 ## The apartment's entrance door: after the quake (MITIGATION) it stays shut until the player
 ## has taken the bag. The gas valve and the breaker are NOT required: leaving them on makes the
@@ -31,6 +36,10 @@ func _ready() -> void:
 	add_to_group(&"room_door")
 	if requires_evacuation_prep:
 		add_to_group(ENTRANCE_GROUP)
+	if set_lever_x:
+		var lever: Node3D = get_node_or_null("LeverHandle") as Node3D
+		if lever != null:
+			lever.position.x = lever_x
 	_closed_transform = global_transform
 	_hinge_world_pos = _closed_transform * Vector3(-door_width * 0.5, 0.0, 0.0)
 	if not is_interactable:

@@ -28,7 +28,9 @@ func test_seven_drawers_on_the_interact_layer() -> void:
 		# Hit by the player's ray (layer 2), does not block the player (layer 1 off).
 		check_eq(drawer.collision_layer, 2, drawer_name + " layer")
 		check(drawer.slide_distance >= 0.25 and drawer.slide_distance <= 0.35, drawer_name + " pull distance")
-		check(drawer.get_parent().get_node_or_null(drawer_name + "Contents") != null, drawer_name + " has contents")
+		# Only the two bottom drawers hold clothes; the others hold emergency gear placed in the scene.
+		var has_clothes: bool = drawer.get_parent().get_node_or_null(drawer_name + "Contents") != null
+		check_eq(has_clothes, drawer_name in ["Drawer5", "Drawer6"], drawer_name + " clothes")
 	chest.free()
 
 

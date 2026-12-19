@@ -115,8 +115,10 @@ func test_game_starts_outside_and_the_trigger_is_in_the_flat() -> void:
 	check(start.y < NEIGHBORHOOD_Y + 0.5, "the player starts at street level, not on 6F: %s" % start)
 	var on_street: Vector3 = start - Vector3(0.0, NEIGHBORHOOD_Y, 0.0) + Vector3(0.0, 1.0, 0.0)
 	check(_covered_by_town(on_street), "the start is outside the building, in the town: %s" % start)
-	# On the approach in front of the entrance archway (z -9.8), off the main road (z < -16.1).
-	check(start.z < -9.9 and start.z > -16.1, "on the sidewalk in front of the entrance: %s" % start)
+	# Across the main road (z -16.1 .. -23.1) from the entrance archway (x 0, z -9.8), on the
+	# 1019 store's forecourt (z -23.3 .. -29.7), off the road and clear of the parked cars.
+	check(start.z < -23.4 and start.z > -29.5, "on the store forecourt across the road: %s" % start)
+	check(absf(start.x) < 8.0 and start.x > 2.4, "opposite the entrance, east of the parked cars: %s" % start)
 	var origin: Vector3 = _level_origin("HomeArrival")
 	var arrival: HomeArrival = ArrivalScene.instantiate()
 	var shape: CollisionShape3D = arrival.get_node("Trigger") as CollisionShape3D
