@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/prep_result_screen.tscn" id="3_prep"]
 [ext_resource type="PackedScene" path="res://scenes/ui/smartphone.tscn" id="4_phone"]
 [ext_resource type="PackedScene" path="res://scenes/ui/fire_announcement_screen.tscn" id="5_fire"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_screen.tscn" id="6_title"]
 
 [node name="ScreenFlow" type="Node"]
 script = ExtResource("1_flow")
@@ -19,4 +20,7 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="FireAnnouncementScreen" parent="." instance=ExtResource("5_fire")]
+unique_name_in_owner = true
+
+[node name="TitleScreen" parent="." instance=ExtResource("6_title")]
 unique_name_in_owner = true

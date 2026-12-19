@@ -1,29 +1,45 @@
-# Smartphone Alert (Screen 11, #12) — key `phone_alert`
+# Smartphone Alert (Screen 11, #12) — keys `phone.alert.*`
 
-Scenario facts that must all be visible: **seismic intensity 5 Upper**,
-**no evacuation-area designation**, **no tsunami** (team decision: the alert says there is no tsunami risk).
+Scenario facts that must all be visible: **location Tokyo**, **magnitude 5.8**,
+**maximum seismic intensity 5+**, **no tsunami warning**.
 
-## Phone screen
+## Phone screen (updated by KONATSU's text)
 
 > **EARTHQUAKE INFORMATION**
 >
 > An earthquake has occurred.
 >
-> **Seismic intensity in your area: 5 Upper** (Japanese: *shindo 5-kyo*)
+> Location: Tokyo
+> Magnitude: 5.8
+> Maximum Seismic Intensity: 5+
 >
-> **Evacuation area:** None designated in this message.
+> No tsunami warning has been issued.
 >
-> **Tsunami:** There is no risk of a tsunami from this earthquake.
->
-> Check official information and stay calm.
-
-Simpler alternative if space is tight:
-
-> EARTHQUAKE — Intensity 5 Upper in your area
-> No evacuation area designated.
-> No tsunami risk.
+> Check your surroundings.
+> Be prepared for aftershocks.
 
 **Dismiss prompt:** [E] Close
+
+## How the alert is laid out (cards and icons)
+
+Same words, split so the key facts can be read at a glance (no long block of text):
+
+1. Header bar: EARTHQUAKE INFORMATION. Under it a warning triangle and "An earthquake has occurred."
+2. Intensity card (orange), centred: "Maximum Seismic Intensity", **5+** in large type, and the
+   shindo scale bar (0 to 7) with the 5-upper block raised.
+3. Two small cards side by side: Location (pin icon) "Tokyo" and Magnitude (seismograph icon) "5.8".
+4. Tsunami card (green, tick icon): "No tsunami warning has been issued."
+5. Advice card (blue, two bullets): "Check your surroundings." and "Be prepared for aftershocks."
+
+Icons are drawn in code (triangle, pin, trace, tick, dot), because symbol characters do not show
+in the web build. Text keys: `phone.alert.*` in `GameText`.
+
+Notes:
+- The intensity is written **5+** here, as in the team's text. The rest of the game (Shindo app,
+  Learn More, review) uses the official English name **5 Upper** (JMA). They mean the same level
+  (5 Upper = 5強). Decide whether to write "5 Upper" in the alert too, so players see one name.
+- "No tsunami warning has been issued" states only what the alert contains. It does not promise
+  there will be no tsunami.
 
 ## What "5 Upper" means (small help text, optional)
 
@@ -31,12 +47,7 @@ Simpler alternative if space is tight:
 > At 5 Upper, many people find it hard to move without holding onto something.
 > Things fall from shelves, and furniture that is not fixed may fall over.
 
-Notes:
-- Use the official English name **"5 Upper"**, not "5+" or "5 Strong".
-- "None designated in this message" states only what the alert contains. It does not say the
-  area is safe.
-- The tsunami line follows the usual Japanese wording 「この地震による津波の心配はありません」
-  ("There is no risk of a tsunami from this earthquake").
+Note: the official English name of this level is **"5 Upper"** (not "5 Strong").
 
 ## Sources
 

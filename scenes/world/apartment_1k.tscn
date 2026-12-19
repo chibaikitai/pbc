@@ -29,6 +29,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/bathtub.tscn" id="33_bathtub"]
 [ext_resource type="PackedScene" path="res://scenes/world/ground_lobby.tscn" id="34_ground_lobby"]
 [ext_resource type="PackedScene" path="res://scenes/world/neighborhood.tscn" id="98_neighborhood"]
+[ext_resource type="PackedScene" path="res://scenes/props/emergency_stairs.tscn" id="99_emergency_stairs"]
 [ext_resource type="Shader" path="res://assets/shaders/night_sky.gdshader" id="99_night_sky"]
 [ext_resource type="Material" path="res://assets/materials/floor_walnut.tres" id="90_mat"]
 [ext_resource type="ArrayMesh" path="res://assets/meshes/floor_wood.obj" id="90_mesh"]
@@ -334,28 +335,6 @@ size = Vector3(0.4, 0.2, 0.8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, -0.7, -4.75)
 size = Vector3(0.4, 0.2, 0.8)
 
-[node name="StairwellGate" type="CSGCombiner3D" parent="Geometry/ExteriorWalkway" unique_id=1643378932]
-
-[node name="GateFrameTop" type="CSGBox3D" parent="Geometry/ExteriorWalkway/StairwellGate" unique_id=741469064]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2.15, -5.2)
-size = Vector3(0.08, 0.1, 1.8)
-
-[node name="GateBar1" type="CSGBox3D" parent="Geometry/ExteriorWalkway/StairwellGate" unique_id=1998320867]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.1, -4.6)
-size = Vector3(0.05, 2, 0.05)
-
-[node name="GateBar2" type="CSGBox3D" parent="Geometry/ExteriorWalkway/StairwellGate" unique_id=923468861]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.1, -5)
-size = Vector3(0.05, 2, 0.05)
-
-[node name="GateBar3" type="CSGBox3D" parent="Geometry/ExteriorWalkway/StairwellGate" unique_id=1920458098]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.1, -5.4)
-size = Vector3(0.05, 2, 0.05)
-
-[node name="GateBar4" type="CSGBox3D" parent="Geometry/ExteriorWalkway/StairwellGate" unique_id=1418532772]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.1, -5.8)
-size = Vector3(0.05, 2, 0.05)
-
 [node name="DummyDoorCutouts" type="CSGCombiner3D" parent="Geometry/ExteriorWalkway" unique_id=16743575]
 operation = 2
 
@@ -484,6 +463,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.1, -3.8)
 [node name="DummyDoorRightOfElevator" parent="Props/Exterior" unique_id=276026856 instance=ExtResource("2_0u7lr")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 4.45, 0.1, -4.28)
 is_interactable = false
+
+[node name="EmergencyStairs" parent="Props/Exterior" instance=ExtResource("99_emergency_stairs")]
 
 [node name="BalconySlidingDoor" parent="Props" unique_id=1366358026 instance=ExtResource("10_sliding_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.1, 1.7)

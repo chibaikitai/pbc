@@ -74,7 +74,10 @@ func test_every_phone_text_exists() -> void:
 		check(GameText.has_text(key), key)
 	check_eq(GameText.get_text("phone.alert.title"), "EARTHQUAKE INFORMATION", "alert title")
 	check_eq(GameText.format("phone.hint.close", ["E"]), "[E] Close", "close prompt")
-	check(GameText.get_text("phone.alert.line_intensity").contains("5 Upper"), "says 5 Upper")
+	check_eq(GameText.get_text("phone.alert.location_value"), "Tokyo", "location")
+	check_eq(GameText.get_text("phone.alert.magnitude_value"), "5.8", "magnitude")
+	check_eq(GameText.get_text("phone.alert.intensity_value"), "5+", "maximum intensity")
+	check(GameText.get_text("phone.alert.tsunami_value").contains("No tsunami warning"), "says no tsunami warning")
 	for post_id: String in PhoneFeed.FEED_ORDER + [PhoneFeed.QUAKE_POST]:
 		for part: String in ["user", "caption", "music"]:
 			check(GameText.has_text("phone.clips.%s.%s" % [post_id, part]), "clips %s %s" % [post_id, part])
