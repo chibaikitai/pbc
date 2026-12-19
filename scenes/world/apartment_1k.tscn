@@ -21,7 +21,7 @@
 [ext_resource type="PackedScene" uid="uid://c7mmm2wehracr" path="res://scenes/props/wall_light_switch.tscn" id="24_wall_switch"]
 [ext_resource type="PackedScene" path="res://scenes/props/bookshelf.tscn" id="96_bookshelf"]
 [ext_resource type="PackedScene" path="res://scenes/props/wall_shelf.tscn" id="25_wall_shelf"]
-[ext_resource type="PackedScene" path="res://scenes/props/washroom_vanity.tscn" id="26_washroom_vanity"]
+[ext_resource type="PackedScene" path="res://scenes/props/washstand.tscn" id="26_washroom_vanity"]
 [ext_resource type="PackedScene" path="res://scenes/props/washing_machine.tscn" id="27_washing_machine"]
 [ext_resource type="PackedScene" path="res://scenes/props/bed.tscn" id="28_bed"]
 [ext_resource type="PackedScene" path="res://scenes/props/study_desk.tscn" id="29_desk"]
@@ -55,6 +55,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/items/first_aid.tscn" id="item_first_aid"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/flashlight.tscn" id="item_flashlight"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/mobile_battery.tscn" id="item_mobile_battery"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/toiletries.tscn" id="item_toiletries"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -497,11 +498,11 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.8, 0.1, 1.85)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.6, 3.37)
 
 [node name="WashroomVanity" parent="Props/Washroom" unique_id=697268920 instance=ExtResource("26_washroom_vanity")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.1, 1.8)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0.1, 1.8)
 
 [node name="WashroomMirror" parent="Props/Washroom" unique_id=2118350772 instance=ExtResource("11_mirror")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.48, 1.6, 1.8)
-mirror_size = Vector2(0.7, 1.1)
+mirror_size = Vector2(0.56, 1.1)
 
 [node name="WashingMachine" parent="Props/Washroom" unique_id=661638918 instance=ExtResource("27_washing_machine")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0.1, 3.15)
@@ -776,3 +777,5 @@ transform = Transform3D(0, -0.25882, 0.96593, 1, 0, 0, 0, 0.96593, 0.25882, -2.0
 [node name="mobile_battery" parent="Items" instance=ExtResource("item_mobile_battery")]
 transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -2.0, 0.82, 0.12)
 
+[node name="toiletries" parent="Items" instance=ExtResource("item_toiletries")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.46, 1.05, 1.58)
