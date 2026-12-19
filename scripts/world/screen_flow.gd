@@ -53,6 +53,14 @@ enum Step {
 	## and their friend's Chat App message arrives on the phone. The player is frozen while it is
 	## read; closing the phone goes back to EXPLORE_PREP. Once per run. The phase stays PREP.
 	FRIEND_MESSAGE,
+	## Opening scene after Game Start: an old lady walks up to the player, jokes that an earthquake
+	## might come, then walks away (OldLady + DialogueBox). The player is frozen. Then
+	## MISSION1_INTRO. "Play Again" skips it. Added last so the other step numbers do not change.
+	GRANDMA_INTRO,
+	## Mission 2 is done when the player steps out of the building with the breaker, gas and bag
+	## done (EVACUATION): Mission 3 (go to the shelter) opens in the middle of the screen. Once
+	## per run; continuing goes back to exploring. The phase stays EVACUATION.
+	MISSION3_INTRO,
 }
 
 signal step_changed(step: Step)
@@ -71,9 +79,25 @@ signal game_started
 const STEP_MESSAGE_KEYS: Dictionary = {
 	Step.MISSION1_INTRO: &"mission1_intro",
 	Step.MISSION2_INTRO: &"mission2_intro",
+	Step.MISSION3_INTRO: &"mission3_intro",
 	Step.ELEVATOR_TRAP: &"elevator_trap",
 	# SAFETY_CHECK has no fixed key: it shows the "well done" or the "hurt" text (see _message_key).
 }
+
+## The old lady's lines (GameText keys) and the speaker name shown on the tag.
+const GRANDMA_NAME_KEY: String = "screen.grandma.name"
+const GRANDMA_LINE_KEYS: Array[String] = [
+	"screen.grandma.line_1",
+	"screen.grandma.line_2",
+	"screen.grandma.line_3",
+]
+## Metres: she appears this far to the player's right and a little ahead, walks to stand
+## GRANDMA_STAND_DISTANCE in front of them, and afterwards leaves to the same side.
+const GRANDMA_SIDE_DISTANCE: float = 7.0
+const GRANDMA_AHEAD_START: float = 2.0
+const GRANDMA_STAND_DISTANCE: float = 1.8
+## Seconds the view takes to turn towards her once she has arrived.
+const GRANDMA_TURN_SECONDS: float = 0.7
 
 const NEXT_STEP: Dictionary = {
 	Step.MISSION1_INTRO: Step.EXPLORE_PREP,
@@ -125,6 +149,7 @@ static var _skip_title_once: bool = false
 @onready var fire_announcement_screen: FireAnnouncementScreen = %FireAnnouncementScreen
 @onready var title_screen: TitleScreen = %TitleScreen
 @onready var time_rewind_screen: TimeRewindScreen = %TimeRewindScreen
+@onready var dialogue_box: DialogueBox = %DialogueBox
 
 var current_step: Step = Step.MISSION1_INTRO
 var _last_phase: GameState.Phase = GameState.Phase.PREP
@@ -149,7 +174,14 @@ var _free_phone_out: bool = false
 ## The friend's message: true from walking into the lobby until it is shown, and once shown
 ## (it comes once per run).
 var _friend_message_pending: bool = false
+## True while a mission screen opened with [M] is up (see review_mission()).
+var _reviewing_mission: bool = false
 var _friend_message_shown: bool = false
+## The old lady of the opening scene while it runs (null otherwise).
+var _grandma: OldLady = null
+## Mission 3's screen: true from stepping out (EVACUATION) until it is shown; once per run.
+var _mission3_pending: bool = false
+var _mission3_shown: bool = false
 
 
 func _ready() -> void:
@@ -162,6 +194,7 @@ func _ready() -> void:
 	fire_announcement_screen.finished.connect(_on_fire_announcement_finished)
 	time_rewind_screen.black_reached.connect(_on_time_slip_black)
 	time_rewind_screen.finished.connect(_on_time_rewind_finished)
+	dialogue_box.finished.connect(_on_grandma_talk_finished)
 	_connect_town.call_deferred()
 	title_screen.start_pressed.connect(_on_title_start_pressed)
 	_last_phase = GameState.current_phase
@@ -204,6 +237,9 @@ func go_to(step: Step) -> void:
 		return
 	if step == Step.FIRE_ANNOUNCEMENT:
 		_show_fire_announcement()
+		return
+	if step == Step.GRANDMA_INTRO:
+		_start_grandma_intro()
 		return
 	if step == Step.HOME_FIRE:
 		_slip_running = true
@@ -280,7 +316,7 @@ func _on_title_start_pressed() -> void:
 	game_started.emit()
 	# The click or key press is a user gesture, so the browser allows Pointer Lock here.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	go_to(Step.MISSION1_INTRO)
+	go_to(Step.GRANDMA_INTRO)
 
 
 ## Call when the elevator has trapped the player (Screen 18). The run must already be ended.
@@ -322,7 +358,41 @@ func _on_prep_result_next() -> void:
 		_resume_player()
 
 
+## [M]: the player reads the mission screen again. Only while exploring (no screen, overlay or
+## phone in the way); the flow does not move on, continuing just gives control back.
+func can_review_mission() -> bool:
+	return _player_is_exploring() and not smartphone.is_open() and not _alert_pending \
+			and not _friend_message_pending
+
+
+func review_mission(key: StringName) -> void:
+	if not can_review_mission() or not ScreenTexts.has_message(key):
+		return
+	_reviewing_mission = true
+	_put_phone_away()
+	_freeze_player(true)
+	# The usual "[E] Continue" even for Mission 2 ("Start"): nothing starts, the player just goes on.
+	message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key),
+			"screen.continue_prompt", ScreenTexts.get_style(key))
+
+
+func is_reviewing_mission() -> bool:
+	return _reviewing_mission and message_screen.visible
+
+
+## [M] again closes the mission screen, like [E].
+func close_mission_review() -> void:
+	if not is_reviewing_mission():
+		return
+	message_screen.close()
+	_on_message_continued()
+
+
 func _on_message_continued() -> void:
+	if _reviewing_mission:
+		_reviewing_mission = false
+		_resume_player()
+		return
 	if current_step == Step.SAFETY_CHECK:
 		safety_check_finished.emit()
 		_resume_player()
@@ -343,6 +413,75 @@ func _on_message_continued() -> void:
 		_resume_player()
 
 
+# --- Opening scene: the old lady ---------------------------------------------------------------
+
+
+## The player is frozen; the old lady walks up from the right, the view turns to her, she talks
+## (DialogueBox), walks off to the right, and then Screen 03 opens.
+func _start_grandma_intro() -> void:
+	_put_phone_away()
+	_freeze_player(true)
+	_free_grandma()
+	if not is_instance_valid(player):
+		go_to(Step.MISSION1_INTRO)
+		return
+	var flat_forward: Vector3 = -player.global_transform.basis.z
+	flat_forward.y = 0.0
+	flat_forward = flat_forward.normalized()
+	var right: Vector3 = flat_forward.cross(Vector3.UP).normalized()
+	var base: Vector3 = player.global_position
+	var side: Vector3 = right * GRANDMA_SIDE_DISTANCE
+	_grandma = preload("res://scenes/props/old_lady.tscn").instantiate() as OldLady
+	player.get_parent().add_child(_grandma)
+	var world: Node3D = _grandma.get_parent() as Node3D
+	_grandma.position = world.to_local(base + side + flat_forward * GRANDMA_AHEAD_START)
+	var stand: Vector3 = base + flat_forward * GRANDMA_STAND_DISTANCE
+	_grandma.arrived.connect(_on_grandma_arrived)
+	_grandma.left.connect(_on_grandma_left)
+	_grandma.approach(world.to_local(stand), world.to_local(base))
+
+
+func _on_grandma_arrived() -> void:
+	if current_step != Step.GRANDMA_INTRO or not is_instance_valid(player):
+		return
+	var head: Node3D = player.get_node("Head") as Node3D
+	var angles: Vector2 = _look_angles(_grandma.global_position + Vector3(0.0, 1.5, 0.0), 20.0)
+	_kill_fire_tween()
+	_fire_tween = create_tween()
+	_fire_tween.tween_method(_turn_view.bind(player.rotation.y, head.rotation.x, angles),
+			0.0, 1.0, GRANDMA_TURN_SECONDS)
+	_fire_tween.finished.connect(_on_grandma_view_turned)
+
+
+func _on_grandma_view_turned() -> void:
+	if current_step == Step.GRANDMA_INTRO:
+		dialogue_box.show_lines(GRANDMA_NAME_KEY, GRANDMA_LINE_KEYS)
+
+
+func _on_grandma_talk_finished() -> void:
+	if current_step != Step.GRANDMA_INTRO or _grandma == null:
+		return
+	var forward: Vector3 = -player.global_transform.basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var right: Vector3 = forward.cross(Vector3.UP).normalized()
+	var world: Node3D = _grandma.get_parent() as Node3D
+	_grandma.leave(world.to_local(player.global_position + right * GRANDMA_SIDE_DISTANCE + forward * GRANDMA_AHEAD_START))
+
+
+func _on_grandma_left() -> void:
+	if current_step != Step.GRANDMA_INTRO:
+		return
+	_free_grandma()
+	go_to(Step.MISSION1_INTRO)
+
+
+func _free_grandma() -> void:
+	if is_instance_valid(_grandma):
+		_grandma.queue_free()
+	_grandma = null
+
+
 # --- Smartphone (Screen 11, #12) -------------------------------------------------------------
 
 
@@ -357,6 +496,12 @@ func _process(delta: float) -> void:
 	if _home_fire_armed and _player_is_exploring() and _far_enough_to_see_home_fire():
 		_home_fire_armed = false
 		_start_home_fire_if_needed()
+	# Mission 3 waits the same way (no other screen, no phone) and opens once.
+	if _mission3_pending and _player_is_exploring() and not smartphone.visible \
+			and not _alert_pending:
+		_mission3_pending = false
+		_mission3_shown = true
+		go_to(Step.MISSION3_INTRO)
 	# The friend's message waits until the player explores and the phone is fully put away.
 	if _friend_message_pending and _player_is_exploring() and not smartphone.visible \
 			and not _alert_pending:
@@ -430,7 +575,7 @@ func _player_is_exploring() -> bool:
 	if not is_instance_valid(player) or not player.can_move:
 		return false
 	if message_screen.visible or prep_result_screen.visible or fire_announcement_screen.visible \
-			or title_screen.visible or time_rewind_screen.visible:
+			or title_screen.visible or time_rewind_screen.visible or dialogue_box.visible:
 		return false
 	var phase: GameState.Phase = GameState.current_phase
 	return phase != GameState.Phase.QUAKE
@@ -449,6 +594,8 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		_alert_pending = false
 		_friend_message_pending = false
 		_friend_message_shown = false
+		_mission3_pending = false
+		_mission3_shown = false
 		_kill_fire_tween()
 		get_tree().call_group(FireGlow.GROUP, &"stop")
 		get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
@@ -560,6 +707,10 @@ func _connect_town() -> void:
 	var town: Node = get_tree().get_first_node_in_group(TownEvacuation.GROUP)
 	if town != null and not town.is_connected(&"player_stepped_out", _on_player_stepped_out):
 		town.connect(&"player_stepped_out", _on_player_stepped_out)
+	var entrance: EntranceExitTrigger = get_tree().get_first_node_in_group(EntranceExitTrigger.GROUP) \
+			as EntranceExitTrigger
+	if entrance != null and not entrance.player_exited.is_connected(_on_entrance_exited):
+		entrance.player_exited.connect(_on_entrance_exited)
 	# The lobby trigger for the friend's Chat App message (in apartment_1k.tscn).
 	var lobby: FriendMessageTrigger = get_tree().get_first_node_in_group(FriendMessageTrigger.GROUP) \
 			as FriendMessageTrigger
@@ -570,6 +721,16 @@ func _connect_town() -> void:
 ## The player stepped out of the building after the quake. With the gas or the breaker still on
 ## their own apartment is burning: once they are far enough away to see the 6th floor, the view
 ## turns up to it (Step.HOME_FIRE).
+## The player walked out of the entrance. With the breaker, gas and bag done (EVACUATION) Mission 2
+## is complete and Mission 3 opens; with the gas or the breaker still on (MITIGATION) nothing opens
+## (the time slip follows, see _on_player_stepped_out).
+func _on_entrance_exited() -> void:
+	if title_screen.visible or _slip_running or _mission3_shown:
+		return
+	if GameState.current_phase == GameState.Phase.EVACUATION:
+		_mission3_pending = true
+
+
 func _on_player_stepped_out() -> void:
 	if _slip_running or title_screen.visible:
 		return

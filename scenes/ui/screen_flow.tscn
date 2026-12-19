@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/fire_announcement_screen.tscn" id="5_fire"]
 [ext_resource type="PackedScene" path="res://scenes/ui/title_screen.tscn" id="6_title"]
 [ext_resource type="PackedScene" path="res://scenes/ui/time_rewind_screen.tscn" id="7_rewind"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="8_dialogue"]
 
 [node name="ScreenFlow" type="Node"]
 script = ExtResource("1_flow")
@@ -27,4 +28,7 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="TimeRewindScreen" parent="." instance=ExtResource("7_rewind")]
+unique_name_in_owner = true
+
+[node name="DialogueBox" parent="." instance=ExtResource("8_dialogue")]
 unique_name_in_owner = true

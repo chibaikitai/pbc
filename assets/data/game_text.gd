@@ -8,6 +8,7 @@ extends RefCounted
 ##
 ## Key groups (the first part of each key):
 ##   objective.*  the objective banner (HUD, layer 1)
+##   mission.*    the mission banner (HUD, layer 1): title and objective per mission (MissionRules)
 ##   prompt.*     interaction prompts shown at the crosshair; prompt.<prop>.<state>
 ##   sign.*       text written on in-world signs and displays (autolock LCD)
 ##   screen.*     shared text of full-screen and overlay UI
@@ -33,6 +34,21 @@ const TEXT: Dictionary[String, String] = {
 	"objective.quake_leave_bed_hint": "[%s] Get out of bed",
 	"objective.mitigation": "Take your bag and get out of the building",
 	"objective.evacuation": "All safety checks done - evacuate to the Sakura Elementary School gym. Follow the signs!",
+	# Mission banner (large at the top centre when a mission starts, then top left)
+	"mission.title.1_1": "Mission 1-1: Go Home",
+	"mission.title.1_2": "Mission 1-2: Prepare for the Earthquake",
+	"mission.title.2": "Mission 2: Evacuate from the Building",
+	"mission.title.3": "Mission 3: Evacuate to the Shelter",
+	"mission.title.2p_breaker": "Mission 2+: Prevent the Electrical Leak",
+	"mission.title.2p_gas": "Mission 2+: Prevent the Gas Leak",
+	"mission.title.2p_both": "Mission 2+: Prevent the Electrical and Gas Leaks",
+	"mission.objective.2p_breaker": "Prevent the Electrical Leak",
+	"mission.objective.2p_gas": "Prevent the Gas Leak",
+	"mission.objective.2p_both": "Prevent the Electrical and Gas Leaks",
+	"mission.objective.1_1": "Go to your home: Room 601, 6F",
+	"mission.objective.1_2": "Pack your emergency bag",
+	"mission.objective.2": "Get out of the building",
+	"mission.objective.3": "Evacuate to the Sakura Elementary School gym. Follow the signs!",
 
 	# Shared screen text. %s is a key name from InputLabels.
 	"screen.continue_prompt": "[%s] Continue",
@@ -41,7 +57,7 @@ const TEXT: Dictionary[String, String] = {
 	"screen.results_prompt": "[%s] See Results",
 	"screen.close_hint": "Press [%s] again to close",
 	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
-	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Phone",
+	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Mission    [%s] Phone",
 
 	# Title screen (Screen 01, #2). The hints take key names from InputLabels.
 	"screen.title.label": "EARTHQUAKE SURVIVAL",
@@ -173,22 +189,44 @@ const TEXT: Dictionary[String, String] = {
 	# Shared mini-game completion & gas valve mini-game (Screen 15, #16)
 	"screen.minigame.completed": "MISSION COMPLETED",
 	"screen.gas.title": "GAS VALVE CONTROL",
-	"screen.gas.instruction_1": "TAP a key to turn clockwise. SHIFT + key turns back.",
-	"screen.gas.instruction_2": "Other dials may slip open while you turn. Keep them closed!",
+	"screen.gas.intro.title": "HOW TO CLOSE THE GAS VALVE",
+	"screen.gas.intro.goal": "Set all three dials to 100% to stop the gas.",
+	"screen.gas.intro.step_1_title": "1  GRAB",
+	"screen.gas.intro.step_1_body": "Press and hold the left mouse button on a dial.",
+	"screen.gas.intro.step_2_title": "2  SPIN",
+	"screen.gas.intro.step_2_body": "Drag around the valve. The percent shows how close you are.",
+	"screen.gas.intro.step_3_title": "3  LOCK",
+	"screen.gas.intro.step_3_body": "Let go at 100%. The dial turns green and stays closed.",
+	"screen.gas.intro.demo_label": "WATCH HOW IT WORKS",
+	"screen.gas.intro.start": "START",
+	"screen.gas.intro.start_hint": "ENTER or click",
+	"screen.gas.instruction_1": "DRAG a dial with the mouse to spin it. Set all three dials to 100%.",
+	"screen.gas.instruction_2": "Let go at 100% to lock a dial. Turn it again to change it.",
 	"screen.gas.back": "ESC  BACK",
 	"screen.gas.completed_sub": "Gas valve closed",
 	"screen.gas.flow_label": "GAS FLOW",
 	"screen.gas.closed_count": "%d / %d",
 	"screen.gas.closed_state": "CLOSED",
-	"screen.gas.tap_hint": "TAP TAP TAP",
+	"screen.gas.drag_hint": "DRAG TO SPIN",
 	"screen.gas.dial_1": "DIAL 1 - OUTER",
 	"screen.gas.dial_2": "DIAL 2",
-	"screen.gas.dial_3": "DIAL 3",
-	"screen.gas.dial_4": "DIAL 4",
-	"screen.gas.dial_5": "DIAL 5 - INNER",
+	"screen.gas.dial_3": "DIAL 3 - INNER",
 
 	# Breaker switchboard mini-game (Screen 16, #17). %s is a key name, %d is volts.
 	"screen.breaker.title": "TURN OFF THE BREAKER",
+	"screen.breaker.intro.title": "HOW TO TURN OFF THE BREAKER",
+	"screen.breaker.intro.goal": "Cut every live line to the apartment. Each flip uses some power.",
+	"screen.breaker.intro.step_1_title": "1  FOLLOW",
+	"screen.breaker.intro.step_1_body": "Glowing lines carry power from the FEED to the APARTMENT.",
+	"screen.breaker.intro.step_2_title": "2  FLIP",
+	"screen.breaker.intro.step_2_body": "Click a switch to turn it OFF. Each flip uses power from the bar.",
+	"screen.breaker.intro.step_3_title": "3  CUT ALL",
+	"screen.breaker.intro.step_3_body": "No live line left means power off. Sparking switches are broken: cut around them.",
+	"screen.breaker.intro.demo_label": "WATCH HOW IT WORKS",
+	"screen.breaker.intro.demo_live": "POWER REACHES THE APARTMENT",
+	"screen.breaker.intro.demo_still": "STILL POWERED - CUT THE OTHER ROUTE TOO",
+	"screen.breaker.intro.start": "START",
+	"screen.breaker.intro.start_hint": "ENTER or click",
 	"screen.breaker.instruction": "Cut every live line to the apartment before the power comes back. Each flip uses power from the bar.",
 	"screen.breaker.keys": "[Arrows] Move\n[%s] Flip (or click)\n[Esc] Back",
 	"screen.breaker.feed_label": "FEED",
@@ -344,6 +382,11 @@ const TEXT: Dictionary[String, String] = {
 	"screen.elevator_slip": "You should never take the elevator after an earthquake.",
 	# The player's own words after the preparation (Mission 1): a hint to go to bed, not an order.
 	"screen.sleepy": "(Yawn) I'm getting really sleepy.",
+	# The old lady's opening scene (Game Start, before Screen 03): she jokes about an earthquake.
+	"screen.grandma.name": "Old Lady",
+	"screen.grandma.line_1": "Moshimo... What if... there will be an earthquake in near time...?",
+	"screen.grandma.line_2": "Hahaha! I'm just joking, son.",
+	"screen.grandma.line_3": "Take care.",
 }
 
 
