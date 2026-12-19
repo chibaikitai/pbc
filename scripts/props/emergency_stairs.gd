@@ -21,7 +21,7 @@ signal descent_finished
 @export var floors: Array[int] = [5, 4, 3, 2, 1]
 @export var floor_seconds: float = 0.55
 ## Where the player stands, and which way they look, after reaching the ground floor.
-@export var ground_position: Vector3 = Vector3(4.25, -14.85, -4.7)
+@export var ground_position: Vector3 = Vector3(4.0, -14.85, -4.7)
 @export var ground_yaw_deg: float = 0.0
 @export var arrive_pause_seconds: float = 2.5
 

@@ -47,8 +47,34 @@ size = Vector3(0.1, 2.5, 1.8)
 [sub_resource type="BoxShape3D" id="Shape_top"]
 size = Vector3(0.34, 2.0, 1.7)
 
-[sub_resource type="BoxMesh" id="Mesh_lobby_door"]
-size = Vector3(1.0, 2.1, 0.05)
+[sub_resource type="StandardMaterial3D" id="Mat_silver"]
+albedo_color = Color(0.74, 0.75, 0.77, 1)
+metallic = 0.35
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Mat_step"]
+albedo_color = Color(0.3, 0.3, 0.32, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+albedo_color = Color(0.05, 0.05, 0.06, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_slat"]
+size = Vector3(0.028, 1.98, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+size = Vector3(0.05, 2.1, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_rail"]
+size = Vector3(1.1, 0.06, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_handle"]
+size = Vector3(0.12, 0.03, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_backing"]
+size = Vector3(1.1, 2.1, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_step"]
+size = Vector3(0.95, 0.04, 0.02)
 
 [sub_resource type="BoxMesh" id="Mesh_sign"]
 size = Vector3(1.15, 0.3, 0.03)
@@ -153,13 +179,141 @@ font_size = 32
 pixel_size = 0.0032
 outline_size = 4
 
-[node name="LobbyStairsDoor" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, -13.85, -3.9)
-mesh = SubResource("Mesh_lobby_door")
-surface_material_override/0 = SubResource("Mat_gate")
+[node name="LobbyStairsGate" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, -14.9, -3.91)
+
+[node name="Backing" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.03)
+mesh = SubResource("Mesh_backing")
+surface_material_override/0 = SubResource("Mat_dark")
+
+[node name="Step0" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.018)
+mesh = SubResource("Mesh_step")
+surface_material_override/0 = SubResource("Mat_step")
+
+[node name="Step1" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.018)
+mesh = SubResource("Mesh_step")
+surface_material_override/0 = SubResource("Mat_step")
+
+[node name="Step2" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.018)
+mesh = SubResource("Mesh_step")
+surface_material_override/0 = SubResource("Mat_step")
+
+[node name="Step3" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.018)
+mesh = SubResource("Mesh_step")
+surface_material_override/0 = SubResource("Mat_step")
+
+[node name="Step4" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.018)
+mesh = SubResource("Mesh_step")
+surface_material_override/0 = SubResource("Mat_step")
+
+[node name="Step5" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.018)
+mesh = SubResource("Mesh_step")
+surface_material_override/0 = SubResource("Mat_step")
+
+[node name="PostL" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.05, 0)
+mesh = SubResource("Mesh_post")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="PostM" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("Mesh_post")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="PostR" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.05, 0)
+mesh = SubResource("Mesh_post")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="RailTop" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="RailMid" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="RailLow" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="SlatA0" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.455, 1.05, 0.0)
+mesh = SubResource("Mesh_slat")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="SlatA1" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.373, 1.05, 0.0)
+mesh = SubResource("Mesh_slat")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="SlatA2" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.291, 1.05, 0.0)
+mesh = SubResource("Mesh_slat")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="SlatA3" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.209, 1.05, 0.0)
+mesh = SubResource("Mesh_slat")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="SlatA4" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.127, 1.05, 0.0)
+mesh = SubResource("Mesh_slat")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="SlatA5" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, 1.05, 0.0)
+mesh = SubResource("Mesh_slat")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="SlatB0" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 1.05, 0.0)
+mesh = SubResource("Mesh_slat")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="SlatB1" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.177, 1.05, 0.0)
+mesh = SubResource("Mesh_slat")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="SlatB2" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.259, 1.05, 0.0)
+mesh = SubResource("Mesh_slat")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="SlatB3" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.341, 1.05, 0.0)
+mesh = SubResource("Mesh_slat")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="SlatB4" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.423, 1.05, 0.0)
+mesh = SubResource("Mesh_slat")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="SlatB5" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.505, 1.05, 0.0)
+mesh = SubResource("Mesh_slat")
+surface_material_override/0 = SubResource("Mat_silver")
+
+[node name="Handle" type="MeshInstance3D" parent="LobbyStairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 1.0, -0.04)
+mesh = SubResource("Mesh_handle")
+surface_material_override/0 = SubResource("Mat_silver")
 
 [node name="LobbyStairsSign" type="MeshInstance3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.25, -12.45, -3.92)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.0, -12.45, -3.92)
 mesh = SubResource("Mesh_sign")
 surface_material_override/0 = SubResource("Mat_sign")
 

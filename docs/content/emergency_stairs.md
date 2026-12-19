@@ -19,7 +19,7 @@ Texts are in `assets/data/game_text.gd` (`prompt.stairs.*`).
   once. No crouch, nothing recorded, no text. During the quake only "Take cover!" shows.
 - After the quake the player crouches on the landing for 0.8 s to go down. The route is recorded
   (`Route.STAIRS`, phase EVACUATION).
-- Either way the player ends on the 1F lobby floor right next to the elevator (a green STAIRS
-  door on the wall beside it), with control back.
+- Either way the player ends on the 1F lobby floor right next to the elevator (a silver slatted
+  double gate and a STAIRS sign on the wall beside it), with control back.
 - The stairs do not end the run. The run ends at the evacuation shelter (`ShelterGoal`, which
   calls `GameState.complete_evacuation()`); the final review then shows "You used the stairs".
