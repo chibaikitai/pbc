@@ -12,13 +12,17 @@ extends Node3D
 const PICKUP_SCENE: PackedScene = preload("res://scenes/props/packing_pickup.tscn")
 const BAG_SCENE: PackedScene = preload("res://scenes/props/emergency_bag.tscn")
 const SPOTS_NODE: String = "PackingSpots"
+## In the genkan, centred on the doorway into the flat (the doorway is about 1.5 m wide and the
+## bag plus the player's 0.7 m body leave no gap either side).
+const BAG_POSITION: Vector3 = Vector3(0.0, 0.1, -3.4)
 
 
 func _ready() -> void:
 	var backpack: Node3D = BAG_SCENE.instantiate() as Node3D
-	# For now it stands in front of the kitchen run, turned along the counter so the hallway stays open.
-	backpack.position = Vector3(-1.75, 0.1, -1.5)
-	backpack.rotation.y = PI / 2.0
+	# The red backpack stands in the genkan, right in front of the doorway to the flat, so the
+	# player has to pick it up to get in. Its front (the zip pocket) faces the front door.
+	backpack.position = BAG_POSITION
+	backpack.rotation.y = PI
 	add_child(backpack)
 	var spots: Node = null
 	if get_parent() != null:
