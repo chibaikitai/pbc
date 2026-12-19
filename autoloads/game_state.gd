@@ -1,4 +1,7 @@
 extends Node
+## Global `GameState` Autoload: owns the four-phase mission loop (`PREP` -> `QUAKE` ->
+## `MITIGATION` -> `EVACUATION`), run-wide safety flags, packed item IDs, and `ResponseRecord`
+## snapshots for scoring.
 
 # Enum that defines the current phase of the mission
 enum Phase {

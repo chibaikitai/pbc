@@ -5,7 +5,6 @@
 [ext_resource type="LightmapGIData" uid="uid://bsuams2q5lvrf" path="res://scenes/world/apartment_1k.lmbake" id="2_prbg3"]
 [ext_resource type="PackedScene" uid="uid://3s7oqoc00ilt" path="res://scenes/player/player.tscn" id="2_ytumw"]
 [ext_resource type="PackedScene" uid="uid://3tnin7w3uk5x" path="res://scenes/props/circuit_breaker.tscn" id="3_fc6vu"]
-[ext_resource type="PackedScene" uid="uid://dh1umeioetgwb" path="res://scenes/ui/mock_bag_ui.tscn" id="7_u3u0o"]
 [ext_resource type="Script" uid="uid://djuhbywtqqec" path="res://scripts/world/quake_controller.gd" id="8_quake"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debrief_ui.tscn" id="9_debrief"]
 [ext_resource type="PackedScene" path="res://scenes/ui/exploration_ui.tscn" id="40_exploration_ui"]
@@ -52,10 +51,12 @@
 [ext_resource type="PackedScene" path="res://assets/models/bath_props/bath_thermostat.glb" id="bp_thermostat"]
 [ext_resource type="PackedScene" path="res://scenes/props/kitchen_run.tscn" id="40_kitchen_run"]
 [ext_resource type="PackedScene" path="res://scenes/props/clothes_rack.tscn" id="97_clothes_rack"]
+[ext_resource type="PackedScene" path="res://scenes/props/chest_drawers.tscn" id="98_chest_drawers"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/first_aid.tscn" id="item_first_aid"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/mobile_battery.tscn" id="item_mobile_battery"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/toiletries.tscn" id="item_toiletries"]
 [ext_resource type="PackedScene" path="res://scenes/world/home_arrival.tscn" id="home_arrival"]
+[ext_resource type="PackedScene" path="res://scenes/props/door_nameplate.tscn" id="99_door_nameplate"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -470,6 +471,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.1, -3.8)
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 4.45, 0.1, -4.28)
 is_interactable = false
 
+[node name="DoorNameplate601" parent="Props/Exterior" instance=ExtResource("99_door_nameplate")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.1, -4.3)
+
 [node name="EmergencyStairs" parent="Props/Exterior" instance=ExtResource("99_emergency_stairs")]
 
 [node name="BalconySlidingDoor" parent="Props" unique_id=1366358026 instance=ExtResource("10_sliding_door")]
@@ -523,6 +527,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.1, 0.013719171)
 
 [node name="ClothesRack" parent="Props/MainRoom" instance=ExtResource("97_clothes_rack")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.21, 0.1, 0.08)
+
+[node name="ChestDrawers" parent="Props/MainRoom" instance=ExtResource("98_chest_drawers")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.565, 0.1, -0.827)
 
 [node name="Kitchen" type="Node3D" parent="Props" unique_id=1871224734]
 
@@ -759,12 +766,6 @@ theme_override_constants/margin_top = 12
 [node name="DebugStatusLabel" type="Label" parent="DebugUI/MarginContainer" unique_id=286492772]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="BagLayer" type="CanvasLayer" parent="." unique_id=1225919334]
-layer = 10
-visible = false
-
-[node name="MockBagUI" parent="BagLayer" unique_id=1957031861 instance=ExtResource("7_u3u0o")]
 
 [node name="DebriefLayer" type="CanvasLayer" parent="." unique_id=108414595]
 layer = 20

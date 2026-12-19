@@ -1,5 +1,6 @@
 class_name AutolockDoor
 extends Node3D
+## 1F apartment building sliding glass autolock doors with status LED/label and auto-close timer.
 
 signal lock_state_changed(is_unlocked: bool)
 

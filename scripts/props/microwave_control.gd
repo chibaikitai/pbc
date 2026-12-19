@@ -9,9 +9,9 @@ extends Interactable
 ## The green front display; it goes dark while the breaker is off (#89).
 @export var display: MeshInstance3D
 @export var heat_seconds: float = 8.0
-@export var start_prompt: String = "[E] Start Microwave"
-@export var stop_prompt: String = "[E] Stop Microwave"
-@export var door_open_prompt: String = "[Close the door first]"
+@export var start_prompt_key: String = "prompt.microwave.start"
+@export var stop_prompt_key: String = "prompt.microwave.stop"
+@export var door_open_prompt_key: String = "prompt.microwave.door_open"
 
 signal finished
 
@@ -40,10 +40,10 @@ func get_prompt() -> String:
 	if _no_power():
 		return GameText.get_text("prompt.microwave.no_power")
 	if running:
-		return "%s (%d s)" % [stop_prompt, ceili(_remaining)]
+		return GameText.format("prompt.microwave.stop_remaining", [GameText.get_text(stop_prompt_key), ceili(_remaining)])
 	if is_instance_valid(door) and door.is_open:
-		return door_open_prompt
-	return start_prompt
+		return GameText.get_text(door_open_prompt_key)
+	return GameText.get_text(start_prompt_key)
 
 
 func interact(interactor: Node) -> void:

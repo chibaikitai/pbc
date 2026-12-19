@@ -1001,10 +1001,6 @@ func _build_map_page() -> VBoxContainer:
 	map_view.name = "MapView"
 	map_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page.add_child(map_view)
-	var caption: Label = _label(GameText.get_text("phone.map.caption"), 3.4)
-	caption.add_theme_color_override("font_color", MUTED_COLOR)
-	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	page.add_child(caption)
 	return page
 
 
@@ -1191,7 +1187,7 @@ func _apply_style() -> void:
 	_pages[PhoneHome.APP_ALERTS].add_theme_constant_override("separation", _px(1.0))
 	_style_alert_cards()
 	if map_view != null:
-		map_view.custom_minimum_size.y = _px(46.0)
+		map_view.custom_minimum_size.y = _px(52.0)
 	if _shindo_bar != null:
 		_shindo_bar.custom_minimum_size.y = _px(7.0)
 		_shindo_bar.queue_redraw()

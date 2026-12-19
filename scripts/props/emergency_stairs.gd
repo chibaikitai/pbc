@@ -11,6 +11,9 @@ extends Node3D
 ## final review can see it. The run does not end here: reaching the evacuation shelter does
 ## (ShelterGoal). The elevator is never involved.
 
+## ScreenFlow resets the stairs through this group after a time slip.
+const GROUP: StringName = &"emergency_stairs"
+
 signal descent_started
 ## The player stands on the ground floor next to the elevator, with control back.
 signal descent_finished
@@ -37,6 +40,7 @@ var _fade: ColorRect = null
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_build_overlay()
 	_top.body_entered.connect(_on_top_body_entered)
 	_top.body_exited.connect(_on_top_body_exited)
@@ -70,6 +74,20 @@ func _blocked_text() -> String:
 	if GameState.current_phase == GameState.Phase.QUAKE:
 		return GameText.get_text("prompt.door.no_exit_quake")
 	return ""
+
+
+## After a time slip the player is back upstairs and the way down is open again: a finished
+## descent (`is_finished`) would otherwise keep the stairs shut for the rest of the run.
+func reset_after_time_slip() -> void:
+	is_finished = false
+	is_descending = false
+	_player = null
+	_crouch_time = 0.0
+	set_process(false)
+	if _hint != null:
+		_hint.visible = false
+	if _fade != null:
+		_fade.color.a = 0.0
 
 
 func _on_top_body_entered(body: Node3D) -> void:

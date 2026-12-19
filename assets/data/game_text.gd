@@ -62,7 +62,8 @@ const TEXT: Dictionary[String, String] = {
 	"screen.guide.guide": "How to Play",
 	"screen.guide.phone": "Phone (arrow keys, Enter, Backspace)",
 
-	# Emergency bag
+	# Emergency bag & room pickups
+	"prompt.interact.default": "[E] Interact",
 	"prompt.bag.pack": "[E] Pack Emergency Bag",
 	"prompt.bag.repack": "[E] Repack Emergency Bag",
 	"prompt.bag.pickup": "[E] Pick Up Backpack",
@@ -70,6 +71,26 @@ const TEXT: Dictionary[String, String] = {
 	"notice.pickup.held": "Holding %s - [T] Store in inventory",
 	"notice.pickup.need_bag": "Holding %s - find the backpack first",
 	"notice.pickup.shelf_need_bag": "Find the backpack, or [E] put the item back",
+	"prompt.item.take_out": "[E] Take Out %s",
+	"prompt.item.take": "[E] Take %s",
+	"prompt.item.put_back": "[E] Put Back %s",
+	"prompt.item.use_light_on": "Turn On Light",
+	"prompt.item.use_light_off": "Turn Off Light",
+	"prompt.item.use_open": "Open",
+	"prompt.item.use_close": "Close",
+	"prompt.item.use_charge": "Charge Phone",
+	"notice.item.holding": "[%s] Put in Bag   [%s] Put Back (aim at the shelf)",
+	"notice.item.holding_use": "   [%s] %s",
+	"notice.item.bagged": "Put %s in the bag   ([%s] Take Out)",
+	"notice.item.already_bagged": "You already have a %s in the bag",
+	"notice.item.first_aid_contents": "Inside: adhesive bandages, a bandage roll and antiseptic",
+	"notice.item.phone_already_charged": "Your phone is already fully charged",
+	"notice.item.phone_charging": "Charging your phone in the bag. It will be done in 5 minutes.",
+	"notice.item.phone_charged": "Your phone is fully charged (100%)",
+
+	# Bed
+	"prompt.bed.sleep": "[E] Sleep",
+	"prompt.bed.wake": "[E] Get Up",
 
 	# Clothes rack coat
 	"prompt.coat.wear": "[E] Put On Coat",
@@ -91,6 +112,27 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.stairs.floor": "%dF",
 	"prompt.stairs.arrived": "You reached the ground floor. Now get out of the building!",
 
+	# Sliding drawers, cabinets and kitchen appliances
+	"prompt.drawer.open": "[E] Open Drawer",
+	"prompt.drawer.close": "[E] Close Drawer",
+	"prompt.cabinet.open": "[E] Open Cabinet",
+	"prompt.cabinet.close": "[E] Close Cabinet",
+	"prompt.freezer.open": "[E] Open Freezer",
+	"prompt.freezer.close": "[E] Close Freezer",
+	"prompt.fridge.open": "[E] Open Fridge",
+	"prompt.fridge.close": "[E] Close Fridge",
+	"prompt.microwave.open": "[E] Open Microwave",
+	"prompt.microwave.close": "[E] Close Microwave",
+	"prompt.microwave.start": "[E] Start Microwave",
+	"prompt.microwave.stop": "[E] Stop Microwave",
+	"prompt.microwave.stop_remaining": "%s (%d s)",
+	"prompt.microwave.door_open": "[Close the door first]",
+	"prompt.faucet.turn_on": "[E] Turn On Water",
+	"prompt.faucet.turn_off": "[E] Turn Off Water",
+	"prompt.stove.ignite": "[E] Ignite Burner",
+	"prompt.stove.extinguish": "[E] Turn Off Burner",
+	"prompt.stove.no_gas": "[Gas is shut off]",
+
 	# Sliding glass door
 	"prompt.sliding_door.open": "[E] Open Sliding Door",
 	"prompt.sliding_door.close": "[E] Close Sliding Door",
@@ -110,6 +152,42 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.breaker.done": "[Main Breaker] Off",
 	"prompt.breaker.after_quake": "[Main Breaker] Turn it off after an earthquake",
 
+	# Bag packing screen (Screen 06, #7)
+	"screen.bag.title": "PACK YOUR EMERGENCY BAG - EXPERIMENT",
+	"screen.bag.instruction": "Drag items into or around the bag. Click to select or remove. R rotates. B closes.",
+	"screen.bag.inventory_title": "INVENTORY - COLLECTED ITEMS",
+	"screen.bag.finish": "FINISH PREPARATION",
+	"screen.bag.ready_to_sleep": "READY TO SLEEP",
+	"screen.bag.finished": "PREPARATION FINISHED",
+	"screen.bag.locked_status": "The bag is packed. You cannot change it now.",
+	"screen.bag.rotated_yes": "yes",
+	"screen.bag.rotated_no": "no",
+	"screen.bag.status_rotated": "Rotated: %s. Select a cell.",
+	"screen.bag.status_selected": "Selected %s. Select a cell; press R to rotate.",
+	"screen.bag.status_packed_next": "Item packed. Select another item.",
+	"screen.bag.status_packed": "Item packed.",
+	"screen.bag.status_moved": "Item moved.",
+	"screen.bag.status_no_fit": "That item does not fit there. Try another cell or rotate it.",
+	"screen.bag.tooltip": "%s (%d x %d)",
+	"screen.bag.cell_count": "BACKPACK  %d / %d CELLS",
+
+	# Shared mini-game completion & gas valve mini-game (Screen 15, #16)
+	"screen.minigame.completed": "MISSION COMPLETED",
+	"screen.gas.title": "GAS VALVE CONTROL",
+	"screen.gas.instruction_1": "TAP a key to turn clockwise. SHIFT + key turns back.",
+	"screen.gas.instruction_2": "Other dials may slip open while you turn. Keep them closed!",
+	"screen.gas.back": "ESC  BACK",
+	"screen.gas.completed_sub": "Gas valve closed",
+	"screen.gas.flow_label": "GAS FLOW",
+	"screen.gas.closed_count": "%d / %d",
+	"screen.gas.closed_state": "CLOSED",
+	"screen.gas.tap_hint": "TAP TAP TAP",
+	"screen.gas.dial_1": "DIAL 1 - OUTER",
+	"screen.gas.dial_2": "DIAL 2",
+	"screen.gas.dial_3": "DIAL 3",
+	"screen.gas.dial_4": "DIAL 4",
+	"screen.gas.dial_5": "DIAL 5 - INNER",
+
 	# Breaker switchboard mini-game (Screen 16, #17). %s is a key name, %d is volts.
 	"screen.breaker.title": "TURN OFF THE BREAKER",
 	"screen.breaker.instruction": "Cut every live line to the apartment before the power comes back. Each flip uses power from the bar.",
@@ -128,6 +206,7 @@ const TEXT: Dictionary[String, String] = {
 	"screen.breaker.hint_tripped": "Out of power: the circuit tripped and every switch reset.",
 	"screen.breaker.success_title": "POWER OFF",
 	"screen.breaker.success_body": "You cut the power to the apartment. When the power comes back after an earthquake, damaged wires and fallen heaters can start fires. Always turn off the main breaker before you leave.",
+	"screen.breaker.completed_sub": "Breaker shut off",
 
 	# Autolock buttons
 	"prompt.autolock.unlock": "[E] Unlock Autolock (Room 601 Key)",
@@ -209,7 +288,6 @@ const TEXT: Dictionary[String, String] = {
 	"phone.hint.like": "[%s] Like",
 	"phone.hint.next": "[%s] Next",
 	"phone.hint.zoom": "[%s/%s] Zoom",
-	"phone.map.caption": "Blue arrow: you and your direction.",
 	# Clips app (a made-up short-video feed; creators and numbers are not real).
 	"phone.clips.tab_following": "Following",
 	"phone.clips.tab_for_you": "For You",
@@ -251,6 +329,11 @@ const TEXT: Dictionary[String, String] = {
 	"screen.home_fire.seen": "A room on the 6th floor is on fire. That is your apartment!",
 	"screen.home_fire.breaker": "It seems an electrical leak started the fire.",
 	"screen.home_fire.gas": "It seems leaking gas started the fire.",
+	"screen.home_fire.both": "It seems an electrical leak and a gas leak started the fire.",
+	# The elevator stopped between floors after the quake (time slip, like the apartment fire).
+	"screen.elevator_slip": "You should never take the elevator after an earthquake.",
+	# The player's own words after the preparation (Mission 1): a hint to go to bed, not an order.
+	"screen.sleepy": "(Yawn) I'm getting really sleepy.",
 }
 
 

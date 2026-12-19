@@ -1,5 +1,7 @@
 class_name LightSwitch
 extends Interactable
+## Wall light switch controlling an apartment light and its emissive fixture mesh; disabled
+## when the main breaker is shut off.
 
 @export var light_name: String = "Light"
 @export var target_light: Node3D

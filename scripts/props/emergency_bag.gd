@@ -1,5 +1,6 @@
 class_name EmergencyBagProp
 extends Interactable
+## Collectible 3D emergency backpack in the apartment; picking it up enables bag packing (`[B]`).
 
 func interact(interactor: Node) -> void:
 	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory

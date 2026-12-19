@@ -4,8 +4,8 @@ extends Area3D
 ## first goal is to go home. This trigger covers the flat's hallway just past the genkan step;
 ## the first time the player walks in, `arrived` fires once and `reached` stays true for the
 ## rest of the run (a new run reloads the scene). The level controller (test_room.gd) shows
-## the "go to your home" objective until then (see go_home_pending()), then the normal PREP
-## objective. It keeps no GameState field and never changes the phase.
+## the "go to your home" objective until then (see go_home_pending()), then hides it (no
+## objective shows for the rest of PREP). It keeps no GameState field and never changes the phase.
 
 signal arrived
 

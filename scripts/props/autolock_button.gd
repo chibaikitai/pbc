@@ -1,5 +1,7 @@
 class_name AutolockButton
 extends Interactable
+## 1F lobby autolock intercom (outside) or exit button (inside): unlocks and opens `AutolockDoor`
+## and updates the LCD readout.
 
 @export var autolock_door: Node3D
 @export var lcd_label: Label3D

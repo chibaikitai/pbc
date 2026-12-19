@@ -46,6 +46,14 @@ func start(keys: Array[String] = LINE_KEYS) -> void:
 	_show_line(0)
 
 
+## Hides the subtitle at once without `finished` (the sleepy line when the quake starts).
+func stop() -> void:
+	_playing = false
+	_line_index = -1
+	visible = false
+	set_process(false)
+
+
 func _process(delta: float) -> void:
 	advance(delta)
 

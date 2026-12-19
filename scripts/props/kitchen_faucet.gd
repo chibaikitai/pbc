@@ -4,8 +4,8 @@ extends Interactable
 
 @export var stream: Node3D
 @export var splash: CPUParticles3D
-@export var on_prompt: String = "[E] Turn Off Water"
-@export var off_prompt: String = "[E] Turn On Water"
+@export var on_prompt_key: String = "prompt.faucet.turn_off"
+@export var off_prompt_key: String = "prompt.faucet.turn_on"
 
 var running: bool = false
 var _audio: AudioStreamPlayer3D = null
@@ -20,7 +20,7 @@ func _ready() -> void:
 
 
 func get_prompt() -> String:
-	return on_prompt if running else off_prompt
+	return GameText.get_text(on_prompt_key if running else off_prompt_key)
 
 
 func interact(interactor: Node) -> void:
