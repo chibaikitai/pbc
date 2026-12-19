@@ -5,7 +5,7 @@ Texts are in `assets/data/game_text.gd` (`prompt.stairs.*`).
 | When | Text |
 |---|---|
 | Door prompt | [E] Open Emergency Stairs Door / [E] Close Emergency Stairs Door |
-| Before the quake | [Door] Complete preparation first |
+| Before the simulation (PREP) | no text: the player just goes down (no posture, nothing recorded, play continues outside) |
 | During the quake | [Door] Take cover! Do not exit during quake |
 | On the landing, standing | Stay low on the stairs! Hold [C] to crouch, then go down. |
 | Crouching | Keep low... hold the handrail. |
@@ -21,4 +21,4 @@ Texts are in `assets/data/game_text.gd` (`prompt.stairs.*`).
 - The route is recorded (`Route.STAIRS`, phase EVACUATION), the player appears on the ground floor
   outside the building, and the run ends once as a Game Clear (`GameState.complete_evacuation()`,
   then Screen 20 with the "You used the stairs" review).
-- Standing on the landing in PREP or during the quake does nothing.
+- Before the simulation (PREP) the stairs work normally: no crouch needed, no route recorded, no Game Clear. During the quake the landing only shows "Take cover!".

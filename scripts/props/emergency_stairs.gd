@@ -2,6 +2,7 @@ class_name EmergencyStairs
 extends Node3D
 ## Screen 19 (#20): the emergency stairs, the safe way down after the earthquake.
 ##
+## Before the simulation (PREP) going down is plain: no posture, nothing recorded, the run goes on.
 ## Behind the stairwell door the player stands on the landing (the StairsTop trigger). The
 ## instruction asks them to stay low: crouching for a moment starts the descent, standing up
 ## keeps the hint on screen. The descent is a short scene (fade, floor numbers 5F..1F) that
@@ -50,6 +51,10 @@ func _process(delta: float) -> void:
 		_show_hint(blocked)
 		_crouch_time = 0.0
 		return
+	# Before the simulation starts (PREP) the stairs are just stairs: no posture needed.
+	if GameState.current_phase == GameState.Phase.PREP:
+		_descend()
+		return
 	if bool(_player.get("is_crouching")):
 		_crouch_time += delta
 		_show_hint(GameText.get_text("prompt.stairs.keep_low"))
@@ -62,11 +67,8 @@ func _process(delta: float) -> void:
 
 ## Why the stairs cannot be used right now ("" when they can).
 func _blocked_text() -> String:
-	match GameState.current_phase:
-		GameState.Phase.PREP:
-			return GameText.get_text("prompt.door.prep_first")
-		GameState.Phase.QUAKE:
-			return GameText.get_text("prompt.door.no_exit_quake")
+	if GameState.current_phase == GameState.Phase.QUAKE:
+		return GameText.get_text("prompt.door.no_exit_quake")
 	return ""
 
 
@@ -90,8 +92,11 @@ func _descend() -> void:
 		return
 	is_descending = true
 	descent_started.emit()
-	GameState.choose_evacuation_route(ResponseRecord.Route.STAIRS)
-	GameState.set_phase(GameState.Phase.EVACUATION)
+	# Only a real evacuation (after the quake) is recorded and ends the run.
+	var evacuating: bool = GameState.current_phase != GameState.Phase.PREP
+	if evacuating:
+		GameState.choose_evacuation_route(ResponseRecord.Route.STAIRS)
+		GameState.set_phase(GameState.Phase.EVACUATION)
 	var player: CharacterBody3D = _player
 	player.set("can_move", false)
 	_show_hint(GameText.get_text("prompt.stairs.descending"))
@@ -106,9 +111,16 @@ func _descend() -> void:
 	await _fade_to(0.0, 0.8)
 	await get_tree().create_timer(arrive_pause_seconds).timeout
 	_hint.visible = false
+	descent_finished.emit()
+	if not evacuating:
+		# Just a trip downstairs before the simulation: give control back, nothing is recorded.
+		player.set("can_move", true)
+		is_descending = false
+		_player = null
+		set_process(false)
+		return
 	is_finished = true
 	set_process(false)
-	descent_finished.emit()
 	GameState.complete_evacuation()
 
 
