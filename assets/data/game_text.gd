@@ -99,7 +99,7 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.item.use_charge": "Charge Phone",
 	"notice.item.holding": "[%s] Put in Bag   [%s] Put Back",
 	"notice.item.holding_use": "   [%s] %s",
-	"notice.item.bagged": "Put %s in the bag   ([%s] Take Out)",
+	"notice.item.bagged": "Put %s in the bag",
 	"notice.item.already_bagged": "You already have a %s in the bag",
 	"notice.item.one_book_only": "Only one book fits in the bag",
 	"notice.bag.added": "%s\nAdded to the bag",
