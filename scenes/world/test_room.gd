@@ -206,14 +206,18 @@ func _mission_screen_key() -> StringName:
 
 func _current_mission() -> String:
 	return MissionRules.mission_id(GameState.current_phase, home_reached, GameState.bag_packed,
-			mission2_shown, stepped_out, _leak_cause())
+			mission2_shown, stepped_out, _leak_cause(), _elevator_slip())
 
 
 ## What is still on after a time slip (HomeFire.Cause), so the mission becomes "Prevent the ... Leak".
 func _leak_cause() -> int:
-	if GameState.time_slips <= 0:
-		return HomeFire.Cause.NONE
-	return HomeFire.cause_for(GameState.gas_shut_off, GameState.breaker_shut_off)
+	return HomeFire.leak_cause_after_slip(GameState.time_slips, screen_flow.last_slip_by_elevator(),
+			GameState.gas_shut_off, GameState.breaker_shut_off)
+
+
+## True when the last time slip was the elevator one (until a new run).
+func _elevator_slip() -> bool:
+	return GameState.time_slips > 0 and screen_flow.last_slip_by_elevator()
 
 
 ## The mission strip: one line at the top left, "Mission 1-1" in an amber chip, then what to do

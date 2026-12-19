@@ -176,3 +176,13 @@ func test_elevator_slip_puts_the_player_in_the_corridor_looking_out() -> void:
 	check(spot.origin.z < door.origin.z, "outside the apartment (-Z, the corridor)")
 	check(absf(spot.origin.z - (door.origin.z - ExitDoor.SLIP_DISTANCE)) < 0.01, "in front of the door")
 	check((-spot.basis.z).z < -0.99, "looking away from the door, out of the building")
+
+
+func test_elevator_slip_never_asks_to_prevent_a_leak() -> void:
+	check_eq(HomeFire.leak_cause_after_slip(1, true, false, false), HomeFire.Cause.NONE, "elevator: no leak")
+	check_eq(HomeFire.leak_cause_after_slip(1, false, false, false), HomeFire.Cause.BOTH, "fire: both on")
+	check_eq(HomeFire.leak_cause_after_slip(0, false, false, false), HomeFire.Cause.NONE, "no slip")
+	check_eq(HomeFire.profile_mission_key(1, false, false, true), &"ELEVATOR", "profile after the elevator")
+	check_eq(HomeFire.profile_mission_key(1, false, false, false), &"BOTH", "profile after the fire")
+	check_eq(HomeFire.profile_mission_key(0, false, false, true), &"", "no slip, no change")
+	check(ScreenTexts.PROFILE_LEAK_MISSIONS[&"ELEVATOR"].begins_with("Mission 2: Get Out Without the Elevator"), "text")

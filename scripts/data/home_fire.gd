@@ -29,6 +29,15 @@ static func cause_for(gas_off: bool, breaker_off: bool) -> Cause:
 	return Cause.NONE
 
 
+## What is still on after the last time slip. Only the apartment fire makes the player prevent a
+## leak; after the elevator slip (the player never saw the fire) the cause is NONE.
+static func leak_cause_after_slip(time_slips: int, by_elevator: bool, gas_off: bool,
+		breaker_off: bool) -> Cause:
+	if time_slips <= 0 or by_elevator:
+		return Cause.NONE
+	return cause_for(gas_off, breaker_off)
+
+
 ## GameText keys shown one after another at the bottom of the screen while the fire burns.
 static func notice_keys(cause: Cause) -> Array[String]:
 	var keys: Array[String] = []
@@ -47,10 +56,13 @@ static func notice_keys(cause: Cause) -> Array[String]:
 
 ## The Profile overlay's mission after a time slip: the key in ScreenTexts.PROFILE_LEAK_MISSIONS
 ## for what is still on, or &"" (no time slip yet, or nothing left on: the normal mission).
-static func profile_mission_key(time_slips: int, gas_off: bool, breaker_off: bool) -> StringName:
+static func profile_mission_key(time_slips: int, gas_off: bool, breaker_off: bool,
+		by_elevator: bool = false) -> StringName:
 	if time_slips <= 0:
 		return &""
-	match cause_for(gas_off, breaker_off):
+	if by_elevator:
+		return &"ELEVATOR"
+	match leak_cause_after_slip(time_slips, by_elevator, gas_off, breaker_off):
 		Cause.BREAKER:
 			return &"BREAKER"
 		Cause.GAS:

@@ -243,12 +243,12 @@ func go_to(step: Step) -> void:
 		return
 	if step == Step.HOME_FIRE:
 		_slip_running = true
-		_slip_by_elevator = false
+		_set_slip_by_elevator(false)
 		_show_home_fire()
 		return
 	if step == Step.ELEVATOR_SLIP:
 		_slip_running = true
-		_slip_by_elevator = true
+		_set_slip_by_elevator(true)
 		_show_elevator_slip()
 		return
 	if step == Step.SLEEPY:
@@ -279,6 +279,17 @@ func _message_key(step: Step) -> StringName:
 	if step == Step.LEAK_MISSION:
 		return &"mission_no_elevator" if _slip_by_elevator else HomeFire.mission_key(_home_fire_cause)
 	return STEP_MESSAGE_KEYS.get(step, &"")
+
+
+## True when the last time slip was the elevator one (not the apartment fire).
+func last_slip_by_elevator() -> bool:
+	return _slip_by_elevator
+
+
+## Remembers which time slip ran last and tells the Profile overlay (group "profile_screen").
+func _set_slip_by_elevator(value: bool) -> void:
+	_slip_by_elevator = value
+	get_tree().call_group(ProfileScreen.GROUP, &"set_elevator_slip", value)
 
 
 func _enter_gameplay_step(step: Step) -> void:
@@ -602,7 +613,7 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		time_rewind_screen.stop()
 		_home_fire_cause = HomeFire.Cause.NONE
 		_home_fire_armed = false
-		_slip_by_elevator = false
+		_set_slip_by_elevator(false)
 		_slip_running = false
 	if new_phase == GameState.Phase.QUAKE and current_step == Step.SLEEPY:
 		# The quake starts: the sleepy line is over.
