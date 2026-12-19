@@ -57,8 +57,10 @@ static func set_material(model: Node, material: Material) -> void:
 
 
 ## walk_phase: radians of the stride cycle; walk: 0..1 stride size; crouch: 0..1;
-## cover: 0..1 arms over the head; head_pitch: radians, positive = look up.
-func apply(walk_phase: float, walk: float, crouch: float, cover: float, head_pitch: float) -> void:
+## cover: 0..1 arms over the head; head_pitch: radians, positive = look up;
+## head_yaw: radians, positive = turn the head to the left (looking around).
+func apply(walk_phase: float, walk: float, crouch: float, cover: float, head_pitch: float,
+		head_yaw: float = 0.0) -> void:
 	if skeleton == null:
 		return
 	var s: float = sin(walk_phase) * walk
@@ -83,7 +85,10 @@ func apply(walk_phase: float, walk: float, crouch: float, cover: float, head_pit
 
 	# Spine leans forward in a crouch; head counters the lean and follows the pitch.
 	_rot(&"Spine", 0.04 * walk + 0.5 * crouch + 0.15 * cover)
-	_rot(&"Head", -0.3 * crouch + 0.45 * cover - head_pitch)
+	var head: int = _bones.get(&"Head", -1)
+	if head >= 0:
+		skeleton.set_bone_pose_rotation(head, Quaternion(Vector3.UP, head_yaw)
+				* Quaternion(Vector3.RIGHT, -0.3 * crouch + 0.45 * cover - head_pitch))
 
 	# Arms: swing opposite the legs; in cover they go up over the head.
 	var arm_swing: float = 0.38 * s * stand * (1.0 - cover)
