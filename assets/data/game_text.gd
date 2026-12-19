@@ -167,6 +167,7 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.gas.inspect": "[E] Inspect inside",
 	"prompt.gas.view_wait": "[E] Close it when an earthquake happens",
 	"prompt.gas.view_close": "[E] Close the gas valve",
+	"prompt.gas.step_back": "[E] Step back",
 	# Hiding under the study desk instead of crouching.
 	"prompt.desk.hide": "[E] Hide under the desk",
 	"prompt.desk.come_out": "[E] Come out from under the desk",

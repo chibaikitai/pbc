@@ -15,7 +15,7 @@ height = 0.12
 radius = 0.09
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_inside"]
-size = Vector3(0.54, 0.48, 0.46)
+size = Vector3(0.54, 0.38, 0.46)
 
 [sub_resource type="BoxMesh" id="BoxMesh_handle"]
 size = Vector3(0.14, 0.026, 0.026)
@@ -41,8 +41,8 @@ surface_material_override/0 = ExtResource("3_handle_mat")
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
 shape = SubResource("CylinderShape3D_wqa5e")
 
-[node name="InsideZone" type="CollisionShape3D" parent="." unique_id=349018470]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.23)
+[node name="ValveZone" type="CollisionShape3D" parent="." unique_id=349018470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.23)
 shape = SubResource("BoxShape3D_inside")
 
 [node name="StandPoint" type="Marker3D" parent="."]

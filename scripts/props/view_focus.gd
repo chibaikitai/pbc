@@ -14,6 +14,9 @@ const PROMPT_FONT_SIZE: int = 30
 @export var pitch_max_deg: float = 30.0
 
 var _player: CharacterBody3D = null
+## True when the player keeps the crosshair and [E] while the view is held (`player.view_locked`),
+## instead of being frozen.
+var _aiming: bool = false
 var _saved_position: Vector3 = Vector3.ZERO
 var _saved_yaw: float = 0.0
 var _saved_head_y: float = 0.0
@@ -32,19 +35,25 @@ func is_active() -> bool:
 
 
 ## The player sees the world from `pos` (the point on the floor under the camera) looking along
-## `yaw`, with the head `head_y` above the floor and tilted by `pitch` (radians).
-func enter(player: CharacterBody3D, pos: Vector3, yaw: float, head_y: float, pitch: float = 0.0) -> void:
+## `yaw`, with the head `head_y` above the floor and tilted by `pitch` (radians). `aim`: the player
+## is not frozen: they cannot walk but the crosshair and [E] work on what they look at.
+func enter(player: CharacterBody3D, pos: Vector3, yaw: float, head_y: float, pitch: float = 0.0,
+		aim: bool = false) -> void:
 	if is_active() or not is_instance_valid(player):
 		return
 	_player = player
+	_aiming = aim
 	var head: Node3D = player.get_node("Head") as Node3D
 	_saved_position = _position_of(player)
 	_saved_yaw = player.rotation.y
 	_saved_head_y = head.position.y
 	_saved_pitch = head.rotation.x
 	_base_yaw = yaw
-	player.set("can_move", false)
 	player.velocity = Vector3.ZERO
+	if aim:
+		player.set("view_locked", true)
+	else:
+		player.set("can_move", false)
 	_place(player, pos)
 	player.rotation.y = yaw
 	head.position.y = head_y
@@ -66,7 +75,8 @@ func leave(release: bool) -> void:
 	player.rotation.y = _saved_yaw
 	head.position.y = _saved_head_y
 	head.rotation.x = _saved_pitch
-	if release:
+	player.set("view_locked", false)
+	if release and not _aiming:
 		player.set("can_move", true)
 
 

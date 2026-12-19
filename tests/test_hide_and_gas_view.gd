@@ -12,6 +12,7 @@ func test_texts_are_the_requested_english() -> void:
 	check_eq(GameText.get_text("prompt.gas.inspect"), "[E] Inspect inside", "aiming into the cabinet")
 	check_eq(GameText.get_text("prompt.gas.view_wait"), "[E] Close it when an earthquake happens", "before the quake")
 	check_eq(GameText.get_text("prompt.gas.view_close"), "[E] Close the gas valve", "after the quake")
+	check_eq(GameText.get_text("prompt.gas.step_back"), "[E] Step back", "nothing aimed at in the cabinet view")
 
 
 func test_hiding_is_offered_before_and_during_the_quake() -> void:
