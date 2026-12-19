@@ -15,6 +15,9 @@ var _overlays: Dictionary = {}
 var _active_action: StringName = &""
 var _switching: bool = false
 var _bag_hint_shown: bool = true
+## Set by the level controller: returns the ScreenTexts key of the current mission screen, or &""
+## when there is none yet. [M] inside an overlay jumps to that screen.
+var mission_key_provider: Callable
 
 
 func _ready() -> void:
@@ -62,6 +65,10 @@ func _update_shortcut_text() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.echo:
 		return
+	# [M] inside Profile / Bag / Guide jumps to the mission screen (it is the fourth screen of the group).
+	if event.is_action_pressed(&"mission_review") and _active_action != &"":
+		_switch_overlay_to_mission()
+		return
 	for action: StringName in _overlays:
 		if not event.is_action_pressed(action):
 			continue
@@ -72,6 +79,11 @@ func _input(event: InputEvent) -> void:
 		if _active_action == action:
 			get_viewport().set_input_as_handled()
 			_overlays[action].close()
+		elif _is_reviewing_mission():
+			# From the mission screen opened with [M] straight to an overlay.
+			get_viewport().set_input_as_handled()
+			_flow().leave_mission_review()
+			_open(action)
 		elif _active_action != &"":
 			# Jump straight to another overlay without releasing the player in between.
 			get_viewport().set_input_as_handled()
@@ -83,6 +95,33 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_open(action)
 		return
+
+
+func _flow() -> ScreenFlow:
+	return get_tree().current_scene.get_node_or_null("ScreenFlow") as ScreenFlow
+
+
+func _is_reviewing_mission() -> bool:
+	var flow: ScreenFlow = _flow()
+	return is_instance_valid(flow) and flow.is_reviewing_mission()
+
+
+## The overlay closes without freeing the player and the mission screen opens in its place.
+func _switch_overlay_to_mission() -> void:
+	var flow: ScreenFlow = _flow()
+	if not is_instance_valid(flow) or not mission_key_provider.is_valid():
+		return
+	var key: StringName = mission_key_provider.call()
+	if key == &"" or not flow.can_review_from_overlay(key):
+		return
+	get_viewport().set_input_as_handled()
+	_switching = true
+	_overlays[_active_action].close()
+	_switching = false
+	_active_action = &""
+	# The mission screen keeps the mouse captured, as when it opens from the game.
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	flow.review_mission(key, true)
 
 
 func _can_open_overlay() -> bool:

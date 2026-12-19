@@ -365,8 +365,21 @@ func can_review_mission() -> bool:
 			and not _friend_message_pending
 
 
-func review_mission(key: StringName) -> void:
-	if not can_review_mission() or not ScreenTexts.has_message(key):
+## True when the mission screen can open straight from a Profile / Bag / Guide overlay: the
+## player is already frozen by the overlay, so only a free, normal moment counts (no message
+## screen up, not the title, not the quake).
+func can_review_from_overlay(key: StringName) -> bool:
+	return ScreenTexts.has_message(key) and not message_screen.visible and not title_screen.visible \
+			and GameState.current_phase != GameState.Phase.QUAKE
+
+
+## from_overlay: opened from an overlay with [M] (the overlay has just closed and the player
+## stays frozen). Otherwise the player must be exploring.
+func review_mission(key: StringName, from_overlay: bool = false) -> void:
+	if from_overlay:
+		if not can_review_from_overlay(key):
+			return
+	elif not can_review_mission() or not ScreenTexts.has_message(key):
 		return
 	_reviewing_mission = true
 	_put_phone_away()
@@ -378,6 +391,18 @@ func review_mission(key: StringName) -> void:
 
 func is_reviewing_mission() -> bool:
 	return _reviewing_mission and message_screen.visible
+
+
+## The player jumps from the re-read mission screen straight to an overlay ([P] / [B] / [G]):
+## the screen closes but the player stays frozen (the overlay takes over). Only the screen opened
+## with [M]; the mission screens of the flow (Game Start, Mission 2 and 3, after a time slip) never
+## switch. Returns true when it was the re-read screen.
+func leave_mission_review() -> bool:
+	if not is_reviewing_mission():
+		return false
+	message_screen.close()
+	_reviewing_mission = false
+	return true
 
 
 ## [M] again closes the mission screen, like [E].

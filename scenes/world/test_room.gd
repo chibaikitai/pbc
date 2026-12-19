@@ -56,6 +56,8 @@ func _ready() -> void:
 			bed.connect(&"woke_up", _update_quake_alert)
 	_connect_home_arrival()
 	screen_flow.step_changed.connect(_on_step_changed)
+	# [M] inside Profile / Bag / Guide jumps to the mission screen.
+	$ExplorationUI.mission_key_provider = _mission_screen_key
 	var entrance: EntranceExitTrigger = get_tree().get_first_node_in_group(EntranceExitTrigger.GROUP) \
 			as EntranceExitTrigger
 	if entrance != null:
