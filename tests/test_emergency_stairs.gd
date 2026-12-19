@@ -20,3 +20,14 @@ func test_stairs_choice_is_recorded_and_scores_the_safe_route() -> void:
 	check_eq(record.route, ResponseRecord.Route.STAIRS, "route is stairs")
 	check_eq(record.outcome, ResponseRecord.Outcome.GAME_CLEAR, "game clear")
 	state.free()
+
+
+func test_stairs_open_again_after_a_time_slip() -> void:
+	# A finished descent keeps the stairs shut; the time slip must open them again.
+	var stairs: EmergencyStairs = EmergencyStairs.new()
+	stairs.is_finished = true
+	stairs.is_descending = true
+	stairs.reset_after_time_slip()
+	check(not stairs.is_finished, "not finished any more")
+	check(not stairs.is_descending, "not descending")
+	stairs.free()

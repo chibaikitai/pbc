@@ -274,13 +274,12 @@ func _on_evacuation_completed() -> void:
 	_show_debrief()
 
 
-## Screen 18 (#19): the elevator stopped with the player inside. The choice and the Game Over
-## are recorded first, so Screen 20 and the scoring see them.
+## The elevator stopped with the player inside after the quake. It is not a Game Over any more:
+## the player is told why that was wrong and goes back in time (ScreenFlow.show_elevator_slip),
+## like after the apartment fire. GameState.time_slips counts it.
 func _on_elevator_trapped() -> void:
-	GameState.choose_evacuation_route(ResponseRecord.Route.ELEVATOR)
-	GameState.end_run(ResponseRecord.Outcome.GAME_OVER_ELEVATOR)
 	player.can_move = false
-	screen_flow.show_elevator_trap()
+	screen_flow.show_elevator_slip()
 
 
 func _show_debrief() -> void:

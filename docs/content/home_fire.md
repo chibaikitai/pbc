@@ -15,8 +15,9 @@ any case). The view turns up by itself to a room on the 6th floor, which is burn
 | Line | Text | When |
 |---|---|---|
 | 1 | A room on the 6th floor is on fire. That is your apartment! | always |
-| 2 | It seems an electrical leak started the fire. | breaker still on |
-| 3 | It seems leaking gas started the fire. | gas still open |
+| 2 | It seems an electrical leak started the fire. | breaker still on (gas off) |
+| 2 | It seems leaking gas started the fire. | gas still open (breaker off) |
+| 2 | It seems an electrical leak and a gas leak started the fire. | both still on |
 
 ## After the clock runs backwards (mission screen, centre of the screen)
 
@@ -36,5 +37,20 @@ Until what is named is prevented, the Current Mission reads (`ScreenTexts.PROFIL
 | Gas | Mission: Prevent the Gas Leak / (same second line) |
 | Both | Mission: Prevent the Electrical and Gas Leaks / (same second line) |
 
-The player is back in the room after the quake. Everything they did stays. If they leave again
+## Elevator time slip
+
+Going down in the elevator after the quake: the cab stops between floors, then one line:
+
+> You should never take the elevator after an earthquake.
+
+The clock runs backwards; the player is back in the **corridor outside the door**, with their back to it, looking out over the town. Mission screen: **Get Out Without the Elevator** ([E] Start).
+
+## Going to bed after Mission 1
+
+After the Preparation Score (Next), the player says one line at the bottom, then goes to bed by
+themselves (the view moves in front of the bed and the screen fades to black):
+
+> (Yawn) I'm getting really sleepy.
+
+The player is back in the room after the quake, in front of the entrance door with their back to it. Everything they did stays. If they leave again
 with both switched off, nothing burns.
