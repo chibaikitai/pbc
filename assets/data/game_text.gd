@@ -48,6 +48,8 @@ const TEXT: Dictionary[String, String] = {
 	"screen.title.subtitle": "Survive a major earthquake in a small Tokyo apartment.",
 	"screen.title.start": "Game Start",
 	"screen.title.guide": "How to Play Guide",
+	"screen.title.name_label": "Your name",
+	"screen.title.name_placeholder": "Type a name (optional)",
 	"screen.title.choose_hint": "[%s] [%s] Choose     [%s] Select     or click with the mouse",
 	"screen.title.guide_back": "[%s] Back to Title",
 

@@ -12,6 +12,9 @@ signal evacuation_completed
 signal phase_changed(new_phase: Phase)
 signal state_changed
 
+## What the player typed as the character's name (empty: the monologue box says "Me").
+## Kept across runs: reset_run() does not clear it.
+var character_name: String = ""
 var bag_packed: bool = false
 var breaker_shut_off: bool = false
 var current_phase: Phase = Phase.PREP

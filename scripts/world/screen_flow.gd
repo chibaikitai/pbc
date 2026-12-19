@@ -81,6 +81,8 @@ const HOME_FIRE_FORCE_DISTANCE: float = 40.0
 const FIRE_TEXT_DELAY: float = 1.5
 
 ## Seconds between continuing from Screen 10 and the phone alert.
+## Seconds between the crowd starting to run and the player's remark about it.
+const CROWD_LINE_DELAY: float = 4.0
 const PHONE_ALERT_DELAY: float = 1.0
 ## Debug jumps (debug builds only: the editor and `godot --path .`, never the exported release
 ## build). Each key opens one screen from free exploration. F5 (force the quake) is in
@@ -106,6 +108,7 @@ static var _skip_title_once: bool = false
 @onready var fire_announcement_screen: FireAnnouncementScreen = %FireAnnouncementScreen
 @onready var title_screen: TitleScreen = %TitleScreen
 @onready var time_rewind_screen: TimeRewindScreen = %TimeRewindScreen
+@onready var monologue: Monologue = %Monologue
 
 var current_step: Step = Step.MISSION1_INTRO
 var _last_phase: GameState.Phase = GameState.Phase.PREP
@@ -121,6 +124,12 @@ var _home_fire_armed: bool = false
 var _alert_delay_left: float = 0.0
 ## True while the phone is out in free mode (taken out with phone_toggle).
 var _free_phone_out: bool = false
+## Seconds of exploring in the fire phase without progress (resets when the flags change).
+var _hint_idle: float = 0.0
+## True once the player walked into the building from the street this run.
+var _entered_building: bool = false
+## Seconds left until the crowd line (-1: none pending).
+var _crowd_line_left: float = -1.0
 
 
 func _ready() -> void:
@@ -133,6 +142,7 @@ func _ready() -> void:
 	time_rewind_screen.black_reached.connect(_on_time_slip_black)
 	time_rewind_screen.finished.connect(_on_time_rewind_finished)
 	_connect_town.call_deferred()
+	GameState.state_changed.connect(_on_state_changed_for_hints)
 	title_screen.start_pressed.connect(_on_title_start_pressed)
 	_last_phase = GameState.current_phase
 	GameState.phase_changed.connect(_on_phase_changed)
@@ -215,6 +225,7 @@ func _show_title() -> void:
 	_freeze_player(true)
 	# The buttons take mouse clicks.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	title_screen.set_name_text(GameState.character_name)
 	title_screen.open()
 	# The title backdrop is opaque: skip drawing the 3D world behind it (WebGL draw calls).
 	_set_world_rendering(false)
@@ -231,6 +242,7 @@ func _on_title_start_pressed() -> void:
 		return
 	title_screen.close()
 	_set_world_rendering(true)
+	GameState.character_name = title_screen.entered_name()
 	GameState.reset_run()
 	game_started.emit()
 	# The click or key press is a user gesture, so the browser allows Pointer Lock here.
@@ -279,7 +291,10 @@ func _on_message_continued() -> void:
 	if NEXT_STEP.has(current_step):
 		go_to(NEXT_STEP[current_step])
 	else:
+		var after_time_slip: bool = current_step == Step.LEAK_MISSION
 		_resume_player()
+		if after_time_slip:
+			monologue.say(MonologueTexts.REDO)
 
 
 # --- Smartphone (Screen 11, #12) -------------------------------------------------------------
@@ -296,6 +311,7 @@ func _process(delta: float) -> void:
 	if _home_fire_armed and _player_is_exploring() and _far_enough_to_see_home_fire():
 		_home_fire_armed = false
 		_start_home_fire_if_needed()
+	_update_monologue(delta)
 	if _alert_pending:
 		_alert_delay_left -= delta
 		# Wait for the delay, and until no other screen is open, so the alert never stacks on one.
@@ -383,6 +399,10 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		time_rewind_screen.stop()
 		_home_fire_cause = HomeFire.Cause.NONE
 		_home_fire_armed = false
+		monologue.reset()
+		_hint_idle = 0.0
+		_entered_building = false
+		_crowd_line_left = -1.0
 
 
 func _show_phone_alert() -> void:
@@ -457,6 +477,8 @@ func _connect_town() -> void:
 	var town: Node = get_tree().get_first_node_in_group(TownEvacuation.GROUP)
 	if town != null and not town.is_connected(&"player_stepped_out", _on_player_stepped_out):
 		town.connect(&"player_stepped_out", _on_player_stepped_out)
+	if town != null and not town.is_connected(&"evacuation_started", _on_evacuation_started):
+		town.connect(&"evacuation_started", _on_evacuation_started)
 
 
 ## The player stepped out of the building after the quake. With the gas or the breaker still on
@@ -600,3 +622,39 @@ func _resume_player() -> void:
 	# Wait one frame so the key that closed the message is not also handled by the player.
 	await get_tree().process_frame
 	_freeze_player(false)
+
+
+# --- Monologue (hitorigoto hints) ------------------------------------------------------------
+
+
+## The crowd is running to the school: say so a few seconds later, when the player looks around.
+func _on_evacuation_started() -> void:
+	_crowd_line_left = CROWD_LINE_DELAY
+
+
+func _on_state_changed_for_hints() -> void:
+	_hint_idle = 0.0
+
+
+func _update_monologue(delta: float) -> void:
+	if not _player_is_exploring():
+		return
+	if not _entered_building and GameState.current_phase == GameState.Phase.PREP \
+			and MonologueTexts.is_inside_building(player.global_position):
+		_entered_building = true
+		monologue.say_once(&"enter_building", MonologueTexts.ENTER_BUILDING)
+	if _crowd_line_left >= 0.0:
+		_crowd_line_left -= delta
+		if _crowd_line_left < 0.0:
+			monologue.say_once(&"school_crowd", MonologueTexts.SCHOOL_CROWD)
+	var key: StringName = MonologueTexts.next_hint_key(
+			GameState.current_phase == GameState.Phase.MITIGATION,
+			GameState.breaker_shut_off, GameState.gas_shut_off, GameState.bag_packed)
+	if key == &"":
+		_hint_idle = 0.0
+		return
+	_hint_idle += delta
+	if _hint_idle >= Monologue.HINT_IDLE_SECONDS:
+		_hint_idle = 0.0
+		if not monologue.is_talking() and monologue.claim(StringName("hint_" + String(key))):
+			monologue.say([MonologueTexts.NEXT_HINTS[key]])
