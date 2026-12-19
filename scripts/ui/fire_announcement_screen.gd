@@ -17,6 +17,7 @@ const LINE_SECONDS: float = 3.5
 
 @onready var subtitle_label: Label = %SubtitleLabel
 
+var _keys: Array[String] = LINE_KEYS
 var _line_index: int = -1
 var _time_left: float = 0.0
 var _playing: bool = false
@@ -36,7 +37,9 @@ func current_line() -> int:
 	return _line_index
 
 
-func start() -> void:
+## Shows `keys` one after another (the Screen 12 line by default).
+func start(keys: Array[String] = LINE_KEYS) -> void:
+	_keys = keys
 	_playing = true
 	visible = true
 	set_process(true)
@@ -54,7 +57,7 @@ func advance(delta: float) -> void:
 	_time_left -= delta
 	if _time_left > 0.0:
 		return
-	if _line_index + 1 < LINE_KEYS.size():
+	if _line_index + 1 < _keys.size():
 		_show_line(_line_index + 1)
 	else:
 		_end()
@@ -63,7 +66,7 @@ func advance(delta: float) -> void:
 func _show_line(index: int) -> void:
 	_line_index = index
 	_time_left = LINE_SECONDS
-	subtitle_label.text = GameText.get_text(LINE_KEYS[index])
+	subtitle_label.text = GameText.get_text(_keys[index])
 
 
 func _end() -> void:
