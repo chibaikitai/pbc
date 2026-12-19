@@ -40,12 +40,12 @@ func _press(title: TitleScreen, action: StringName) -> void:
 
 
 func test_text_is_english_and_central() -> void:
-	check_eq(GameText.get_text("screen.title.title"), "Disaster in Japan", "game title")
+	check_eq(GameText.get_text("screen.title.title"), "Moshimo", "game title")
 	check_eq(GameText.get_text("screen.title.start"), "Game Start", "start action")
 	check_eq(GameText.get_text("screen.title.guide"), "How to Play Guide", "guide action")
 	check(GameText.get_text("screen.title.subtitle") != "", "subtitle exists")
 	var title: TitleScreen = _make_title()
-	check_eq(title.title_label.text, "Disaster in Japan", "title label")
+	check_eq(title.title_label.text, "Moshimo", "title label")
 	check_eq(title.start_button.text, "Game Start", "start button")
 	check_eq(title.guide_button.text, "How to Play Guide", "guide button")
 	check(not title.subtitle_label.text.is_empty(), "subtitle label")

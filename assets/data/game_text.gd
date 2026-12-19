@@ -41,7 +41,7 @@ const TEXT: Dictionary[String, String] = {
 
 	# Title screen (Screen 01, #2). The hints take key names from InputLabels.
 	"screen.title.label": "EARTHQUAKE SURVIVAL",
-	"screen.title.title": "Disaster in Japan",
+	"screen.title.title": "Moshimo",
 	"screen.title.subtitle": "Survive a major earthquake in a small Tokyo apartment.",
 	"screen.title.start": "Game Start",
 	"screen.title.guide": "How to Play Guide",
