@@ -10,11 +10,11 @@ Texts are in `assets/data/game_text.gd` (`prompt.stairs.*`).
 | On the landing, standing | Stay low on the stairs! Hold [C] to crouch, then go down. |
 | Crouching | Keep low... hold the handrail. |
 | Descending (black screen) | Going down the emergency stairs. Stay low. then 5F, 4F, 3F, 2F, 1F |
-| Arrived | You reached the ground floor. You are safe outside! |
+| Arrived (after the quake only; nothing is shown before the simulation) | You reached the ground floor. You are safe outside! |
 
 ## Flow
 
-- The emergency stairs door is at the end of the corridor (green EMERGENCY STAIRS sign, right of the
+- The emergency stairs door is in the corridor wall right next to the elevator (green STAIRS sign above it; it opens inward, hinged on the right as you face it) (replaces the old dummy door beside the
   elevator). It is a normal door: no elevator is involved.
 - After the quake the player opens it and steps onto the landing. Crouching for 0.8 s starts the
   descent; standing keeps the hint on screen.

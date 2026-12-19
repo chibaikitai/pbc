@@ -3,6 +3,7 @@ extends Node3D
 ## Screen 19 (#20): the emergency stairs, the safe way down after the earthquake.
 ##
 ## Before the simulation (PREP) going down is plain: no posture, nothing recorded, the run goes on.
+## The door is in the corridor wall right of the elevator; behind it is a small landing.
 ## Behind the stairwell door the player stands on the landing (the StairsTop trigger). The
 ## instruction asks them to stay low: crouching for a moment starts the descent, standing up
 ## keeps the hint on screen. The descent is a short scene (fade, floor numbers 5F..1F) that
@@ -107,7 +108,11 @@ func _descend() -> void:
 	player.global_position = ground_position
 	player.velocity = Vector3.ZERO
 	player.rotation.y = deg_to_rad(ground_yaw_deg)
-	_show_hint(GameText.get_text("prompt.stairs.arrived"))
+	# Before the simulation (PREP) nothing is shown outside; after the quake the arrival is said.
+	if evacuating:
+		_show_hint(GameText.get_text("prompt.stairs.arrived"))
+	else:
+		_hint.visible = false
 	await _fade_to(0.0, 0.8)
 	await get_tree().create_timer(arrive_pause_seconds).timeout
 	_hint.visible = false
