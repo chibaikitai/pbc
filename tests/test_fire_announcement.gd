@@ -43,18 +43,81 @@ func test_subtitles_play_in_order_and_finish() -> void:
 	check_eq(screen.current_line(), 0, "first line")
 	check_eq(screen.subtitle_label.text, GameText.get_text("screen.fire_announcement.1"), "first subtitle text")
 	for index: int in range(1, FireAnnouncementScreen.LINE_KEYS.size()):
-		screen.advance(FireAnnouncementScreen.LINE_SECONDS - 0.1)
+		screen.advance(screen.line_seconds(index - 1) - 0.1)
 		check_eq(screen.current_line(), index - 1, "line %d still shown before its time" % (index - 1))
 		screen.advance(0.2)
 		check_eq(screen.current_line(), index, "moved on to line %d" % index)
 	check_eq(_finished_count, 0, "not finished while the last line is shown")
-	screen.advance(FireAnnouncementScreen.LINE_SECONDS + 0.1)
+	screen.advance(screen.line_seconds(FireAnnouncementScreen.LINE_KEYS.size() - 1) + 0.1)
 	check_eq(_finished_count, 1, "finished once after the last line")
 	check(not screen.is_playing(), "stopped")
 	check(not screen.visible, "hidden after the end")
+	check(screen.line_player.stream == null, "audio cleared at the end")
 	screen.advance(10.0)
 	check_eq(_finished_count, 1, "no second finished signal")
 	screen.free()
+
+
+func test_every_line_has_a_clip() -> void:
+	check_eq(FireAnnouncementScreen.CLIP_PATHS.size(), FireAnnouncementScreen.LINE_KEYS.size(),
+			"one clip path per subtitle")
+	var screen: FireAnnouncementScreen = ScreenScene.instantiate()
+	_add(screen)
+	check_eq(screen.clips.size(), FireAnnouncementScreen.LINE_KEYS.size(), "one clip slot per subtitle")
+	for index: int in FireAnnouncementScreen.CLIP_PATHS.size():
+		var path: String = FireAnnouncementScreen.CLIP_PATHS[index]
+		check(path.begins_with("res://assets/audio/fire/"), "clip %d under assets/audio/fire" % index)
+		check(ResourceLoader.exists(path), "clip exists: %s" % path)
+		check(screen.clips[index] != null, "clip %d loaded" % index)
+	screen.free()
+
+
+## Timing follows each clip's length (plus LINE_GAP) and never drops below LINE_SECONDS;
+## a missing clip falls back to LINE_SECONDS. No audio is played.
+func test_line_timing_uses_clip_length() -> void:
+	var screen: FireAnnouncementScreen = ScreenScene.instantiate()
+	_add(screen)
+	for index: int in screen.clips.size():
+		var stream: AudioStream = screen.clips[index]
+		if stream == null:
+			continue
+		check_eq(screen.line_seconds(index),
+				maxf(FireAnnouncementScreen.LINE_SECONDS, stream.get_length() + FireAnnouncementScreen.LINE_GAP),
+				"line %d timed by its clip" % index)
+		check(screen.line_seconds(index) >= FireAnnouncementScreen.LINE_SECONDS, "line %d long enough to read" % index)
+	# A 5 s clip keeps its subtitle up for 5 s + gap; a 1 s clip for LINE_SECONDS.
+	screen.clips[1] = _silent_clip(5.0)
+	screen.clips[2] = _silent_clip(1.0)
+	screen.clips[3] = null
+	check(absf(screen.line_seconds(1) - (5.0 + FireAnnouncementScreen.LINE_GAP)) < 0.01, "long clip sets the time")
+	check_eq(screen.line_seconds(2), FireAnnouncementScreen.LINE_SECONDS, "short clip: at least LINE_SECONDS")
+	check_eq(screen.line_seconds(3), FireAnnouncementScreen.LINE_SECONDS, "missing clip: LINE_SECONDS")
+	screen.start()
+	check_eq(screen.line_player.stream, screen.clips[0], "alarm clip with the first subtitle")
+	screen.advance(screen.line_seconds(0) + 0.01)
+	check_eq(screen.current_line(), 1, "second line")
+	check_eq(screen.line_player.stream, screen.clips[1], "its clip goes with the second subtitle")
+	screen.advance(screen.line_seconds(1) - 0.1)
+	check_eq(screen.current_line(), 1, "second line stays while its long clip plays")
+	screen.advance(0.2)
+	screen.advance(screen.line_seconds(2) + 0.01)
+	check_eq(screen.current_line(), 3, "fourth line")
+	check(screen.line_player.stream == null, "missing clip: silent line")
+	screen.stop()
+	check(not screen.is_playing(), "stop() ends the announcement")
+	check(screen.line_player.stream == null, "stop() clears the audio")
+	check(not screen.line_player.playing, "no audio after stop()")
+	screen.free()
+
+
+func _silent_clip(seconds: float) -> AudioStreamWAV:
+	var wav: AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = 22050
+	var data: PackedByteArray = PackedByteArray()
+	data.resize(int(seconds * 22050.0) * 2)
+	wav.data = data
+	return wav
 
 
 func test_glow_respects_the_webgl_light_budget() -> void:

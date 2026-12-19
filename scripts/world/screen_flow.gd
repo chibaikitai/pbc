@@ -235,8 +235,10 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		_safety_check_shown = true
 		go_to(Step.SAFETY_CHECK)
 	elif new_phase == GameState.Phase.PREP:
-		# reset_run(): a new run must not inherit a pending alert or the fire glow.
+		# reset_run(): a new run must not inherit a pending alert, the fire glow or the
+		# announcement's audio.
 		_alert_pending = false
+		fire_announcement_screen.stop()
 		get_tree().call_group(FireGlow.GROUP, &"stop")
 
 
