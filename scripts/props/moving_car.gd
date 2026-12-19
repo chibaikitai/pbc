@@ -49,11 +49,11 @@ const LOOK_AHEAD: float = 20.0
 const CAR_GAP: float = 2.5
 const PERSON_GAP: float = 1.5
 ## Room kept between the car's side and a person it passes (person radius included).
-const PERSON_CLEARANCE: float = 0.4
+const PERSON_CLEARANCE: float = 0.3
 ## Furthest the car moves towards the road centre to pass someone (m).
 const MAX_SWERVE: float = 1.6
 ## Where it stops in the quake: this far left of its lane (m, negative = left).
-const PULL_OVER: float = -0.25
+const PULL_OVER: float = -0.3
 ## Sideways speed limit (m/s) and the share of the forward speed it may use.
 const LATERAL_SPEED: float = 1.0
 const LATERAL_SHARE: float = 0.3
