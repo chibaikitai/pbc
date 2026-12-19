@@ -39,6 +39,15 @@ const TEXT: Dictionary[String, String] = {
 	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
 	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Phone",
 
+	# Title screen (Screen 01, #2). The hints take key names from InputLabels.
+	"screen.title.label": "EARTHQUAKE SURVIVAL",
+	"screen.title.title": "MOSHIMO",
+	"screen.title.subtitle": "Survive a major earthquake in a small Tokyo apartment.",
+	"screen.title.start": "Game Start",
+	"screen.title.guide": "How to Play Guide",
+	"screen.title.choose_hint": "[%s] [%s] Choose     [%s] Select     or click with the mouse",
+	"screen.title.guide_back": "[%s] Back to Title",
+
 	# Guide (How to Play) rows: what each key does.
 	"screen.guide.move": "Move (forward / left / back / right)",
 	"screen.guide.interact": "Interact / Continue",
@@ -64,6 +73,14 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.door.no_exit_quake": "[Door] Take cover! Do not exit during quake",
 	"prompt.gym_door.open": "[E] Open the Gym Doors (Evacuation Shelter)",
 	"prompt.gym_door.locked": "[Gym Doors] Locked",
+	# Emergency stairs (Screen 19, #20).
+	"prompt.stairs.open": "[E] Open Emergency Stairs Door",
+	"prompt.stairs.close": "[E] Close Emergency Stairs Door",
+	"prompt.stairs.hint_crouch": "Stay low on the stairs! Hold [%s] to crouch, then go down.",
+	"prompt.stairs.keep_low": "Keep low... hold the handrail.",
+	"prompt.stairs.descending": "Going down the emergency stairs. Stay low.",
+	"prompt.stairs.floor": "%dF",
+	"prompt.stairs.arrived": "You reached the ground floor. Now get out of the building!",
 
 	# Sliding glass door
 	"prompt.sliding_door.open": "[E] Open Sliding Door",
@@ -139,10 +156,18 @@ const TEXT: Dictionary[String, String] = {
 	# Alerts app: the earthquake alert (docs/content/smartphone_alert.md, verbatim).
 	"phone.alert.title": "EARTHQUAKE INFORMATION",
 	"phone.alert.line_occurred": "An earthquake has occurred.",
-	"phone.alert.line_intensity": "Seismic intensity in your area: 5 Upper (Japanese: shindo 5-kyo)",
-	"phone.alert.line_evacuation": "Evacuation area: None designated in this message.",
-	"phone.alert.line_tsunami": "Tsunami: There is no risk of a tsunami from this earthquake.",
-	"phone.alert.line_official": "Check official information and stay calm.",
+	# The alert card: what happened, where and how big, the maximum intensity big, the tsunami
+	# status, and what to do now.
+	"phone.alert.location_label": "Location",
+	"phone.alert.location_value": "Tokyo",
+	"phone.alert.magnitude_label": "Magnitude",
+	"phone.alert.magnitude_value": "5.8",
+	"phone.alert.intensity_caption": "Maximum Seismic Intensity",
+	"phone.alert.intensity_value": "5+",
+	"phone.alert.tsunami_label": "Tsunami",
+	"phone.alert.tsunami_value": "No tsunami warning has been issued.",
+	"phone.alert.advice_1": "Check your surroundings.",
+	"phone.alert.advice_2": "Be prepared for aftershocks.",
 	# The small banner shown while the phone vibrates, before the Alerts app opens.
 	"phone.alert.banner_label": "Emergency alert",
 	# Before the earthquake (no alert received yet).

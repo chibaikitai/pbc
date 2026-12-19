@@ -225,12 +225,14 @@ func _show_debrief() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## Play Again: a new run straight from Screen 03 (Mission 1 introduction), without the title.
 func _on_play_again_requested() -> void:
+	ScreenFlow.skip_title_on_next_load()
 	_start_new_run()
 
 
+## Return to Title: a new run that starts at Screen 01 (ScreenFlow's first step).
 func _on_return_to_title_requested() -> void:
-	# TODO(#2): open Screen 01 (title) once it exists. Until then, start from the first screen.
 	_start_new_run()
 
 

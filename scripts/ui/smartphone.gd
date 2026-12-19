@@ -51,13 +51,26 @@ const APP_COLORS: Dictionary[String, Color] = {
 	PhoneHome.APP_CLIPS: Color(0.96, 0.3, 0.45),
 	PhoneHome.APP_MAP: Color(0.2, 0.66, 0.38),
 }
+## Every text key of the alert card (docs/content/smartphone_alert.md).
 const ALERT_LINE_KEYS: Array[String] = [
 	"phone.alert.line_occurred",
-	"phone.alert.line_intensity",
-	"phone.alert.line_evacuation",
-	"phone.alert.line_tsunami",
-	"phone.alert.line_official",
+	"phone.alert.location_label",
+	"phone.alert.location_value",
+	"phone.alert.magnitude_label",
+	"phone.alert.magnitude_value",
+	"phone.alert.intensity_caption",
+	"phone.alert.intensity_value",
+	"phone.alert.tsunami_label",
+	"phone.alert.tsunami_value",
+	"phone.alert.advice_1",
+	"phone.alert.advice_2",
 ]
+const ALERT_CARD_COLOR: Color = Color(0.13, 0.14, 0.18)
+const ALERT_AMBER: Color = Color(0.98, 0.75, 0.2)
+const ALERT_BLUE: Color = Color(0.45, 0.7, 1.0)
+const ALERT_GREEN: Color = Color(0.3, 0.78, 0.5)
+## Text sizes (phone units) are scaled by this in alert mode, where the phone is held up larger.
+const ALERT_MODE_SCALE: float = ALERT_LINE_UNITS_ALERT_MODE / ALERT_LINE_UNITS
 const SHINDO_TEXT_KEYS: Array[String] = ["phone.shindo.scale", "phone.shindo.move", "phone.shindo.falls"]
 ## The ten shindo levels (0, 1, 2, 3, 4, 5 Lower, 5 Upper, 6 Lower, 6 Upper, 7); 5 Upper is index 6.
 const SHINDO_LEVELS: int = 10
@@ -102,6 +115,11 @@ var _phone_size: Vector2 = Vector2.ZERO
 var _players: Dictionary[String, AudioStreamPlayer] = {}
 var _fonts: Dictionary[Control, float] = {}
 var _alert_lines: Array[Label] = []
+## Size of each alert-card text in phone units for the normal (not alert) mode.
+var _alert_font_base: Dictionary[Label, float] = {}
+var _alert_cards: Array[PanelContainer] = []
+var _alert_icons: Array[Control] = []
+var _alert_bar: Control
 ## Alerts / Shindo content that only makes sense once the alert has arrived, and its stand-ins.
 var _alert_rows: Array[Control] = []
 var _no_alert_nodes: Array[Control] = []
@@ -117,7 +135,6 @@ var _flashlight_state: Label
 var _shindo_bar: Control
 var _key_caps: Array[PanelContainer] = []
 var _cap_rows: Array[HFlowContainer] = []
-var _alert_accents: Array[ColorRect] = []
 
 @onready var root_control: Control = $Root
 @onready var phone: Panel = %Phone
@@ -516,6 +533,8 @@ func _refresh_alert_state() -> void:
 		_shindo_none.visible = not received
 	if _shindo_bar != null:
 		_shindo_bar.queue_redraw()
+	if _alert_bar != null:
+		_alert_bar.queue_redraw()
 
 
 func _header_text(app_id: String) -> String:
@@ -755,22 +774,159 @@ func _build_alerts_page() -> VBoxContainer:
 	none_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	page.add_child(none_body)
 	_no_alert_nodes.append_array([none_title, none_body])
-	for key: String in ALERT_LINE_KEYS:
-		var row: HBoxContainer = HBoxContainer.new()
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var accent: ColorRect = ColorRect.new()
-		accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		accent.color = ALERT_ORANGE
-		row.add_child(accent)
-		_alert_accents.append(accent)
-		var line: Label = _label(GameText.get_text(key), ALERT_LINE_UNITS)
-		_alert_lines.append(line)
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(line)
-		page.add_child(row)
-		_alert_rows.append(row)
+	# The alert itself, most important first: what happened, how strong, then the two facts the
+	# player must not misread (no evacuation area designated, no tsunami), then the advice.
+	var lead: HBoxContainer = HBoxContainer.new()
+	lead.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lead.add_child(_alert_icon("warning", ALERT_ORANGE))
+	lead.add_child(_alert_text("phone.alert.line_occurred", 2.9, TEXT_COLOR))
+	_add_alert_block(page, lead)
+
+	# Intensity card: everything centred, so the big value has room on both sides.
+	var intensity: VBoxContainer = VBoxContainer.new()
+	intensity.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var caption: Label = _alert_text("phone.alert.intensity_caption", 2.6, MUTED_COLOR)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	intensity.add_child(caption)
+	var value: Label = _alert_text("phone.alert.intensity_value", 7.4, ALERT_ORANGE)
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	value.autowrap_mode = TextServer.AUTOWRAP_OFF
+	intensity.add_child(value)
+	_alert_bar = Control.new()
+	_alert_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_alert_bar.draw.connect(_draw_scale_bar.bind(_alert_bar))
+	intensity.add_child(_alert_bar)
+	var intensity_card: PanelContainer = _alert_card(intensity, ALERT_ORANGE)
+	intensity_card.set_meta("margin", 1.7)
+	_add_alert_block(page, intensity_card)
+
+	# Where and how big: two compact cards side by side.
+	var stats: HBoxContainer = HBoxContainer.new()
+	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stats.add_child(_alert_fact_card("pin", ALERT_BLUE, "phone.alert.location_label", "phone.alert.location_value", 3.6))
+	stats.add_child(_alert_fact_card("wave", ALERT_AMBER, "phone.alert.magnitude_label", "phone.alert.magnitude_value", 3.6))
+	_add_alert_block(page, stats)
+
+	_add_alert_block(page, _alert_fact_card("check", ALERT_GREEN,
+			"phone.alert.tsunami_label", "phone.alert.tsunami_value"))
+
+	# What to do now.
+	var advice: VBoxContainer = VBoxContainer.new()
+	advice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for key: String in ["phone.alert.advice_1", "phone.alert.advice_2"]:
+		var line: HBoxContainer = HBoxContainer.new()
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(_alert_icon("bullet", ALERT_BLUE, 0.6))
+		line.add_child(_alert_text(key, 3.0, TEXT_COLOR))
+		advice.add_child(line)
+	_add_alert_block(page, _alert_card(advice, ALERT_BLUE))
 	return page
+
+
+## Adds one block of the received alert; it is hidden until the alert arrives.
+func _add_alert_block(page: VBoxContainer, block: Control) -> void:
+	page.add_child(block)
+	_alert_rows.append(block)
+
+
+## A wrapping label for the alert card; its size follows the phone size and mode.
+func _alert_text(key: String, size_units: float, color: Color) -> Label:
+	var label: Label = _label(GameText.get_text(key), size_units)
+	label.add_theme_color_override("font_color", color)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_alert_lines.append(label)
+	_alert_font_base[label] = size_units
+	return label
+
+
+## A dark rounded panel with a coloured left edge around `content`.
+func _alert_card(content: Control, accent: Color) -> PanelContainer:
+	var card: PanelContainer = PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.set_meta("accent", accent)
+	card.add_child(content)
+	_alert_cards.append(card)
+	return card
+
+
+## Icon on the left, then a small label over the value text.
+func _alert_fact_card(icon_kind: String, accent: Color, label_key: String, value_key: String,
+		value_units: float = 2.8) -> PanelContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_alert_icon(icon_kind, accent))
+	var texts: VBoxContainer = VBoxContainer.new()
+	texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.add_child(_alert_text(label_key, 2.5, accent))
+	texts.add_child(_alert_text(value_key, value_units, TEXT_COLOR))
+	row.add_child(texts)
+	var card: PanelContainer = _alert_card(row, accent)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return card
+
+
+## A small shape icon drawn in code (symbol glyphs do not show in the web build).
+func _alert_icon(kind: String, color: Color, size_scale: float = 1.0) -> Control:
+	var icon: Control = Control.new()
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	icon.set_meta("size_scale", size_scale)
+	icon.draw.connect(_draw_alert_icon.bind(icon, kind, color))
+	_alert_icons.append(icon)
+	return icon
+
+
+func _style_alert_cards() -> void:
+	for card: PanelContainer in _alert_cards:
+		var style: StyleBoxFlat = _box(ALERT_CARD_COLOR, 2.2)
+		style.border_width_left = _px(1.0)
+		style.border_color = card.get_meta("accent")
+		style.set_content_margin_all(_px(card.get_meta("margin", 1.4)))
+		card.add_theme_stylebox_override("panel", style)
+		var inner: Node = card.get_child(0)
+		if inner is BoxContainer:
+			inner.add_theme_constant_override("separation", _px(1.0))
+	for icon: Control in _alert_icons:
+		var icon_size: int = _px(5.0 * float(icon.get_meta("size_scale", 1.0)))
+		icon.custom_minimum_size = Vector2(icon_size, icon_size)
+		icon.queue_redraw()
+	for row: Control in _alert_rows:
+		if row is HBoxContainer:
+			row.add_theme_constant_override("separation", _px(1.6))
+
+
+## Warning triangle, map pin, or a tick in a circle, inside the icon's square.
+func _draw_alert_icon(icon: Control, kind: String, color: Color) -> void:
+	var s: float = minf(icon.size.x, icon.size.y)
+	if s <= 0.0:
+		return
+	var dark: Color = Color(0.1, 0.1, 0.12)
+	var line: float = maxf(1.0, 0.12 * s)
+	match kind:
+		"warning":
+			icon.draw_colored_polygon(PackedVector2Array([
+					Vector2(0.5 * s, 0.05 * s), Vector2(0.97 * s, 0.9 * s), Vector2(0.03 * s, 0.9 * s)]), color)
+			icon.draw_rect(Rect2(0.455 * s, 0.34 * s, 0.09 * s, 0.30 * s), dark)
+			icon.draw_rect(Rect2(0.455 * s, 0.70 * s, 0.09 * s, 0.09 * s), dark)
+		"pin":
+			icon.draw_circle(Vector2(0.5 * s, 0.38 * s), 0.30 * s, color)
+			icon.draw_colored_polygon(PackedVector2Array([
+					Vector2(0.24 * s, 0.52 * s), Vector2(0.76 * s, 0.52 * s), Vector2(0.5 * s, 0.97 * s)]), color)
+			icon.draw_circle(Vector2(0.5 * s, 0.38 * s), 0.12 * s, dark)
+		"wave":
+			# A seismograph trace.
+			icon.draw_polyline(PackedVector2Array([
+					Vector2(0.0, 0.55 * s), Vector2(0.2 * s, 0.55 * s), Vector2(0.32 * s, 0.15 * s),
+					Vector2(0.5 * s, 0.9 * s), Vector2(0.65 * s, 0.3 * s), Vector2(0.78 * s, 0.55 * s),
+					Vector2(1.0 * s, 0.55 * s)]), color, line)
+		"bullet":
+			icon.draw_circle(Vector2(0.5 * s, 0.5 * s), 0.38 * s, color)
+		"check":
+			icon.draw_circle(Vector2(0.5 * s, 0.5 * s), 0.47 * s, color)
+			icon.draw_polyline(PackedVector2Array([
+					Vector2(0.27 * s, 0.52 * s), Vector2(0.44 * s, 0.68 * s), Vector2(0.74 * s, 0.34 * s)]), dark, line)
 
 
 func _build_shindo_page() -> VBoxContainer:
@@ -788,7 +944,7 @@ func _build_shindo_page() -> VBoxContainer:
 	page.add_child(_shindo_none)
 	_shindo_bar = Control.new()
 	_shindo_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shindo_bar.draw.connect(_draw_shindo_bar)
+	_shindo_bar.draw.connect(_draw_scale_bar.bind(_shindo_bar))
 	page.add_child(_shindo_bar)
 	var caption: Label = _label(GameText.get_text("phone.shindo.scale_caption"), 3.3)
 	caption.add_theme_color_override("font_color", MUTED_COLOR)
@@ -909,7 +1065,7 @@ func _layout() -> void:
 	var share: float = ALERT_HEIGHT_SHARE if _alert_mode else HEIGHT_SHARE
 	var height: float = maxf(view.y * share, MIN_HEIGHT)
 	for line: Label in _alert_lines:
-		_fonts[line] = ALERT_LINE_UNITS_ALERT_MODE if _alert_mode else ALERT_LINE_UNITS
+		_fonts[line] = _alert_font_base[line] * (ALERT_MODE_SCALE if _alert_mode else 1.0)
 	_u = height / 100.0
 	_phone_size = Vector2(roundf(height * ASPECT), roundf(height))
 	phone.pivot_offset = _phone_size * 0.5
@@ -1014,14 +1170,17 @@ func _apply_style() -> void:
 	_style_scroll_bar()
 	for page: Control in _pages.values():
 		page.add_theme_constant_override("separation", _px(2.2))
-	for accent: ColorRect in _alert_accents:
-		accent.custom_minimum_size.x = _px(0.8)
-		accent.get_parent().add_theme_constant_override("separation", _px(1.8))
+	# The alert has more blocks than the other pages: a little tighter, so it fits without scrolling.
+	_pages[PhoneHome.APP_ALERTS].add_theme_constant_override("separation", _px(1.0))
+	_style_alert_cards()
 	if map_view != null:
 		map_view.custom_minimum_size.y = _px(46.0)
 	if _shindo_bar != null:
 		_shindo_bar.custom_minimum_size.y = _px(7.0)
 		_shindo_bar.queue_redraw()
+	if _alert_bar != null:
+		_alert_bar.custom_minimum_size.y = _px(3.2)
+		_alert_bar.queue_redraw()
 	if _flashlight_button != null:
 		var diameter: int = _px(34.0)
 		_flashlight_button.custom_minimum_size = Vector2(diameter, diameter)
@@ -1126,8 +1285,7 @@ func _draw_battery_fallback(slot: Control) -> void:
 
 
 ## The shindo scale 0 - 7 as ten blocks from calm green to red; 5 Upper is raised and outlined.
-func _draw_shindo_bar() -> void:
-	var bar: Control = _shindo_bar
+func _draw_scale_bar(bar: Control) -> void:
 	var gap: float = maxf(1.0, 0.5 * _u)
 	var block: float = (bar.size.x - gap * (SHINDO_LEVELS - 1)) / SHINDO_LEVELS
 	for i: int in SHINDO_LEVELS:

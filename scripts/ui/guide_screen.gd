@@ -5,6 +5,9 @@ extends OverlayScreen
 
 ## Input action that opens/closes this overlay (used for the on-screen hint).
 @export var toggle_action: StringName = &"guide_toggle"
+## GameText key of the hint line; it takes the toggle_action key name as %s.
+## The Title screen uses its own "back" hint (the guide is closed differently there).
+@export var hint_key: String = "screen.close_hint"
 
 ## Each row: the input actions to show, and the GameText key of what they do.
 ## Key names come from the InputMap.
@@ -28,7 +31,7 @@ func _ready() -> void:
 	visible = false
 	title_label.text = ScreenTexts.GUIDE_TITLE
 	note_label.text = ScreenTexts.GUIDE_MOUSE_NOTE
-	hint_label.text = GameText.format("screen.close_hint", [InputLabels.for_action(toggle_action)])
+	hint_label.text = GameText.format(hint_key, [InputLabels.for_action(toggle_action)])
 	_build_rows()
 
 
