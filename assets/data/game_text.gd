@@ -101,6 +101,8 @@ const TEXT: Dictionary[String, String] = {
 	"notice.item.holding_use": "   [%s] %s",
 	"notice.item.bagged": "Put %s in the bag   ([%s] Take Out)",
 	"notice.item.already_bagged": "You already have a %s in the bag",
+	"notice.item.one_book_only": "Only one book fits in the bag",
+	"notice.bag.added": "%s\nAdded to the bag",
 	"notice.item.first_aid_contents": "Inside: adhesive bandages, a bandage roll and antiseptic",
 	"notice.item.phone_already_charged": "Your phone is already fully charged",
 	"notice.item.phone_charging": "Charging your phone in the bag. It will be done in 5 minutes.",

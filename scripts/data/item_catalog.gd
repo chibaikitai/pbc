@@ -1,6 +1,6 @@
 class_name ItemCatalog
 extends RefCounted
-## The single catalog of the 29 candidate items plus 11 bookshelf items, in the team specification's order.
+## The single catalog of the 28 candidate items plus 11 bookshelf items, in the team specification's order.
 ## Kept as code (not 29 .tres files) so the list is easy to review and merge in a PR.
 ## Spec and reasons for each item: docs/ITEMS.md.
 ##
@@ -22,8 +22,6 @@ const ITEM_TABLE: Array = [
 		"A 500 ml plastic bottle of drinking water."],
 	["no_cook_food", "No-Cook Food", Vector2i(1, 2), P.TOP_PRIORITY,
 		"Energy bars and pull-tab cans."],
-	["flashlight", "Flashlight", Vector2i(1, 2), P.TOP_PRIORITY,
-		"A battery-powered flashlight."],
 	["power_bank", "Power Bank", Vector2i(1, 1), P.TOP_PRIORITY,
 		"A charged portable battery for a phone."],
 	["portable_toilet", "Portable Toilet Set", Vector2i(1, 2), P.TOP_PRIORITY,
@@ -37,8 +35,12 @@ const ITEM_TABLE: Array = [
 		"Medicine you take every day."],
 	["clothing", "Spare Clothes", Vector2i(2, 2), P.SEMI_ESSENTIAL,
 		"Underwear and socks."],
-	["rain_cold_gear", "Rain and Cold Gear", Vector2i(2, 2), P.SEMI_ESSENTIAL,
-		"An emergency foil blanket and hand warmers."],
+	["aluminum_blanket", "Emergency Foil Blanket", Vector2i(1, 2), P.SEMI_ESSENTIAL,
+		"A foil blanket that keeps body heat in."],
+	["raincoat", "Raincoat", Vector2i(1, 2), P.SEMI_ESSENTIAL,
+		"A thin emergency raincoat."],
+	["heat_pack", "Hand Warmers", Vector2i(1, 1), P.SEMI_ESSENTIAL,
+		"Disposable hand warmers."],
 	["portable_radio", "Portable Radio", Vector2i(1, 2), P.SEMI_ESSENTIAL,
 		"A small battery-powered radio."],
 	["work_gloves", "Work Gloves", Vector2i(1, 2), P.SEMI_ESSENTIAL,
@@ -54,14 +56,10 @@ const ITEM_TABLE: Array = [
 	["pen_notebook", "Pen and Notebook", Vector2i(1, 1), P.SEMI_ESSENTIAL,
 		"A ballpoint pen and a small notebook."],
 	# Incorrect: Traps
-	["cashless_card_case", "Cashless Card Case", Vector2i(1, 1), P.TRAP,
-		"A case with credit cards and e-money cards."],
 	["canned_food_needs_opener", "Canned Food (Needs Opener)", Vector2i(1, 2), P.TRAP,
 		"Canned food without a pull tab."],
 	["microwave_rice", "Microwavable Rice", Vector2i(1, 2), P.TRAP,
 		"Microwavable rice packs and uncooked rice."],
-	["charging_cables", "Charging Cables", Vector2i(1, 1), P.TRAP,
-		"A bundle of phone charging cables."],
 	["cup_noodles", "Cup Noodles", Vector2i(2, 2), P.TRAP,
 		"Instant cup noodles."],
 	["water_2l", "Case of 2 L Water Bottles", Vector2i(2, 3), P.TRAP,
@@ -115,7 +113,7 @@ static var _items: Array[ItemDefinition] = []
 static var _by_id: Dictionary[String, ItemDefinition] = {}
 
 
-## All items (the 29 candidates, then the bookshelf items), in specification order.
+## All items (the 28 candidates, then the bookshelf items), in specification order.
 static func all_items() -> Array[ItemDefinition]:
 	_ensure_built()
 	return _items.duplicate()

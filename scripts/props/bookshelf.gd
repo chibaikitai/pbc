@@ -88,7 +88,7 @@ func adopt(item: ShelfItemProp) -> void:
 	item.taken.connect(_on_item_taken)
 	item.put_back.connect(_hide_hint)
 	item.bagged.connect(_on_item_bagged.bind(item.item_name))
-	item.bag_refused.connect(_on_bag_refused.bind(item.item_name))
+	item.bag_refused.connect(_on_bag_refused.bind(item))
 
 
 func get_prompt() -> String:
@@ -198,9 +198,13 @@ func _on_item_bagged(item_name: String) -> void:
 	_toast_tween.tween_callback(_hint.hide)
 
 
-func _on_bag_refused(item_name: String) -> void:
+func _on_bag_refused(item: ShelfItemProp) -> void:
 	_kill_toast()
-	_hint.text = GameText.format(already_bagged_toast_key, [item_name.to_lower()])
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	if inventory != null and not inventory.collected_ids.has(item.catalog_id()):
+		_hint.text = GameText.get_text("notice.item.one_book_only")  # a different book is already in the bag
+	else:
+		_hint.text = GameText.format(already_bagged_toast_key, [item.item_name.to_lower()])
 	_hint.modulate.a = 1.0
 	_hint.visible = true
 	_toast_tween = create_tween()
