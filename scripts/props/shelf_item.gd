@@ -231,6 +231,8 @@ func _process(_delta: float) -> void:
 		var anchor: Vector3 = _anchor_local()  # follow the hand
 		var k: float = _clearance_scale(anchor)
 		transform = Transform3D(_hold_basis.scaled(Vector3.ONE * k), anchor * k)
+		if _hand != null:
+			_hand.near_scale = k
 
 
 ## Furniture must never cut into the carried item. When something is closer to the camera than
@@ -391,6 +393,8 @@ func _take(interactor: Node) -> void:
 
 
 func _finish_return() -> void:
+	if _hand != null:
+		_hand.near_scale = 1.0
 	held = null
 	get_parent().remove_child(self)
 	_home_parent.add_child(self)
@@ -406,6 +410,8 @@ func _finish_return() -> void:
 
 
 func _finish_bag() -> void:
+	if _hand != null:
+		_hand.near_scale = 1.0
 	busy = false
 	get_parent().remove_child(self)  # _exit_tree clears `held`
 	bag_contents.append(self)
@@ -458,7 +464,7 @@ static func clear_bag() -> void:
 ## The carried item's centre in camera space: the palm anchor, or a fixed spot with no hand.
 func _anchor_local() -> Vector3:
 	if _hand != null:
-		return _camera.global_transform.affine_inverse() * _hand.anchor_position() + _hold_offset
+		return _camera.global_transform.affine_inverse() * _hand.anchor_position_unscaled() + _hold_offset
 	return FALLBACK_ANCHOR
 
 
@@ -481,5 +487,7 @@ func _home_in_camera_space() -> Transform3D:
 
 func _exit_tree() -> void:
 	if held == self:
+		if _hand != null and is_instance_valid(_hand):
+			_hand.near_scale = 1.0
 		held = null
 		busy = false
