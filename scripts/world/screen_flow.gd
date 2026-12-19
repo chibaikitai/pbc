@@ -112,6 +112,8 @@ func _ready() -> void:
 	title_screen.start_pressed.connect(_on_title_start_pressed)
 	_last_phase = GameState.current_phase
 	GameState.phase_changed.connect(_on_phase_changed)
+	# The root viewport outlives a scene reload, so start with the 3D view on.
+	_set_world_rendering(true)
 	go_to(first_step(start_step))
 
 
@@ -180,6 +182,13 @@ func _show_title() -> void:
 	# The buttons take mouse clicks.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	title_screen.open()
+	# The title backdrop is opaque: skip drawing the 3D world behind it (WebGL draw calls).
+	_set_world_rendering(false)
+
+
+## Turns rendering of the 3D world on or off. Off only while the title screen covers it.
+func _set_world_rendering(on: bool) -> void:
+	get_viewport().disable_3d = not on
 
 
 ## Game Start: a new run from a clean state, then Screen 03 (Mission 1 introduction).
@@ -187,6 +196,7 @@ func _on_title_start_pressed() -> void:
 	if current_step != Step.TITLE:
 		return
 	title_screen.close()
+	_set_world_rendering(true)
 	GameState.reset_run()
 	game_started.emit()
 	# The click or key press is a user gesture, so the browser allows Pointer Lock here.
