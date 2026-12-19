@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/dialogue_box.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/ui/keyword_label.gd" id="2_kw"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 28.0
@@ -59,12 +60,16 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.72, 0.2, 1)
 theme_override_font_sizes/font_size = 22
 
-[node name="LineLabel" type="Label" parent="Root/Margin/Panel/Box"]
+[node name="LineLabel" type="RichTextLabel" parent="Root/Margin/Panel/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/normal_font_size = 30
 autowrap_mode = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+script = ExtResource("2_kw")
 
 [node name="PromptLabel" type="Label" parent="Root/Margin/Panel/Box"]
 unique_name_in_owner = true

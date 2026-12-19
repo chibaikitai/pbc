@@ -4,11 +4,7 @@ extends "res://tests/unit_test_base.gd"
 ## The exact strings the scripts showed before #33. Moving text into GameText must not
 ## change what the player sees.
 const BEFORE_33: Dictionary[String, String] = {
-	"objective.prep": "Prepare for an earthquake (pack your bag or explore)",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
-	"objective.mitigation": "Take your bag and get out of the building",
-	# Changed on purpose when the run started ending at the school gym (GymShelterGoal).
-	"objective.evacuation": "All safety checks done - evacuate to the Sakura Elementary School gym. Follow the signs!",
 	"prompt.bag.pack": "[E] Pack Emergency Bag",
 	"prompt.bag.repack": "[E] Repack Emergency Bag",
 	"prompt.door.open": "[E] Open Door",
@@ -55,7 +51,7 @@ func test_quake_instruction() -> void:
 
 
 func test_quake_crouch_hint() -> void:
-	check_eq(GameText.format("objective.quake_crouch_hint", ["C"]), "[C] Crouch under the desk", "crouch hint")
+	check_eq(GameText.format("prompt.desk.take_cover", ["E"]), "[E] Take cover under the desk", "desk prompt")
 
 
 func test_quake_leave_bed_hint() -> void:
@@ -77,6 +73,8 @@ func test_formatted_text_is_unchanged() -> void:
 	check_eq(GameText.format("prompt.microwave.stop_remaining", ["[E] Stop Microwave", 5]), "[E] Stop Microwave (5 s)", "microwave timer")
 	check_eq(GameText.format("screen.bag.cell_count", [12, 40]), "BACKPACK  12 / 40 CELLS", "bag cell count")
 	check_eq(GameText.format("screen.gas.closed_count", [3, 5]), "3 / 5", "gas closed count")
+	check_eq(GameText.format("notice.bag.added", ["Towel"]), "Towel\nAdded to the bag", "item added to the bag")
+	check_eq(GameText.get_text("notice.item.one_book_only"), "Only one book fits in the bag", "one book only")
 	check_eq(GameText.get_text("screen.minigame.completed"), "MISSION COMPLETED", "minigame completed")
 
 ## Chat App text (the friend's message on the way home): the two format strings and the objective.

@@ -13,11 +13,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 7, 22)
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.6, 1.7)
 
-[node name="GlowLight" type="OmniLight3D" parent="."]
+[node name="GlowLight" type="SpotLight3D" parent="."]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 1.7, 2.5)
+transform = Transform3D(0.113547, 0.220022, -0.968864, 0, 0.975171, 0.221455, 0.993533, -0.0251454, 0.110727, 1.45, 1.6, 1.9)
 light_color = Color(1, 0.2, 0.08, 1)
 light_energy = 0.0
 light_bake_mode = 0
-omni_range = 4.5
-omni_attenuation = 1.2
+spot_range = 4.5
+spot_attenuation = 1.2
+spot_angle = 75.0
+spot_angle_attenuation = 0.5

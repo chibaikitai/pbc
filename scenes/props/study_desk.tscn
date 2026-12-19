@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/props/study_desk.gd" id="2_script"]
 [ext_resource type="Script" path="res://scripts/world/cover_zone.gd" id="3_cover"]
 [ext_resource type="Script" path="res://scripts/world/duck_zone.gd" id="4_duck"]
+[ext_resource type="Script" path="res://scripts/props/desk_cover_target.gd" id="5_target"]
 
 [sub_resource type="BoxShape3D" id="Shape_top"]
 size = Vector3(1.2, 0.06, 0.6)
@@ -21,12 +22,16 @@ radius = 0.27
 [sub_resource type="BoxShape3D" id="Shape_cover"]
 size = Vector3(0.9, 0.6, 0.19)
 
+[sub_resource type="BoxShape3D" id="Shape_target"]
+size = Vector3(1.3, 0.85, 0.8)
+
 [sub_resource type="BoxShape3D" id="Shape_duck"]
 size = Vector3(0.96, 1, 0.99)
 
-[node name="StudyDesk" type="StaticBody3D" node_paths=PackedStringArray("chair_body")]
+[node name="StudyDesk" type="StaticBody3D" node_paths=PackedStringArray("chair_body", "cover_target")]
 script = ExtResource("2_script")
 chair_body = NodePath("ChairBody")
+cover_target = NodePath("CoverTarget")
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
 
@@ -71,6 +76,16 @@ script = ExtResource("4_duck")
 [node name="DuckShape" type="CollisionShape3D" parent="DuckZone"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.555)
 shape = SubResource("Shape_duck")
+
+[node name="CoverTarget" type="StaticBody3D" parent="." node_paths=PackedStringArray("desk")]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("5_target")
+desk = NodePath("..")
+
+[node name="TargetShape" type="CollisionShape3D" parent="CoverTarget"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0.3)
+shape = SubResource("Shape_target")
 
 [node name="Glass" parent="Model/StudyDesk/Desk" index="7"]
 visible = false

@@ -65,7 +65,7 @@ flowchart LR
 | **P3 Go home** | You start on the street across the road from your apartment building (by the 1019 store); cross the road (watch the cars). Top left: "Go to your home: Room 601, 6F" (the phone's Map, `Up`, marks YOUR HOME). Through the entrance, `[E]` unlocks the autolock with your key, take the elevator to 6F; your door is just to the left as you step out. | 04 Exploration | You walk into your flat (the objective changes) |
 | **P4 Search the room** | Walk around, find and pick up supplies. `P` Profile, `G` Guide. | 04 Exploration, 05 Profile | The bag is opened |
 | **P5 Pack the bag** | Fit items into the grid bag. Priority labels are never shown here. | 06 Bag packing | The bag is packed |
-| **P6 Preparation Score** | Score and a short reason for each item. | 07 Score | `Next` |
+| **P6 Preparation Score** | Not shown here any more: the Preparation Score is part of the final result (Screen 20). | (07 is not used) | The bag is packed |
 | **P7 Go to bed** | The player says one line, "(Yawn) I'm getting really sleepy.", then goes to bed **by themselves**: the view moves in front of the bed, the screen fades to black and stays dark for a few seconds. You cannot get into the bed by hand (aiming at it shows nothing). | 08 Bed | The earthquake starts |
 
 ### QUAKE: the earthquake (night, you are in bed)
@@ -91,7 +91,7 @@ flowchart LR
 | Stage | What the player does and sees | Screen | Ends when |
 |---|---|---|---|
 | **E1 Elevator or stairs** | In the corridor the elevator is a trap: going down in it stops the cab between floors. The text says you should never take the elevator after an earthquake, the clock runs backwards (**time slip**, as in E3) and you are back in the **corridor outside your door**, with your back to it, looking out over the town, with the mission "Get Out Without the Elevator". The emergency stairs door is at the end of the corridor. | 19 Stairs | You choose the stairs |
-| **E2 Down the stairs** | Crouch on the landing, then a black screen counts 5F to 1F. You arrive in the 1F lobby ("Now get out of the building!"). The route is recorded. | 19 Stairs | You walk out |
+| **E2 Down the stairs** | Press `[E]` on the landing (crouching with `[C]` also works), then a black screen counts 5F to 1F. You arrive in the 1F lobby ("Now get out of the building!"). The route is recorded. | 19 Stairs | You walk out |
 | **E3 Out on the street** | You step out of the building. If the gas valve or the breaker is still on, then once you are about 16 m away with a clear view of the 6th floor (or 40 m away in any case), the view turns up by itself and you see a room on the 6th floor burning: your apartment. The text only hints at the cause ("an electrical leak", "leaking gas"); it never says what to do. The clock runs backwards (**time slip**) and you are back in the room after the quake with a mission such as "Prevent the Electrical Leak"; the Profile overlay (`P`) shows the same mission until it is done. Everything you did stays; the way out is undone. Leave again: if both are off, nothing burns. | (none) | Nothing is left on |
 | **E4 Street to the gym** | Follow the green evacuation signs and the phone's map, about 170 m with three turns, to the primary-school gym. | (free exploring) | You reach the gym entrance |
 | **E5 Gym shelter** | Walk through the open gym doors into the hall (`GymShelterGoal`). The run ends (Game Clear). | (none) | The final result opens |

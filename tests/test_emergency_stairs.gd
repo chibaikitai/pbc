@@ -2,10 +2,10 @@ extends "res://tests/unit_test_base.gd"
 ## Screen 19, Emergency Stairs (#20): the texts and the recorded route.
 
 
-func test_stairs_texts_are_english_and_name_the_crouch_key() -> void:
+func test_stairs_texts_are_english_and_name_the_interact_key() -> void:
 	for key: String in ["prompt.stairs.open", "prompt.stairs.close", "prompt.stairs.keep_low", "prompt.stairs.descending", "prompt.stairs.arrived"]:
 		check(GameText.get_text(key) != "", "text exists: " + key)
-	check(GameText.format("prompt.stairs.hint_crouch", ["C"]).contains("[C]"), "hint shows the crouch key")
+	check(GameText.format("prompt.stairs.hint_crouch", ["E"]).contains("[E]"), "hint shows the interact key")
 	check_eq(GameText.format("prompt.stairs.floor", [3]), "3F", "floor label")
 
 
@@ -43,3 +43,9 @@ func test_stairs_lines_have_time_to_read() -> void:
 	check(EmergencyStairs.ARRIVED_READ_SECONDS >= arrived.length() * 0.06 + 1.5, "arrival line stays long enough")
 	check(stairs.arrive_pause_seconds <= 1.25, "control comes back quickly on the ground floor (#157)")
 	stairs.free()
+
+
+func test_stairs_hint_does_not_ask_for_crouching() -> void:
+	var hint: String = GameText.format("prompt.stairs.hint_crouch", ["E"])
+	check(not hint.to_lower().contains("crouch"), "hint needs no crouch")
+	check(hint.contains("go down"), "hint says what [E] does")

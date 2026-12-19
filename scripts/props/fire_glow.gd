@@ -3,7 +3,11 @@ extends Node3D
 ## The window glows red when a fire breaks out nearby (Screen 12, #13): one red light on the
 ## balcony (there is no red panel; the flames are FireFlames). Call start() to begin and stop() for a new run.
 ## ScreenFlow finds it through the "fire_glow" group, so it needs no scene reference.
-## WebGL light budget: one OmniLight3D, no shadows, short range, never baked.
+## WebGL light budget: one SpotLight3D, no shadows, short range, never baked.
+## A spot, not an omni light: without shadows a light shines through walls, and an omni light on
+## the balcony turned the bathroom next to it red (#181). The cone starts at the bathroom side of
+## the balcony, so the bathroom is behind it, and points across the balcony and in through the
+## sliding door (see lights_point()).
 
 const GROUP: StringName = &"fire_glow"
 ## Seconds to fade in, and the time of one flicker.
@@ -16,7 +20,7 @@ const WINDOW_HALF_WIDTH: float = 0.8
 const LIGHT_ENERGY_HIGH: float = 1.6
 const LIGHT_ENERGY_LOW: float = 1.0
 
-@onready var light: OmniLight3D = %GlowLight
+@onready var light: SpotLight3D = %GlowLight
 @onready var look_target: Marker3D = %LookTarget
 @onready var window_target: Marker3D = %WindowTarget
 
@@ -51,6 +55,19 @@ func aim_point(from: Vector3, fire_point: Vector3) -> Vector3:
 		if absf(crossing_x - window.x) <= WINDOW_HALF_WIDTH:
 			return fire_point
 	return window
+
+
+## True when `point` (apartment space; FireGlow sits at its origin) is inside the light's cone
+## and range, i.e. the red glow can fall on it.
+func lights_point(point: Vector3) -> bool:
+	var offset: Vector3 = point - light.position
+	var distance: float = offset.length()
+	if distance > light.spot_range:
+		return false
+	if distance < 0.001:
+		return true
+	var axis: Vector3 = -light.basis.z.normalized()
+	return rad_to_deg(axis.angle_to(offset)) <= light.spot_angle
 
 
 func start() -> void:

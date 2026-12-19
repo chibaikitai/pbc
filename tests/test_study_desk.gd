@@ -36,3 +36,22 @@ func test_on_quake_started_only_once() -> void:
 	desk.on_quake_started()
 	check(desk.get("_rolled") == true, "second call keeps it rolled")
 	desk.free()
+
+
+func test_prompt_text() -> void:
+	check_eq(GameText.format("prompt.desk.take_cover", ["E"]), "[E] Take cover under the desk", "desk prompt")
+
+
+func test_desk_constants() -> void:
+	check(StudyDeskProp.COVER_POS.z > 0.06 + 0.27, "cover position keeps the player clear of the back panel")
+	check(StudyDeskProp.COVER_POS.z < 0.6, "cover position is under the desk top")
+	check(absf(StudyDeskProp.COVER_POS.x) < 0.45, "cover position is inside the CoverZone width")
+	check(StudyDeskProp.CRAWL_OUT_POS.z > 0.6, "crawl-out ends in front of the desk")
+
+
+func test_cover_target_is_off_until_the_quake() -> void:
+	var desk: StudyDeskProp = _make_desk()
+	if desk.is_node_ready():
+		check_eq(desk.cover_target.collision_layer, 0, "no ray layer in PREP")
+		check(not desk.can_take_cover(), "no cover offered in PREP")
+	desk.free()

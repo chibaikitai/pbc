@@ -11,10 +11,10 @@ func _new_state() -> Node:
 
 func test_packed_items_are_copied() -> void:
 	var state: Node = _new_state()
-	var source: Array[String] = ids(["flashlight"])
+	var source: Array[String] = ids(["power_bank"])
 	state.complete_bag_packing(source)
 	source.append("guitar")
-	check_eq(state.packed_items, ids(["flashlight"]), "packed_items after the caller changes its array")
+	check_eq(state.packed_items, ids(["power_bank"]), "packed_items after the caller changes its array")
 	state.free()
 
 
@@ -62,7 +62,7 @@ func test_record_quake_cover() -> void:
 
 func test_reset_run_leaves_nothing_from_the_previous_run() -> void:
 	var state: Node = _new_state()
-	state.complete_bag_packing(ids(["flashlight", "guitar"]))
+	state.complete_bag_packing(ids(["power_bank", "guitar"]))
 	state.set_took_cover_in_quake(true)
 	state.set_gas_shut_off(true)
 	state.set_breaker_shut_off(true)
@@ -73,7 +73,7 @@ func test_reset_run_leaves_nothing_from_the_previous_run() -> void:
 	var held: Array[String] = state.packed_items
 	state.reset_run()
 	check(state.packed_items.is_empty(), "packed items cleared")
-	check_eq(held, ids(["flashlight", "guitar"]), "an old reference is not changed by the reset")
+	check_eq(held, ids(["power_bank", "guitar"]), "an old reference is not changed by the reset")
 	check(not state.bag_packed, "bag_packed")
 	check(not state.took_cover_in_quake, "took_cover_in_quake")
 	check(not state.gas_shut_off, "gas_shut_off")
@@ -84,4 +84,25 @@ func test_reset_run_leaves_nothing_from_the_previous_run() -> void:
 	check_eq(state.current_phase, GameStateScript.Phase.PREP, "phase back to PREP")
 	var final_result: Scoring.FinalResult = Scoring.calculate_final(state.packed_items, state.get_response_record())
 	check_eq(final_result.total, 0, "a fresh run scores 0")
+	state.free()
+
+
+func test_first_try_is_lost_by_a_time_slip_before_it() -> void:
+	var state: Node = GameStateScript.new()
+	check(state.gas_first_try and state.breaker_first_try and state.stairs_first_try, "a new run: all at the first try")
+	# Gas shut off, breaker still on when the player leaves: the fire slip.
+	state.set_gas_shut_off(true)
+	state.rewind_to_mitigation()
+	check(state.gas_first_try, "gas was done before the slip")
+	check(not state.breaker_first_try, "breaker was not")
+	check(state.stairs_first_try, "the stairs were not tried")
+	state.set_breaker_shut_off(true)
+	state.rewind_to_mitigation()
+	check(not state.breaker_first_try, "doing it later does not bring the first try back")
+	state.rewind_to_mitigation(true)
+	check(not state.stairs_first_try, "the elevator slip")
+	var record: ResponseRecord = state.get_response_record()
+	check(record.gas_first_try and not record.breaker_first_try and not record.stairs_first_try, "the record carries it")
+	state.reset_run()
+	check(state.gas_first_try and state.breaker_first_try and state.stairs_first_try, "a new run starts clean")
 	state.free()
