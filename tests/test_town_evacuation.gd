@@ -168,7 +168,8 @@ func test_trigger_covers_the_town_and_the_ground_floor() -> void:
 	controller.free()
 
 
-## A time slip puts the crowd back where it stood after the quake; the evacuation can start again.
+## A time slip starts the town over: the crowd is back at the start of their loops, walking
+## again (although it is after the quake), and the evacuation can start again.
 func test_time_slip_resets_the_crowd() -> void:
 	var state: Node = GameStateScript.new()
 	state.set_phase(GameStateScript.Phase.MITIGATION)
@@ -179,8 +180,10 @@ func test_time_slip_resets_the_crowd() -> void:
 	ped.evac_route = PackedVector3Array([Vector3(0, 0, 5), Vector3(0, 0, 20)])
 	ped.evac_ghost_index = 1
 	ped.gym_route = PackedVector3Array([Vector3(0, 0, 22)])
+	ped.start_offset = 1.0
 	_add(ped)
 	var stood_at: Vector3 = ped.position
+	check(ped.position.is_equal_approx(Vector3(1, 0, 0)), "starts 1 m along the loop: %s" % ped.position)
 	var player: CharacterBody3D = _new_player()
 	controller._on_body_entered(player)
 	ped.start_evacuation()
@@ -190,9 +193,13 @@ func test_time_slip_resets_the_crowd() -> void:
 	check(ped.position.distance_to(stood_at) > 5.0, "far from where they stood")
 	check_eq(ped.collision_layer, 0, "a ghost past the gate")
 	ped.reset_after_time_slip()
-	check(ped.position.is_equal_approx(stood_at), "back where they stood after the quake")
+	check(ped.position.is_equal_approx(stood_at), "back at the start of the loop")
 	check(not ped.evacuation_called and not ped.evacuating and not ped.entering_gym and not ped.seated,
 			"waiting for the call again")
+	check(ped.walking_again, "walking their loop again")
+	ped.step(1.0)
+	check(ped.position.distance_to(stood_at) > 0.5, "walks on after the quake: %s" % ped.position)
+	check(absf(ped.position.z) < 0.01, "along the loop")
 	check(ped.collision_layer != 0, "solid again")
 	check_eq(ped.evac_route.size(), 2, "the whole route again")
 	controller.reset_after_time_slip()
@@ -200,6 +207,7 @@ func test_time_slip_resets_the_crowd() -> void:
 	controller.player_left_building()
 	check(controller.started, "and it does")
 	ped.start_evacuation()
+	check(not ped.walking_again, "stops walking when called")
 	ped.step(0.1)
 	check(ped.evacuating, "runs again after the slip")
 	player.free()
@@ -208,11 +216,19 @@ func test_time_slip_resets_the_crowd() -> void:
 	state.free()
 
 
-func test_reset_before_any_evacuation_does_nothing() -> void:
+func test_reset_before_any_evacuation_walks_again() -> void:
+	var state: Node = GameStateScript.new()
+	state.set_phase(GameStateScript.Phase.MITIGATION)
 	var ped: Pedestrian = PedestrianScene.instantiate()
+	ped.state = state
 	ped.waypoints = PackedVector3Array([Vector3(0, 0, 0), Vector3(4, 0, 0)])
 	_add(ped)
 	var at: Vector3 = ped.position
+	ped.step(1.0)
+	check(ped.position.is_equal_approx(at), "after the quake they stand still")
 	ped.reset_after_time_slip()
-	check(ped.position.is_equal_approx(at), "a pedestrian who never ran stays put")
+	check(ped.position.is_equal_approx(at), "a pedestrian who never ran starts at the same place")
+	ped.step(1.0)
+	check(ped.position.distance_to(at) > 0.5, "and walks again after the slip")
 	_free(ped)
+	state.free()

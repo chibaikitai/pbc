@@ -179,6 +179,9 @@ var _yield_check: float = 0.0
 var _yield_wait: float = 0.0
 ## True while waiting for a car to pass before the quake.
 var waiting_for_car: bool = false
+## True after a time slip until the next start_evacuation(): they walk their loop again
+## as at the start of the game, although it is after the quake.
+var walking_again: bool = false
 var _car_half: PackedVector2Array = PackedVector2Array()
 
 
@@ -250,21 +253,21 @@ func start_evacuation() -> void:
 		_saved_layer = collision_layer
 		_saved_mask = collision_mask
 	evacuation_called = true
+	walking_again = false
 	_delay_left = reaction_delay
 
 
-## Time slip (TownEvacuation.reset_after_time_slip): back to where they stood after the quake,
-## before the evacuation started, standing and waiting for the call again. Does nothing if
-## they never started.
+## Time slip (TownEvacuation.reset_after_time_slip): the town starts over. They go back to
+## where they were at the start of the game (start_offset on their loop) and walk their loop
+## again (walking_again), although it is after the quake, until start_evacuation() is called
+## again (the player reaches the ground floor); then they set off from wherever they are on
+## the loop, as the first time. Also when they had not set off yet.
 func reset_after_time_slip() -> void:
-	if not _saved:
-		return
-	transform = _saved_transform
-	_yaw = _saved_yaw
-	evac_route = _saved_route.duplicate()
-	evac_ghost_index = _saved_ghost_index
-	collision_layer = _saved_layer
-	collision_mask = _saved_mask
+	if _saved:
+		evac_route = _saved_route.duplicate()
+		evac_ghost_index = _saved_ghost_index
+		collision_layer = _saved_layer
+		collision_mask = _saved_mask
 	evacuation_called = false
 	evacuating = false
 	arrived = false
@@ -273,10 +276,18 @@ func reset_after_time_slip() -> void:
 	sit_amount = 0.0
 	speed = 0.0
 	run_amount = 0.0
+	cover_amount = 0.0
+	waiting_for_car = false
+	_yield_wait = 0.0
 	_delay_left = 0.0
 	_evac_target = 0
 	_gym_target = 0
 	_idle_time = 0.0
+	walking_again = true
+	_place_at_offset(start_offset)
+	walk_phase = fmod(start_offset * 1.7, TAU)
+	# The cars stay where they stopped in the quake: walk round them.
+	_collect_cars()
 	if _indoor_material:
 		_indoor_material = false
 		if model != null:
@@ -388,7 +399,7 @@ func step(delta: float) -> void:
 	if evacuating and not arrived:
 		_run(delta)
 		return
-	if evacuation_called or is_after_quake() or shelter:
+	if evacuation_called or (is_after_quake() and not walking_again) or shelter:
 		# After the quake: stand up where they stopped and look around.
 		_stand(delta)
 		return
@@ -544,6 +555,8 @@ func _walk(delta: float) -> void:
 	if dir.length_squared() > 0.0001:
 		var want: float = atan2(dir.x, dir.z)
 		_yaw = rotate_toward(_yaw, want, TURN_SPEED * delta)
+	if walking_again and not _car_inverse.is_empty():
+		pos = _avoid_cars(pos, position)
 	position = pos
 	rotation = Vector3(0.0, _yaw, 0.0)
 	walk_phase = fmod(walk_phase + walk_speed / (STRIDE * maxf(_rig.body_scale, 0.3)) * PI * delta, TAU)
@@ -578,7 +591,7 @@ func car_in_way() -> bool:
 	var xf: Transform3D = MovingCar._xf(self)
 	var ahead: Vector3 = xf.origin + Vector3(sin(_yaw), 0.0, cos(_yaw)) * CAR_YIELD_AHEAD
 	for car: MovingCar in _traffic:
-		if not is_instance_valid(car) or not car.visible:
+		if not is_instance_valid(car) or not car.visible or car.abandoned:
 			continue
 		var local: Vector3 = MovingCar._xf(car).affine_inverse() * ahead
 		var size: Vector3 = MovingCar.SIZES[clampi(car.variant, 0, MovingCar.SIZES.size() - 1)]
