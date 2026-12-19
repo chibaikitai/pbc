@@ -66,6 +66,7 @@ func test_formatted_text_is_unchanged() -> void:
 	check_eq(GameText.format("screen.continue_prompt", ["E"]), "[E] Continue", "continue")
 	check_eq(GameText.format("screen.close_hint", ["B"]), "Press [B] again to close", "close hint")
 	check_eq(GameText.format("screen.shortcut_bar", ["P", "B", "G", "M", "Up"]), "[P] Profile    [B] Bag    [G] Guide    [M] Mission    [Up] Phone", "shortcut bar")
+	check_eq(GameText.format("screen.shortcut_bar_no_bag", ["P", "G", "M", "Up"]), "[P] Profile    [G] Guide    [M] Mission    [Up] Phone", "shortcut bar without bag")
 	check_eq(GameText.format("prompt.switch.turn_on", ["Ceiling Light"]), "[E] Turn On Ceiling Light", "switch on")
 	check_eq(GameText.format("prompt.switch.turn_off", ["Ceiling Light"]), "[E] Turn Off Ceiling Light", "switch off")
 	check_eq(GameText.format("prompt.elevator.moving", [3]), "[Elevator] Moving... (3F)", "moving")
