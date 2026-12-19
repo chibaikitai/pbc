@@ -41,7 +41,7 @@ func test_text_shows_then_finishes() -> void:
 	screen.start()
 	check(screen.is_playing(), "playing after start")
 	check_eq(screen.current_line(), 0, "first line")
-	check_eq(screen.subtitle_label.text, GameText.get_text("screen.fire_notice"), "text")
+	check_eq(screen.subtitle_label.get_plain_text(), GameText.get_text("screen.fire_notice"), "text")
 	screen.advance(FireAnnouncementScreen.LINE_SECONDS - 0.1)
 	check_eq(_finished_count, 0, "not finished before its time")
 	screen.advance(0.2)

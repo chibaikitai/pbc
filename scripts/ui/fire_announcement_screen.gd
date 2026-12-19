@@ -15,7 +15,7 @@ const LINE_KEYS: Array[String] = [
 ## Seconds each line stays on screen.
 const LINE_SECONDS: float = 3.5
 
-@onready var subtitle_label: Label = %SubtitleLabel
+@onready var subtitle_label: KeywordLabel = %SubtitleLabel
 
 var _keys: Array[String] = LINE_KEYS
 var _line_index: int = -1
@@ -74,7 +74,7 @@ func advance(delta: float) -> void:
 func _show_line(index: int) -> void:
 	_line_index = index
 	_time_left = LINE_SECONDS
-	subtitle_label.text = GameText.get_text(_keys[index])
+	subtitle_label.set_marked_text(GameText.get_marked(_keys[index]))
 
 
 func _end() -> void:
