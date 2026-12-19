@@ -62,4 +62,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, -0.144)
 shape = SubResource("Shape_back")
 
 [node name="graduation_album" parent="." instance=ExtResource("3_album")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.19, 1.066, 0.02)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.23, 1.066, 0.0)
+model_scale = 0.75

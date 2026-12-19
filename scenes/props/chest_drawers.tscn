@@ -21,10 +21,10 @@ size = Vector3(0.8, 1.33, 0.37)
 size = Vector3(0.82, 0.03, 0.415)
 
 [sub_resource type="BoxShape3D" id="Shape_small"]
-size = Vector3(0.37, 0.146, 0.36)
+size = Vector3(0.37, 0.146, 0.03)
 
 [sub_resource type="BoxShape3D" id="Shape_large"]
-size = Vector3(0.76, 0.196, 0.36)
+size = Vector3(0.76, 0.196, 0.03)
 
 [sub_resource type="StandardMaterial3D" id="Mat_divider"]
 albedo_color = Color(0.5, 0.32, 0.19, 1)
@@ -54,7 +54,7 @@ script = ExtResource("2_drawer")
 slide_distance = 0.3
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer0/DrawerBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.073, -0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.073, -0.015)
 shape = SubResource("Shape_small")
 
 [node name="DrawerBody" type="StaticBody3D" parent="Model/Drawer1"]
@@ -63,7 +63,7 @@ script = ExtResource("2_drawer")
 slide_distance = 0.3
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer1/DrawerBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.073, -0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.073, -0.015)
 shape = SubResource("Shape_small")
 
 [node name="DrawerBody" type="StaticBody3D" parent="Model/Drawer2"]
@@ -72,7 +72,7 @@ script = ExtResource("2_drawer")
 slide_distance = 0.3
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer2/DrawerBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, -0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, -0.015)
 shape = SubResource("Shape_large")
 
 [node name="DrawerBody" type="StaticBody3D" parent="Model/Drawer3"]
@@ -81,7 +81,7 @@ script = ExtResource("2_drawer")
 slide_distance = 0.27
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer3/DrawerBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, -0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, -0.015)
 shape = SubResource("Shape_large")
 
 [node name="DrawerBody" type="StaticBody3D" parent="Model/Drawer4"]
@@ -90,7 +90,7 @@ script = ExtResource("2_drawer")
 slide_distance = 0.27
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer4/DrawerBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, -0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, -0.015)
 shape = SubResource("Shape_large")
 
 [node name="DrawerBody" type="StaticBody3D" parent="Model/Drawer5"]
@@ -99,7 +99,7 @@ script = ExtResource("2_drawer")
 slide_distance = 0.27
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer5/DrawerBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, -0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, -0.015)
 shape = SubResource("Shape_large")
 
 [node name="DrawerBody" type="StaticBody3D" parent="Model/Drawer6"]
@@ -108,7 +108,7 @@ script = ExtResource("2_drawer")
 slide_distance = 0.27
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer6/DrawerBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, -0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, -0.015)
 shape = SubResource("Shape_large")
 
 [node name="DividerBack" type="MeshInstance3D" parent="Model/Drawer0"]
@@ -158,13 +158,13 @@ mesh = SubResource("Divider_long")
 surface_material_override/0 = SubResource("Mat_divider")
 
 [node name="emergency_whistle" parent="Model/Drawer4" instance=ExtResource("item_whistle")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.014, -0.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.014, -0.14)
 
 [node name="regular_medication" parent="Model/Drawer4" instance=ExtResource("item_medication")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.014, -0.27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.014, -0.31)
 
 [node name="work_gloves" parent="Model/Drawer4" instance=ExtResource("item_gloves")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.014, -0.18)
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 0.12, 0.014, -0.22)
 
 [node name="manga_stack" parent="." instance=ExtResource("item_manga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.36, 0.0)
