@@ -1,7 +1,7 @@
 class_name FireGlow
 extends Node3D
-## The window glows red when a fire breaks out nearby (Screen 12, #13): a red haze beyond the
-## balcony plus one red light on the balcony. Call start() to begin and stop() for a new run.
+## The window glows red when a fire breaks out nearby (Screen 12, #13): one red light on the
+## balcony (there is no red panel; the flames are FireFlames). Call start() to begin and stop() for a new run.
 ## ScreenFlow finds it through the "fire_glow" group, so it needs no scene reference.
 ## WebGL light budget: one OmniLight3D, no shadows, short range, never baked.
 
@@ -11,11 +11,9 @@ const FADE_SECONDS: float = 1.5
 const FLICKER_SECONDS: float = 0.9
 const LIGHT_ENERGY_HIGH: float = 1.6
 const LIGHT_ENERGY_LOW: float = 1.0
-const HAZE_ALPHA_HIGH: float = 0.75
-const HAZE_ALPHA_LOW: float = 0.55
 
 @onready var light: OmniLight3D = %GlowLight
-@onready var haze: MeshInstance3D = %Haze
+@onready var look_target: Marker3D = %LookTarget
 
 var _tween: Tween
 var _active: bool = false
@@ -28,6 +26,11 @@ func _ready() -> void:
 
 func is_active() -> bool:
 	return _active
+
+
+## Where the view should look to see the fire.
+func look_point() -> Vector3:
+	return look_target.global_position
 
 
 func start() -> void:
@@ -50,10 +53,6 @@ func stop() -> void:
 func _apply(amount: float) -> void:
 	light.visible = amount > 0.0
 	light.light_energy = LIGHT_ENERGY_HIGH * amount
-	var material: StandardMaterial3D = haze.get_surface_override_material(0) as StandardMaterial3D
-	if material != null:
-		material.albedo_color.a = HAZE_ALPHA_HIGH * amount
-	haze.visible = amount > 0.0
 
 
 func _start_flicker() -> void:
@@ -68,9 +67,6 @@ func _start_flicker() -> void:
 ## `t` 1 = brightest, 0 = dimmest.
 func _flicker(t: float) -> void:
 	light.light_energy = lerpf(LIGHT_ENERGY_LOW, LIGHT_ENERGY_HIGH, t)
-	var material: StandardMaterial3D = haze.get_surface_override_material(0) as StandardMaterial3D
-	if material != null:
-		material.albedo_color.a = lerpf(HAZE_ALPHA_LOW, HAZE_ALPHA_HIGH, t)
 
 
 func _kill_tween() -> void:
