@@ -41,6 +41,14 @@ func setup(model: Node) -> bool:
 	return true
 
 
+## World position of a point `local_offset` away from a bone (e.g. the hand beyond the forearm).
+func bone_point(bone_name: StringName, local_offset: Vector3) -> Vector3:
+	var idx: int = _bones.get(bone_name, -1)
+	if skeleton == null or idx < 0:
+		return Vector3.ZERO
+	return skeleton.global_transform * (skeleton.get_bone_global_pose(idx) * local_offset)
+
+
 ## Puts every mesh under `model` on the given render layers and turns its shadows off.
 static func set_layers(model: Node, layers: int) -> void:
 	if model == null:
