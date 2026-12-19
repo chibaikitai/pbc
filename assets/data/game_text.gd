@@ -73,6 +73,27 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.switch.no_power": "[Switch] No Power",
 	"prompt.microwave.no_power": "[Microwave] No Power",
 
+	# Breaker panel mini-game (Screen 16, #17). %s is a breaker or key name, %d is volts.
+	"screen.breaker.title": "TURN OFF THE BREAKER",
+	"screen.breaker.instruction": "Turn off the MAIN breaker to cut the power to the whole apartment before you leave.",
+	"screen.breaker.keys": "[%s / %s] Select    [%s] Flip switch (or click it)    [%s] Back",
+	"screen.breaker.panel_label": "BREAKER PANEL",
+	"screen.breaker.meter_label": "VOLTAGE",
+	"screen.breaker.meter_value": "%d V",
+	"screen.breaker.on": "ON",
+	"screen.breaker.off": "OFF",
+	"screen.breaker.lever.main": "MAIN",
+	"screen.breaker.lever.lights": "Lights",
+	"screen.breaker.lever.kitchen": "Kitchen",
+	"screen.breaker.lever.aircon": "Air Con",
+	"screen.breaker.lever.outlets": "Outlets",
+	"screen.breaker.hint_start": "The meter reads %d V: the power is on in every room.",
+	"screen.breaker.hint_wrong": "Only the %s circuit is off. The meter still reads %d V. Find the breaker that cuts the power to ALL rooms.",
+	"screen.breaker.hint_wrong_again": "That only turned off %s, and the meter still reads %d V. The MAIN breaker is the big one on the left.",
+	"screen.breaker.hint_back_on": "The %s circuit is back on.",
+	"screen.breaker.success_title": "POWER OFF",
+	"screen.breaker.success_body": "You turned off the MAIN breaker. When the power comes back after an earthquake, damaged wires and fallen heaters can start fires. Always turn off the main breaker before you leave.",
+
 	# Autolock buttons
 	"prompt.autolock.unlock": "[E] Unlock Autolock (Room 601 Key)",
 	"prompt.autolock.open_exit": "[E] Open Autolock Door (Exit)",

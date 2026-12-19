@@ -63,7 +63,11 @@ func set_gas_shut_off(value: bool) -> void:
 	state_changed.emit()
 
 
+## The breaker mini-game (Screen 16) calls this on success. A repeat does nothing, so the
+## response action is recorded once.
 func set_breaker_shut_off(value: bool) -> void:
+	if breaker_shut_off == value:
+		return
 	breaker_shut_off = value
 	state_changed.emit()
 

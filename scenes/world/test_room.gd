@@ -9,6 +9,7 @@ extends Node3D
 @onready var debug_label: Label = %DebugStatusLabel
 @onready var objective_label: Label = %ObjectiveLabel
 var gas_puzzle: Control
+var breaker_puzzle: BreakerPuzzle
 var quake_alert: VBoxContainer
 var quake_hint: Label
 
@@ -32,12 +33,20 @@ func _ready() -> void:
 		if bed.has_signal(&"woke_up"):
 			bed.connect(&"woke_up", _update_quake_alert)
 	_on_state_changed()
-	var gas_layer: CanvasLayer = CanvasLayer.new()
-	gas_layer.layer = 10
-	add_child(gas_layer)
+	# Layer 10 (like BagLayer): the 2D mini-games. Only one of them is open at a time.
+	var puzzle_layer: CanvasLayer = CanvasLayer.new()
+	puzzle_layer.name = "PuzzleLayer"
+	puzzle_layer.layer = 10
+	add_child(puzzle_layer)
 	gas_puzzle = preload("res://scenes/ui/gas_valve_puzzle.tscn").instantiate()
-	gas_layer.add_child(gas_puzzle)
+	puzzle_layer.add_child(gas_puzzle)
 	gas_puzzle.finished.connect(_on_gas_puzzle_finished)
+	breaker_puzzle = preload("res://scenes/ui/breaker_puzzle.tscn").instantiate() as BreakerPuzzle
+	puzzle_layer.add_child(breaker_puzzle)
+	breaker_puzzle.finished.connect(_on_breaker_puzzle_finished)
+	# The breaker (and other shut-off props) ask for their mini-game; this controller opens it.
+	for prop: Node in get_tree().get_nodes_in_group(ToggleInteractable.GROUP):
+		prop.connect(&"shut_off_requested", _on_shut_off_requested)
 
 
 func _on_state_changed() -> void:
@@ -149,6 +158,35 @@ func _on_gas_puzzle_finished(success: bool) -> void:
 		GameState.set_gas_shut_off(true)
 	player.can_move = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _on_shut_off_requested(target_flag: String) -> void:
+	if target_flag == "breaker":
+		_open_breaker_puzzle()
+
+
+## Screen 16 (#17): the breaker panel. The player is frozen while it is open.
+func _open_breaker_puzzle() -> void:
+	if not player.can_move or breaker_puzzle.is_open():
+		return
+	player.can_move = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	breaker_puzzle.start_puzzle()
+
+
+## Success records the breaker once (GameState ignores a repeat); cancel changes nothing.
+## Either way the player gets control back in the same phase.
+func _on_breaker_puzzle_finished(success: bool) -> void:
+	if success:
+		GameState.set_breaker_shut_off(true)
+	_resume_after_puzzle()
+
+
+func _resume_after_puzzle() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# One frame later, so the key that closed the puzzle is not also handled by the player.
+	await get_tree().process_frame
+	player.can_move = true
 
 
 func _on_bag_packing_finished() -> void:

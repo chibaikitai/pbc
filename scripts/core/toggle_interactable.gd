@@ -1,5 +1,13 @@
 class_name ToggleInteractable
 extends Interactable
+## Gas valve and main breaker. Shutting the breaker off opens its mini-game (Screen 16):
+## this prop only emits shut_off_requested, and the flow controller (test_room.gd) opens
+## the puzzle and updates GameState when it succeeds.
+
+## The player asked to shut this off; the flow controller opens the matching mini-game.
+signal shut_off_requested(target_flag: String)
+
+const GROUP: StringName = &"shut_off_prop"
 
 @export_enum("gas", "breaker") var target_flag: String = "gas"
 @export var off_prompt: String = "[E] Shut Off"
@@ -11,6 +19,7 @@ var _base_rotation_deg: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if visual_node == null:
 		visual_node = get_node_or_null("MeshInstance3D") as Node3D
 	if is_instance_valid(visual_node):
@@ -47,6 +56,9 @@ func interact(interactor: Node) -> void:
 		else:
 			GameState.set_gas_shut_off(false)
 	elif target_flag == "breaker":
-		GameState.set_breaker_shut_off(new_state)
+		if new_state:
+			shut_off_requested.emit(target_flag)
+		else:
+			GameState.set_breaker_shut_off(false)
 
 	super.interact(interactor)
