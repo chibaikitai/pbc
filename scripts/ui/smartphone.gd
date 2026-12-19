@@ -40,9 +40,8 @@ const SLIDE_OUT_TIME: float = 0.24
 ## How long the alert vibrates and rings before the phone opens the Alerts app (seconds).
 const VIBRATE_TIME: float = 4.0
 ## Message mode: how long the phone buzzes before the Chat App opens, and how long the friend
-## "types" before each message arrives (seconds).
+## "types" before each message arrives (seconds; the typing times are in PhoneChat).
 const MESSAGE_VIBRATE_TIME: float = 1.4
-const TYPING_TIME: float = 1.3
 const CHAT_TEAL: Color = Color(0.1, 0.64, 0.64)
 const CHAT_BUBBLE_COLOR: Color = Color(0.2, 0.23, 0.29)
 const CLOCK_INTERVAL: float = 1.0
@@ -467,7 +466,7 @@ func _finish_message_intro() -> void:
 	_type_next_message()
 
 
-## The friend types for TYPING_TIME, then the next message arrives; after the last one the
+## The friend types for PhoneChat.typing_time(), then the next message arrives; after the last one the
 ## phone can be closed. Without animation (tests, screenshots) every message arrives at once.
 func _type_next_message() -> void:
 	if not _can_animate():
@@ -482,7 +481,7 @@ func _type_next_message() -> void:
 	_refresh_chat()
 	_kill_tween()
 	_tween = create_tween()
-	_tween.tween_interval(TYPING_TIME)
+	_tween.tween_interval(chat.typing_time())
 	_tween.tween_callback(_on_message_typed)
 
 
