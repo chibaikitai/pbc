@@ -7,6 +7,14 @@ extends Interactable
 @export var desk: StudyDeskProp
 
 
+## Red, like the "EARTHQUAKE!" banner, so the way to take cover stands out while the ground shakes.
+const PROMPT_COLOR: Color = Color(1.0, 0.15, 0.15)
+
+
+func get_prompt_color() -> Variant:
+	return PROMPT_COLOR
+
+
 func get_prompt() -> String:
 	if desk == null or not desk.can_take_cover():
 		return ""

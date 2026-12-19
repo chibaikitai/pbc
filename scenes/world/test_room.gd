@@ -14,6 +14,8 @@ const INJURY_VIGNETTE_SCENE: PackedScene = preload("res://scenes/ui/injury_vigne
 ## dark card, amber left edge, amber small chip, white text.
 const MISSION_ACCENT: Color = Color(1.0, 0.72, 0.2)
 const MISSION_CARD: Color = Color(0.09, 0.1, 0.13, 0.9)
+## The quake banner sits this many pixels above the screen centre (the prompt is just below it).
+const QUAKE_ALERT_RAISE: float = 140.0
 const MISSION_CHIP_SIZE: int = 18
 const MISSION_TEXT_SIZE: int = 22
 @onready var objective_label: Label = %ObjectiveLabel
@@ -176,11 +178,11 @@ func _update_quake_alert() -> void:
 		$HUD.add_child(quake_alert)
 	quake_alert.visible = urgent
 	objective_label.visible = not urgent
-	# In bed the way out is [E]; once up, the protective action is crouching.
-	if _player_is_in_bed():
+	# In bed the way out is [E]. Once up there is no line here: aiming at the desk shows
+	# "[E] Take cover under the desk" in red next to the crosshair (DeskCoverTarget).
+	quake_hint.visible = _player_is_in_bed()
+	if quake_hint.visible:
 		quake_hint.text = GameText.format("objective.quake_leave_bed_hint", [InputLabels.for_action(&"interact")])
-	else:
-		quake_hint.text = GameText.format("objective.quake_crouch_hint", [InputLabels.for_action(&"interact")])
 
 
 func _player_is_in_bed() -> bool:
@@ -190,15 +192,18 @@ func _player_is_in_bed() -> bool:
 	return false
 
 
-## A centered column: the instruction (large, red) and the crouch key hint (small).
+## A centered column: the instruction (large, red) and a small hint line (only in bed).
 func _build_quake_alert() -> VBoxContainer:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	# A little above the middle, so the prompt next to the crosshair (red "[E] Take cover under the
+	# desk" while aiming at the desk) is not covered by the banner.
+	box.offset_bottom = -QUAKE_ALERT_RAISE
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title: Label = _make_alert_label(GameText.get_text("objective.quake_take_cover"), 44, Color(1.0, 0.15, 0.15))
 	var hint: Label = _make_alert_label(
-			GameText.format("objective.quake_crouch_hint", [InputLabels.for_action(&"interact")]), 22, Color(1.0, 0.15, 0.15))
+			GameText.format("objective.quake_leave_bed_hint", [InputLabels.for_action(&"interact")]), 22, Color(1.0, 0.15, 0.15))
 	box.add_child(title)
 	box.add_child(hint)
 	quake_hint = hint
@@ -340,12 +345,6 @@ func _open_gas_puzzle() -> void:
 func _on_gas_puzzle_finished(success: bool) -> void:
 	if success:
 		GameState.set_gas_shut_off(true)
-	# A check from the stove cabinet (GasCheckTarget) stands the player up first, then gives control back.
-	var check: GasCheckTarget = get_tree().get_first_node_in_group(GasCheckTarget.GROUP) as GasCheckTarget
-	if check != null and check.is_checking():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		check.stand_up()
-		return
 	_resume_after_puzzle()
 
 

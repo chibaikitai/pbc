@@ -55,7 +55,7 @@ func test_quake_instruction() -> void:
 
 
 func test_quake_crouch_hint() -> void:
-	check_eq(GameText.format("objective.quake_crouch_hint", ["E"]), "[E] Take cover under the desk", "cover hint")
+	check_eq(GameText.format("prompt.desk.take_cover", ["E"]), "[E] Take cover under the desk", "desk prompt")
 
 
 func test_quake_leave_bed_hint() -> void:

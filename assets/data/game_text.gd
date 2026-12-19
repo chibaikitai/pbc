@@ -29,8 +29,8 @@ const TEXT: Dictionary[String, String] = {
 	"objective.pack_bag": "Pack your emergency bag",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
 	"objective.quake_take_cover": "EARTHQUAKE! Protect yourself!",
-	# Small hints under it. %s is the key name from InputLabels.
-	"objective.quake_crouch_hint": "[%s] Take cover under the desk",
+	# Small hint under it (in bed only). %s is the key name from InputLabels. Aiming at the desk
+	# shows "prompt.desk.take_cover" in red next to the crosshair instead.
 	"prompt.desk.take_cover": "[%s] Take cover under the desk",
 	"objective.quake_leave_bed_hint": "[%s] Get out of bed",
 	"objective.mitigation": "Take your bag and get out of the building",
@@ -164,7 +164,6 @@ const TEXT: Dictionary[String, String] = {
 	# Gas valve (Screen 15) and main breaker (Screen 16): they can be shut off once the
 	# shaking has stopped, and they stay off for the rest of the run.
 	"prompt.gas.shut_off": "[E] Close Gas Valve",
-	"prompt.gas.check": "[E] Check the gas valve",
 	"prompt.gas.done": "[Gas Valve] Closed",
 	"prompt.gas.after_quake": "[Gas Valve] Close it after an earthquake",
 	"prompt.breaker.shut_off": "[E] Turn Off Main Breaker",

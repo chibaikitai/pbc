@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/kitchen.glb" id="1_model"]
 [ext_resource type="Script" path="res://scripts/props/cabinet_door.gd" id="2_door"]
-[ext_resource type="Script" path="res://scripts/props/gas_check_target.gd" id="gas_check_1"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/bread.tscn" id="item_bread"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/calorie_friends.tscn" id="item_calorie"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/cup_ramen.tscn" id="item_cup_ramen"]
@@ -44,9 +43,6 @@ size = Vector3(0.03, 1.52, 0.54)
 
 [sub_resource type="BoxShape3D" id="Shape_fridge_cap"]
 size = Vector3(0.596, 0.03, 0.54)
-
-[sub_resource type="BoxShape3D" id="Shape_gas_check"]
-size = Vector3(0.56, 0.8, 0.06)
 
 [sub_resource type="BoxShape3D" id="Shape_door"]
 size = Vector3(0.548, 0.786, 0.04)
@@ -182,18 +178,6 @@ shape = SubResource("Shape_door")
 
 [node name="GasValve" parent="." instance=ExtResource("3_gas_valve")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.6, 0.08)
-
-[node name="GasCheckTarget" type="StaticBody3D" parent="." node_paths=PackedStringArray("valve", "door", "shape_node")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.5, 0.6)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("gas_check_1")
-valve = NodePath("../GasValve")
-door = NodePath("../Model/Kitchen/StoveCabinetDoor/DoorBody")
-shape_node = NodePath("CollisionShape3D")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="GasCheckTarget"]
-shape = SubResource("Shape_gas_check")
 
 [node name="SinkLight" type="SpotLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.22, 1.36, 0.13)
