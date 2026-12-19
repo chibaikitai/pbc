@@ -34,8 +34,14 @@ size = Vector3(0.02, 0.88, 0.54)
 [sub_resource type="BoxShape3D" id="Shape_stove_back"]
 size = Vector3(0.56, 0.88, 0.02)
 
-[sub_resource type="BoxShape3D" id="Shape_fridge"]
-size = Vector3(0.596, 1.55, 0.54)
+[sub_resource type="BoxShape3D" id="Shape_fridge_back"]
+size = Vector3(0.596, 1.52, 0.02)
+
+[sub_resource type="BoxShape3D" id="Shape_fridge_side"]
+size = Vector3(0.03, 1.52, 0.54)
+
+[sub_resource type="BoxShape3D" id="Shape_fridge_cap"]
+size = Vector3(0.596, 0.03, 0.54)
 
 [sub_resource type="BoxShape3D" id="Shape_door"]
 size = Vector3(0.548, 0.786, 0.04)
@@ -141,9 +147,25 @@ shape = SubResource("Shape_stove_side")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.44, 0.01)
 shape = SubResource("Shape_stove_back")
 
-[node name="FridgeCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.775, 0.27)
-shape = SubResource("Shape_fridge")
+[node name="FridgeBackCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.79, 0.01)
+shape = SubResource("Shape_fridge_back")
+
+[node name="FridgeSideCollisionA" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.477, 0.79, 0.27)
+shape = SubResource("Shape_fridge_side")
+
+[node name="FridgeSideCollisionB" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.043, 0.79, 0.27)
+shape = SubResource("Shape_fridge_side")
+
+[node name="FridgeTopCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 1.535, 0.27)
+shape = SubResource("Shape_fridge_cap")
+
+[node name="FridgeBottomCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.045, 0.27)
+shape = SubResource("Shape_fridge_cap")
 
 [node name="DoorBody" type="StaticBody3D" parent="Model/Kitchen/StoveCabinetDoor"]
 collision_layer = 3
@@ -324,7 +346,7 @@ script = ExtResource("11_proxy")
 door = NodePath("../Model/Kitchen/FridgeDoorLower/FridgeLowerBody")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="FridgeLowerCloseZone"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.5615, 0.555)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.5615, 0.035)
 shape = SubResource("Shape_open_lower")
 
 [node name="MicrowaveCloseZone" type="StaticBody3D" parent="." node_paths=PackedStringArray("door")]
@@ -355,5 +377,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.655, -0.3)
 container = NodePath("../Model/Kitchen/StoveCabinetDoor/DoorBody")
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.91, 0.1, 0.28)
 
-[node name="water_500ml" parent="." instance=ExtResource("item_water_500ml")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.92, 0.2)
+[node name="water_500ml_1" parent="." instance=ExtResource("item_water_500ml")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.504, 0.3)
+container = NodePath("../Model/Kitchen/FridgeDoorLower/FridgeLowerBody")
+
+[node name="water_500ml_2" parent="." instance=ExtResource("item_water_500ml")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.504, 0.3)
+container = NodePath("../Model/Kitchen/FridgeDoorLower/FridgeLowerBody")
+
+[node name="water_500ml_3" parent="." instance=ExtResource("item_water_500ml")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.504, 0.3)
+container = NodePath("../Model/Kitchen/FridgeDoorLower/FridgeLowerBody")
+
+[node name="water_500ml_4" parent="." instance=ExtResource("item_water_500ml")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.784, 0.3)
+container = NodePath("../Model/Kitchen/FridgeDoorLower/FridgeLowerBody")
+
+[node name="water_500ml_5" parent="." instance=ExtResource("item_water_500ml")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0.784, 0.3)
+container = NodePath("../Model/Kitchen/FridgeDoorLower/FridgeLowerBody")
