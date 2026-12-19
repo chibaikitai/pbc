@@ -6,6 +6,8 @@ extends CanvasLayer
 ## selection, Enter opens an app, Backspace goes back or puts the phone away.
 ## Alert mode (show_alert): the phone vibrates and rings, rises on its own and opens the
 ## Alerts app; E (or Enter / Space / Backspace) closes it.
+## Message mode (show_message): the same for the Chat App: a short buzz and chime, then the friend's
+## messages arrive one by one ("... is typing"); once all are in, E closes it (message_closed).
 ##
 ## The phone only reports what happened (alert_closed, phone_closed, flashlight_toggled).
 ## It never reads or writes GameState and never freezes the player: ScreenFlow does that,
@@ -17,6 +19,7 @@ extends CanvasLayer
 ## with ResourceLoader.exists() guards; a missing icon falls back to a drawn one.
 
 signal alert_closed
+signal message_closed
 signal phone_closed
 signal flashlight_toggled(on: bool)
 
@@ -36,11 +39,17 @@ const SLIDE_IN_TIME: float = 0.32
 const SLIDE_OUT_TIME: float = 0.24
 ## How long the alert vibrates and rings before the phone opens the Alerts app (seconds).
 const VIBRATE_TIME: float = 4.0
+## Message mode: how long the phone buzzes before the Chat App opens, and how long the friend
+## "types" before each message arrives (seconds).
+const MESSAGE_VIBRATE_TIME: float = 1.4
+const TYPING_TIME: float = 1.3
+const CHAT_TEAL: Color = Color(0.1, 0.64, 0.64)
+const CHAT_BUBBLE_COLOR: Color = Color(0.2, 0.23, 0.29)
 const CLOCK_INTERVAL: float = 1.0
 
 const ICON_DIR: String = "res://assets/icons/phone/"
 const SOUND_DIR: String = "res://assets/audio/phone/"
-const SOUND_NAMES: Array[String] = ["alert", "vibrate", "open", "close", "nav", "select", "back"]
+const SOUND_NAMES: Array[String] = ["alert", "vibrate", "open", "close", "nav", "select", "back", "chat"]
 
 ## Each app's accent colour: its fallback icon and its page header.
 const APP_COLORS: Dictionary[String, Color] = {
@@ -50,6 +59,7 @@ const APP_COLORS: Dictionary[String, Color] = {
 	PhoneHome.APP_CONTROLS: Color(0.36, 0.42, 0.52),
 	PhoneHome.APP_CLIPS: Color(0.96, 0.3, 0.45),
 	PhoneHome.APP_MAP: Color(0.2, 0.66, 0.38),
+	PhoneHome.APP_CHAT: CHAT_TEAL,
 }
 ## Every text key of the alert card (docs/content/smartphone_alert.md).
 const ALERT_LINE_KEYS: Array[String] = [
@@ -75,10 +85,10 @@ const SHINDO_TEXT_KEYS: Array[String] = ["phone.shindo.scale", "phone.shindo.mov
 ## The ten shindo levels (0, 1, 2, 3, 4, 5 Lower, 5 Upper, 6 Lower, 6 Upper, 7); 5 Upper is index 6.
 const SHINDO_LEVELS: int = 10
 const SHINDO_HIGHLIGHT: int = 6
-## Home screen sizes (phone units), smaller with a third row of apps so everything fits.
-const ICON_UNITS: float = 10.6
-const BIG_CLOCK_UNITS: float = 10.0
-const TILE_MARGIN_UNITS: float = 1.2
+## Home screen sizes (phone units), smaller with a fourth row of apps (Chat App) so everything fits.
+const ICON_UNITS: float = 8.0
+const BIG_CLOCK_UNITS: float = 6.0
+const TILE_MARGIN_UNITS: float = 0.8
 
 const BODY_COLOR: Color = Color(0.07, 0.075, 0.09)
 const BEZEL_COLOR: Color = Color(0.32, 0.34, 0.39)
@@ -102,6 +112,15 @@ var map_view: PhoneMapView
 var battery_level: float = 0.35
 var _open: bool = false
 var _alert_mode: bool = false
+var _message_mode: bool = false
+## The Chat App's conversation, and its page nodes.
+var chat: PhoneChat = PhoneChat.new()
+var _chat_typing: bool = false
+var _chat_bubbles: Array[PanelContainer] = []
+var _chat_empty: Label
+var _chat_typing_label: Label
+var _chat_avatar: Panel
+var _chat_avatar_letter: Label
 ## False while the phone rings before the Alerts app opens, and while it slides away.
 var _interactive: bool = false
 ## 0 = hidden below the screen, 1 = fully up.
@@ -200,15 +219,17 @@ func charge_to(target: float, seconds: float) -> Tween:
 
 ## Alert mode: ring and vibrate, rise, then open the Alerts app. Closing emits alert_closed.
 func show_alert() -> void:
-	if _open and _alert_mode:
+	if _open and (_alert_mode or _message_mode):
 		return
 	_open = true
 	_alert_mode = true
+	_message_mode = false
 	_interactive = false
 	home.alert_received = true
 	_layout()
 	home.reset_navigation()
 	_show_current_page()
+	_fill_banner()
 	_set_banner(true)
 	_show_phone()
 	_play(&"alert")
@@ -224,12 +245,43 @@ func show_alert() -> void:
 	_tween.chain().tween_callback(_finish_alert_intro)
 
 
+## Message mode: buzz and chime, rise, open the Chat App and let the friend's messages arrive
+## one by one. Once they are all in, E closes the phone and message_closed is emitted.
+func show_message() -> void:
+	if _open:
+		return
+	_open = true
+	_alert_mode = false
+	_message_mode = true
+	_interactive = false
+	_chat_typing = false
+	chat.reset()
+	_layout()
+	home.reset_navigation()
+	_show_current_page()
+	_fill_banner()
+	_set_banner(true)
+	_show_phone()
+	_play(&"chat")
+	_start_vibrating()
+	if not _can_animate():
+		_finish_message_intro()
+		return
+	_kill_tween()
+	_tween = create_tween()
+	_tween.set_parallel(true)
+	_tween.tween_method(_set_slide, _slide, 1.0, SLIDE_IN_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.tween_method(_set_shake, 0.0, 1.0, MESSAGE_VIBRATE_TIME)
+	_tween.chain().tween_callback(_finish_message_intro)
+
+
 ## Free mode: take the phone out on the home screen. Closing emits phone_closed.
 func open_phone() -> void:
 	if _open:
 		return
 	_open = true
 	_alert_mode = false
+	_message_mode = false
 	_interactive = true
 	_layout()
 	home.current_app = ""
@@ -258,6 +310,10 @@ func is_open() -> bool:
 
 func is_alert_mode() -> bool:
 	return _alert_mode
+
+
+func is_message_mode() -> bool:
+	return _message_mode
 
 
 ## Where the player is and which way they face, for the Map app (the phone never reads the
@@ -291,7 +347,7 @@ func _action_for(event: InputEvent) -> StringName:
 		if event.is_action_pressed(action, true):
 			return action
 	# In free mode E stays with the world (the player can still interact).
-	if _alert_mode and event.is_action_pressed(&"interact"):
+	if (_alert_mode or _message_mode) and event.is_action_pressed(&"interact"):
 		return &"interact"
 	return &""
 
@@ -301,7 +357,7 @@ func _action_for(event: InputEvent) -> StringName:
 func handle_action(action: StringName) -> void:
 	if not _open or not _interactive:
 		return
-	if _alert_mode:
+	if _alert_mode or _message_mode:
 		match action:
 			&"phone_up":
 				_scroll(-1)
@@ -400,10 +456,61 @@ func _finish_alert_intro() -> void:
 	_interactive = true
 
 
+## Message mode, after the buzz: open the Chat App and start the friend typing.
+func _finish_message_intro() -> void:
+	_stop_vibrating()
+	_set_shake(1.0)
+	_set_slide(1.0)
+	_set_banner(false)
+	home.open_app(PhoneHome.APP_CHAT)
+	_show_current_page()
+	_type_next_message()
+
+
+## The friend types for TYPING_TIME, then the next message arrives; after the last one the
+## phone can be closed. Without animation (tests, screenshots) every message arrives at once.
+func _type_next_message() -> void:
+	if not _can_animate():
+		chat.deliver_all()
+	if chat.is_complete():
+		_chat_typing = false
+		_interactive = true
+		_refresh_chat()
+		_refresh_hints()
+		return
+	_chat_typing = true
+	_refresh_chat()
+	_kill_tween()
+	_tween = create_tween()
+	_tween.tween_interval(TYPING_TIME)
+	_tween.tween_callback(_on_message_typed)
+
+
+func _on_message_typed() -> void:
+	chat.deliver_next()
+	_chat_typing = false
+	_play(&"nav")
+	_refresh_chat()
+	_type_next_message()
+	_scroll_chat_to_end()
+
+
+## Shows the newest message: waits two frames for the new bubble's size, then scrolls down.
+func _scroll_chat_to_end() -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_inside_tree():
+		app_scroll.scroll_vertical = int(app_scroll.get_v_scroll_bar().max_value)
+
+
 ## While the phone rings, the alert banner takes the big clock's place.
 func _set_banner(on: bool) -> void:
 	banner.visible = on
 	big_clock.visible = not on
+	# The chat notification shows on its own, like a lock screen (the apps return after it).
+	app_grid.visible = not (on and _message_mode)
 
 
 func _on_closed() -> void:
@@ -411,13 +518,17 @@ func _on_closed() -> void:
 	set_process(false)
 	_set_shake(1.0)
 	var was_alert: bool = _alert_mode
+	var was_message: bool = _message_mode
 	_alert_mode = false
+	_message_mode = false
 	_layout()
 	home.current_app = ""
 	clips_view.visible = false
 	clips_view.set_active(false)
 	if was_alert:
 		alert_closed.emit()
+	elif was_message:
+		message_closed.emit()
 	else:
 		phone_closed.emit()
 
@@ -524,6 +635,7 @@ func _show_current_page() -> void:
 		_set_icon(header_icon, app_id)
 		app_scroll.scroll_vertical = 0
 	_refresh_alert_state()
+	_refresh_chat()
 	_refresh_selection()
 	_refresh_flashlight()
 	_refresh_hints()
@@ -555,9 +667,11 @@ func _header_text(app_id: String) -> String:
 
 func _refresh_hints() -> void:
 	var in_alert: bool = _alert_mode and home.current_app == PhoneHome.APP_ALERTS
-	# Alert mode shows only the close prompt, and nothing while the phone still rings.
-	footer.visible = not _alert_mode
-	close_pill.visible = in_alert
+	var chat_read: bool = _message_mode and _interactive
+	# Alert and message mode show only the close prompt, and nothing while the phone still rings
+	# (or the friend is still typing).
+	footer.visible = not (_alert_mode or _message_mode)
+	close_pill.visible = in_alert or chat_read
 	close_label.text = GameText.format("phone.hint.close", [InputLabels.for_action(&"interact")])
 	var select_key: String = InputLabels.for_action(&"phone_select")
 	var back_key: String = InputLabels.for_action(&"phone_back")
@@ -707,7 +821,7 @@ func _build_tiles() -> void:
 		tile_column.add_child(slot)
 		_set_icon(slot, app_id)
 		_icon_slots.append(slot)
-		var name_label: Label = _label(GameText.get_text("phone.app." + app_id), 3.5)
+		var name_label: Label = _label(GameText.get_text("phone.app." + app_id), 3.2)
 		name_label.name = "Name"
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_label.clip_text = true
@@ -761,6 +875,7 @@ func _build_pages() -> void:
 	_pages[PhoneHome.APP_FLASHLIGHT] = _build_flashlight_page()
 	_pages[PhoneHome.APP_CONTROLS] = _build_controls_page()
 	_pages[PhoneHome.APP_MAP] = _build_map_page()
+	_pages[PhoneHome.APP_CHAT] = _build_chat_page()
 	for app_id: String in _pages:
 		_pages[app_id].name = "Page_" + app_id
 		app_body.add_child(_pages[app_id])
@@ -1004,6 +1119,77 @@ func _build_map_page() -> VBoxContainer:
 	return page
 
 
+## Chat App: the friend's name with a round avatar, then their messages as bubbles (all built
+## up front and shown as they arrive), then "... is typing" while the next one is on its way.
+func _build_chat_page() -> VBoxContainer:
+	var page: VBoxContainer = _page_column()
+	var contact_name: String = GameText.get_text("phone.chat.contact")
+	var contact: HBoxContainer = HBoxContainer.new()
+	contact.name = "Contact"
+	contact.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(contact)
+	_chat_avatar = Panel.new()
+	_chat_avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	contact.add_child(_chat_avatar)
+	_chat_avatar_letter = _label(contact_name.left(1), 4.2)
+	_chat_avatar_letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_chat_avatar_letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_chat_avatar_letter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_chat_avatar.add_child(_chat_avatar_letter)
+	var name_label: Label = _label(contact_name, 4.4)
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	contact.add_child(name_label)
+	_chat_empty = _label(GameText.get_text("phone.chat.empty"), 3.8)
+	_chat_empty.add_theme_color_override("font_color", MUTED_COLOR)
+	page.add_child(_chat_empty)
+	for key: String in PhoneChat.MESSAGE_KEYS:
+		var bubble: PanelContainer = PanelContainer.new()
+		bubble.name = "Bubble"
+		bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var text: Label = _label(GameText.get_text(key), 3.3)
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		bubble.add_child(text)
+		page.add_child(bubble)
+		_chat_bubbles.append(bubble)
+	_chat_typing_label = _label(GameText.format("phone.chat.typing", [contact_name]), 3.3)
+	_chat_typing_label.add_theme_color_override("font_color", CHAT_TEAL.lightened(0.3))
+	page.add_child(_chat_typing_label)
+	return page
+
+
+## Shows the messages that have arrived and the typing line.
+func _refresh_chat() -> void:
+	if _chat_empty == null:
+		return
+	for i: int in _chat_bubbles.size():
+		_chat_bubbles[i].visible = i < chat.arrived_count
+	_chat_empty.visible = not chat.has_messages() and not _chat_typing
+	_chat_typing_label.visible = _chat_typing
+
+
+func _style_chat() -> void:
+	if _chat_avatar == null:
+		return
+	var diameter: int = _px(9.0)
+	_chat_avatar.custom_minimum_size = Vector2(diameter, diameter)
+	_chat_avatar.add_theme_stylebox_override("panel", _box(CHAT_TEAL, 4.5))
+	_chat_avatar_letter.add_theme_color_override("font_color", Color.WHITE)
+	_pages[PhoneHome.APP_CHAT].get_node("Contact").add_theme_constant_override("separation", _px(2.2))
+	# Tighter than the other pages, so the whole conversation fits above the close prompt.
+	_pages[PhoneHome.APP_CHAT].add_theme_constant_override("separation", _px(1.4))
+	for bubble: PanelContainer in _chat_bubbles:
+		# The friend's bubbles: rounded, with the sharp corner at the top left (their side).
+		var style: StyleBoxFlat = _box(CHAT_BUBBLE_COLOR, 3.6)
+		style.corner_radius_top_left = _px(0.8)
+		style.set_content_margin_all(_px(1.8))
+		style.content_margin_left = _px(2.4)
+		style.border_width_left = _px(0.6)
+		style.border_color = CHAT_TEAL
+		bubble.add_theme_stylebox_override("panel", style)
+
+
 func _build_controls_page() -> VBoxContainer:
 	var page: VBoxContainer = _page_column()
 	var rows: Array[Array] = [
@@ -1063,8 +1249,19 @@ func _register_fonts() -> void:
 
 
 func _fill_static_text() -> void:
-	banner_label.text = GameText.get_text("phone.alert.banner_label")
-	banner_title.text = GameText.get_text("phone.alert.title")
+	_fill_banner()
+
+
+## The lock-screen banner: the earthquake alert, or in message mode the Chat App notification.
+func _fill_banner() -> void:
+	if _message_mode:
+		banner_label.text = GameText.get_text("phone.chat.banner_label")
+		banner_title.text = GameText.format("phone.chat.banner_title", [GameText.get_text("phone.chat.contact")])
+		banner_label.add_theme_color_override("font_color", Color(0.75, 0.97, 0.95))
+	else:
+		banner_label.text = GameText.get_text("phone.alert.banner_label")
+		banner_title.text = GameText.get_text("phone.alert.title")
+		banner_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.75))
 
 
 # --- Layout and style (all sizes in phone units) ----------------------------------------
@@ -1075,7 +1272,7 @@ func _on_viewport_size_changed() -> void:
 
 func _layout() -> void:
 	var view: Vector2 = _view_size()
-	var share: float = ALERT_HEIGHT_SHARE if _alert_mode else HEIGHT_SHARE
+	var share: float = ALERT_HEIGHT_SHARE if _alert_mode or _message_mode else HEIGHT_SHARE
 	var height: float = maxf(view.y * share, MIN_HEIGHT)
 	for line: Label in _alert_lines:
 		_fonts[line] = _alert_font_base[line] * (ALERT_MODE_SCALE if _alert_mode else 1.0)
@@ -1156,14 +1353,14 @@ func _apply_style() -> void:
 	battery_slot.queue_redraw()
 
 	home_page.add_theme_constant_override("separation", _px(1.5))
-	var banner_style: StyleBoxFlat = _box(Color(0.55, 0.08, 0.06), 3.0)
+	var banner_style: StyleBoxFlat = _box(Color(0.04, 0.3, 0.32) if _message_mode else Color(0.55, 0.08, 0.06), 3.0)
 	banner_style.border_width_left = _px(1.1)
-	banner_style.border_color = ALERT_ORANGE
+	banner_style.border_color = CHAT_TEAL.lightened(0.25) if _message_mode else ALERT_ORANGE
 	banner_style.set_content_margin_all(_px(2.2))
 	banner.add_theme_stylebox_override("panel", banner_style)
 
 	app_grid.add_theme_constant_override("h_separation", _px(2.0))
-	app_grid.add_theme_constant_override("v_separation", _px(1.6))
+	app_grid.add_theme_constant_override("v_separation", _px(1.0))
 	for slot: Control in _icon_slots:
 		slot.custom_minimum_size = Vector2(_px(ICON_UNITS), _px(ICON_UNITS))
 		_style_fallback_icon(slot)
@@ -1186,6 +1383,7 @@ func _apply_style() -> void:
 	# The alert has more blocks than the other pages: a little tighter, so it fits without scrolling.
 	_pages[PhoneHome.APP_ALERTS].add_theme_constant_override("separation", _px(1.0))
 	_style_alert_cards()
+	_style_chat()
 	if map_view != null:
 		map_view.custom_minimum_size.y = _px(52.0)
 	if _shindo_bar != null:

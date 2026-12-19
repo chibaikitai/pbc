@@ -49,6 +49,10 @@ enum Step {
 	## The player took the elevator after the quake and it stopped between floors: the text says
 	## why that was wrong, then the clock runs back (TIME_REWIND), as for the apartment fire.
 	ELEVATOR_SLIP,
+	## On the way home (PREP): the player walks into the ground-floor lobby (FriendMessageTrigger)
+	## and their friend's Chat App message arrives on the phone. The player is frozen while it is
+	## read; closing the phone goes back to EXPLORE_PREP. Once per run. The phase stays PREP.
+	FRIEND_MESSAGE,
 }
 
 signal step_changed(step: Step)
@@ -102,6 +106,7 @@ const PHONE_ALERT_DELAY: float = 1.0
 const DEBUG_KEY_STEPS: Dictionary = {
 	KEY_F6: Step.MISSION1_INTRO,
 	KEY_F7: Step.MISSION2_INTRO,
+	KEY_F4: Step.FRIEND_MESSAGE,
 	KEY_F9: Step.PHONE_ALERT,
 	KEY_F10: Step.FIRE_ANNOUNCEMENT,
 }
@@ -141,12 +146,17 @@ var _slip_running: bool = false
 var _alert_delay_left: float = 0.0
 ## True while the phone is out in free mode (taken out with phone_toggle).
 var _free_phone_out: bool = false
+## The friend's message: true from walking into the lobby until it is shown, and once shown
+## (it comes once per run).
+var _friend_message_pending: bool = false
+var _friend_message_shown: bool = false
 
 
 func _ready() -> void:
 	message_screen.continued.connect(_on_message_continued)
 	prep_result_screen.next_pressed.connect(_on_prep_result_next)
 	smartphone.alert_closed.connect(_on_phone_alert_closed)
+	smartphone.message_closed.connect(_on_phone_message_closed)
 	smartphone.phone_closed.connect(_on_phone_closed)
 	smartphone.flashlight_toggled.connect(_on_flashlight_toggled)
 	fire_announcement_screen.finished.connect(_on_fire_announcement_finished)
@@ -188,6 +198,9 @@ func go_to(step: Step) -> void:
 		return
 	if step == Step.PHONE_ALERT:
 		_show_phone_alert()
+		return
+	if step == Step.FRIEND_MESSAGE:
+		_show_friend_message()
 		return
 	if step == Step.FIRE_ANNOUNCEMENT:
 		_show_fire_announcement()
@@ -344,6 +357,10 @@ func _process(delta: float) -> void:
 	if _home_fire_armed and _player_is_exploring() and _far_enough_to_see_home_fire():
 		_home_fire_armed = false
 		_start_home_fire_if_needed()
+	# The friend's message waits until the player explores and the phone is fully put away.
+	if _friend_message_pending and _player_is_exploring() and not smartphone.visible \
+			and not _alert_pending:
+		go_to(Step.FRIEND_MESSAGE)
 	if _alert_pending:
 		_alert_delay_left -= delta
 		# Wait for the delay, and until no other screen is open, so the alert never stacks on one.
@@ -387,6 +404,10 @@ func _debug_step_for(event: InputEventKey) -> int:
 ## belong to MITIGATION, so a jump from PREP moves the phase on; Mission 1 starts over: no pending
 ## alert, no fire effects, and continuing it puts the phase back to PREP.
 func _debug_jump_to(step: Step) -> void:
+	if step == Step.FRIEND_MESSAGE:
+		# Stays in the phase it is in (normally PREP).
+		go_to(step)
+		return
 	if step == Step.MISSION1_INTRO:
 		_alert_pending = false
 		_kill_fire_tween()
@@ -401,7 +422,8 @@ func _debug_jump_to(step: Step) -> void:
 ## _can_open_overlay (can_move is false while an overlay, the bag UI, a message screen,
 ## the Preparation Score or the debrief is up), plus no phone already out or alert on its way.
 func _can_open_phone() -> bool:
-	return _player_is_exploring() and not _alert_pending and not smartphone.is_open()
+	return _player_is_exploring() and not _alert_pending and not _friend_message_pending \
+			and not smartphone.is_open()
 
 
 func _player_is_exploring() -> bool:
@@ -425,6 +447,8 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 	elif new_phase == GameState.Phase.PREP:
 		# reset_run(): a new run must not inherit a pending alert or the fire glow.
 		_alert_pending = false
+		_friend_message_pending = false
+		_friend_message_shown = false
 		_kill_fire_tween()
 		get_tree().call_group(FireGlow.GROUP, &"stop")
 		get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
@@ -444,6 +468,32 @@ func _show_phone_alert() -> void:
 	# The phone has no mouse input, so the mouse stays captured.
 	_freeze_player(true)
 	smartphone.show_alert()
+
+
+## The player walked into the lobby. The friend's message comes once per run, on the way home.
+func _on_friend_message_trigger() -> void:
+	if _friend_message_shown or _friend_message_pending or title_screen.visible:
+		return
+	if GameState.current_phase != GameState.Phase.PREP:
+		return
+	_friend_message_pending = true
+	# A free-mode phone slides away first; the message follows once it is gone.
+	_put_phone_away()
+
+
+func _show_friend_message() -> void:
+	_friend_message_pending = false
+	_friend_message_shown = true
+	_free_phone_out = false
+	# The phone has no mouse input, so the mouse stays captured.
+	_freeze_player(true)
+	smartphone.show_message()
+
+
+func _on_phone_message_closed() -> void:
+	current_step = Step.EXPLORE_PREP
+	step_changed.emit(current_step)
+	_resume_player()
 
 
 func _on_phone_alert_closed() -> void:
@@ -510,6 +560,11 @@ func _connect_town() -> void:
 	var town: Node = get_tree().get_first_node_in_group(TownEvacuation.GROUP)
 	if town != null and not town.is_connected(&"player_stepped_out", _on_player_stepped_out):
 		town.connect(&"player_stepped_out", _on_player_stepped_out)
+	# The lobby trigger for the friend's Chat App message (in apartment_1k.tscn).
+	var lobby: FriendMessageTrigger = get_tree().get_first_node_in_group(FriendMessageTrigger.GROUP) \
+			as FriendMessageTrigger
+	if lobby != null and not lobby.player_entered.is_connected(_on_friend_message_trigger):
+		lobby.player_entered.connect(_on_friend_message_trigger)
 
 
 ## The player stepped out of the building after the quake. With the gas or the breaker still on
@@ -608,6 +663,9 @@ func _on_time_slip_black() -> void:
 	get_tree().call_group(ElevatorController.GROUP, &"reset_after_time_slip")
 	# The way down the stairs is open again (the descent was finished before the slip).
 	get_tree().call_group(EmergencyStairs.GROUP, &"reset_after_time_slip")
+	# The townspeople are back where they stood after the quake, not yet evacuating; they run
+	# again once the player reaches the ground floor.
+	get_tree().call_group(TownEvacuation.GROUP, &"reset_after_time_slip")
 	GameState.rewind_to_mitigation()
 	_alert_pending = false
 	_home_fire_armed = false

@@ -140,6 +140,15 @@ var _pose_slot: int = 0
 ## The stopped cars (MovingCar, found in the group when they set off): from the parent's
 ## space into each car's own space, and each car's half length (x) and half width (z) plus
 ## CAR_CLEARANCE. Running, they step round them.
+## Where they stood when start_evacuation() was first called (after the quake, before running),
+## so a time slip can put them back: transform, route, ghost index and collision.
+var _saved: bool = false
+var _saved_transform: Transform3D = Transform3D.IDENTITY
+var _saved_yaw: float = 0.0
+var _saved_route: PackedVector3Array = PackedVector3Array()
+var _saved_ghost_index: int = -1
+var _saved_layer: int = 0
+var _saved_mask: int = 0
 var _car_inverse: Array[Transform3D] = []
 var _car_half: PackedVector2Array = PackedVector2Array()
 
@@ -203,8 +212,46 @@ func _phase() -> int:
 func start_evacuation() -> void:
 	if evacuation_called:
 		return
+	if not _saved:
+		_saved = true
+		_saved_transform = transform
+		_saved_yaw = _yaw
+		_saved_route = evac_route.duplicate()
+		_saved_ghost_index = evac_ghost_index
+		_saved_layer = collision_layer
+		_saved_mask = collision_mask
 	evacuation_called = true
 	_delay_left = reaction_delay
+
+
+## Time slip (TownEvacuation.reset_after_time_slip): back to where they stood after the quake,
+## before the evacuation started, standing and waiting for the call again. Does nothing if
+## they never started.
+func reset_after_time_slip() -> void:
+	if not _saved:
+		return
+	transform = _saved_transform
+	_yaw = _saved_yaw
+	evac_route = _saved_route.duplicate()
+	evac_ghost_index = _saved_ghost_index
+	collision_layer = _saved_layer
+	collision_mask = _saved_mask
+	evacuation_called = false
+	evacuating = false
+	arrived = false
+	entering_gym = false
+	seated = false
+	sit_amount = 0.0
+	speed = 0.0
+	run_amount = 0.0
+	_delay_left = 0.0
+	_evac_target = 0
+	_gym_target = 0
+	_idle_time = 0.0
+	if _indoor_material:
+		_indoor_material = false
+		if model != null:
+			HumanRig.set_material(model, MATERIAL)
 
 
 ## Running cadence in steps per second at `ground_speed` m/s.
