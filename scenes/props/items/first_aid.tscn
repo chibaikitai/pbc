@@ -5,6 +5,7 @@
 
 [node name="first_aid" type="Node3D"]
 script = ExtResource("1_item")
+kind = 2
 display_name = "First Aid Kit"
 
 [node name="Model" parent="." instance=ExtResource("2_model")]

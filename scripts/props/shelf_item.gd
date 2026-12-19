@@ -18,6 +18,8 @@ signal put_back
 signal bagged
 ## Emitted when [T] is pressed for an item whose catalog entry is already in the bag (one per kind).
 signal bag_refused
+## [F] pressed while this item is in the hand (flashlight, first aid kit, mobile battery...).
+signal used
 
 const FALLBACK_ANCHOR: Vector3 = Vector3(0.2, -0.16, -0.6)  # camera space, no hand
 const STASH_ANCHOR: Vector3 = Vector3(0.40, -0.62, -0.38)  # camera space, bag is below the screen
@@ -41,6 +43,8 @@ static var bag_contents: Array[ShelfItemProp] = []
 var item_name: String = "Item"
 ## ItemCatalog ID of this object; empty means "derive it from the display name".
 var item_id: String = ""
+## What [F] does with the held item ("Turn On Light"); empty = nothing to do.
+var use_label: String = ""
 var take_prompt: String = "[E] Take Out %s"
 var put_back_prompt: String = "[E] Put Back %s"
 
@@ -141,6 +145,11 @@ func interact(interactor: Node) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if held == self and not busy and event.is_action_pressed("item_use") and not event.is_echo() \
+			and GameState.current_phase == GameState.Phase.PREP and not use_label.is_empty():
+		get_viewport().set_input_as_handled()
+		used.emit()
+		return
 	if held != self or busy or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if event.keycode != KEY_T and event.physical_keycode != KEY_T:
@@ -188,6 +197,11 @@ func catalog_id() -> String:
 	if not item_id.is_empty():
 		return item_id
 	return item_name.to_lower().replace(" ", "_")
+
+
+## Changes how the item sits in the hand (e.g. a flashlight pointing forward).
+func set_hold_basis(basis: Basis) -> void:
+	_hold_basis = basis
 
 
 func is_held() -> bool:

@@ -791,7 +791,7 @@ visible = false
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 1.4, 1.482, -0.87)
 
 [node name="flashlight" parent="Items" instance=ExtResource("item_flashlight")]
-transform = Transform3D(0, -0.25882, 0.96593, 1, 0, 0, 0, 0.96593, 0.25882, -2.05, 0.841, -0.95)
+transform = Transform3D(0.25882, 0, 0.96593, 0, 1, 0, -0.96593, 0, 0.25882, -2.05, 0.841, -0.95)
 
 [node name="mobile_battery" parent="Items" instance=ExtResource("item_mobile_battery")]
 transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -2.0, 0.82, 0.12)
