@@ -144,6 +144,7 @@ the bag or the phone is open.
 | Key | Jumps to |
 |---|---|
 | `F3` | Show / hide the debug status readout (phase, cover, bag, gas, breaker; hidden by default) |
+| `F4` | Chat App: the friend's message on the way home (the phase stays as it is) |
 | `F5` | Force the earthquake now (only in `PREP`) |
 | `F6` | Screen 03: Mission 1 briefing (starts the preparation over; stops the fire effects) |
 | `F7` | Screen 13: Mission 2 briefing (phase becomes `MITIGATION`) |

@@ -11,9 +11,12 @@ const APP_FLASHLIGHT: String = "flashlight"
 const APP_CONTROLS: String = "controls"
 const APP_CLIPS: String = "clips"
 const APP_MAP: String = "map"
+## Chat App: messages from the player's friend (PhoneChat). The first one arrives in the lobby.
+const APP_CHAT: String = "chat"
 
 ## The apps in reading order (left to right, top to bottom). Ids are fixed by the contract.
-const APP_IDS: Array[String] = [APP_ALERTS, APP_SHINDO, APP_FLASHLIGHT, APP_CONTROLS, APP_CLIPS, APP_MAP]
+const APP_IDS: Array[String] = [APP_ALERTS, APP_SHINDO, APP_FLASHLIGHT, APP_CONTROLS, APP_CLIPS, APP_MAP,
+		APP_CHAT]
 const COLUMNS: int = 2
 
 ## Index into APP_IDS of the highlighted app.

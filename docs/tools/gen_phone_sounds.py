@@ -187,6 +187,27 @@ def make_nav() -> list:
     return fade(normalise(out, -16.0), 0.0005, 0.005)
 
 
+def make_chat() -> list:
+    """Chat App message chime ("pururun"): a quick bright trill that hops between two notes,
+    then a short rising ping. Friendly and clearly different from the harsh alert."""
+    notes = []
+    for i in range(8):
+        notes.append((1568.0 if i % 2 == 0 else 1976.0, 0.038))
+    notes.append((2349.0, 0.05))
+    notes.append((3136.0, 0.16))
+    out = []
+    for freq, length in notes:
+        n = int(length * RATE)
+        for i in range(n):
+            t = i / RATE
+            env = tone_env(t, length, 0.002, 0.01)
+            if length > 0.1:
+                env *= math.exp(-t / 0.07)
+            v = math.sin(TAU * freq * t) + 0.18 * math.sin(TAU * freq * 2.0 * t)
+            out.append(v * env)
+    return fade(normalise(out, -8.0), 0.001, 0.02)
+
+
 def main() -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
     write("alert.wav", make_alert())
@@ -196,6 +217,7 @@ def main() -> None:
     write("nav.wav", make_nav())
     write("select.wav", blip([(1320.0, 0.035), (1980.0, 0.045)], -12.0, 0.25))
     write("back.wav", blip([(740.0, 0.06)], -13.0, 0.15))
+    write("chat.wav", make_chat())
 
 
 if __name__ == "__main__":
