@@ -48,10 +48,16 @@ const FIRST_AID_OUT: Dictionary = {
 ## Stand the item with its light pointing straight down (flashlight on the desk).
 @export var light_down: bool = false
 @export var pickable: bool = true
+## The drawer or cabinet door that hides this item while it is closed (a SlidingDrawer or
+## CabinetDoor). Empty: a sibling named "DrawerBody" under the parent, if there is one. While
+## the container is closed the item cannot be aimed at, so it cannot be taken through the furniture.
+@export var container: NodePath = ^""
 @export var take_prompt_key: String = "prompt.item.take"
 @export var put_back_prompt_key: String = "prompt.item.put_back"
 
 var item: ShelfItemProp = null
+
+var _container: Node = null
 
 var _glow_materials: Array[StandardMaterial3D] = []
 var _beam: SpotLight3D = null
@@ -110,7 +116,16 @@ func _ready() -> void:
 			item.use_label = GameText.get_text("prompt.item.use_open")
 		Kind.BATTERY:
 			item.use_label = GameText.get_text("prompt.item.use_charge")
+	_container = get_node_or_null(container) if not container.is_empty() else null
+	if _container == null and get_parent() != null:
+		_container = get_parent().get_node_or_null("DrawerBody")
 	_adopt.call_deferred()
+
+
+func _process(_delta: float) -> void:
+	if _container == null or item == null:
+		return
+	item.set_reachable(bool(_container.get("is_open")))
 
 
 func _adopt() -> void:

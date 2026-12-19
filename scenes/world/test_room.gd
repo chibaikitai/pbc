@@ -56,6 +56,8 @@ func _ready() -> void:
 			bed.connect(&"woke_up", _update_quake_alert)
 	_connect_home_arrival()
 	screen_flow.step_changed.connect(_on_step_changed)
+	# [M] inside Profile / Bag / Guide jumps to the mission screen.
+	$ExplorationUI.mission_key_provider = _mission_screen_key
 	var entrance: EntranceExitTrigger = get_tree().get_first_node_in_group(EntranceExitTrigger.GROUP) \
 			as EntranceExitTrigger
 	if entrance != null:
@@ -111,10 +113,8 @@ func _on_state_changed() -> void:
 	if GameState.current_phase != GameState.Phase.EVACUATION:
 		# Also after a time slip (back in MITIGATION): the way out starts over.
 		stepped_out = false
-	if GameState.current_phase == GameState.Phase.MITIGATION \
-			and GameState.bag_packed \
-			and GameState.gas_shut_off \
-			and GameState.breaker_shut_off:
+	if MissionRules.should_start_evacuation(GameState.current_phase, GameState.bag_packed,
+			GameState.gas_shut_off, GameState.breaker_shut_off):
 		GameState.set_phase(GameState.Phase.EVACUATION)
 		return
 
@@ -358,6 +358,8 @@ func _show_debrief() -> void:
 	var record: ResponseRecord = GameState.get_response_record()
 	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome)
 	debrief_layer.visible = true
+	# The result screen is opaque: ScreenFlow stops drawing the 3D world behind it.
+	screen_flow.show_final_result_backdrop()
 	player.can_move = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

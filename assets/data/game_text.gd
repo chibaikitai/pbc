@@ -95,7 +95,7 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.item.use_open": "Open",
 	"prompt.item.use_close": "Close",
 	"prompt.item.use_charge": "Charge Phone",
-	"notice.item.holding": "[%s] Put in Bag   [%s] Put Back (aim at the shelf)",
+	"notice.item.holding": "[%s] Put in Bag   [%s] Put Back",
 	"notice.item.holding_use": "   [%s] %s",
 	"notice.item.bagged": "Put %s in the bag   ([%s] Take Out)",
 	"notice.item.already_bagged": "You already have a %s in the bag",
@@ -123,9 +123,9 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.stairs.close": "[E] Close Emergency Stairs Door",
 	"prompt.stairs.hint_crouch": "Stay low on the stairs! Hold [%s] to crouch, then go down.",
 	"prompt.stairs.keep_low": "Keep low... hold the handrail.",
-	"prompt.stairs.descending": "Going down the emergency stairs. Stay low.",
+	"prompt.stairs.descending": "Going down. Stay low.",
 	"prompt.stairs.floor": "%dF",
-	"prompt.stairs.arrived": "You reached the ground floor. Now get out of the building!",
+	"prompt.stairs.arrived": "You are on the ground floor. Head outside calmly.",
 
 	# Sliding drawers, cabinets and kitchen appliances
 	"prompt.drawer.open": "[E] Open Drawer",
@@ -169,10 +169,14 @@ const TEXT: Dictionary[String, String] = {
 
 	# Bag packing screen (Screen 06, #7)
 	"screen.bag.title": "PACK YOUR EMERGENCY BAG - EXPERIMENT",
-	"screen.bag.instruction": "Drag items into or around the bag. Click to select or remove. R rotates. B closes.",
+	"screen.bag.instruction": "Drag items into or around the bag. Click to select or remove. R rotates. E finishes. B closes.",
 	"screen.bag.inventory_title": "INVENTORY - COLLECTED ITEMS",
 	"screen.bag.finish": "FINISH PREPARATION",
 	"screen.bag.ready_to_sleep": "READY TO SLEEP",
+	"screen.bag.confirm_question": "Are you sure?",
+	"screen.bag.confirm_hint": "Finish packing and go on? You cannot change the bag after this.",
+	"screen.bag.confirm_yes": "Yes [E]",
+	"screen.bag.confirm_no": "No [Esc]",
 	"screen.bag.finished": "PREPARATION FINISHED",
 	"screen.bag.locked_status": "The bag is packed. You cannot change it now.",
 	"screen.bag.rotated_yes": "yes",

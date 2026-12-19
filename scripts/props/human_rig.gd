@@ -79,7 +79,12 @@ func bone_point(bone_name: StringName, local_offset: Vector3) -> Vector3:
 static func set_layers(model: Node, layers: int) -> void:
 	if model == null:
 		return
-	for node: Node in model.find_children("*", "GeometryInstance3D", true, false):
+	# find_children skips `model` itself: a held shelf item whose root is a bare mesh (the plush)
+	# would keep its first-person layer and show up a second time in the player's own view.
+	var geoms: Array[Node] = model.find_children("*", "GeometryInstance3D", true, false)
+	if model is GeometryInstance3D:
+		geoms.append(model)
+	for node: Node in geoms:
 		var geom: GeometryInstance3D = node as GeometryInstance3D
 		geom.layers = layers
 		geom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

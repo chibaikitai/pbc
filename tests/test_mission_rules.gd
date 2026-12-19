@@ -113,3 +113,12 @@ func test_entrance_exit_trigger_is_outside_the_archway_and_reports_only_the_play
 	player.free()
 	tree_root.remove_child(trigger)
 	trigger.free()
+
+
+func test_evacuation_starts_only_when_mission_2_is_done() -> void:
+	check(MissionRules.should_start_evacuation(Phase.MITIGATION, true, true, true), "all done")
+	check(not MissionRules.should_start_evacuation(Phase.MITIGATION, true, false, true), "gas on")
+	check(not MissionRules.should_start_evacuation(Phase.MITIGATION, true, true, false), "breaker on")
+	check(not MissionRules.should_start_evacuation(Phase.MITIGATION, false, true, true), "no bag")
+	check(not MissionRules.should_start_evacuation(Phase.PREP, true, true, true), "never in PREP")
+	check(not MissionRules.should_start_evacuation(Phase.QUAKE, true, true, true), "never in QUAKE")

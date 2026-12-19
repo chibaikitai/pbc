@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/full_length_mirror.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/props/full_length_mirror.gd" id="2_script"]
+
+[sub_resource type="BoxShape3D" id="Shape_mirror"]
+size = Vector3(0.38, 1.56, 0.292)
+
+[node name="FullLengthMirror" type="StaticBody3D"]
+script = ExtResource("2_script")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, -0.101)
+shape = SubResource("Shape_mirror")
