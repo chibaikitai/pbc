@@ -13,7 +13,7 @@ signal finished
 const ACCEPT_DELAY_MSEC: int = 250
 
 @onready var name_label: Label = %NameLabel
-@onready var line_label: Label = %LineLabel
+@onready var line_label: KeywordLabel = %LineLabel
 @onready var prompt_label: Label = %PromptLabel
 
 var _line_keys: Array[String] = []
@@ -46,7 +46,7 @@ func advance() -> void:
 		finished.emit()
 		return
 	_index += 1
-	line_label.text = GameText.get_text(_line_keys[_index])
+	line_label.set_marked_text(GameText.get_marked(_line_keys[_index]))
 	_shown_at_msec = Time.get_ticks_msec()
 
 
