@@ -8,7 +8,7 @@ const MESSAGES: Dictionary = {
 	&"mission1_intro": {
 		"label": "MISSION 1-1",
 		"title": "Go Home",
-		"body": "You live alone in a small apartment in Tokyo (Room 601, 6F).\nYou are on your way home.\nGo home first.",
+		"body": "You live alone in a small apartment in Tokyo (Room 601, 6F).\nYou are on your way home.",
 		"goal": "Go home (Room 601, 6F).",
 	},
 	# Mission 1-2: opens when the player has walked a step into the flat.
