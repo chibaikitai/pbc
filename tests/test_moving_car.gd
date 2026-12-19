@@ -170,3 +170,48 @@ func test_keeps_its_distance_to_a_stopped_car() -> void:
 	check(back_car.speed < 0.05, "the car behind stopped: %s" % back_car.speed)
 	check(gap > 1.0 and gap < 6.0, "with a gap: %s m" % gap)
 	_free([front_car, front_car.player, back_car, back_car.player], state)
+
+
+## A pedestrian crossing the road waits for a car coming along it and walks on once it
+## has passed: they never walk into it.
+func test_pedestrian_waits_for_a_passing_car() -> void:
+	var state: Node = GameStateScript.new()
+	var car: MovingCar = _new_car(state)
+	var ped: Pedestrian = (load("res://scenes/props/pedestrian.tscn") as PackedScene).instantiate()
+	ped.state = state
+	ped.waypoints = PackedVector3Array([Vector3(14, 0, 2.2), Vector3(14, 0, -30)])
+	ped.walk_speed = 1.3
+	ped.cars = [car]
+	_add(ped)
+	# The car does not look out for them here: only the pedestrian gives way.
+	var waited: bool = false
+	var overlap: bool = false
+	for i: int in 150:
+		car.step(0.1)
+		ped.step(0.1)
+		waited = waited or ped.waiting_for_car
+		var local: Vector3 = car.transform.affine_inverse() * ped.position
+		if absf(local.x) < MovingCar.SIZES[car.variant].x + 0.2 and absf(local.z) < MovingCar.SIZES[car.variant].y + 0.2:
+			overlap = true
+	check(waited, "waited at the edge of the road")
+	check(not overlap, "never walked into the car")
+	check(ped.position.z < -5.0, "crossed once it had passed: %s" % ped.position)
+	_free([car, car.player, ped], state)
+
+
+func test_pedestrian_does_not_wait_for_a_car_in_another_lane() -> void:
+	var state: Node = GameStateScript.new()
+	var car: MovingCar = _new_car(state)
+	var ped: Pedestrian = (load("res://scenes/props/pedestrian.tscn") as PackedScene).instantiate()
+	ped.state = state
+	# Walking along the road edge, 2.5 m beside the car's lane.
+	ped.waypoints = PackedVector3Array([Vector3(30, 0, -2.5), Vector3(0, 0, -2.5)])
+	ped.cars = [car]
+	_add(ped)
+	var waited: bool = false
+	for i: int in 60:
+		car.step(0.1)
+		ped.step(0.1)
+		waited = waited or ped.waiting_for_car
+	check(not waited, "walks on beside the traffic")
+	_free([car, car.player, ped], state)

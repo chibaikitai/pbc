@@ -714,7 +714,7 @@ mesh = SubResource("CylinderMesh_light_fixture")
 surface_material_override/0 = ExtResource("21_light_glow_mat")
 
 [node name="Player" parent="." unique_id=1052397288 instance=ExtResource("2_ytumw")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 2.2, -14.85, -14.6)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 4, -14.85, -25.6)
 
 [node name="HomeArrival" parent="." instance=ExtResource("home_arrival")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -2.7)
