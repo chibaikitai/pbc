@@ -10,9 +10,16 @@ const NOTICE_NODE_NAME: String = "CoatNotice"
 
 
 func _ready() -> void:
+	add_to_group(MissionGlow.GROUP)
 	var worn: bool = GameState.wore_coat
 	if worn:
 		_remove_from_rack()
+
+
+## Mission 2 glow (MissionGlow): only while the coat is still on the rack.
+func set_mission_glow(on: bool) -> void:
+	var worn: bool = GameState.wore_coat
+	MissionGlow.apply(self, on and not worn)
 
 
 func get_prompt() -> String:
@@ -25,6 +32,7 @@ func interact(interactor: Node) -> void:
 		return
 	GameState.put_on_coat()
 	_remove_from_rack()
+	MissionGlow.apply(self, false)
 	_show_notice(interactor)
 	super.interact(interactor)
 

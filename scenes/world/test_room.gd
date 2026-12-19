@@ -226,6 +226,8 @@ func _update_mission_strip() -> void:
 	if mission_panel == null:
 		_build_mission_strip()
 	var mission: String = _current_mission()
+	# Mission 2: the belongings still to take glow (MissionGlow; taken ones stop on their own).
+	get_tree().call_group(MissionGlow.GROUP, MissionGlow.METHOD, MissionRules.belongings_glow(mission))
 	mission_panel.visible = mission != MissionRules.NONE
 	if mission == MissionRules.NONE:
 		return

@@ -134,3 +134,18 @@ func test_evacuation_starts_only_when_mission_2_is_done() -> void:
 	check(not MissionRules.should_start_evacuation(Phase.MITIGATION, false, true, true), "no bag")
 	check(not MissionRules.should_start_evacuation(Phase.PREP, true, true, true), "never in PREP")
 	check(not MissionRules.should_start_evacuation(Phase.QUAKE, true, true, true), "never in QUAKE")
+
+
+func test_belongings_glow_only_in_mission_2() -> void:
+	for id: String in [MissionRules.ID_2, MissionRules.ID_2_NO_ELEVATOR, MissionRules.ID_2P_BREAKER,
+			MissionRules.ID_2P_GAS, MissionRules.ID_2P_BOTH]:
+		check(MissionRules.belongings_glow(id), "glow in mission " + id)
+	for id: String in [MissionRules.NONE, MissionRules.ID_1_1, MissionRules.ID_1_2, MissionRules.ID_3]:
+		check(not MissionRules.belongings_glow(id), "no glow in mission '" + id + "'")
+	# Mission 2 shown in MITIGATION glows; stepping out (Mission 3) stops it.
+	check(MissionRules.belongings_glow(MissionRules.mission_id(Phase.MITIGATION, true, false, true, false)),
+			"mission 2 in MITIGATION")
+	check(not MissionRules.belongings_glow(MissionRules.mission_id(Phase.MITIGATION, true, false, false, false)),
+			"not before the Mission 2 screen")
+	check(not MissionRules.belongings_glow(MissionRules.mission_id(Phase.EVACUATION, true, true, true, true)),
+			"stops once out of the building")

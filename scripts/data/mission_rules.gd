@@ -109,3 +109,11 @@ static func screen_key(id: String) -> StringName:
 ## True for the sub-missions of Mission 1 (shown as 1-1, 1-2).
 static func is_sub_mission(id: String) -> bool:
 	return id == ID_1_1 or id == ID_1_2
+
+
+## True while the player's belongings (the emergency bag, the coat) should glow so the player
+## notices what to take (#189): Mission 2 in every form (2, without the elevator, 2+ leaks).
+## Mission 1 and 3 and no mission have no glow. Props that were taken stop glowing on their own.
+static func belongings_glow(id: String) -> bool:
+	return id == ID_2 or id == ID_2_NO_ELEVATOR or id == ID_2P_BREAKER or id == ID_2P_GAS \
+			or id == ID_2P_BOTH
