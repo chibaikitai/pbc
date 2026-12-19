@@ -312,7 +312,7 @@ shape = SubResource("BoxShape3D_sidewalk")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 2.55, -5.5)
 light_color = Color(1, 0.96, 0.88, 1)
 light_energy = 0.65
-omni_range = 5.5
+omni_range = 4.8
 omni_attenuation = 1.2
 
 [node name="Fixture" type="MeshInstance3D" parent="LobbyLights/LobbyLight1"]
@@ -338,7 +338,7 @@ surface_material_override/0 = ExtResource("8_glow_mat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 2.55, -8.5)
 light_color = Color(0.95, 0.98, 1, 1)
 light_energy = 0.65
-omni_range = 5.0
+omni_range = 4.8
 omni_attenuation = 1.2
 
 [node name="Fixture" type="MeshInstance3D" parent="LobbyLights/VestibuleLight"]

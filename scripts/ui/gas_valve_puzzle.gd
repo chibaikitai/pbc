@@ -151,7 +151,8 @@ func _input(event: InputEvent) -> void:
 		var key_event: InputEventKey = event as InputEventKey
 		if key_event.keycode == KEY_ESCAPE and key_event.pressed and not key_event.echo:
 			_close(false)
-			get_viewport().set_input_as_handled()
+		# While the puzzle is open no key reaches the player or the HUD.
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton:
 		var button: InputEventMouseButton = event as InputEventMouseButton

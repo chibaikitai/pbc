@@ -13,8 +13,8 @@ extends Node
 enum Step {
 	MISSION1_INTRO,
 	EXPLORE_PREP,
-	## Screen 07 (#8): Preparation Score after the bag is packed. Not tied to a phase:
-	## the bag can be packed in PREP or MITIGATION, and the phase stays as it was.
+	## Screen 07 (#8): Preparation Score after the bag is packed. Not tied to a phase;
+	## the bag can only be packed in PREP (it is read-only afterwards).
 	PREP_RESULT,
 	## Screen 10 (#11): shown once after the earthquake stops (QUAKE -> MITIGATION).
 	SAFETY_CHECK,
@@ -61,6 +61,10 @@ enum Step {
 	## done (EVACUATION): Mission 3 (go to the shelter) opens in the middle of the screen. Once
 	## per run; continuing goes back to exploring. The phase stays EVACUATION.
 	MISSION3_INTRO,
+	## Mission 1-2 (prepare for the earthquake): opens when the player has walked about a step into
+	## the flat (HomeArrival.arrived, then MISSION12_STEP_DISTANCE). Once per run; continuing goes
+	## back to exploring. The phase stays PREP.
+	MISSION1_2_INTRO,
 }
 
 signal step_changed(step: Step)
@@ -78,6 +82,7 @@ signal game_started
 ## Message text key per step (see ScreenTexts). Steps without an entry have no message screen.
 const STEP_MESSAGE_KEYS: Dictionary = {
 	Step.MISSION1_INTRO: &"mission1_intro",
+	Step.MISSION1_2_INTRO: &"mission1_2_intro",
 	Step.MISSION2_INTRO: &"mission2_intro",
 	Step.MISSION3_INTRO: &"mission3_intro",
 	Step.ELEVATOR_TRAP: &"elevator_trap",
@@ -86,6 +91,8 @@ const STEP_MESSAGE_KEYS: Dictionary = {
 
 ## The old lady's lines (GameText keys) and the speaker name shown on the tag.
 const GRANDMA_NAME_KEY: String = "screen.grandma.name"
+## Metres the player walks into the flat (from where they crossed the genkan) before Mission 1-2 opens.
+const MISSION12_STEP_DISTANCE: float = 1.0
 const GRANDMA_LINE_KEYS: Array[String] = [
 	"screen.grandma.line_1",
 	"screen.grandma.line_2",
@@ -94,6 +101,8 @@ const GRANDMA_LINE_KEYS: Array[String] = [
 ## Metres: she appears this far to the player's right and a little ahead, walks to stand
 ## GRANDMA_STAND_DISTANCE in front of them, and afterwards leaves to the same side.
 const GRANDMA_SIDE_DISTANCE: float = 7.0
+## How far to the side she walks off before Mission 1-1 opens (shorter than the way in).
+const GRANDMA_LEAVE_DISTANCE: float = 4.5
 const GRANDMA_AHEAD_START: float = 2.0
 const GRANDMA_STAND_DISTANCE: float = 1.8
 ## Seconds the view takes to turn towards her once she has arrived.
@@ -183,7 +192,15 @@ var _grandma: OldLady = null
 var _mission3_pending: bool = false
 ## True while the townspeople are held still (see crowd_should_hold()).
 var _crowd_held: bool = false
+## True from continuing the mission after a time slip until the player steps out again: the gas
+## door, the valve and the breaker that are still on glow red now and then (LeakHintRules).
+var _leak_hint_on: bool = false
+var _leak_hint_clock: float = 0.0
 var _mission3_shown: bool = false
+## Mission 1-2's screen: waits from arriving home until the player has walked a step in.
+var _mission12_pending: bool = false
+var _mission12_shown: bool = false
+var _mission12_origin: Vector3 = Vector3.ZERO
 ## How long this run has taken (Screen 20 shows it). Started by a new run, stopped by
 ## show_final_result_backdrop(); not kept in GameState.
 var run_clock: RunClock = RunClock.new()
@@ -382,7 +399,6 @@ func _show_prep_result() -> void:
 
 func _on_prep_result_next() -> void:
 	# packed_items already holds the result; Screen 20 recomputes the same score from it.
-	# TODO(#9): open Screen 08 here once it exists. Until then, return to the room.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	preparation_result_finished.emit()
 	# The player feels sleepy and goes to bed by themselves (sleeping starts the quake); the
@@ -467,6 +483,8 @@ func _on_message_continued() -> void:
 	if current_step == Step.LEAK_MISSION:
 		# The time slip is over: the next time the player steps out it can start again.
 		_slip_running = false
+		_leak_hint_on = true
+		_leak_hint_clock = LeakHintRules.PERIOD - LeakHintRules.FIRST_DELAY
 	if NEXT_STEP.has(current_step):
 		go_to(NEXT_STEP[current_step])
 	else:
@@ -526,7 +544,7 @@ func _on_grandma_talk_finished() -> void:
 	forward = forward.normalized()
 	var right: Vector3 = forward.cross(Vector3.UP).normalized()
 	var world: Node3D = _grandma.get_parent() as Node3D
-	_grandma.leave(world.to_local(player.global_position + right * GRANDMA_SIDE_DISTANCE + forward * GRANDMA_AHEAD_START))
+	_grandma.leave(world.to_local(player.global_position + right * GRANDMA_LEAVE_DISTANCE + forward * GRANDMA_AHEAD_START))
 
 
 func _on_grandma_left() -> void:
@@ -548,6 +566,7 @@ func _free_grandma() -> void:
 func _process(delta: float) -> void:
 	run_clock.advance(delta)
 	_update_crowd_hold()
+	_update_leak_hint(delta)
 	# The free-mode phone is only out while the player explores: an overlay, the bag UI, a
 	# message screen, the debrief (they all freeze the player) or a new quake put it away.
 	if _free_phone_out and not _player_is_exploring():
@@ -564,6 +583,14 @@ func _process(delta: float) -> void:
 		_mission3_pending = false
 		_mission3_shown = true
 		go_to(Step.MISSION3_INTRO)
+	# Mission 1-2 opens once the player has walked a step into the flat (and nothing else is open).
+	if _mission12_pending and _player_is_exploring() and not smartphone.visible and not _alert_pending \
+			and is_instance_valid(player):
+		var moved: Vector3 = player.global_position - _mission12_origin
+		if Vector2(moved.x, moved.z).length() >= MISSION12_STEP_DISTANCE:
+			_mission12_pending = false
+			_mission12_shown = true
+			go_to(Step.MISSION1_2_INTRO)
 	# The friend's message waits until the player explores and the phone is fully put away.
 	if _friend_message_pending and _player_is_exploring() and not smartphone.visible \
 			and not _alert_pending:
@@ -658,10 +685,13 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		_friend_message_shown = false
 		_mission3_pending = false
 		_mission3_shown = false
+		_mission12_pending = false
+		_mission12_shown = false
 		_kill_fire_tween()
 		get_tree().call_group(FireGlow.GROUP, &"stop")
 		get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
 		time_rewind_screen.stop()
+		_stop_leak_hint()
 		_home_fire_cause = HomeFire.Cause.NONE
 		_home_fire_armed = false
 		_set_slip_by_elevator(false)
@@ -767,7 +797,18 @@ func _look_angles(point: Vector3, max_pitch_deg: float) -> Vector2:
 
 
 ## Finds the town's street trigger (it sits in the neighbourhood scene, which loads after us).
+## The player walked into the flat's hallway: Mission 1-2 follows after a step (once per run).
+func _on_home_arrived() -> void:
+	if _mission12_shown or GameState.current_phase != GameState.Phase.PREP or not is_instance_valid(player):
+		return
+	_mission12_pending = true
+	_mission12_origin = player.global_position
+
+
 func _connect_town() -> void:
+	var arrival: HomeArrival = get_tree().get_first_node_in_group(HomeArrival.GROUP) as HomeArrival
+	if arrival != null and not arrival.arrived.is_connected(_on_home_arrived):
+		arrival.arrived.connect(_on_home_arrived)
 	var town: Node = get_tree().get_first_node_in_group(TownEvacuation.GROUP)
 	if town != null and not town.is_connected(&"player_stepped_out", _on_player_stepped_out):
 		town.connect(&"player_stepped_out", _on_player_stepped_out)
@@ -780,6 +821,38 @@ func _connect_town() -> void:
 			as ElevatorController
 	if elevator != null and not elevator.called_to_floor.is_connected(_on_elevator_called):
 		elevator.called_to_floor.connect(_on_elevator_called)
+
+
+## Glows the door, valve or breaker that is still on, every LeakHintRules.PERIOD seconds while the
+## player explores. It ends once nothing is left on or the player has stepped out.
+func _update_leak_hint(delta: float) -> void:
+	if not _leak_hint_on or not _player_is_exploring():
+		return
+	_leak_hint_clock += delta
+	if _leak_hint_clock < LeakHintRules.PERIOD:
+		return
+	_leak_hint_clock = 0.0
+	var pulses: Array = get_tree().get_nodes_in_group(HintPulse.GROUP)
+	var door_open: bool = false
+	for node: Node in pulses:
+		var hint: HintPulse = node as HintPulse
+		if hint.hint_id == LeakHintRules.TARGET_DOOR:
+			door_open = hint.door_is_open()
+	var ids: Array[StringName] = LeakHintRules.targets(GameState.time_slips,
+			GameState.gas_shut_off, GameState.breaker_shut_off, door_open)
+	if ids.is_empty():
+		_stop_leak_hint()
+		return
+	for node: Node in pulses:
+		var hint: HintPulse = node as HintPulse
+		if ids.has(hint.hint_id):
+			hint.pulse()
+
+
+func _stop_leak_hint() -> void:
+	_leak_hint_on = false
+	for node: Node in get_tree().get_nodes_in_group(HintPulse.GROUP):
+		(node as HintPulse).stop()
 
 
 ## The player stepped out of the building after the quake. With the gas or the breaker still on
@@ -798,6 +871,7 @@ func _on_entrance_exited() -> void:
 func _on_player_stepped_out() -> void:
 	if _slip_running or title_screen.visible:
 		return
+	_stop_leak_hint()
 	if HomeFire.cause_for(GameState.gas_shut_off, GameState.breaker_shut_off) != HomeFire.Cause.NONE:
 		_home_fire_armed = true
 
