@@ -18,7 +18,6 @@ signal sleep_started
 signal sleep_finished
 signal woke_up
 
-@export var sleep_prompt_key: String = "prompt.bed.sleep"
 @export var wake_prompt_key: String = "prompt.bed.wake"
 @export var fade_time: float = 0.6
 ## Seconds the screen stays black after lying down, before `sleep_finished`.
@@ -59,11 +58,7 @@ func is_in_bed() -> bool:
 
 ## Aiming at the bed shows nothing: the player goes to bed by themselves (sleep_automatically).
 func get_prompt() -> String:
-	if _sleeping or _busy:
-		return ""
-	if GameState.current_phase != GameState.Phase.PREP:
-		return ""
-	return GameText.get_text(sleep_prompt_key)
+	return ""
 
 
 ## The player goes to bed by themselves: they are put in front of the bed looking at it, then
