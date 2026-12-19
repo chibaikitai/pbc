@@ -65,6 +65,8 @@ func test_rewind_screen_runs_the_clock_backwards_and_reports() -> void:
 	var h1: float = TimeRewindScreen.hours_at(TimeRewindScreen.FADE_IN_SECONDS + TimeRewindScreen.REWIND_SECONDS * 0.5)
 	var h2: float = TimeRewindScreen.hours_at(TimeRewindScreen.total_seconds())
 	check(h1 < h0 and h2 < h1, "the hands only go back")
+	check_eq(h0, 1.0, "the clock starts at 1:00")
+	check_eq(h2, 0.0, "and goes back to 0:00 (12 o'clock)")
 	check_eq(TimeRewindScreen.black_alpha_at(TimeRewindScreen.FADE_IN_SECONDS + 1.0), 1.0, "black in the middle")
 	check_eq(TimeRewindScreen.black_alpha_at(TimeRewindScreen.total_seconds()), 0.0, "clear at the end")
 	screen.start()

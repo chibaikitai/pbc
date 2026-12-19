@@ -78,7 +78,7 @@ func test_details_has_every_section() -> void:
 
 func test_new_run_starts_clean() -> void:
 	var state: Node = GameStateScript.new()
-	state.complete_bag_packing(ids(["water_500ml", "flashlight", "guitar"]))
+	state.complete_bag_packing(ids(["water_500ml", "power_bank", "guitar"]))
 	state.set_took_cover_in_quake(true)
 	state.set_gas_shut_off(true)
 	state.set_breaker_shut_off(true)
@@ -122,8 +122,72 @@ func test_review_shows_every_bag_line() -> void:
 	var all_lines: PackedStringArray = PrepResultScreen.build_feedback_lines(result.preparation, false)
 	var capped: PackedStringArray = PrepResultScreen.build_feedback_lines(result.preparation)
 	check(all_lines.size() > capped.size(), "uncapped list is longer than Screen 07's")
-	# 16 useful items with feedback (toilet_paper has none) + 3 traps + 1 summary line.
-	check_eq(all_lines.size(), 16 + 3 + 1, "every line")
+	# 17 useful items with feedback (toilet_paper has none) + 3 traps + 1 summary line.
+	check_eq(all_lines.size(), 17 + 3 + 1, "every line")
 	var text: String = DebriefUIScript.build_review_bbcode(result)
 	for line: String in all_lines:
 		check(text.contains(line), "review shows: %s" % line.left(40))
+
+
+func test_time_format() -> void:
+	check_eq(DebriefUIScript.format_time(272.9), "Time: 4:32", "minutes and seconds, rounded down")
+	check_eq(DebriefUIScript.format_time(5.0), "Time: 0:05", "seconds padded")
+	check_eq(DebriefUIScript.format_time(4503.0), "Time: 75:03", "past an hour")
+	check_eq(DebriefUIScript.format_time(-3.0), "Time: 0:00", "never negative")
+
+
+func test_points_format() -> void:
+	check_eq(DebriefUIScript.format_points(30), "+30", "gain")
+	check_eq(DebriefUIScript.format_points(-5), "-5", "loss")
+	check_eq(DebriefUIScript.format_points(0), "0", "none")
+
+
+func test_score_details_list_items_and_actions() -> void:
+	var result: Scoring.FinalResult = Scoring.calculate_final(ids(["guitar", "water_500ml"]),
+			_record(true, true, false, ResponseRecord.Route.STAIRS))
+	var lines: PackedStringArray = DebriefUIScript.build_detail_lines(result)
+	var water: String = ItemCatalog.get_item("water_500ml").display_name
+	var guitar: String = ItemCatalog.get_item("guitar").display_name
+	check_eq(lines, PackedStringArray([
+		"+30: Took cover",
+		"+15: Shut off the gas",
+		"0: Left the breaker on",
+		"+40: Used the stairs",
+		"+10: %s" % water,
+		"-5: %s" % guitar,
+	]), "actions, then items (gains, then losses)")
+	for line: String in lines:
+		for i: int in line.length():
+			check(line.unicode_at(i) < 128, "ASCII only: %s" % line)
+
+
+func test_score_details_skip_unscored_items_and_coat() -> void:
+	var record: ResponseRecord = _record(false, false, false, ResponseRecord.Route.ELEVATOR)
+	record.wore_coat = true
+	var result: Scoring.FinalResult = Scoring.calculate_final(ids([]), record)
+	var lines: PackedStringArray = DebriefUIScript.build_detail_lines(result)
+	check_eq(lines, PackedStringArray([
+		"0: Did not take cover",
+		"0: Left the gas on",
+		"0: Left the breaker on",
+		"0: Did not use the stairs",
+	]), "left-out items and the coat (0 points) are not listed")
+	check(DebriefUIScript.build_details_bbcode(result).contains(ScoreTexts.DETAIL_NO_ITEMS), "empty bag note")
+
+
+func test_score_details_urgent_lines() -> void:
+	var result: Scoring.FinalResult = Scoring.calculate_final(ids([]),
+			_record(true, false, false, ResponseRecord.Route.STAIRS, true))
+	var lines: PackedStringArray = DebriefUIScript.build_detail_lines(result)
+	check(lines.has("+15: %s" % ScoreTexts.get_detail_label("gas.urgent")), "urgent gas")
+	check(lines.has("+15: %s" % ScoreTexts.get_detail_label("breaker.urgent")), "urgent breaker")
+
+
+func test_score_details_add_up_to_response_score() -> void:
+	var result: Scoring.FinalResult = Scoring.calculate_final(ids([]),
+			_record(true, true, true, ResponseRecord.Route.STAIRS))
+	var total: int = 0
+	for line: Scoring.ScoreLine in result.response.lines:
+		if DebriefUIScript.response_detail_text(line) != "":
+			total += line.points
+	check_eq(total, result.response.score, "listed lines explain the whole Response Score")

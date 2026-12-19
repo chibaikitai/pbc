@@ -44,10 +44,14 @@ theme_override_constants/separation = 12
 layout_mode = 2
 mouse_filter = 2
 
-[node name="LeftSpacer" type="Control" parent="MarginContainer/VBoxContainer/TopBar"]
+[node name="TimeLabel" type="Label" parent="MarginContainer/VBoxContainer/TopBar"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 20
 
 [node name="TitleLabel" type="Label" parent="MarginContainer/VBoxContainer/TopBar"]
 unique_name_in_owner = true
@@ -149,13 +153,46 @@ mouse_filter = 2
 theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 
-[node name="ReviewHeading" type="Label" parent="MarginContainer/VBoxContainer"]
+[node name="Body" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 32
+
+[node name="DetailsColumn" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Body"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.45
+mouse_filter = 2
+
+[node name="ScoreDetailsHeading" type="Label" parent="MarginContainer/VBoxContainer/Body/DetailsColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 22
 
-[node name="ReviewText" type="RichTextLabel" parent="MarginContainer/VBoxContainer"]
+[node name="ScoreDetailsText" type="RichTextLabel" parent="MarginContainer/VBoxContainer/Body/DetailsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 17
+theme_override_font_sizes/bold_font_size = 18
+bbcode_enabled = true
+autowrap_mode = 3
+
+[node name="ReviewColumn" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ReviewHeading" type="Label" parent="MarginContainer/VBoxContainer/Body/ReviewColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="ReviewText" type="RichTextLabel" parent="MarginContainer/VBoxContainer/Body/ReviewColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3

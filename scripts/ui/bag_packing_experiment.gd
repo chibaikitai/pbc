@@ -5,6 +5,10 @@ extends OverlayScreen
 
 signal packing_finished
 
+## Collected items are listed three to a row, as big cards.
+const ITEM_LIST_COLUMNS: int = 3
+const ITEM_TILE_SIZE: float = 150.0
+
 ## "Are you sure?" box shown when the player ends packing (button or [E]); Yes finishes, No goes back.
 var confirm_box: Control
 
@@ -59,13 +63,41 @@ class InventoryTile extends TextureButton:
 	var item_id: String = ""
 	## Read-only bag (after the preparation): no dragging.
 	var locked: bool = false
+	## The item picture, drawn inside the card with a margin.
+	var icon_texture: Texture2D:
+		set(value):
+			icon_texture = value
+			if _picture == null:
+				_picture = TextureRect.new()
+				_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				_picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				for side: String in ["left", "top", "right", "bottom"]:
+					_picture.set("offset_" + side, 12.0 if side in ["left", "top"] else -12.0)
+				add_child(_picture)
+			_picture.texture = value
+	var _picture: TextureRect = null
+
+	func _draw() -> void:
+		var card: StyleBoxFlat = StyleBoxFlat.new()
+		card.bg_color = Color(0.17, 0.19, 0.22)
+		card.set_corner_radius_all(14)
+		if is_hovered() and not disabled:
+			card.set_border_width_all(3)
+			card.border_color = Color(0.95, 0.75, 0.30)
+		draw_style_box(card, Rect2(Vector2.ZERO, size))
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_MOUSE_ENTER or what == NOTIFICATION_MOUSE_EXIT:
+			queue_redraw()
 
 	func _get_drag_data(_at_position: Vector2) -> Variant:
 		if locked:
 			return null
 		var preview: TextureRect = TextureRect.new()
-		preview.texture = texture_normal
-		preview.custom_minimum_size = Vector2(72, 72)
+		preview.texture = icon_texture
+		preview.custom_minimum_size = Vector2(96, 96)
 		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		set_drag_preview(preview)
@@ -75,6 +107,8 @@ class InventoryTile extends TextureButton:
 class BackpackGrid extends Control:
 	signal cell_clicked(cell: Vector2i)
 	signal item_dropped(item_id: String, cell: Vector2i)
+	## The item under the cursor changed ("" when the cursor is over nothing).
+	signal hovered_item_changed(item_id: String)
 	var bag: BagGrid
 	var icons: Dictionary = {}
 	var rotated: bool = false
@@ -84,6 +118,7 @@ class BackpackGrid extends Control:
 	var hover_cell: Vector2i = Vector2i(-1, -1)
 	var hover_size: Vector2i = Vector2i.ZERO
 	var hover_valid: bool = false
+	var _hovered_item: String = ""
 
 	func _cell_size() -> float:
 		return minf(size.x / float(BagGrid.COLUMNS), size.y / float(BagGrid.ROWS))
@@ -157,12 +192,20 @@ class BackpackGrid extends Control:
 	func _reset_drag() -> void:
 		drag_started = false
 
+	func _set_hovered_item(id: String) -> void:
+		if id != _hovered_item:
+			_hovered_item = id
+			hovered_item_changed.emit(id)
+
 	func _clear_hover() -> void:
+		_set_hovered_item("")
 		hover_cell = Vector2i(-1, -1)
 		hover_size = Vector2i.ZERO
 		queue_redraw()
 
 	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseMotion:
+			_set_hovered_item(bag.item_at(_cell_at(event.position)))
 		if locked:
 			return
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and not drag_started:
@@ -212,6 +255,8 @@ var status_label: Label
 var content: MarginContainer
 var opening: BagOpening
 var opening_tween: Tween
+var hover_panel: PanelContainer
+var hover_label: Label
 
 
 func _ready() -> void:
@@ -259,7 +304,9 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	inventory_layout.add_child(scroll)
 	item_list = GridContainer.new()
-	item_list.columns = 4
+	item_list.columns = ITEM_LIST_COLUMNS
+	item_list.add_theme_constant_override("h_separation", 12)
+	item_list.add_theme_constant_override("v_separation", 12)
 	item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(item_list)
 	var backpack_panel: PanelContainer = PanelContainer.new()
@@ -286,6 +333,7 @@ func _ready() -> void:
 	grid.cell_clicked.connect(_on_cell_pressed)
 	grid.item_dropped.connect(_on_item_dropped)
 	grid.mouse_exited.connect(grid._clear_hover)
+	grid.hovered_item_changed.connect(_show_hover)
 	for item: ItemDefinition in ItemCatalog.all_items():
 		var path: String = "res://assets/images/bag_items/%s.png" % item.id
 		if ResourceLoader.exists(path):
@@ -302,7 +350,13 @@ func _ready() -> void:
 	opening.visible = false
 	add_child(opening)
 	_build_confirm()
+	_build_hover_label()
 	_refresh()
+
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(hover_panel) and hover_panel.visible:
+		_place_hover()
 
 
 func _on_opening() -> void:
@@ -328,6 +382,7 @@ func _finish_opening() -> void:
 
 
 func close() -> void:
+	_show_hover("")
 	if is_instance_valid(opening_tween):
 		opening_tween.kill()
 	if is_instance_valid(confirm_box):
@@ -483,6 +538,7 @@ func _refresh() -> void:
 	grid.locked = _locked
 	if _locked:
 		status_label.text = GameText.get_text("screen.bag.locked_status")
+	_show_hover("")  # the tiles are rebuilt below
 	for child: Node in item_list.get_children():
 		child.queue_free()
 	for placement: BagGrid.Placement in bag.placements():
@@ -494,11 +550,10 @@ func _refresh() -> void:
 			continue
 		var button: InventoryTile = InventoryTile.new()
 		button.item_id = item.id
-		button.texture_normal = icons.get(item.id) as Texture2D
-		button.ignore_texture_size = true
-		button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		button.custom_minimum_size = Vector2(86, 86)
-		button.tooltip_text = GameText.format("screen.bag.tooltip", [item.display_name, item.size.x, item.size.y])
+		button.icon_texture = icons.get(item.id) as Texture2D
+		button.custom_minimum_size = Vector2(ITEM_TILE_SIZE, ITEM_TILE_SIZE)
+		button.mouse_entered.connect(_show_hover.bind(item.id))
+		button.mouse_exited.connect(_show_hover.bind(""))
 		button.locked = _locked
 		button.disabled = _locked
 		button.pressed.connect(_select_item.bind(item.id))
@@ -510,6 +565,49 @@ func _refresh() -> void:
 		ready_button.text = GameText.get_text("screen.bag.finished")
 	else:
 		ready_button.text = GameText.get_text("screen.bag.ready_to_sleep" if bag.used_cells() == BagGrid.CAPACITY else "screen.bag.finish")
+
+
+## A big name label that follows the cursor and shows at once (a normal tooltip is small and
+## slow), so the player can tell what every picture in the list and in the bag is.
+func _build_hover_label() -> void:
+	hover_panel = PanelContainer.new()
+	hover_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hover_panel.visible = false
+	hover_panel.z_index = 50
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.06, 0.08, 0.96)
+	style.set_corner_radius_all(12)
+	style.set_border_width_all(3)
+	style.border_color = Color(0.95, 0.75, 0.30)
+	style.content_margin_left = 18.0
+	style.content_margin_right = 18.0
+	style.content_margin_top = 10.0
+	style.content_margin_bottom = 10.0
+	hover_panel.add_theme_stylebox_override("panel", style)
+	hover_label = Label.new()
+	hover_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hover_label.add_theme_font_size_override("font_size", 30)
+	hover_panel.add_child(hover_label)
+	add_child(hover_panel)
+
+
+func _show_hover(item_id: String) -> void:
+	if not is_instance_valid(hover_panel):
+		return
+	if item_id.is_empty() or not ItemCatalog.has_item(item_id):
+		hover_panel.visible = false
+		return
+	var item: ItemDefinition = ItemCatalog.get_item(item_id)
+	hover_label.text = GameText.format("screen.bag.tooltip", [item.display_name, item.size.x, item.size.y])
+	hover_panel.reset_size()
+	hover_panel.visible = true
+	_place_hover()
+
+
+func _place_hover() -> void:
+	var mouse: Vector2 = get_viewport().get_mouse_position()
+	var limit: Vector2 = get_viewport_rect().size - hover_panel.size - Vector2(8, 8)
+	hover_panel.position = Vector2(minf(mouse.x + 24.0, limit.x), minf(mouse.y + 28.0, limit.y))
 
 
 func _has_collected(item_id: String) -> bool:

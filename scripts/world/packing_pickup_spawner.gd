@@ -3,29 +3,30 @@ extends Node3D
 ## Places the collectible bag items in the apartment.
 ##
 ## Item locations are chosen in the scene, not in code: add a Marker3D under the
-## `PackingSpots` node and name it after the item ID (for example `flashlight`).
+## `PackingSpots` node and name it after the item ID (for example `power_bank`).
 ## A pickup appears at that marker. See docs/ITEMS.md for the IDs.
 ##
-## TEMPORARY: any catalog item without a marker is given to the player at the start
-## of the run, so the bag minigame stays playable until every item has a spot.
-## Delete GIVE_UNPLACED_ITEMS (and its fallback) once Mentaiko has placed them all.
+## Items are only ever obtained in the room: the bag starts empty. Most items are placed
+## 3D props (see `ItemProp`); the bookshelf items are taken from the shelf.
 
 const PICKUP_SCENE: PackedScene = preload("res://scenes/props/packing_pickup.tscn")
 const BAG_SCENE: PackedScene = preload("res://scenes/props/emergency_bag.tscn")
 const SPOTS_NODE: String = "PackingSpots"
-const GIVE_UNPLACED_ITEMS: bool = true
+## In the genkan, centred on the doorway into the flat (the doorway is about 1.5 m wide and the
+## bag plus the player's 0.7 m body leave no gap either side).
+const BAG_POSITION: Vector3 = Vector3(0.0, 0.1, -3.4)
 
 
 func _ready() -> void:
 	var backpack: Node3D = BAG_SCENE.instantiate() as Node3D
-	# For now it stands in front of the kitchen run, turned along the counter so the hallway stays open.
-	backpack.position = Vector3(-1.75, 0.1, -1.5)
-	backpack.rotation.y = PI / 2.0
+	# The red backpack stands in the genkan, right in front of the doorway to the flat, so the
+	# player has to pick it up to get in. Its front (the zip pocket) faces the front door.
+	backpack.position = BAG_POSITION
+	backpack.rotation.y = PI
 	add_child(backpack)
 	var spots: Node = null
 	if get_parent() != null:
 		spots = get_parent().get_node_or_null(SPOTS_NODE)
-	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
 	for item: ItemDefinition in ItemCatalog.all_items():
 		if ItemCatalog.SHELF_ITEM_IDS.has(item.id):
 			continue  # taken from the bookshelf instead
@@ -37,5 +38,3 @@ func _ready() -> void:
 			pickup.item_id = item.id
 			add_child(pickup)
 			pickup.global_position = marker.global_position
-		elif GIVE_UNPLACED_ITEMS and inventory != null:
-			inventory.grant_item(item.id)

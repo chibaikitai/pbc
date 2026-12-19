@@ -17,6 +17,7 @@ const MISSION_TEXT_SIZE: int = 22
 @onready var objective_label: Label = %ObjectiveLabel
 var gas_puzzle: Control
 var breaker_puzzle: BreakerPuzzle
+const QUAKE_ALERT_BOTTOM: float = 0.4 ## the quake alert uses the screen above this height (0..1)
 var quake_alert: VBoxContainer
 var quake_hint: Label
 ## The one-line mission strip at the top left: chip ("Mission 1-1") and the current objective.
@@ -158,7 +159,7 @@ func _update_quake_alert() -> void:
 		quake_alert = _build_quake_alert()
 		$HUD.add_child(quake_alert)
 	quake_alert.visible = urgent
-	objective_label.visible = not urgent
+	objective_label.visible = not urgent and not debrief_layer.visible
 	# In bed the way out is [E]; once up, the protective action is crouching.
 	if _player_is_in_bed():
 		quake_hint.text = GameText.format("objective.quake_leave_bed_hint", [InputLabels.for_action(&"interact")])
@@ -173,10 +174,13 @@ func _player_is_in_bed() -> bool:
 	return false
 
 
-## A centered column: the instruction (large, red) and the crouch key hint (small).
+## A centered column: the instruction (large, red) and the crouch key hint (small). It fills only
+## the upper part of the screen so it stays clear of the interaction prompt under the crosshair.
 func _build_quake_alert() -> VBoxContainer:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.anchor_bottom = QUAKE_ALERT_BOTTOM
+	box.offset_bottom = 0.0
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title: Label = _make_alert_label(GameText.get_text("objective.quake_take_cover"), 44, Color(1.0, 0.15, 0.15))
@@ -245,8 +249,10 @@ func _update_mission_strip() -> void:
 	if mission_panel == null:
 		_build_mission_strip()
 	var mission: String = _current_mission()
-	mission_panel.visible = mission != MissionRules.NONE
-	if mission == MissionRules.NONE:
+	# The result screen (Screen 20) hides the strip: it would show through the backdrop behind
+	# the run time in the top-left corner.
+	mission_panel.visible = mission != MissionRules.NONE and not debrief_layer.visible
+	if not mission_panel.visible:
 		return
 	# "Mission 1-1: Go Home" -> the chip keeps only "Mission 1-1".
 	mission_chip.text = GameText.get_text(MissionRules.title_key(mission)).split(":")[0]
@@ -379,10 +385,14 @@ func _show_debrief() -> void:
 	# Screen 20: the scores come from the recorded run data through the shared Scoring code.
 	var packed: Array[String] = GameState.packed_items
 	var record: ResponseRecord = GameState.get_response_record()
-	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome)
-	debrief_layer.visible = true
-	# The result screen is opaque: ScreenFlow stops drawing the 3D world behind it.
+	# The result screen is opaque: ScreenFlow stops drawing the 3D world behind it, and stops
+	# the run clock, so the time shown is the final one.
 	screen_flow.show_final_result_backdrop()
+	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome,
+			screen_flow.run_seconds())
+	debrief_layer.visible = true
+	_update_mission_strip()
+	objective_label.visible = false
 	player.can_move = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

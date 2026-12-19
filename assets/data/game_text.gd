@@ -1,7 +1,7 @@
 class_name GameText
 extends RefCounted
 ## Central table of player-facing English text (#33, CLAUDE.md §5).
-## Look text up by a stable key: GameText.get_text("objective.prep"), or
+## Look text up by a stable key: GameText.get_text("objective.pack_bag"), or
 ## GameText.format("prompt.elevator.call_to", [6]) for text with %s / %d slots.
 ## A missing key shows "[[key]]" and logs a warning, so missing text is easy to spot.
 ## A static class, not an autoload: it also works during --import and in unit tests.
@@ -22,9 +22,8 @@ const MISSING_FORMAT: String = "[[%s]]"
 
 const TEXT: Dictionary[String, String] = {
 	# Objective banner
-	"objective.prep": "Prepare for an earthquake (pack your bag or explore)",
 	# The game starts outside the apartment building: shown (small, top left) until the player
-	# walks into their flat. %s is the phone key (InputLabels).
+	# walks into their flat.
 	"objective.go_home": "Go to your home: Room 601, 6F",
 	"objective.pack_bag": "Pack your emergency bag",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
@@ -32,8 +31,6 @@ const TEXT: Dictionary[String, String] = {
 	# Small hints under it. %s is the key name from InputLabels.
 	"objective.quake_crouch_hint": "[%s] Crouch",
 	"objective.quake_leave_bed_hint": "[%s] Get out of bed",
-	"objective.mitigation": "Take your bag and get out of the building",
-	"objective.evacuation": "All safety checks done - evacuate to the Sakura Elementary School gym. Follow the signs!",
 	# Mission banner (large at the top centre when a mission starts, then top left)
 	"mission.title.1_1": "Mission 1-1: Go Home",
 	"mission.title.1_2": "Mission 1-2: Prepare for the Earthquake",
@@ -101,6 +98,8 @@ const TEXT: Dictionary[String, String] = {
 	"notice.item.holding_use": "   [%s] %s",
 	"notice.item.bagged": "Put %s in the bag   ([%s] Take Out)",
 	"notice.item.already_bagged": "You already have a %s in the bag",
+	"notice.item.one_book_only": "Only one book fits in the bag",
+	"notice.bag.added": "%s\nAdded to the bag",
 	"notice.item.first_aid_contents": "Inside: adhesive bandages, a bandage roll and antiseptic",
 	"notice.item.phone_already_charged": "Your phone is already fully charged",
 	"notice.item.phone_charging": "Charging your phone in the bag. It will be done in 5 minutes.",
@@ -163,6 +162,14 @@ const TEXT: Dictionary[String, String] = {
 	# Gas valve (Screen 15) and main breaker (Screen 16): they can be shut off once the
 	# shaking has stopped, and they stay off for the rest of the run.
 	"prompt.gas.shut_off": "[E] Close Gas Valve",
+	# Looking into the cabinet under the stove: aiming at the valve, then the view in front of it.
+	"prompt.gas.inspect": "[E] Inspect inside",
+	"prompt.gas.view_wait": "[E] Close it when an earthquake happens",
+	"prompt.gas.view_close": "[E] Close the gas valve",
+	"prompt.gas.step_back": "[E] Step back",
+	# Hiding under the study desk instead of crouching.
+	"prompt.desk.hide": "[E] Hide under the desk",
+	"prompt.desk.come_out": "[E] Come out from under the desk",
 	"prompt.gas.done": "[Gas Valve] Closed",
 	"prompt.gas.after_quake": "[Gas Valve] Close it after an earthquake",
 	"prompt.breaker.shut_off": "[E] Turn Off Main Breaker",
@@ -170,8 +177,8 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.breaker.after_quake": "[Main Breaker] Turn it off after an earthquake",
 
 	# Bag packing screen (Screen 06, #7)
-	"screen.bag.title": "PACK YOUR EMERGENCY BAG - EXPERIMENT",
-	"screen.bag.instruction": "Drag items into or around the bag. Click to select or remove. R rotates. E finishes. B closes.",
+	"screen.bag.title": "PACK YOUR EMERGENCY BAG",
+	"screen.bag.instruction": "Drag items into or around the bag. Click to select or remove. R rotates. B closes.",
 	"screen.bag.inventory_title": "INVENTORY - COLLECTED ITEMS",
 	"screen.bag.finish": "FINISH PREPARATION",
 	"screen.bag.ready_to_sleep": "READY TO SLEEP",
@@ -390,7 +397,7 @@ const TEXT: Dictionary[String, String] = {
 	"screen.sleepy": "(Yawn) I'm getting really sleepy.",
 	# The old lady's opening scene (Game Start, before Screen 03): she jokes about an earthquake.
 	"screen.grandma.name": "Old Lady",
-	"screen.grandma.line_1": "Moshimo... What if... there will be an earthquake in near time...?",
+	"screen.grandma.line_1": "Moshimo... what if an earthquake came soon...?",
 	"screen.grandma.line_2": "Hahaha! I'm just joking, son.",
 	"screen.grandma.line_3": "Take care.",
 }

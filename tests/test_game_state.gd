@@ -11,10 +11,10 @@ func _new_state() -> Node:
 
 func test_packed_items_are_copied() -> void:
 	var state: Node = _new_state()
-	var source: Array[String] = ids(["flashlight"])
+	var source: Array[String] = ids(["power_bank"])
 	state.complete_bag_packing(source)
 	source.append("guitar")
-	check_eq(state.packed_items, ids(["flashlight"]), "packed_items after the caller changes its array")
+	check_eq(state.packed_items, ids(["power_bank"]), "packed_items after the caller changes its array")
 	state.free()
 
 
@@ -62,7 +62,7 @@ func test_record_quake_cover() -> void:
 
 func test_reset_run_leaves_nothing_from_the_previous_run() -> void:
 	var state: Node = _new_state()
-	state.complete_bag_packing(ids(["flashlight", "guitar"]))
+	state.complete_bag_packing(ids(["power_bank", "guitar"]))
 	state.set_took_cover_in_quake(true)
 	state.set_gas_shut_off(true)
 	state.set_breaker_shut_off(true)
@@ -73,7 +73,7 @@ func test_reset_run_leaves_nothing_from_the_previous_run() -> void:
 	var held: Array[String] = state.packed_items
 	state.reset_run()
 	check(state.packed_items.is_empty(), "packed items cleared")
-	check_eq(held, ids(["flashlight", "guitar"]), "an old reference is not changed by the reset")
+	check_eq(held, ids(["power_bank", "guitar"]), "an old reference is not changed by the reset")
 	check(not state.bag_packed, "bag_packed")
 	check(not state.took_cover_in_quake, "took_cover_in_quake")
 	check(not state.gas_shut_off, "gas_shut_off")
