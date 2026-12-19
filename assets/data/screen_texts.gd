@@ -7,8 +7,8 @@ const MESSAGES: Dictionary = {
 	&"mission1_intro": {
 		"label": "MISSION 1",
 		"title": "Prepare",
-		"body": "You live alone in a small apartment in Tokyo.\nSearch the room for disaster supplies and prepare your emergency bag.",
-		"goal": "Pack your emergency bag.",
+		"body": "You live alone in a small apartment in Tokyo (Room 601, 6F).\nYou are on your way home. Go home first.\nThen search the room for disaster supplies and prepare your emergency bag.",
+		"goal": "Go home, then pack your emergency bag.",
 	},
 	# Screen 13 (#14): the Mission 2 briefing after the fire announcement. Its prompt says
 	# "Start" (docs/content/missions.md); Continue opens Screen 14, the evacuation exploration.

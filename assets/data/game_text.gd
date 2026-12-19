@@ -22,6 +22,9 @@ const MISSING_FORMAT: String = "[[%s]]"
 const TEXT: Dictionary[String, String] = {
 	# Objective banner
 	"objective.prep": "Prepare for an earthquake (pack your bag or explore)",
+	# The game starts outside the apartment building: shown (small, top left) until the player
+	# walks into their flat. %s is the phone key (InputLabels).
+	"objective.go_home": "Go to your home: Room 601, 6F",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
 	"objective.quake_take_cover": "EARTHQUAKE! Protect yourself!",
 	# Small hints under it. %s is the key name from InputLabels.
@@ -85,6 +88,10 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.stairs.descending": "Going down the emergency stairs. Stay low.",
 	"prompt.stairs.floor": "%dF",
 	"prompt.stairs.arrived": "You reached the ground floor. Now get out of the building!",
+
+	# Sliding drawers (kitchen run, chest of drawers)
+	"prompt.drawer.open": "[E] Open Drawer",
+	"prompt.drawer.close": "[E] Close Drawer",
 
 	# Sliding glass door
 	"prompt.sliding_door.open": "[E] Open Sliding Door",

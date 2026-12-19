@@ -16,6 +16,10 @@
 
 Notes:
 - This replaces the current placeholder in `assets/data/screen_texts.gd` (same key).
+- The game now starts on the street outside the apartment building, so the in-game text also
+  says you are on your way home (Room 601, 6F) and should go home first. The HUD then shows
+  "Go to your home: Room 601, 6F" (top left) until the player walks into the flat, and the
+  phone's Map marks the building as YOUR HOME.
 - "You have limited time" stays vague on purpose, because the timer length is not final (#4).
 
 ## Screen 13: Mission 2 Introduction (#14) — key `mission2_intro`

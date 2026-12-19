@@ -4,7 +4,8 @@
 
 Writes assets/images/phone/town_map.png from the town layout in make_town_scene.py
 (building footprints come from the glb bounds, so run the model generators first).
-Like a street map: roads, buildings, home, the store and the school's name. It does not
+Like a street map: roads, buildings, the player's home (orange, with a pin and a
+"YOUR HOME" tag, because the game starts outside), the store and the school's name. It does not
 mark the shelter or the way there; the player finds that from the street signs.
 Re-run it whenever the town layout changes.
 
@@ -40,7 +41,8 @@ BUILDING = (214, 207, 194)
 BUILDING_EDGE = (180, 172, 158)
 SHOP = (240, 205, 160)
 STORE = (120, 200, 190)
-HOME = (90, 140, 235)
+HOME = (235, 95, 45)         # the player's apartment building: orange, not the blue of the player arrow
+HOME_EDGE = (150, 45, 15)
 SCHOOL_GROUND = (205, 224, 186)
 SCHOOL_BUILDING = (190, 205, 175)
 TEXT = (60, 60, 66)
@@ -82,6 +84,30 @@ def label(d, text, x, z, size, fill=TEXT, halo=(255, 255, 255)):
     d.text((cx, cy), text, font=font, fill=fill, anchor="mm", stroke_width=max(2, size // 6), stroke_fill=halo)
 
 
+def home_marker(d, cx, cz, top_z):
+    """The player's home: a map pin on the building and a "YOUR HOME" tag just north of it
+    (up on the map), so the player can find which building is theirs (they start outside)."""
+    x, y = px(cx, cz)
+    r = 15
+    # Pin: a round head with a point at the building's centre.
+    head_y = y - r * 2.2
+    d.polygon([(x - r * 0.8, head_y + r * 0.5), (x + r * 0.8, head_y + r * 0.5), (x, y)],
+              fill=(255, 255, 255), outline=HOME_EDGE)
+    d.ellipse([x - r - 3, head_y - r - 3, x + r + 3, head_y + r + 3], fill=(255, 255, 255))
+    d.ellipse([x - r, head_y - r, x + r, head_y + r], fill=HOME_EDGE)
+    d.ellipse([x - r * 0.4, head_y - r * 0.4, x + r * 0.4, head_y + r * 0.4], fill=(255, 255, 255))
+    # Tag: white text on an orange box with a white border, above the building.
+    font = ImageFont.truetype(FONT, 40)
+    text = "YOUR HOME"
+    _, ty = px(cx, top_z + 6.0)
+    box = d.textbbox((x, ty), text, font=font, anchor="mm")
+    pad = 8
+    d.rounded_rectangle([box[0] - pad - 3, box[1] - pad - 3, box[2] + pad + 3, box[3] + pad + 3],
+                        radius=10, fill=(255, 255, 255))
+    d.rounded_rectangle([box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad], radius=8, fill=HOME_EDGE)
+    d.text((x, ty), text, font=font, fill=(255, 255, 255), anchor="mm")
+
+
 def main():
     w = int((MAP_LEFT_X - MAP_RIGHT_X) * PIXELS_PER_METRE)
     h = int((MAP_TOP_Z - MAP_BOTTOM_Z) * PIXELS_PER_METRE)
@@ -119,10 +145,10 @@ def main():
             fill = SCHOOL_BUILDING
         rect(d, x0, z0, x1, z1, fill, BUILDING_EDGE, 2)
     (ax0, az0), (ax1, az1) = APARTMENT
-    rect(d, ax0, az0, ax1, az1, HOME, (40, 80, 170), 3)
+    rect(d, ax0, az0, ax1, az1, HOME, HOME_EDGE, 4)
 
     # Labels.
-    label(d, "HOME", (ax0 + ax1) / 2, (az0 + az1) / 2, 30, fill=(255, 255, 255), halo=(40, 80, 170))
+    home_marker(d, (ax0 + ax1) / 2, (az0 + az1) / 2, az1)
     store = [p for p in town.BUILDINGS if p[0] == "convenience_store"][0]
     label(d, "1019", store[1], store[2] + 2.0, 26)
     label(d, "SAKURA", -12.0, 61.0, 24, fill=(40, 90, 50))
