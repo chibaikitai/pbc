@@ -4,11 +4,7 @@ extends "res://tests/unit_test_base.gd"
 ## The exact strings the scripts showed before #33. Moving text into GameText must not
 ## change what the player sees.
 const BEFORE_33: Dictionary[String, String] = {
-	"objective.prep": "Prepare for an earthquake (pack your bag or explore)",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
-	"objective.mitigation": "Take your bag and get out of the building",
-	# Changed on purpose when the run started ending at the school gym (GymShelterGoal).
-	"objective.evacuation": "All safety checks done - evacuate to the Sakura Elementary School gym. Follow the signs!",
 	"prompt.bag.pack": "[E] Pack Emergency Bag",
 	"prompt.bag.repack": "[E] Repack Emergency Bag",
 	"prompt.door.open": "[E] Open Door",

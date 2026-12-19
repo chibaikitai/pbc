@@ -17,6 +17,7 @@ const MISSION_TEXT_SIZE: int = 22
 @onready var objective_label: Label = %ObjectiveLabel
 var gas_puzzle: Control
 var breaker_puzzle: BreakerPuzzle
+const QUAKE_ALERT_BOTTOM: float = 0.4 ## the quake alert uses the screen above this height (0..1)
 var quake_alert: VBoxContainer
 var quake_hint: Label
 ## The one-line mission strip at the top left: chip ("Mission 1-1") and the current objective.
@@ -158,10 +159,13 @@ func _player_is_in_bed() -> bool:
 	return false
 
 
-## A centered column: the instruction (large, red) and the crouch key hint (small).
+## A centered column: the instruction (large, red) and the crouch key hint (small). It fills only
+## the upper part of the screen so it stays clear of the interaction prompt under the crosshair.
 func _build_quake_alert() -> VBoxContainer:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.anchor_bottom = QUAKE_ALERT_BOTTOM
+	box.offset_bottom = 0.0
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title: Label = _make_alert_label(GameText.get_text("objective.quake_take_cover"), 44, Color(1.0, 0.15, 0.15))
