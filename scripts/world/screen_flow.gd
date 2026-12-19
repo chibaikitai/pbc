@@ -15,7 +15,6 @@ enum Step {
 	EXPLORE_PREP,
 	## Screen 07 (#8): Preparation Score after the bag is packed. Not tied to a phase;
 	## the bag can only be packed in PREP (it is read-only afterwards).
-	PREP_RESULT,
 	## Screen 10 (#11): shown once after the earthquake stops (QUAKE -> MITIGATION).
 	SAFETY_CHECK,
 	## Screen 11 (#12): the earthquake alert on the smartphone. Shown in MITIGATION, about a
@@ -153,7 +152,6 @@ const DEBUG_KEY_STEPS: Dictionary = {
 static var _skip_title_once: bool = false
 
 @onready var message_screen: MessageScreen = %MessageScreen
-@onready var prep_result_screen: PrepResultScreen = %PrepResultScreen
 @onready var smartphone: Smartphone = %Smartphone
 @onready var fire_announcement_screen: FireAnnouncementScreen = %FireAnnouncementScreen
 @onready var title_screen: TitleScreen = %TitleScreen
@@ -208,7 +206,6 @@ var run_clock: RunClock = RunClock.new()
 
 func _ready() -> void:
 	message_screen.continued.connect(_on_message_continued)
-	prep_result_screen.next_pressed.connect(_on_prep_result_next)
 	smartphone.alert_closed.connect(_on_phone_alert_closed)
 	smartphone.message_closed.connect(_on_phone_message_closed)
 	smartphone.phone_closed.connect(_on_phone_closed)
@@ -250,10 +247,6 @@ func go_to(step: Step) -> void:
 	step_changed.emit(step)
 	if step == Step.TITLE:
 		_show_title()
-		return
-	if step == Step.PREP_RESULT:
-		_put_phone_away()
-		_show_prep_result()
 		return
 	if step == Step.PHONE_ALERT:
 		_show_phone_alert()
@@ -384,25 +377,12 @@ func show_elevator_slip() -> void:
 	go_to(Step.ELEVATOR_SLIP)
 
 
-## Call when the bag packing screen closes (Screen 06 -> Screen 07).
+## Call when the bag packing screen closes (Screen 06). The Preparation Score is no longer shown
+## here: it is only part of the final result (Screen 20). The player feels sleepy and goes to bed
+## by themselves (sleeping starts the quake); the player stays frozen until then.
 func show_preparation_result() -> void:
-	go_to(Step.PREP_RESULT)
-
-
-func _show_prep_result() -> void:
-	_freeze_player(true)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	# The score is computed from the recorded item IDs, never from UI text.
-	var packed: Array[String] = GameState.packed_items
-	prep_result_screen.show_result(Scoring.calculate_preparation(packed))
-
-
-func _on_prep_result_next() -> void:
-	# packed_items already holds the result; Screen 20 recomputes the same score from it.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	preparation_result_finished.emit()
-	# The player feels sleepy and goes to bed by themselves (sleeping starts the quake); the
-	# player stays frozen until then.
 	if GameState.current_phase == GameState.Phase.PREP:
 		go_to(Step.SLEEPY)
 	else:
@@ -663,7 +643,7 @@ func _can_open_phone() -> bool:
 func _player_is_exploring() -> bool:
 	if not is_instance_valid(player) or not player.can_move:
 		return false
-	if message_screen.visible or prep_result_screen.visible or fire_announcement_screen.visible \
+	if message_screen.visible or fire_announcement_screen.visible \
 			or title_screen.visible or time_rewind_screen.visible or dialogue_box.visible:
 		return false
 	var phase: GameState.Phase = GameState.current_phase
