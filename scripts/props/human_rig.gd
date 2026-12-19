@@ -14,6 +14,9 @@ const BONE_NAMES: Array[StringName] = [
 ]
 ## How far the hips drop in a full crouch (metres).
 const CROUCH_DROP: float = 0.55
+## Right arm pose while carrying an item: upper arm raised forward, elbow bent.
+const HOLD_UPPER_ARM: float = -1.3
+const HOLD_ELBOW: float = -0.1
 
 var skeleton: Skeleton3D = null
 var _bones: Dictionary[StringName, int] = {}
@@ -58,9 +61,10 @@ static func set_material(model: Node, material: Material) -> void:
 
 ## walk_phase: radians of the stride cycle; walk: 0..1 stride size; crouch: 0..1;
 ## cover: 0..1 arms over the head; head_pitch: radians, positive = look up;
-## head_yaw: radians, positive = turn the head to the left (looking around).
+## head_yaw: radians, positive = turn the head to the left (looking around);
+## hold: 0..1 the right arm is raised in front of the body, as if carrying something.
 func apply(walk_phase: float, walk: float, crouch: float, cover: float, head_pitch: float,
-		head_yaw: float = 0.0) -> void:
+		head_yaw: float = 0.0, hold: float = 0.0) -> void:
 	if skeleton == null:
 		return
 	var s: float = sin(walk_phase) * walk
@@ -94,18 +98,19 @@ func apply(walk_phase: float, walk: float, crouch: float, cover: float, head_pit
 	var arm_swing: float = 0.38 * s * stand * (1.0 - cover)
 	var elbow: float = -0.15 - 0.25 * walk
 	_arm(&"UpperArmL", &"ForearmL", arm_swing, elbow, cover, 1.0)
-	_arm(&"UpperArmR", &"ForearmR", -arm_swing, elbow, cover, -1.0)
+	_arm(&"UpperArmR", &"ForearmR", -arm_swing, elbow, cover, -1.0, hold * (1.0 - cover))
 
 
-func _arm(upper: StringName, fore: StringName, swing: float, elbow: float, cover: float, side: float) -> void:
+func _arm(upper: StringName, fore: StringName, swing: float, elbow: float, cover: float, side: float,
+		hold: float = 0.0) -> void:
 	var up_idx: int = _bones.get(upper, -1)
 	var fore_idx: int = _bones.get(fore, -1)
 	if up_idx >= 0:
-		var x: float = lerpf(swing, -2.75, cover)
+		var x: float = lerpf(lerpf(swing, -2.75, cover), HOLD_UPPER_ARM, hold)
 		var z: float = side * lerpf(0.06, 0.25, cover)
 		skeleton.set_bone_pose_rotation(up_idx, Quaternion.from_euler(Vector3(x, 0.0, z)))
 	if fore_idx >= 0:
-		var bend: float = lerpf(elbow, -1.75, cover)
+		var bend: float = lerpf(lerpf(elbow, -1.75, cover), HOLD_ELBOW, hold)
 		var twist: float = side * -0.6 * cover
 		skeleton.set_bone_pose_rotation(fore_idx, Quaternion.from_euler(Vector3(bend, 0.0, twist)))
 

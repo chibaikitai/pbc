@@ -25,6 +25,8 @@ var wearing_coat: bool = false
 var walk_amount: float = 0.0
 var crouch_amount: float = 0.0
 var walk_phase: float = 0.0
+## 0..1: the right arm is raised because the player is carrying a shelf / item pickup.
+var hold_amount: float = 0.0
 
 var _rig_plain: HumanRig = HumanRig.new()
 var _rig_coat: HumanRig = HumanRig.new()
@@ -79,7 +81,9 @@ func _process(delta: float) -> void:
 		var crouch_target: float = clampf(
 			(STAND_HEAD_Y - _head.position.y) / (STAND_HEAD_Y - CROUCH_HEAD_Y), 0.0, 1.0)
 		crouch_amount = crouch_target
-	_active_rig().apply(walk_phase, walk_amount, crouch_amount, 0.0, pitch * 0.6)
+	var holding: bool = ShelfItemProp.held != null
+	hold_amount = move_toward(hold_amount, 1.0 if holding else 0.0, delta * 6.0)
+	_active_rig().apply(walk_phase, walk_amount, crouch_amount, 0.0, pitch * 0.6, 0.0, hold_amount)
 
 
 func _active_rig() -> HumanRig:
