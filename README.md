@@ -80,7 +80,7 @@ flowchart LR
 | **M2 Phone alert** | About 1 s later the phone slides up with the earthquake alert (place, magnitude, intensity, tsunami, advice). | 11 Smartphone | `[E]` closes it |
 | **M3 Fire noticed** | The view turns to the window; the sky glows red, flames and smoke rise from a nearby house; the text "It looks like there is a fire nearby..." appears. | 12 Nearby fire | The text ends |
 | **M4 Mission 2** | Briefing: it is not safe to stay, get ready to leave, take your bag. | 13 Mission 2 | `[E] Start` |
-| **M5 Prepare to leave** | Free exploring. Three things are **required**: take the backpack, close the gas valve, turn off the breaker (mini games). Putting on a coat is optional. The phone (`Up`) has a map. | 14 Exploration, 15 Gas valve, 16 Breaker | All three are done |
+| **M5 Prepare to leave** | Free exploring. Three things are **required**: take the backpack, close the gas valve, turn off the breaker (mini games). Putting on a coat is optional. The bag opens (`B`) to look at but cannot be changed any more. The phone (`Up`) has a map. | 14 Exploration, 15 Gas valve, 16 Breaker | All three are done |
 | **M6 Entrance door** | The entrance door stays shut until M5 is done: aiming at it shows "You are not ready to evacuate yet". Then open it. | 17 Entrance door | The door is open |
 
 ### EVACUATION: get out and reach the shelter
