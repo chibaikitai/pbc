@@ -33,6 +33,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(__file__))
 from town_common import box, export, merge, new_image, plain, srgb, textured, with_material  # noqa: E402
+import gym_shelter_layout as L  # noqa: E402
 
 # Axis-aligned collision boxes: ((sx, sy, sz), (cx, cy, cz)) in model coordinates.
 COLLISION_SCHOOL = {
@@ -725,7 +726,6 @@ def hall_quad(p0, p1, p2, p3, u0, u1, y0, y1):
 
 def build_hall():
     """(hall-material meshes, interior-atlas meshes) for the inside of the gym."""
-    rng = random.Random(5)
     X0, X1, Z0, Z1 = HALL["x0"], HALL["x1"], HALL["z0"], HALL["z1"]
     FY, CY = HALL["floor"], HALL["ceil"]
     hall, ia = [], []
@@ -828,10 +828,9 @@ def build_hall():
     ia.append(tbox((DOOR_W + 0.16, 0.08, 0.04), (0, DOOR_H + 0.04, Z1 - 0.02), fr, skip=("front",)))
 
     # ---- evacuation shelter: family spaces of 2.3 x 2.3 m in pairs of rows, centre aisle
-    # from the doors, open space just inside the doors
-    blk = 2.3
-    cols = [-10.25, -7.75, -5.25, -2.75, 2.75, 5.25, 7.75, 10.25, 12.75]
-    rows = [(-9.25, -6.85), (-3.15, -0.75), (2.95, 5.35)]
+    # from the doors, open space just inside the doors (layout: gym_shelter_layout.py, also
+    # used by make_town_scene.py to seat the evacuees on the mats)
+    blk = L.BLK
     card = R_CARD
     pil = {"side": sw("pillow_d"), "top": sw("pillow")}
 
@@ -844,34 +843,24 @@ def build_hall():
         f = np.vstack([np.asarray(cb.faces[2 * i:2 * i + 2]) - 4 * i + 4 * k for k, i in enumerate(keep)])
         return remap(mesh(v, f, uv), IA, card, inset=4)
 
-    PH = 0.9
-    for pair in rows:
-        for ri, cz in enumerate(pair):
-            head = 1 if ri == 0 else -1              # pillows towards the shared partition
-            for cx in cols:
-                if rng.random() < 0.1:
-                    continue
-                n = 2 if rng.random() < 0.75 else 1
-                offs = (-0.5, 0.5) if n == 2 else (rng.choice((-0.5, 0.5)),)
-                for ox in offs:
-                    mx, mz = cx + ox + rng.uniform(-0.04, 0.04), cz + rng.uniform(-0.08, 0.08)
-                    mi = rng.randrange(4) + (0 if head > 0 else 4)
-                    ia.append(tbox((0.9, 0.05, 1.8), (mx, FY + 0.025, mz), {"top": mat_rect(mi), "side": sw("mat_side")}))
-                    if rng.random() < 0.85:
-                        ia.append(tbox((0.55, 0.11, 0.34), (mx + rng.uniform(-0.05, 0.05), FY + 0.1, mz + head * 0.68), pil))
-                    if mi % 4 == 3 or rng.random() < 0.2:
-                        k = rng.randrange(5)
-                        bl = {"top": sw("bl%d" % k), "side": sw("bl%d_d" % k)}
-                        ia.append(tbox((0.7, 0.14, 0.45), (mx, FY + 0.12, mz - head * 0.55), bl))
-                if rng.random() < 0.45:
-                    bag = {"side": sw("bag%d" % rng.randrange(4))}
-                    bx_ = cx + rng.choice((-1, 1)) * 0.95
-                    ia.append(tbox((0.3, 0.38, 0.22), (bx_, FY + 0.19, cz + rng.uniform(-0.6, 0.6)), bag))
-                # partitions: along the back of the family space and between neighbours
-                if ri == 0 and rng.random() < 0.8:
-                    ia.append(partition((blk, PH, 0.03), (cx, FY + PH / 2, (pair[0] + pair[1]) / 2)))
-                if cx not in (-2.75, 12.75) and rng.random() < 0.5:
-                    ia.append(partition((0.03, PH, blk), (cx + 1.25, FY + PH / 2, cz)))
+    PH = L.PARTITION_H
+    for sp in L.layout():
+        cx, cz, head, pair = sp["cx"], sp["cz"], sp["head"], L.ROWS[sp["pair"]]
+        for mx, mz, mi, pillow, blanket in sp["mats"]:
+            ia.append(tbox((0.9, 0.05, 1.8), (mx, FY + 0.025, mz), {"top": mat_rect(mi), "side": sw("mat_side")}))
+            if pillow is not None:
+                ia.append(tbox((0.55, 0.11, 0.34), (mx + pillow, FY + 0.1, mz + head * 0.68), pil))
+            if blanket is not None:
+                bl = {"top": sw("bl%d" % blanket), "side": sw("bl%d_d" % blanket)}
+                ia.append(tbox((0.7, 0.14, 0.45), (mx, FY + 0.12, mz - head * 0.55), bl))
+        if sp["bag"] is not None:
+            bx_, bz_, k = sp["bag"]
+            ia.append(tbox((0.3, 0.38, 0.22), (bx_, FY + 0.19, bz_), {"side": sw("bag%d" % k)}))
+        # partitions: along the back of the family space and between neighbours
+        if sp["back_partition"]:
+            ia.append(partition((blk, PH, 0.03), (cx, FY + PH / 2, (pair[0] + pair[1]) / 2)))
+        if sp["side_partition"]:
+            ia.append(partition((0.03, PH, blk), (cx + 1.25, FY + PH / 2, cz)))
 
     # ---- supplies: stacks of cardboard boxes along the far end wall and by the doors
     stack = {"side": R_STACK, "top": sw("card")}

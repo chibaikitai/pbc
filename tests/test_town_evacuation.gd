@@ -149,15 +149,17 @@ func test_signal_starts_a_pedestrian() -> void:
 	state.free()
 
 
-func test_trigger_covers_the_town_but_not_the_building() -> void:
+func test_trigger_covers_the_town_and_the_ground_floor() -> void:
 	var controller: TownEvacuation = ControllerScene.instantiate()
 	check_eq(controller.collision_mask & 1, 1, "sees the player (layer 1)")
 	check_eq(controller.collision_layer, 0, "is not hit by anything")
-	# Inside the building (neighbourhood space): the 1F lobby, the vestibule, the stairs exit.
+	# The building's ground floor (neighbourhood space): the 1F lobby, the vestibule, the
+	# stairs exit next to the elevator. Reaching it after the quake starts the crowd.
 	for inside: Vector3 in [Vector3(1.1, 1.0, -5.5), Vector3(1.1, 1.0, -8.5), Vector3(4.0, 1.0, -4.7),
 			Vector3(1.1, 1.0, -9.9)]:
-		check(not _covered(controller, inside), "building is outside the trigger: %s" % inside)
-	# The 6F flat is far above the street.
+		check(_covered(controller, inside), "ground floor is inside the trigger: %s" % inside)
+	# The upper floors never count: 2F (player body centre about 3.9 m up) and the 6F flat.
+	check(not _covered(controller, Vector3(1.1, 3.9, -5.5)), "2F does not count")
 	check(not _covered(controller, Vector3(0.0, 16.0, -20.0)), "upper floors do not count")
 	# The street just outside the archway, the main road, the side road, the gym area.
 	for outside: Vector3 in [Vector3(1.1, 1.0, -11.0), Vector3(0.0, 1.0, -18.0), Vector3(-36.0, 1.0, 0.0),

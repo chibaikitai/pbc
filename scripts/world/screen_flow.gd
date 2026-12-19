@@ -404,15 +404,16 @@ func _on_phone_alert_closed() -> void:
 func _show_fire_announcement() -> void:
 	_put_phone_away()
 	_freeze_player(true)
-	# 1) the view turns to the window, 2) the window glows red, 3) the text appears.
+	# 1) the fire starts and the view turns to the window, so the house is already burning
+	# when the view gets there, 2) the text appears.
 	_kill_fire_tween()
+	_start_fire_glow()
 	var start_yaw: float = player.rotation.y
 	var start_pitch: float = (player.get_node("Head") as Node3D).rotation.x
 	var target: Vector2 = _window_view_angles()
 	_fire_tween = create_tween()
 	_fire_tween.tween_method(_turn_view.bind(start_yaw, start_pitch, target),
 			0.0, 1.0, FIRE_VIEW_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_fire_tween.tween_callback(_start_fire_glow)
 	_fire_tween.tween_interval(FIRE_TEXT_DELAY)
 	_fire_tween.tween_callback(fire_announcement_screen.start)
 
@@ -508,11 +509,12 @@ func _show_home_fire() -> void:
 		if node.has_method(&"look_point"):
 			target = _look_angles(node.call(&"look_point"), HOME_FIRE_MAX_PITCH_DEG)
 			break
-	# The view turns round and up to the apartment, then the flames start, then the text.
+	# The flames start first (out of sight), so the apartment is already burning when the view
+	# has turned round and up to it; then the text.
+	_start_home_fire()
 	_fire_tween = create_tween()
 	_fire_tween.tween_method(_turn_view.bind(start_yaw, start_pitch, target),
 			0.0, 1.0, HOME_FIRE_VIEW_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_fire_tween.tween_callback(_start_home_fire)
 	_fire_tween.tween_interval(FIRE_TEXT_DELAY)
 	_fire_tween.tween_callback(_show_home_fire_text)
 
