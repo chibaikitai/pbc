@@ -1,6 +1,6 @@
 class_name BagGrid
 extends RefCounted
-## Pure-logic model of the 5 × 6 emergency bag (issue #30). The packing UI (Screen 06)
+## Pure-logic model of the 5 × 8 emergency bag (issue #30). The packing UI (Screen 06)
 ## sits on top of it; this class has no UI or node dependencies.
 ##
 ## Single source of truth: the list of placements (item ID + top-left cell + rotated
@@ -20,7 +20,7 @@ extends RefCounted
 signal changed
 
 const COLUMNS: int = 5
-const ROWS: int = 6
+const ROWS: int = 8
 const CAPACITY: int = COLUMNS * ROWS
 
 
@@ -58,7 +58,7 @@ static func footprint(item: ItemDefinition, rotated: bool) -> Vector2i:
 
 
 ## True if the item can go at `cell` (its top-left corner): it is not already in the
-## bag, stays inside the 5 × 6 grid, and overlaps no other item.
+## bag, stays inside the 5 × 8 grid, and overlaps no other item.
 func can_place(item: ItemDefinition, cell: Vector2i, rotated: bool) -> bool:
 	if item == null or item.id == "" or is_placed(item.id):
 		return false

@@ -17,7 +17,7 @@ enum Priority {
 @export var id: String = ""
 ## Player-facing English name.
 @export var display_name: String = ""
-## Footprint in bag cells: x = width (columns), y = height (rows). Bag is 5 × 6.
+## Footprint in bag cells: x = width (columns), y = height (rows). Bag is 5 × 8.
 @export var size: Vector2i = Vector2i.ONE
 @export var priority: Priority = Priority.SEMI_ESSENTIAL
 ## Optional short, neutral English description of what the item is.

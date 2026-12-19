@@ -137,10 +137,10 @@ python3 -m http.server 8060 --directory build/web   # then open http://localhost
 - Separate puzzle presentation and input handling from puzzle rules.
 - Map screens to the existing `PREP`, `QUAKE`, `MITIGATION`, and `EVACUATION` phases; do not create a phase for every screen.
 
-### 5×6 inventory data
+### 5×8 inventory data
 - Represent each item as typed data: stable ID, English display name, grid width and height, priority category. Keep item definitions separate from UI and packing logic.
-- Represent the bag as a 5-column × 6-row grid with one source of truth for occupied cells and item placements.
-- Validate that placements are in bounds and do not overlap; total occupied area must not exceed 30 cells.
+- Represent the bag as a 5-column × 8-row grid with one source of truth for occupied cells and item placements.
+- Validate that placements are in bounds and do not overlap; total occupied area must not exceed 40 cells.
 - Keep priority data available to scoring, but do not show priority labels in the packing UI unless the specification changes.
 - Store selected item IDs in `GameState.packed_items`. Derive usage count and score from placements and item definitions.
 

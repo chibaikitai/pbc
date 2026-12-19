@@ -23,7 +23,8 @@ func test_ids_used_in_code_are_kept() -> void:
 func test_every_item_fits_the_bag() -> void:
 	for item: ItemDefinition in ItemCatalog.all_items():
 		check(item.size.x >= 1 and item.size.y >= 1, "empty size: " + item.id)
-		check(item.size.x <= BagGrid.COLUMNS and item.size.y <= BagGrid.ROWS, "too big for 5x6: " + item.id)
+		check(item.size.x <= BagGrid.COLUMNS and item.size.y <= BagGrid.ROWS, "too big for bag: " + item.id)
+	check_eq(ItemCatalog.get_item("first_aid").size, Vector2i(2, 2), "first aid size")
 
 
 func test_every_item_has_text() -> void:

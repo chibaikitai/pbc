@@ -50,6 +50,18 @@ func _ready() -> void:
 		item.put_back.connect(_hide_hint)
 		item.bagged.connect(_on_item_bagged.bind(item.item_name))
 	GameState.phase_changed.connect(_on_phase_changed)
+	_bind_inventory.call_deferred()
+
+
+func _bind_inventory() -> void:
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	if inventory != null:
+		inventory.changed.connect(_on_inventory_changed)
+
+
+func _on_inventory_changed() -> void:
+	if ShelfItemProp.held != null and not ShelfItemProp.busy:
+		_on_item_taken()
 
 
 func get_prompt() -> String:
@@ -99,8 +111,11 @@ func _build_hint() -> void:
 
 func _on_item_taken() -> void:
 	_kill_toast()
-	_hint.text = holding_hint % [
-		InputLabels.for_action(&"bag_toggle"), InputLabels.for_action(&"interact")]
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	if inventory != null and not inventory.has_backpack:
+		_hint.text = GameText.get_text("notice.pickup.shelf_need_bag")
+	else:
+		_hint.text = holding_hint % ["T", InputLabels.for_action(&"interact")]
 	_hint.modulate.a = 1.0
 	_hint.visible = true
 

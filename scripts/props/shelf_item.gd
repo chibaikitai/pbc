@@ -4,7 +4,7 @@ extends Interactable
 ##
 ## [E] Take Out -> the player's hand reaches out and the object flies into it and is carried in
 ## front of the camera. Aim at the shelf (or another item) and press [E] again to put it back
-## exactly where it was; press [B] to put it in the bag, which removes it from the world for good.
+## exactly where it was; press [T] to put it in the bag, which removes it from the world for good.
 ## [R] takes the most recently bagged item back out of the bag into the hand (see
 ## `BookshelfProp`). Only one item is held at a time. The hand is the player's `FirstPersonHand`; without one the
 ## item still works, it just floats at a fixed spot.
@@ -86,6 +86,9 @@ func setup(mesh: MeshInstance3D, display_name: String, take_text: String, put_ba
 func get_prompt() -> String:
 	if busy or GameState.current_phase != GameState.Phase.PREP:
 		return ""
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	if inventory != null and not inventory.held_id.is_empty():
+		return ""
 	if held != null:
 		if not held.can_put_back():
 			return ""
@@ -98,6 +101,9 @@ func get_prompt() -> String:
 func interact(interactor: Node) -> void:
 	if busy or GameState.current_phase != GameState.Phase.PREP:
 		return
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	if inventory != null and not inventory.held_id.is_empty():
+		return
 	if held != null:
 		if held.can_put_back():
 			held.return_to_shelf()
@@ -109,9 +115,14 @@ func interact(interactor: Node) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if held != self or busy or not event.is_action_pressed("bag_toggle") or event.is_echo():
+	if held != self or busy or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode != KEY_T and event.physical_keycode != KEY_T:
 		return
 	if GameState.current_phase != GameState.Phase.PREP:
+		return
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	if inventory != null and (not inventory.has_backpack or (is_instance_valid(inventory.player) and not inventory.player.get("can_move"))):
 		return
 	get_viewport().set_input_as_handled()
 	put_in_bag()
