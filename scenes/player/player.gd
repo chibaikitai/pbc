@@ -18,6 +18,8 @@ var can_move: bool = true
 var current_target: Interactable = null
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var in_cover_zone: bool = false
+## True while the player hides under the desk (DeskHide): taking cover without crouching.
+var is_hiding: bool = false
 var is_crouching: bool = false
 var shake_intensity: float = 0.0
 
