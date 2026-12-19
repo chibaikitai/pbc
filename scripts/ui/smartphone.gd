@@ -467,7 +467,8 @@ func _finish_message_intro() -> void:
 	_type_next_message()
 
 
-## The friend types for TYPING_TIME, then the next message arrives; after the last one the
+## After a pause to read a long message (PhoneChat.reading_time_before_next()) the friend types
+## for TYPING_TIME, then the next message arrives; after the last one the
 ## phone can be closed. Without animation (tests, screenshots) every message arrives at once.
 func _type_next_message() -> void:
 	if not _can_animate():
@@ -478,12 +479,20 @@ func _type_next_message() -> void:
 		_refresh_chat()
 		_refresh_hints()
 		return
-	_chat_typing = true
-	_refresh_chat()
 	_kill_tween()
 	_tween = create_tween()
+	# A long message gets a pause to read it before the friend starts typing again (#155).
+	var reading_time: float = chat.reading_time_before_next()
+	if reading_time > 0.0:
+		_tween.tween_interval(reading_time)
+	_tween.tween_callback(_on_typing_started)
 	_tween.tween_interval(TYPING_TIME)
 	_tween.tween_callback(_on_message_typed)
+
+
+func _on_typing_started() -> void:
+	_chat_typing = true
+	_refresh_chat()
 
 
 func _on_message_typed() -> void:

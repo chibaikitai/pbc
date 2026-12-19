@@ -4,6 +4,9 @@ extends Node3D
 signal floor_changed(floor_num: int)
 ## The doors closed on the player's trip to the lobby and the elevator stopped for good (#19).
 signal entrapment_triggered
+## A hall call button (outside the cab) called the elevator to `floor_num`. ScreenFlow shows the
+## friend's Chat App message when the player calls it on 1F on the way home (PREP).
+signal hall_called(floor_num: int)
 
 ## ScreenFlow resets the elevator through this group after a time slip.
 const GROUP: StringName = &"elevator_controller"
@@ -85,6 +88,7 @@ func toggle_doors() -> void:
 func call_to_floor(floor_num: int) -> void:
 	if is_moving or is_trapped or not FLOOR_Y.has(floor_num):
 		return
+	hall_called.emit(floor_num)
 	if current_floor == floor_num:
 		set_open(not is_open)
 	else:
