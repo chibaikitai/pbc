@@ -111,7 +111,10 @@ func _start_sleep() -> void:
 
 
 func _enter_sleep_pose() -> void:
-	var sleep_point := get_node(sleep_point_path) as Node3D
+	var sleep_point: Node3D = get_node_or_null(sleep_point_path) as Node3D
+	if sleep_point == null:
+		push_warning("BedProp: sleep_point_path '%s' does not point to a Node3D" % sleep_point_path)
+		return
 	var head := _player.get_node("Head") as Node3D
 	# Face the foot of the bed (the headboard is at local +x) while lying on the back.
 	var toward_foot: Vector3 = (global_transform.basis * Vector3(-1.0, 0.0, 0.0)).normalized()

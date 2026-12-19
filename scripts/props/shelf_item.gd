@@ -184,7 +184,7 @@ func _input(event: InputEvent) -> void:
 	if inventory != null and (not inventory.has_backpack or (is_instance_valid(inventory.player) and not inventory.player.get("can_move"))):
 		return
 	get_viewport().set_input_as_handled()
-	if inventory != null and inventory.collected_ids.has(catalog_id()):
+	if inventory != null and inventory.blocks_item(catalog_id()):
 		bag_refused.emit()  # the catalog holds one of each kind
 		return
 	put_in_bag()
@@ -216,7 +216,7 @@ func _bag_aimed_item(event: InputEvent) -> bool:
 			or not inventory.player.get("can_move") or not inventory.held_id.is_empty():
 		return false
 	get_viewport().set_input_as_handled()
-	if inventory.collected_ids.has(catalog_id()):
+	if inventory.blocks_item(catalog_id()):
 		bag_refused.emit()  # the catalog holds one of each kind
 		return true
 	if not _in_take_range():

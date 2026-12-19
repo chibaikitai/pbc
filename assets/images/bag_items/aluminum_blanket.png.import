@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vkqke8jru204"
-path="res://.godot/imported/flashlight.png-d9900df82985789fdd52e7123067147e.ctex"
+uid="uid://bsrk7cmwdvwba"
+path="res://.godot/imported/aluminum_blanket.png-2f7e934c3fc8b9abb63433b9821671b2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/bag_items/flashlight.png"
-dest_files=["res://.godot/imported/flashlight.png-d9900df82985789fdd52e7123067147e.ctex"]
+source_file="res://assets/images/bag_items/aluminum_blanket.png"
+dest_files=["res://.godot/imported/aluminum_blanket.png-2f7e934c3fc8b9abb63433b9821671b2.ctex"]
 
 [params]
 
@@ -39,5 +39,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=512
-detect_3d/compress_to=0
+process/size_limit=0
+detect_3d/compress_to=1
