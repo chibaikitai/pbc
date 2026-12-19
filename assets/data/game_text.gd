@@ -105,7 +105,6 @@ const TEXT: Dictionary[String, String] = {
 	"notice.item.phone_charged": "Your phone is fully charged (100%)",
 
 	# Bed
-	"prompt.bed.sleep": "[E] Sleep",
 	"prompt.bed.wake": "[E] Get Up",
 
 	# Clothes rack coat
