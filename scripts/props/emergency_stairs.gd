@@ -114,7 +114,11 @@ func _descend() -> void:
 	var evacuating: bool = GameState.current_phase != GameState.Phase.PREP
 	if evacuating:
 		GameState.choose_evacuation_route(ResponseRecord.Route.STAIRS)
-		GameState.set_phase(GameState.Phase.EVACUATION)
+		# Only a completed Mission 2 moves on to EVACUATION; with the gas or the breaker still on the
+		# phase stays MITIGATION (the home-fire time slip follows when the player steps out).
+		if MissionRules.should_start_evacuation(GameState.current_phase, GameState.bag_packed,
+				GameState.gas_shut_off, GameState.breaker_shut_off):
+			GameState.set_phase(GameState.Phase.EVACUATION)
 	var player: CharacterBody3D = _player
 	player.set("can_move", false)
 	_show_hint(GameText.get_text("prompt.stairs.descending"))

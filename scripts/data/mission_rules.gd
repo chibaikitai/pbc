@@ -29,6 +29,13 @@ const ID_2P_GAS: String = "2p_gas"
 const ID_2P_BOTH: String = "2p_both"
 
 
+## True when Mission 2 is complete (bag packed, gas off, breaker off) in MITIGATION: only then does the
+## phase move on to EVACUATION (and Mission 3 can open). The level controller and the emergency
+## stairs both use this one rule, so leaving with the gas or the breaker on never skips Mission 2.
+static func should_start_evacuation(phase: int, bag_packed: bool, gas_off: bool, breaker_off: bool) -> bool:
+	return phase == GameStateScript.Phase.MITIGATION and bag_packed and gas_off and breaker_off
+
+
 ## The mission id for the current state, or NONE.
 static func mission_id(phase: int, home_reached: bool, bag_packed: bool,
 		mission2_shown: bool, stepped_out: bool, leak_cause: int = HomeFire.Cause.NONE) -> String:
