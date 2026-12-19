@@ -1,4 +1,4 @@
-"""Generate the chest of drawers (tansu) for the main room.
+"""Generate the chest of drawers (tansu) for the main room (rustic brown wood fronts, black side frame).
 
     pip install numpy trimesh pillow pygltflib
     python3 -B docs/models/make_chest_drawers.py
@@ -112,12 +112,12 @@ def oak_texture(size=512):
     fibre = _noise(size, 64.0, 2.0, 3) * 0.5 + _noise(size, 128.0, 4.0, 4) * 0.5   # streaks
     blotch = _noise(size, 3.0, 3.0, 5)
     shade = (1.0 - 0.18 * lines - 0.07 * lines2 + 0.05 * fibre + 0.04 * blotch)
-    base = np.array([196, 177, 148], float)              # light shabby oak (sRGB)
-    grey = np.array([178, 169, 154], float)               # weathered grey streaks
+    base = np.array([158, 104, 62], float)               # rustic brown wood (sRGB)
+    grey = np.array([128, 84, 52], float)                # darker brown streaks
     g = np.clip(0.5 + 0.5 * _noise(size, 6.0, 1.5, 6), 0, 1)[..., None] * 0.35
     rgb = base * (1 - g) + grey * g
     rgb = rgb * shade[..., None]
-    knot_col = np.array([112, 86, 60], float)
+    knot_col = np.array([78, 48, 28], float)
     kd = np.clip(knot_dark, 0, 1)[..., None]
     rgb = rgb * (1 - kd) + knot_col * kd
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
@@ -184,15 +184,16 @@ def carcass():
     wood = []
     hx = W / 2
     # Sides.
+    dark = []
+    frame_col = (0.13, 0.13, 0.14)       # black fabric / metal frame of the side panels
     for sx in (-1, 1):
-        wood.append(wbox([T, Y_TOP_IN, D], [sx * (hx - T / 2), Y_TOP_IN / 2, 0]))
+        dark.append((plain_box([T, Y_TOP_IN, D], [sx * (hx - T / 2), Y_TOP_IN / 2, 0]), frame_col))
     # Top with a small overhang at the front and the sides.
     wood.append(wbox([W + 0.02, TOP_T, D + 0.015], [0, H - TOP_T / 2, 0.0075]))
     # Bottom board, plinth (recessed 12 mm), back.
     wood.append(wbox([2 * IN_X, BOTTOM_T, D - 0.01], [0, PLINTH_H + BOTTOM_T / 2, 0.005]))
     wood.append(wbox([2 * IN_X, PLINTH_H, T], [0, PLINTH_H / 2, FRONT_Z - 0.012 - T / 2]))
     wood.append(wbox([2 * IN_X, Y_TOP_IN - PLINTH_H, 0.008], [0, (Y_TOP_IN + PLINTH_H) / 2, -D / 2 + 0.004]))
-    dark = []
     groove_col = (0.07, 0.06, 0.05)
     # Rails between the rows (dust boards) and the dark groove under each front row.
     for d in DRAWERS:
