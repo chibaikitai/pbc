@@ -162,6 +162,14 @@ const TEXT: Dictionary[String, String] = {
 	# Gas valve (Screen 15) and main breaker (Screen 16): they can be shut off once the
 	# shaking has stopped, and they stay off for the rest of the run.
 	"prompt.gas.shut_off": "[E] Close Gas Valve",
+	# Looking into the cabinet under the stove: aiming at the valve, then the view in front of it.
+	"prompt.gas.inspect": "[E] Inspect inside",
+	"prompt.gas.view_wait": "[E] Close it when an earthquake happens",
+	"prompt.gas.view_close": "[E] Close the gas valve",
+	"prompt.gas.step_back": "[E] Step back",
+	# Hiding under the study desk instead of crouching.
+	"prompt.desk.hide": "[E] Hide under the desk",
+	"prompt.desk.come_out": "[E] Come out from under the desk",
 	"prompt.gas.done": "[Gas Valve] Closed",
 	"prompt.gas.after_quake": "[Gas Valve] Close it after an earthquake",
 	"prompt.breaker.shut_off": "[E] Turn Off Main Breaker",

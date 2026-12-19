@@ -60,10 +60,12 @@ func _process(delta: float) -> void:
 		_end_quake()
 
 
-## Protective action: crouching (later: under the desk or under the futon). Not while in bed.
+## Protective action: hiding under the desk (no crouch needed) or crouching. Not while in bed.
 func _player_is_protected() -> bool:
 	if not is_instance_valid(player) or _player_is_in_bed():
 		return false
+	if "is_hiding" in player and player.is_hiding:
+		return true
 	if not ("is_crouching" in player and player.is_crouching):
 		return false
 	var in_zone: bool = "in_cover_zone" in player and player.in_cover_zone
