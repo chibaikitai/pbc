@@ -301,9 +301,17 @@ func _show_title() -> void:
 	_set_world_rendering(false)
 
 
-## Turns rendering of the 3D world on or off. Off only while the title screen covers it.
+## Turns rendering of the 3D world on or off. Off only while a fully opaque screen covers it:
+## the title and the final result.
 func _set_world_rendering(on: bool) -> void:
 	get_viewport().disable_3d = not on
+
+
+## Call when the final result (Screen 20) opens: its backdrop is effectively opaque, so the 3D
+## world is not drawn behind it. It comes back on when the scene reloads (Play Again, Return to
+## Title): _ready() turns it on.
+func show_final_result_backdrop() -> void:
+	_set_world_rendering(false)
 
 
 ## Game Start: a new run from a clean state, then Screen 03 (Mission 1 introduction).
