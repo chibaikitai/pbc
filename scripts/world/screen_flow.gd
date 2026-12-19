@@ -453,6 +453,10 @@ func _on_message_continued() -> void:
 		# Game Over is terminal: the player stays frozen and goes on to the result screen.
 		elevator_trap_finished.emit()
 		return
+	if current_step == Step.MISSION2_INTRO:
+		# Mission 2 begins: after a while the gas door and the breaker start to glow.
+		_leak_hint_on = true
+		_leak_hint_clock = LeakHintRules.PERIOD - LeakHintRules.MISSION2_FIRST_DELAY
 	if current_step == Step.LEAK_MISSION:
 		# The time slip is over: the next time the player steps out it can start again.
 		_slip_running = false
@@ -789,8 +793,8 @@ func _update_leak_hint(delta: float) -> void:
 		var hint: HintPulse = node as HintPulse
 		if hint.hint_id == LeakHintRules.TARGET_DOOR:
 			door_open = hint.door_is_open()
-	var ids: Array[StringName] = LeakHintRules.targets(GameState.time_slips,
-			GameState.gas_shut_off, GameState.breaker_shut_off, door_open)
+	var ids: Array[StringName] = LeakHintRules.targets(GameState.gas_shut_off,
+			GameState.breaker_shut_off, door_open)
 	if ids.is_empty():
 		_stop_leak_hint()
 		return

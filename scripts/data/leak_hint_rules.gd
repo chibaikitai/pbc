@@ -7,7 +7,8 @@ extends RefCounted
 ##   gas still on, stove cabinet door shut  -> "door" (the gas valve is behind it)
 ##   gas still on, door open                -> "valve"
 ##   breaker still on                       -> "breaker"
-## Nothing glows before the first time slip, and a thing that is off stops glowing for good.
+## It runs in Mission 2 (the first run) and again after a time slip. A thing that is off stops
+## glowing for good.
 
 const TARGET_DOOR: StringName = &"door"
 const TARGET_VALVE: StringName = &"valve"
@@ -15,6 +16,8 @@ const TARGET_BREAKER: StringName = &"breaker"
 
 ## Seconds from continuing the mission to the first glow, then between two glows.
 const FIRST_DELAY: float = 4.0
+## Mission 2 on the first run: the player gets this long to find it alone before the first glow.
+const MISSION2_FIRST_DELAY: float = 20.0
 const PERIOD: float = 8.0
 ## Seconds one glow lasts (fade in, hold, fade out).
 const PULSE_SECONDS: float = 2.5
@@ -23,10 +26,8 @@ const PEAK_ALPHA: float = 0.55
 
 
 ## The target ids that should glow now.
-static func targets(time_slips: int, gas_off: bool, breaker_off: bool, door_open: bool) -> Array[StringName]:
+static func targets(gas_off: bool, breaker_off: bool, door_open: bool) -> Array[StringName]:
 	var ids: Array[StringName] = []
-	if time_slips <= 0:
-		return ids
 	if not gas_off:
 		ids.append(TARGET_VALVE if door_open else TARGET_DOOR)
 	if not breaker_off:
