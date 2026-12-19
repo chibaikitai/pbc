@@ -447,6 +447,8 @@ light_data = ExtResource("2_prbg3")
 
 [node name="Props" type="Node3D" parent="." unique_id=1582637530]
 
+[node name="PackingSpots" type="Node3D" parent="."]
+
 [node name="Exterior" type="Node3D" parent="Props" unique_id=1250144091]
 
 [node name="DummyDoorLeft" parent="Props/Exterior" unique_id=233511718 instance=ExtResource("2_0u7lr")]

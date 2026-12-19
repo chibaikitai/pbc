@@ -1,29 +1,37 @@
 class_name PackingPickupSpawner
 extends Node3D
-## Temporary placements until the team supplies final 3D models and locations.
+## Places the collectible bag items in the apartment.
+##
+## Item locations are chosen in the scene, not in code: add a Marker3D under the
+## `PackingSpots` node and name it after the item ID (for example `flashlight`).
+## A pickup appears at that marker. See docs/ITEMS.md for the IDs.
+##
+## TEMPORARY: any catalog item without a marker is given to the player at the start
+## of the run, so the bag minigame stays playable until every item has a spot.
+## Delete GIVE_UNPLACED_ITEMS (and its fallback) once Mentaiko has placed them all.
 
 const PICKUP_SCENE: PackedScene = preload("res://scenes/props/packing_pickup.tscn")
 const BAG_SCENE: PackedScene = preload("res://scenes/props/emergency_bag.tscn")
+const SPOTS_NODE: String = "PackingSpots"
+const GIVE_UNPLACED_ITEMS: bool = true
 
 
 func _ready() -> void:
 	var backpack: Node3D = BAG_SCENE.instantiate() as Node3D
 	backpack.position = Vector3(-0.85, 0.1, 0.35)
 	add_child(backpack)
-	var items: Array[ItemDefinition] = ItemCatalog.all_items()
-	for i: int in range(items.size()):
-		var pickup: PackingPickup = PICKUP_SCENE.instantiate() as PackingPickup
-		pickup.item_id = items[i].id
-		# Three visible groups around the apartment; each pickup remains independently targetable.
-		var group: int = i / 10
-		var in_group: int = i % 10
-		var column: int = in_group % 5
-		var row: int = in_group / 5
-		match group:
-			0:
-				pickup.position = Vector3(-1.35 + column * 0.30, 0.95 + row * 0.31, 1.1)
-			1:
-				pickup.position = Vector3(-1.55 + column * 0.30, 0.95 + row * 0.31, -2.0)
-			_:
-				pickup.position = Vector3(0.75 + column * 0.30, 0.95 + row * 0.31, 1.4)
-		add_child(pickup)
+	var spots: Node = null
+	if get_parent() != null:
+		spots = get_parent().get_node_or_null(SPOTS_NODE)
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	for item: ItemDefinition in ItemCatalog.all_items():
+		var marker: Marker3D = null
+		if spots != null:
+			marker = spots.get_node_or_null(item.id) as Marker3D
+		if marker != null:
+			var pickup: PackingPickup = PICKUP_SCENE.instantiate() as PackingPickup
+			pickup.item_id = item.id
+			add_child(pickup)
+			pickup.global_position = marker.global_position
+		elif GIVE_UNPLACED_ITEMS and inventory != null:
+			inventory.grant_item(item.id)

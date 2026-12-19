@@ -20,6 +20,16 @@ func test_one_held_item_and_backpack_gate() -> void:
 	inventory.free()
 
 
+func test_grant_item_collects_without_backpack() -> void:
+	var inventory: PackingInventory = PackingInventory.new()
+	check(inventory.grant_item("flashlight"), "granted item is collected")
+	check(not inventory.grant_item("flashlight"), "duplicate grant rejected")
+	check(not inventory.grant_item("not_an_item"), "unknown grant rejected")
+	check_eq(inventory.collected_ids, ids(["flashlight"]), "only valid grant collected")
+	check_eq(inventory.held_id, "", "grant does not occupy the hand")
+	inventory.free()
+
+
 func test_invalid_item_and_empty_hand() -> void:
 	var inventory: PackingInventory = PackingInventory.new()
 	check(not inventory.take_item("not_an_item"), "unknown item rejected")

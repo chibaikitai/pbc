@@ -62,6 +62,16 @@ func take_item(id: String) -> bool:
 	return true
 
 
+## Adds a catalog item straight to the collection, without holding it or needing the
+## backpack. Used by the temporary fallback for items that have no placed spot yet.
+func grant_item(id: String) -> bool:
+	if collected_ids.has(id) or not ItemCatalog.has_item(id):
+		return false
+	collected_ids.append(id)
+	changed.emit()
+	return true
+
+
 func store_held_item() -> bool:
 	if not has_backpack or held_id.is_empty():
 		return false
