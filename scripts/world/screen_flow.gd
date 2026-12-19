@@ -13,8 +13,8 @@ extends Node
 enum Step {
 	MISSION1_INTRO,
 	EXPLORE_PREP,
-	## Screen 07 (#8): Preparation Score after the bag is packed. Not tied to a phase:
-	## the bag can be packed in PREP or MITIGATION, and the phase stays as it was.
+	## Screen 07 (#8): Preparation Score after the bag is packed. Not tied to a phase;
+	## the bag can only be packed in PREP (it is read-only afterwards).
 	PREP_RESULT,
 	## Screen 10 (#11): shown once after the earthquake stops (QUAKE -> MITIGATION).
 	SAFETY_CHECK,
@@ -347,7 +347,6 @@ func _show_prep_result() -> void:
 
 func _on_prep_result_next() -> void:
 	# packed_items already holds the result; Screen 20 recomputes the same score from it.
-	# TODO(#9): open Screen 08 here once it exists. Until then, return to the room.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	preparation_result_finished.emit()
 	# The player feels sleepy and goes to bed by themselves (sleeping starts the quake); the
