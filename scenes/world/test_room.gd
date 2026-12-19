@@ -143,7 +143,7 @@ func _update_quake_alert() -> void:
 		quake_alert = _build_quake_alert()
 		$HUD.add_child(quake_alert)
 	quake_alert.visible = urgent
-	objective_label.visible = not urgent
+	objective_label.visible = not urgent and not debrief_layer.visible
 	# In bed the way out is [E]; once up, the protective action is crouching.
 	if _player_is_in_bed():
 		quake_hint.text = GameText.format("objective.quake_leave_bed_hint", [InputLabels.for_action(&"interact")])
@@ -226,8 +226,10 @@ func _update_mission_strip() -> void:
 	if mission_panel == null:
 		_build_mission_strip()
 	var mission: String = _current_mission()
-	mission_panel.visible = mission != MissionRules.NONE
-	if mission == MissionRules.NONE:
+	# The result screen (Screen 20) hides the strip: it would show through the backdrop behind
+	# the run time in the top-left corner.
+	mission_panel.visible = mission != MissionRules.NONE and not debrief_layer.visible
+	if not mission_panel.visible:
 		return
 	# "Mission 1-1: Go Home" -> the chip keeps only "Mission 1-1".
 	mission_chip.text = GameText.get_text(MissionRules.title_key(mission)).split(":")[0]
@@ -366,6 +368,8 @@ func _show_debrief() -> void:
 	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome,
 			screen_flow.run_seconds())
 	debrief_layer.visible = true
+	_update_mission_strip()
+	objective_label.visible = false
 	player.can_move = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
