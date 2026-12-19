@@ -1,8 +1,8 @@
 class_name SoundDirector
 extends Node
 ## Plays the game's sound effects at the right moments (GameSounds builds them, SoundRules decides
-## when). ScreenFlow creates one in code. Continuous sounds (crowd outside, heartbeat, quake rumble,
-## fire siren, stairs footsteps) are looping AudioStreamPlayers that fade in and out; one-shots
+## when). ScreenFlow creates one in code. Continuous sounds (city sound outside, heartbeat, quake rumble,
+## fire and street siren, stairs footsteps) are looping AudioStreamPlayers that fade in and out; one-shots
 ## (elevator bell, bag pickup, time rewind) go through GameSounds.play_once().
 ## Everything is plain 2D audio on the master bus: no 3D audio nodes, no threads.
 
@@ -20,6 +20,8 @@ var _loops: Dictionary = {}
 var _wanted: Dictionary = {}
 var _entrance_z: float = DEFAULT_ENTRANCE_Z
 var _fire: bool = false
+## True once the player has reached the gym (the run is over): heartbeat and sirens end.
+var _finished: bool = false
 var _stairs: bool = false
 var _had_backpack: bool = false
 var _had_held: bool = false
@@ -27,13 +29,15 @@ var _had_count: int = 0
 
 
 func _ready() -> void:
-	for id: StringName in [&"crowd", &"heartbeat", &"quake", &"siren", &"stairs"]:
+	for id: StringName in [&"city", &"heartbeat", &"quake", &"siren", &"stairs"]:
 		var p: AudioStreamPlayer = AudioStreamPlayer.new()
 		p.stream = GameSounds.stream(id)
 		p.volume_db = SILENT_DB
 		add_child(p)
 		_loops[id] = p
 		_wanted[id] = false
+	GameState.evacuation_completed.connect(_on_run_finished)
+	GameState.phase_changed.connect(_on_phase_changed)
 	_connect_props.call_deferred()
 
 
@@ -65,10 +69,10 @@ func _process(delta: float) -> void:
 	var outside: bool = is_instance_valid(player) \
 			and SoundRules.is_outside(player.global_position, _entrance_z)
 	var title: bool = title_open.is_valid() and bool(title_open.call())
-	_wanted[&"crowd"] = SoundRules.crowd_on(outside, title)
-	_wanted[&"heartbeat"] = SoundRules.heartbeat_on(phase, outside) and not title
+	_wanted[&"city"] = SoundRules.city_on(outside, title)
+	_wanted[&"heartbeat"] = SoundRules.heartbeat_on(phase, _finished) and not title
 	_wanted[&"quake"] = SoundRules.quake_on(phase)
-	_wanted[&"siren"] = _fire
+	_wanted[&"siren"] = (_fire or SoundRules.street_siren_on(phase, outside, _finished)) and not title
 	_wanted[&"stairs"] = _stairs
 	for id: StringName in _loops:
 		_fade(_loops[id] as AudioStreamPlayer, id, delta)
@@ -97,6 +101,17 @@ func set_fire(on: bool) -> void:
 func play_rewind() -> void:
 	_fire = false
 	GameSounds.play_once(self, &"rewind")
+
+
+func _on_run_finished() -> void:
+	_finished = true
+	_fire = false
+
+
+## A new run starts in PREP: the sounds start over.
+func _on_phase_changed(new_phase: GameState.Phase) -> void:
+	if new_phase == GameState.Phase.PREP:
+		_finished = false
 
 
 func _on_elevator_arrived(_floor_num: int) -> void:

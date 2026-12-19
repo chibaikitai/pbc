@@ -51,6 +51,7 @@ func show_message(title: String, body: String, prompt_key: String = "screen.cont
 	goal_panel.visible = goal != ""
 	goal_heading.text = GameText.get_text("screen.goal_heading")
 	goal_label.text = goal
+	GameSounds.play_once(self, &"notify")
 	visible = true
 
 

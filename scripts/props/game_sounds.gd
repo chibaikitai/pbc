@@ -9,9 +9,12 @@ extends RefCounted
 const MIX_RATE: int = 22050
 const TAU_F: float = TAU
 
-## Volume (dB) for each sound when it plays; quiet beds (crowd, heartbeat, siren) sit low.
+## Volume (dB) for each sound when it plays; quiet beds (city, heartbeat, siren) sit low.
 const VOLUME_DB: Dictionary = {
-	&"crowd": -20.0,
+	&"city": -20.0,
+	&"notify": -9.0,
+	&"zip": -10.0,
+	&"door": -8.0,
 	&"bell": -8.0,
 	&"pickup": -10.0,
 	&"quake": -8.0,
@@ -24,9 +27,9 @@ const VOLUME_DB: Dictionary = {
 }
 
 ## Sounds that loop while they play.
-const LOOPING: Array[StringName] = [&"crowd", &"quake", &"siren", &"heartbeat", &"stairs"]
+const LOOPING: Array[StringName] = [&"city", &"quake", &"siren", &"heartbeat", &"stairs"]
 
-const CROWD_SECONDS: float = 4.0
+const CITY_SECONDS: float = 6.0
 const QUAKE_SECONDS: float = 4.0
 const SIREN_SECONDS: float = 3.0
 const HEARTBEAT_SECONDS: float = 0.86
@@ -64,8 +67,14 @@ static func play_once(owner: Node, id: StringName) -> void:
 
 static func _build(id: StringName) -> AudioStreamWAV:
 	match id:
-		&"crowd":
-			return _make(_crowd(), true)
+		&"city":
+			return _make(_city(), true)
+		&"notify":
+			return _make(_notify(), false)
+		&"zip":
+			return _make(_zip(), false)
+		&"door":
+			return _make(_door(), false)
 		&"bell":
 			return _make(_bell(), false)
 		&"pickup":
@@ -164,18 +173,45 @@ static func _noise(seconds: float, seed_value: int) -> PackedFloat32Array:
 # --- The sounds -------------------------------------------------------------------------------
 
 
-## People talking far away: band-limited noise with a slow wobble in loudness, like a crowd murmur.
-static func _crowd() -> PackedFloat32Array:
-	var s: PackedFloat32Array = _noise(CROWD_SECONDS + 0.4, 11)
-	_lowpass(s, 1100.0)
-	_highpass(s, 180.0)
-	var wobble: PackedFloat32Array = _noise(CROWD_SECONDS + 0.4, 29)
-	_lowpass(wobble, 4.0)
-	_normalize(wobble, 1.0)
+## The city far away: a low steady traffic hum with a few cars passing by (each a slow swell of
+## filtered noise) and a faint high airy layer. Loops (cross-faded), the cars stay away from the seam.
+static func _city() -> PackedFloat32Array:
+	var seconds: float = CITY_SECONDS + 0.5
+	var hum: PackedFloat32Array = _noise(seconds, 11)
+	_lowpass(hum, 320.0)
+	_normalize(hum, 1.0)
+	var air: PackedFloat32Array = _noise(seconds, 23)
+	_lowpass(air, 3000.0)
+	_highpass(air, 1500.0)
+	var s: PackedFloat32Array = _zeros(seconds)
 	for i: int in s.size():
-		s[i] *= 0.55 + 0.45 * absf(wobble[i])
-	s = _make_seamless(s, 0.4)
+		var t: float = float(i) / MIX_RATE
+		s[i] = hum[i] * (0.8 + 0.2 * sin(TAU_F * 0.35 * t)) + air[i] * 0.06
+	# Cars passing: (start second, length, loudness, pitch cutoff in Hz).
+	var cars: Array[Vector4] = [Vector4(1.0, 2.2, 0.5, 700.0), Vector4(3.8, 1.8, 0.35, 900.0),
+			Vector4(5.0, 1.4, 0.3, 600.0)]
+	for car: Vector4 in cars:
+		var pass_noise: PackedFloat32Array = _noise(car.y, 100 + int(car.x * 10.0))
+		_lowpass(pass_noise, car.w)
+		_highpass(pass_noise, 150.0)
+		_normalize(pass_noise, 1.0)
+		var start: int = int(car.x * MIX_RATE)
+		for i: int in pass_noise.size():
+			if start + i >= s.size():
+				break
+			var p: float = float(i) / pass_noise.size()
+			s[start + i] += pass_noise[i] * sin(PI * p) * sin(PI * p) * car.z
+	s = _make_seamless(s, 0.5)
 	_normalize(s, 0.7)
+	return s
+
+
+## Notification: a soft two-note chime (G5 then D6) for a message or mission screen.
+static func _notify() -> PackedFloat32Array:
+	var s: PackedFloat32Array = _zeros(0.9)
+	_add_note(s, 783.99, 0.0, 0.5, 0.6)
+	_add_note(s, 1174.66, 0.16, 0.7, 0.5)
+	_normalize(s, 0.8)
 	return s
 
 
@@ -302,6 +338,64 @@ static func _add_note(s: PackedFloat32Array, freq: float, start_s: float, length
 		var t: float = float(i) / MIX_RATE
 		var env: float = exp(-4.5 * t) * minf(t / 0.006, 1.0)
 		s[start + i] += gain * env * (sin(TAU_F * freq * t) + 0.25 * sin(TAU_F * freq * 2.0 * t))
+
+
+## A bag zip: a fast run of tiny ticks that rises in pitch and speed, with a short close at the end.
+## It starts after a short pause so it lines up with the bag opening animation (the zipper moves
+## from about 0.17 s to 0.33 s).
+static func _zip() -> PackedFloat32Array:
+	var s: PackedFloat32Array = _zeros(0.5)
+	var grit: PackedFloat32Array = _noise(0.5, 77)
+	_highpass(grit, 2500.0)
+	var start: float = 0.14
+	var length: float = 0.24
+	var phase: float = 0.0
+	for i: int in s.size():
+		var t: float = float(i) / MIX_RATE
+		if t < start or t > start + length:
+			continue
+		var p: float = (t - start) / length
+		phase += (55.0 + 70.0 * p) / MIX_RATE
+		var tick: float = exp(-9.0 * fposmod(phase, 1.0))
+		var env: float = minf(p / 0.08, 1.0) * (1.0 - smoothstep(0.85, 1.0, p))
+		s[i] = grit[i] * tick * env + sin(TAU_F * (1800.0 + 2200.0 * p) * t) * tick * env * 0.15
+	# The slider coming to rest.
+	for k: int in int(0.04 * MIX_RATE):
+		var i2: int = int((start + length) * MIX_RATE) + k
+		if i2 < s.size():
+			s[i2] += sin(TAU_F * 1400.0 * k / MIX_RATE) * exp(-k / (0.008 * MIX_RATE)) * 0.3
+	_normalize(s, 0.8)
+	return s
+
+
+## A front door: the latch clicks, the hinge gives a short low creak, and the door settles with a
+## soft thud.
+static func _door() -> PackedFloat32Array:
+	var s: PackedFloat32Array = _zeros(0.9)
+	# Latch click.
+	for k: int in int(0.03 * MIX_RATE):
+		var t: float = float(k) / MIX_RATE
+		s[k] += (sin(TAU_F * 1900.0 * t) + 0.5 * sin(TAU_F * 3100.0 * t)) * exp(-t / 0.004) * 0.5
+	# Hinge creak: a slow wobbling tone, a little rough.
+	var creak: PackedFloat32Array = _noise(0.5, 91)
+	_lowpass(creak, 900.0)
+	for i: int in creak.size():
+		var t: float = float(i) / MIX_RATE + 0.05
+		var p: float = float(i) / creak.size()
+		var f: float = 210.0 + 50.0 * sin(TAU_F * 5.0 * t) + 70.0 * p
+		var env: float = sin(PI * p)
+		var idx: int = i + int(0.05 * MIX_RATE)
+		if idx < s.size():
+			s[idx] += (sin(TAU_F * f * t) * 0.35 + creak[i] * 0.8) * env * 0.5
+	# Soft thud as the door stops.
+	var at: int = int(0.6 * MIX_RATE)
+	for k: int in int(0.25 * MIX_RATE):
+		if at + k >= s.size():
+			break
+		var t: float = float(k) / MIX_RATE
+		s[at + k] += sin(TAU_F * 70.0 * t) * exp(-16.0 * t) * 0.9
+	_normalize(s, 0.8)
+	return s
 
 
 ## Footsteps going down stairs: two dull steps per loop, the second a little lower.

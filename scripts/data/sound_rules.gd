@@ -3,8 +3,9 @@ extends RefCounted
 ## When the game's sounds should play (no nodes, no GameState reads: SoundDirector passes the values
 ## in). The sounds themselves are built in GameSounds.
 ##
-##   crowd noise   while the player is outside the building (it stops once they go in)
-##   heartbeat     from the quake until the player is out of the building
+##   city sound    while the player is outside the building (it stops once they go in)
+##   heartbeat     from the quake until the player reaches the gym
+##   street siren  while the player evacuates outside, until the gym
 ##   quake rumble  while the phase is QUAKE
 ##   bag pickup    when the player takes the backpack or an item, or an item is added to the bag
 ##   fire siren    with the burning-home view, until the clock runs back
@@ -21,15 +22,23 @@ static func is_outside(position: Vector3, entrance_z: float) -> bool:
 	return position.y < GROUND_FLOOR_MAX_Y and position.z < entrance_z
 
 
-static func crowd_on(outside: bool, title_open: bool) -> bool:
+static func city_on(outside: bool, title_open: bool) -> bool:
 	return outside and not title_open
 
 
-## A dim heartbeat from the quake until the player has stepped out of the building.
-static func heartbeat_on(phase: int, outside: bool) -> bool:
-	if outside:
+## A dim heartbeat from the quake until the player reaches the gym (`finished`: the run is over).
+static func heartbeat_on(phase: int, finished: bool) -> bool:
+	if finished:
 		return false
 	return phase == Phase.QUAKE or phase == Phase.MITIGATION or phase == Phase.EVACUATION
+
+
+## Fire engine sirens in the streets while the player evacuates outside (after the quake, until the
+## gym is reached).
+static func street_siren_on(phase: int, outside: bool, finished: bool) -> bool:
+	if finished or not outside:
+		return false
+	return phase == Phase.MITIGATION or phase == Phase.EVACUATION
 
 
 static func quake_on(phase: int) -> bool:

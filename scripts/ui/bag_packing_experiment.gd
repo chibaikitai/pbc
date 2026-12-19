@@ -307,6 +307,7 @@ func _ready() -> void:
 
 func _on_opening() -> void:
 	_refresh()
+	GameSounds.play_once(self, &"zip")
 	if is_instance_valid(opening_tween):
 		opening_tween.kill()
 	content.visible = false

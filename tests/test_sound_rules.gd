@@ -1,5 +1,5 @@
 extends "res://tests/unit_test_base.gd"
-## When the sounds play (SoundRules): crowd outside, heartbeat until out, quake, bag pickup.
+## When the sounds play (SoundRules): city sound outside, heartbeat until the gym, street siren, quake, bag pickup.
 
 const Phase = SoundRules.Phase
 const ENTRANCE_Z: float = -11.3
@@ -11,18 +11,26 @@ func test_outside_means_street_side_at_ground_level() -> void:
 	check(not SoundRules.is_outside(Vector3(-2.0, 0.1, -25.0), ENTRANCE_Z), "the flat is never outside")
 
 
-func test_crowd_stops_inside_and_under_the_title() -> void:
-	check(SoundRules.crowd_on(true, false), "outside: crowd")
-	check(not SoundRules.crowd_on(false, false), "inside: no crowd")
-	check(not SoundRules.crowd_on(true, true), "title open: no crowd")
+func test_city_sound_stops_inside_and_under_the_title() -> void:
+	check(SoundRules.city_on(true, false), "outside: city sound")
+	check(not SoundRules.city_on(false, false), "inside: no city sound")
+	check(not SoundRules.city_on(true, true), "title open: no city sound")
 
 
-func test_heartbeat_from_the_quake_until_out() -> void:
+func test_heartbeat_from_the_quake_until_the_gym() -> void:
 	check(not SoundRules.heartbeat_on(Phase.PREP, false), "before the quake: none")
 	check(SoundRules.heartbeat_on(Phase.QUAKE, false), "quake: yes")
-	check(SoundRules.heartbeat_on(Phase.MITIGATION, false), "mitigation inside: yes")
-	check(SoundRules.heartbeat_on(Phase.EVACUATION, false), "evacuation inside: yes")
-	check(not SoundRules.heartbeat_on(Phase.EVACUATION, true), "out of the building: stops")
+	check(SoundRules.heartbeat_on(Phase.MITIGATION, false), "mitigation: yes")
+	check(SoundRules.heartbeat_on(Phase.EVACUATION, false), "evacuating (even outside): yes")
+	check(not SoundRules.heartbeat_on(Phase.EVACUATION, true), "gym reached: stops")
+
+
+func test_street_siren_while_evacuating_outside() -> void:
+	check(SoundRules.street_siren_on(Phase.EVACUATION, true, false), "evacuating outside: siren")
+	check(SoundRules.street_siren_on(Phase.MITIGATION, true, false), "outside after the quake: siren")
+	check(not SoundRules.street_siren_on(Phase.EVACUATION, false, false), "inside: none")
+	check(not SoundRules.street_siren_on(Phase.PREP, true, false), "before the quake: none")
+	check(not SoundRules.street_siren_on(Phase.EVACUATION, true, true), "gym reached: none")
 
 
 func test_quake_rumble_only_in_the_quake() -> void:

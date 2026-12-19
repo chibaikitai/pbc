@@ -2,8 +2,8 @@ extends "res://tests/unit_test_base.gd"
 ## The generated sounds (GameSounds): each exists, is audible, does not clip, has the right length
 ## and loops cleanly. Checked by numbers; how they sound is judged by ear.
 
-const IDS: Array[StringName] = [&"crowd", &"bell", &"pickup", &"quake", &"siren", &"heartbeat",
-		&"rewind", &"minigame_start", &"minigame_complete", &"stairs"]
+const IDS: Array[StringName] = [&"city", &"bell", &"pickup", &"quake", &"siren", &"heartbeat",
+		&"rewind", &"minigame_start", &"minigame_complete", &"stairs", &"notify", &"zip", &"door"]
 
 
 func _samples(wav: AudioStreamWAV) -> PackedFloat32Array:
@@ -47,13 +47,13 @@ func test_loops_have_no_click_at_the_seam() -> void:
 	for id: StringName in [&"heartbeat", &"stairs", &"siren"]:
 		var s: PackedFloat32Array = _samples(GameSounds.stream(id))
 		check(absf(s[0] - s[s.size() - 1]) < 0.2, "%s seam is smooth" % id)
-	var crowd: PackedFloat32Array = _samples(GameSounds.stream(&"crowd"))
-	var step: float = absf(crowd[0] - crowd[crowd.size() - 1])
-	check(step < 0.5, "crowd seam is smooth")
+	var city: PackedFloat32Array = _samples(GameSounds.stream(&"city"))
+	var step: float = absf(city[0] - city[city.size() - 1])
+	check(step < 0.5, "city seam is smooth")
 
 
 func test_one_shots_end_quietly() -> void:
-	for id: StringName in [&"bell", &"pickup", &"minigame_start", &"minigame_complete", &"rewind"]:
+	for id: StringName in [&"bell", &"pickup", &"minigame_start", &"minigame_complete", &"rewind", &"notify", &"zip", &"door"]:
 		var s: PackedFloat32Array = _samples(GameSounds.stream(id))
 		check(absf(s[s.size() - 1]) < 0.05, "%s ends quietly" % id)
 
