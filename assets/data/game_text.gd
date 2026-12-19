@@ -98,6 +98,34 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.switch.no_power": "[Switch] No Power",
 	"prompt.microwave.no_power": "[Microwave] No Power",
 
+	# Gas valve (Screen 15) and main breaker (Screen 16): they can be shut off once the
+	# shaking has stopped, and they stay off for the rest of the run.
+	"prompt.gas.shut_off": "[E] Close Gas Valve",
+	"prompt.gas.done": "[Gas Valve] Closed",
+	"prompt.gas.after_quake": "[Gas Valve] Close it after an earthquake",
+	"prompt.breaker.shut_off": "[E] Turn Off Main Breaker",
+	"prompt.breaker.done": "[Main Breaker] Off",
+	"prompt.breaker.after_quake": "[Main Breaker] Turn it off after an earthquake",
+
+	# Breaker switchboard mini-game (Screen 16, #17). %s is a key name, %d is volts.
+	"screen.breaker.title": "TURN OFF THE BREAKER",
+	"screen.breaker.instruction": "Cut every live line to the apartment before the power comes back. Each flip uses power from the bar.",
+	"screen.breaker.keys": "[Arrows] Move\n[%s] Flip (or click)\n[Esc] Back",
+	"screen.breaker.feed_label": "FEED",
+	"screen.breaker.apartment_label": "APARTMENT",
+	"screen.breaker.bar_label": "POWER",
+	"screen.breaker.meter_value": "%d V",
+	"screen.breaker.on": "ON",
+	"screen.breaker.off": "OFF",
+	"screen.breaker.hint_start": "The glowing lines carry power from the FEED to the APARTMENT. Flip switches OFF to cut them.",
+	"screen.breaker.hint_cut": "That line is dead, but power still reaches the apartment.",
+	"screen.breaker.hint_restored": "Switch back ON. Power can flow through it again.",
+	"screen.breaker.hint_arced": "Sparks! That switch is broken. Cut around it.",
+	"screen.breaker.hint_burnt": "That switch is burnt out and cannot be cut. Cut around it.",
+	"screen.breaker.hint_tripped": "Out of power: the circuit tripped and every switch reset.",
+	"screen.breaker.success_title": "POWER OFF",
+	"screen.breaker.success_body": "You cut the power to the apartment. When the power comes back after an earthquake, damaged wires and fallen heaters can start fires. Always turn off the main breaker before you leave.",
+
 	# Autolock buttons
 	"prompt.autolock.unlock": "[E] Unlock Autolock (Room 601 Key)",
 	"prompt.autolock.open_exit": "[E] Open Autolock Door (Exit)",
