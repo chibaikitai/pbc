@@ -14,6 +14,7 @@ extends Node
 var _overlays: Dictionary = {}
 var _active_action: StringName = &""
 var _switching: bool = false
+var _bag_hint_shown: bool = true
 
 
 func _ready() -> void:
@@ -25,18 +26,37 @@ func _ready() -> void:
 	for overlay: OverlayScreen in _overlays.values():
 		overlay.closed.connect(_on_overlay_closed)
 	bag_overlay.packing_finished.connect(_on_packing_finished)
-	shortcut_label.text = GameText.format("screen.shortcut_bar", [
-		InputLabels.for_action(&"profile_toggle"),
-		InputLabels.for_action(&"bag_toggle"),
-		InputLabels.for_action(&"guide_toggle"),
-		InputLabels.for_action(&"mission_review"),
-		InputLabels.for_action(&"phone_toggle"),
-	])
+	_update_shortcut_text()
 
 
 func _process(_delta: float) -> void:
 	# Show the hint bar only while exploring (or while one of our overlays is open).
 	shortcut_bar.visible = _active_action != &"" or _can_open_overlay()
+	_update_shortcut_text()
+
+
+## The [B] Bag hint only appears once the player has the backpack (the same rule as the bag key).
+func _update_shortcut_text() -> void:
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	var has_bag: bool = inventory != null and inventory.has_backpack
+	if has_bag == _bag_hint_shown:
+		return
+	_bag_hint_shown = has_bag
+	if has_bag:
+		shortcut_label.text = GameText.format("screen.shortcut_bar", [
+			InputLabels.for_action(&"profile_toggle"),
+			InputLabels.for_action(&"bag_toggle"),
+			InputLabels.for_action(&"guide_toggle"),
+			InputLabels.for_action(&"mission_review"),
+			InputLabels.for_action(&"phone_toggle"),
+		])
+	else:
+		shortcut_label.text = GameText.format("screen.shortcut_bar_no_bag", [
+			InputLabels.for_action(&"profile_toggle"),
+			InputLabels.for_action(&"guide_toggle"),
+			InputLabels.for_action(&"mission_review"),
+			InputLabels.for_action(&"phone_toggle"),
+		])
 
 
 func _input(event: InputEvent) -> void:

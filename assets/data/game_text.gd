@@ -58,6 +58,7 @@ const TEXT: Dictionary[String, String] = {
 	"screen.close_hint": "Press [%s] again to close",
 	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
 	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Mission    [%s] Phone",
+	"screen.shortcut_bar_no_bag": "[%s] Profile    [%s] Guide    [%s] Mission    [%s] Phone",
 
 	# Title screen (Screen 01, #2). The hints take key names from InputLabels.
 	"screen.title.label": "EARTHQUAKE SURVIVAL",
