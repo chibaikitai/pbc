@@ -82,6 +82,12 @@ func test_chat_app_text() -> void:
 	check_eq(GameText.get_text("objective.pack_bag"), "Pack your emergency bag", "pack the bag objective")
 	check_eq(GameText.get_text("phone.app.chat"), "Chat App", "app name")
 
+func test_bag_finish_confirm() -> void:
+	check_eq(GameText.get_text("screen.bag.confirm_question"), "Are you sure?", "bag finish confirm question")
+	check_eq(GameText.get_text("screen.bag.confirm_yes"), "Yes [E]", "bag finish confirm yes")
+	check_eq(GameText.get_text("screen.bag.confirm_no"), "No [Esc]", "bag finish confirm no")
+
+
 func test_put_in_bag_hint() -> void:
 	check_eq(GameText.get_text("prompt.item.put_in_bag"), "[T] Put in Bag", "put in bag hint")
 

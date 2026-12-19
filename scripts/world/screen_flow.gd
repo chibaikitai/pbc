@@ -13,8 +13,8 @@ extends Node
 enum Step {
 	MISSION1_INTRO,
 	EXPLORE_PREP,
-	## Screen 07 (#8): Preparation Score after the bag is packed. Not tied to a phase:
-	## the bag can be packed in PREP or MITIGATION, and the phase stays as it was.
+	## Screen 07 (#8): Preparation Score after the bag is packed. Not tied to a phase;
+	## the bag can only be packed in PREP (it is read-only afterwards).
 	PREP_RESULT,
 	## Screen 10 (#11): shown once after the earthquake stops (QUAKE -> MITIGATION).
 	SAFETY_CHECK,
@@ -181,6 +181,8 @@ var _friend_message_shown: bool = false
 var _grandma: OldLady = null
 ## Mission 3's screen: true from stepping out (EVACUATION) until it is shown; once per run.
 var _mission3_pending: bool = false
+## True while the townspeople are held still (see crowd_should_hold()).
+var _crowd_held: bool = false
 var _mission3_shown: bool = false
 
 
@@ -243,12 +245,12 @@ func go_to(step: Step) -> void:
 		return
 	if step == Step.HOME_FIRE:
 		_slip_running = true
-		_slip_by_elevator = false
+		_set_slip_by_elevator(false)
 		_show_home_fire()
 		return
 	if step == Step.ELEVATOR_SLIP:
 		_slip_running = true
-		_slip_by_elevator = true
+		_set_slip_by_elevator(true)
 		_show_elevator_slip()
 		return
 	if step == Step.SLEEPY:
@@ -281,6 +283,17 @@ func _message_key(step: Step) -> StringName:
 	return STEP_MESSAGE_KEYS.get(step, &"")
 
 
+## True when the last time slip was the elevator one (not the apartment fire).
+func last_slip_by_elevator() -> bool:
+	return _slip_by_elevator
+
+
+## Remembers which time slip ran last and tells the Profile overlay (group "profile_screen").
+func _set_slip_by_elevator(value: bool) -> void:
+	_slip_by_elevator = value
+	get_tree().call_group(ProfileScreen.GROUP, &"set_elevator_slip", value)
+
+
 func _enter_gameplay_step(step: Step) -> void:
 	if step == Step.EXPLORE_PREP:
 		GameState.set_phase(GameState.Phase.PREP)
@@ -301,9 +314,17 @@ func _show_title() -> void:
 	_set_world_rendering(false)
 
 
-## Turns rendering of the 3D world on or off. Off only while the title screen covers it.
+## Turns rendering of the 3D world on or off. Off only while a fully opaque screen covers it:
+## the title and the final result.
 func _set_world_rendering(on: bool) -> void:
 	get_viewport().disable_3d = not on
+
+
+## Call when the final result (Screen 20) opens: its backdrop is effectively opaque, so the 3D
+## world is not drawn behind it. It comes back on when the scene reloads (Play Again, Return to
+## Title): _ready() turns it on.
+func show_final_result_backdrop() -> void:
+	_set_world_rendering(false)
 
 
 ## Game Start: a new run from a clean state, then Screen 03 (Mission 1 introduction).
@@ -347,7 +368,6 @@ func _show_prep_result() -> void:
 
 func _on_prep_result_next() -> void:
 	# packed_items already holds the result; Screen 20 recomputes the same score from it.
-	# TODO(#9): open Screen 08 here once it exists. Until then, return to the room.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	preparation_result_finished.emit()
 	# The player feels sleepy and goes to bed by themselves (sleeping starts the quake); the
@@ -365,8 +385,21 @@ func can_review_mission() -> bool:
 			and not _friend_message_pending
 
 
-func review_mission(key: StringName) -> void:
-	if not can_review_mission() or not ScreenTexts.has_message(key):
+## True when the mission screen can open straight from a Profile / Bag / Guide overlay: the
+## player is already frozen by the overlay, so only a free, normal moment counts (no message
+## screen up, not the title, not the quake).
+func can_review_from_overlay(key: StringName) -> bool:
+	return ScreenTexts.has_message(key) and not message_screen.visible and not title_screen.visible \
+			and GameState.current_phase != GameState.Phase.QUAKE
+
+
+## from_overlay: opened from an overlay with [M] (the overlay has just closed and the player
+## stays frozen). Otherwise the player must be exploring.
+func review_mission(key: StringName, from_overlay: bool = false) -> void:
+	if from_overlay:
+		if not can_review_from_overlay(key):
+			return
+	elif not can_review_mission() or not ScreenTexts.has_message(key):
 		return
 	_reviewing_mission = true
 	_put_phone_away()
@@ -378,6 +411,18 @@ func review_mission(key: StringName) -> void:
 
 func is_reviewing_mission() -> bool:
 	return _reviewing_mission and message_screen.visible
+
+
+## The player jumps from the re-read mission screen straight to an overlay ([P] / [B] / [G]):
+## the screen closes but the player stays frozen (the overlay takes over). Only the screen opened
+## with [M]; the mission screens of the flow (Game Start, Mission 2 and 3, after a time slip) never
+## switch. Returns true when it was the re-read screen.
+func leave_mission_review() -> bool:
+	if not is_reviewing_mission():
+		return false
+	message_screen.close()
+	_reviewing_mission = false
+	return true
 
 
 ## [M] again closes the mission screen, like [E].
@@ -486,6 +531,7 @@ func _free_grandma() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_crowd_hold()
 	# The free-mode phone is only out while the player explores: an overlay, the bag UI, a
 	# message screen, the debrief (they all freeze the player) or a new quake put it away.
 	if _free_phone_out and not _player_is_exploring():
@@ -602,7 +648,7 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		time_rewind_screen.stop()
 		_home_fire_cause = HomeFire.Cause.NONE
 		_home_fire_armed = false
-		_slip_by_elevator = false
+		_set_slip_by_elevator(false)
 		_slip_running = false
 	if new_phase == GameState.Phase.QUAKE and current_step == Step.SLEEPY:
 		# The quake starts: the sleepy line is over.
@@ -896,6 +942,20 @@ func _on_flashlight_toggled(on: bool) -> void:
 	if not is_instance_valid(player) or not "camera" in player:
 		return
 	PhoneFlashlight.set_on(player.camera as Camera3D, on)
+
+
+## True while a mission screen (MessageScreen) or a phone notification (alert or Chat App
+## message) is open: the townspeople stand still meanwhile.
+func crowd_should_hold() -> bool:
+	return message_screen.visible or smartphone.is_alert_mode() or smartphone.is_message_mode()
+
+
+func _update_crowd_hold() -> void:
+	var hold: bool = crowd_should_hold()
+	if hold == _crowd_held:
+		return
+	_crowd_held = hold
+	get_tree().call_group(TownEvacuation.GROUP, &"hold_crowd", hold)
 
 
 func _freeze_player(frozen: bool) -> void:

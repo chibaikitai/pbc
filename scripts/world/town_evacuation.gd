@@ -90,6 +90,17 @@ func reset_after_time_slip() -> void:
 			node.call(&"reset_after_time_slip")
 
 
+## Holds every townsperson still (or lets them go on): ScreenFlow calls it while a mission
+## screen or a phone notification is open. Members of EVACUEE_GROUP with set_held(on) take
+## part (pedestrians); the cars do not.
+func hold_crowd(on: bool) -> void:
+	if not is_inside_tree():
+		return
+	for node: Node in get_tree().get_nodes_in_group(EVACUEE_GROUP):
+		if node.has_method(&"set_held"):
+			node.call(&"set_held", on)
+
+
 ## The player is out on the street: start the crowd's evacuation, once, after the quake.
 func player_left_building() -> void:
 	if started or not is_after_quake():
