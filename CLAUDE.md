@@ -34,7 +34,7 @@ res://
 │   └── ui/                     # title_screen, exploration_ui, bag_packing_experiment, puzzles, smartphone, debrief_ui
 └── scripts/
     ├── core/                   # Base classes (Interactable, ToggleInteractable)
-    ├── data/                   # Pure rules & typed data (ItemCatalog, BagGrid, Scoring, BreakerGrid, GasValveRules, HomeFire, MissionRules, ResponseRecord)
+    ├── data/                   # Pure rules & typed data (ItemCatalog, BagGrid, Scoring, BreakerGrid, GasValveRules, HomeFire, MissionRules, ResponseRecord, RunClock)
     ├── player/                 # First-person hand and player avatar
     ├── props/                  # Prop behaviors
     ├── ui/                     # UI controllers
