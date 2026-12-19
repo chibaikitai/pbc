@@ -29,7 +29,6 @@ const TEXT: Dictionary[String, String] = {
 	"objective.quake_leave_bed_hint": "[%s] Get out of bed",
 	"objective.mitigation": "Take your bag and get out of the building",
 	"objective.evacuation": "All safety checks done - evacuate to the Sakura Elementary School gym. Follow the signs!",
-	"objective.enter_gym": "The shelter is open - go inside the gym.",
 
 	# Shared screen text. %s is a key name from InputLabels.
 	"screen.continue_prompt": "[%s] Continue",
@@ -78,8 +77,6 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.door.prep_first": "[Door] Complete preparation first",
 	"prompt.door.no_exit_quake": "[Door] Take cover! Do not exit during quake",
 	"prompt.door.not_ready": "[Door] You are not ready to evacuate yet",
-	"prompt.gym_door.open": "[E] Open the Gym Doors (Evacuation Shelter)",
-	"prompt.gym_door.locked": "[Gym Doors] Locked",
 	# Emergency stairs (Screen 19, #20).
 	"prompt.stairs.open": "[E] Open Emergency Stairs Door",
 	"prompt.stairs.close": "[E] Close Emergency Stairs Door",

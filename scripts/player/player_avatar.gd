@@ -88,7 +88,7 @@ func _process(delta: float) -> void:
 		crouch_amount = crouch_target
 	var holding: bool = ShelfItemProp.held != null
 	hold_amount = move_toward(hold_amount, 1.0 if holding else 0.0, delta * 6.0)
-	_active_rig().apply(walk_phase, walk_amount, crouch_amount, 0.0, pitch * 0.6, 0.0, hold_amount)
+	_active_rig().apply(walk_phase, walk_amount, crouch_amount, 0.0, pitch * 0.6, 0.0, 0.0, hold_amount)
 	_update_held_copy()
 
 

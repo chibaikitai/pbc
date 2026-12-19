@@ -7,8 +7,8 @@
 size = Vector3(4, 2.7, 0.14)
 
 [node name="GymDoor" type="StaticBody3D"]
-collision_layer = 3
 script = ExtResource("1_script")
+start_open = true
 
 [node name="LeftLeaf" parent="." instance=ExtResource("2_leaf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)

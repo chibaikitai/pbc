@@ -1,29 +1,28 @@
 class_name GymDoor
-extends Interactable
-## The sliding doors of the school gym, the evacuation shelter.
-## They stay shut (locked) until the earthquake. After it, [E] slides the two leaves
-## apart and the phase becomes EVACUATION. The run ends (Game Clear) only when the player
-## walks into the hall: see GymShelterGoal (scripts/world/gym_shelter_goal.gd).
+extends StaticBody3D
+## The sliding doors of the school gym, the evacuation shelter. They stand open
+## (`start_open`, set in scenes/props/gym_door.tscn): the two leaves are slid apart and
+## nothing blocks the 4 m doorway, so the evacuees run straight in and the player can walk
+## in after the quake. Walking into the hall after the quake ends the run (Game Clear): see
+## GymShelterGoal (scripts/world/gym_shelter_goal.gd). The doors are not interactable.
+## With start_open off they start shut (solid) until open() is called.
 ## Placed by docs/models/make_town_scene.py in the doorway of the gym in
 ## scenes/world/neighborhood.tscn.
 
-## The doors have started to open (the doorway is passable from now on).
+## The doors have started to open (not emitted for doors that start open).
 signal opened
 
-## Group of the gym doors, so the level controller can follow them.
+## Group of the gym doors.
 const GROUP: StringName = &"gym_door"
 
-const GameStateScript = preload("res://autoloads/game_state.gd")
-
+## Open from the start (leaves apart, no collision across the doorway).
+@export var start_open: bool = false
 ## How far each leaf slides to the side (a leaf is 2 m wide).
 @export var open_distance: float = 1.95
 @export var open_duration: float = 1.4
-## Off in unit tests: the doors open at once.
+## Off in unit tests: open() slides the leaves apart at once.
 @export var animate: bool = true
 
-## The GameState autoload. Found in _ready (read through the tree, not the autoload
-## name, so unit tests can hand in their own instance).
-var state: Node = null
 var is_open: bool = false
 var _tween: Tween = null
 
@@ -34,33 +33,18 @@ var _tween: Tween = null
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	if state == null:
-		state = get_node_or_null(^"/root/GameState")
+	if start_open:
+		is_open = true
+		collision.disabled = true
+		_set_leaves(1.0)
 
 
-## True once the quake is over (MITIGATION or EVACUATION): the shelter is open.
-func can_open() -> bool:
-	if state == null:
-		return false
-	var phase: int = state.get(&"current_phase")
-	return phase == GameStateScript.Phase.MITIGATION or phase == GameStateScript.Phase.EVACUATION
-
-
-func get_prompt() -> String:
+## Slides the leaves apart (once); the doorway is passable from now on.
+func open() -> void:
 	if is_open:
-		return ""
-	if not can_open():
-		return GameText.get_text("prompt.gym_door.locked")
-	return GameText.get_text("prompt.gym_door.open")
-
-
-func interact(interactor: Node) -> void:
-	if is_open or not can_open():
 		return
 	is_open = true
 	collision.set_deferred(&"disabled", true)
-	super.interact(interactor)
-	state.call(&"set_phase", GameStateScript.Phase.EVACUATION)
 	opened.emit()
 	if not animate:
 		_set_leaves(1.0)
@@ -75,4 +59,3 @@ func interact(interactor: Node) -> void:
 func _set_leaves(t: float) -> void:
 	left_leaf.position.x = -1.0 - open_distance * t
 	right_leaf.position.x = 1.0 + open_distance * t
-
