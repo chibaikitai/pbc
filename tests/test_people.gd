@@ -1,12 +1,14 @@
 extends "res://tests/unit_test_base.gd"
 ## Pedestrians (waypoint walking, quake cover, waiting and running to the school once
-## start_evacuation() is called) and the mirror-only player avatar (coat switch, render
+## start_evacuation() is called, going into the gym and sitting down once its doors
+## open) and the mirror-only player avatar (coat switch, render
 ## layer). Autoloads are not loaded in --script mode, so each test
 ## hands the node its own GameState instance.
 
 const GameStateScript = preload("res://autoloads/game_state.gd")
 const PedestrianScene: PackedScene = preload("res://scenes/props/pedestrian.tscn")
 const AvatarScene: PackedScene = preload("res://scenes/player/player_avatar.tscn")
+const GymDoorScene: PackedScene = preload("res://scenes/props/gym_door.tscn")
 
 
 func _add(node: Node) -> void:
@@ -174,6 +176,99 @@ func test_pedestrian_without_route_stays_put_when_called() -> void:
 		ped.step(0.1)
 	check(not ped.evacuating, "no evac_route: no running")
 	check(ped.position.is_equal_approx(Vector3.ZERO), "stays where they are: %s" % ped.position)
+	_free(ped, state)
+
+
+## A pedestrian that runs from x = 0 to a waiting spot at (-4, 0, 0), with a gym route
+## from there: the doorway at (-4, 0, 3) (index 1), the seat at (-2, 0, 5).
+func _new_gym_pedestrian(state: Node, door: GymDoor) -> Pedestrian:
+	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, 0), Vector3(10, 0, 0)])
+	var ped: Pedestrian = _new_pedestrian(state, points)
+	ped.evac_route = PackedVector3Array([Vector3(-4, 0, 0)])
+	ped.run_speed = 2.0
+	ped.gym_route = PackedVector3Array([Vector3(-4, 0, 1), Vector3(-4, 0, 3), Vector3(-2, 0, 3), Vector3(-2, 0, 5)])
+	ped.gym_door_index = 1
+	ped.gym_entry_delay = 0.5
+	ped.gym_walk_speed = 2.0
+	ped.seat_yaw = PI
+	ped.gym_door = door
+	return ped
+
+
+func _new_gym_door(state: Node) -> GymDoor:
+	var door: GymDoor = GymDoorScene.instantiate()
+	door.animate = false
+	door.state = state
+	_add(door)
+	return door
+
+
+func test_pedestrian_waits_outside_while_the_gym_is_shut() -> void:
+	var state: Node = GameStateScript.new()
+	var door: GymDoor = _new_gym_door(state)
+	var ped: Pedestrian = _new_gym_pedestrian(state, door)
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	ped.start_evacuation()
+	for i: int in 60:
+		ped.step(0.1)
+	check(ped.arrived, "reached the waiting spot")
+	check(not ped.gym_called and not ped.entering_gym, "doors shut: stays outside")
+	check(ped.position.is_equal_approx(Vector3(-4, 0, 0)), "waits at the spot: %s" % ped.position)
+	check_eq(ped.collision_layer, 1, "still solid while waiting")
+	door.get_parent().remove_child(door)
+	door.free()
+	_free(ped, state)
+
+
+func test_pedestrian_walks_in_and_sits_when_the_doors_open() -> void:
+	var state: Node = GameStateScript.new()
+	var door: GymDoor = _new_gym_door(state)
+	var ped: Pedestrian = _new_gym_pedestrian(state, door)
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	ped.start_evacuation()
+	for i: int in 40:
+		ped.step(0.1)
+	check(ped.arrived and not ped.entering_gym, "waiting outside")
+	door.interact(null)
+	check(ped.gym_called, "the doors' opened signal reached the pedestrian")
+	for i: int in 3:
+		ped.step(0.1)
+	check(not ped.entering_gym, "waits out gym_entry_delay first")
+	for i: int in 3:
+		ped.step(0.1)
+	check(ped.entering_gym, "walks in after the delay")
+	check_eq(ped.collision_layer, 0, "no collision on the way in")
+	for i: int in 60:
+		ped.step(0.1)
+	check(ped.seated, "reached the seat")
+	check(ped.position.is_equal_approx(Vector3(-2, 0, 5)), "sits at the end of gym_route: %s" % ped.position)
+	check(ped.sit_amount >= 1.0, "fully seated: %s" % ped.sit_amount)
+	check(absf(angle_difference(ped.rotation.y, PI)) < 0.05, "faces seat_yaw: %s" % ped.rotation.y)
+	check_eq(ped.collision_layer, 0, "seated without collision")
+	door.get_parent().remove_child(door)
+	door.free()
+	_free(ped, state)
+
+
+func test_late_runner_goes_straight_in_when_the_doors_are_open() -> void:
+	var state: Node = GameStateScript.new()
+	var door: GymDoor = _new_gym_door(state)
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	door.interact(null)
+	var ped: Pedestrian = _new_gym_pedestrian(state, door)
+	ped.gym_entry_delay = 5.0
+	ped.start_evacuation()
+	check(ped.gym_called, "doors already open when called")
+	for i: int in 25:
+		ped.step(0.1)
+	check(ped.arrived, "reached the waiting spot")
+	check(ped.entering_gym, "went straight on into the gym, no waiting")
+	check(ped.position.z > 0.0, "past the waiting spot: %s" % ped.position)
+	for i: int in 40:
+		ped.step(0.1)
+	check(ped.seated and ped.position.is_equal_approx(Vector3(-2, 0, 5)), "seated: %s" % ped.position)
+	door.get_parent().remove_child(door)
+	door.free()
 	_free(ped, state)
 
 

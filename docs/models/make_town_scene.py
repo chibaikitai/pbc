@@ -19,6 +19,10 @@ and flat, so the player never meets a step.
 
 import math
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import gym_shelter_layout as SHELTER  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
@@ -437,12 +441,104 @@ def pedestrian_wait_yaw(i, spot):
     return math.atan2(dx, dz) + _jitter(i, 4, -0.35, 0.35)
 
 
+# Into the gym. Once the player opens the gym doors (GymDoor emits `opened`) everyone
+# goes into the hall and sits down on their own mat of the shelter's family spaces
+# (gym_shelter_layout.py, in the gym's own coordinates: doorway x -2 .. 2 at z 10.9, the
+# centre aisle x -1.6 .. 1.6, the cross aisles in front of each row). Those waiting walk
+# in one after another, nearest the doors first (GYM_ENTRY_DELAY_* seconds apart), those
+# still running carry straight on. Each walks through the doorway in their own lane
+# (GYM_LANE metres either side of the middle), down the centre aisle to the aisle in
+# front of their row, along it and onto their mat, and sits facing the aisle. The first
+# to arrive get the mats furthest in. Left free: the row against the back wall (reached
+# only over the partitions) and the family spaces either side of the centre aisle just
+# inside the doors (the player's way in).
+GYM_DOOR_IN_Z = 10.9          # model z of the doorway (the door leaves)
+GYM_IN_Z = 9.6                # model z just inside the doorway
+GYM_OUT_Z = 12.1              # model z in front of the doors outside (world x 9.4)
+GYM_LANE = 1.2
+GYM_ENTRY_DELAY_FIRST, GYM_ENTRY_DELAY_STEP = 0.2, 0.1
+GYM_WALK_SPEEDS = {0: 1.9, 1: 1.8, 2: 1.5, 3: 2.0, 4: 1.9}   # by variant (grandma: slow)
+GYM_SEAT_BACK = 0.3           # hips this far from the mat centre towards the pillow
+
+
+def gym_to_world(x, z):
+    """A point in the gym's own coordinates (x, z) in the neighbourhood (yaw -90)."""
+    return (round(SHELTER_X - z, 3), round(SHELTER_Z + x, 3))
+
+
+def gym_mats():
+    """The mats the evacuees sit on: (mx, mz, head, aisle z, centre aisle?) in gym coordinates."""
+    mats = []
+    for sp in SHELTER.layout():
+        aisle = SHELTER.AISLE_Z[(sp["pair"], sp["row"])]
+        if aisle is None:
+            continue
+        if sp["pair"] == len(SHELTER.ROWS) - 1 and sp["row"] == 1 and sp["cx"] in SHELTER.CENTRE_COLS:
+            continue
+        for mx, mz, _mi, _pillow, _blanket in sp["mats"]:
+            mats.append((mx, mz, sp["head"], aisle))
+    return mats
+
+
+def _gym_inside_length(mat):
+    mx, mz, head, aisle = mat
+    return abs(GYM_IN_Z - aisle) + abs(mx) + abs(aisle - mz)
+
+
+def gym_entry_order():
+    """Pedestrian indices in the order they go in: nearest their waiting spot to the doors first."""
+    def dist(i):
+        x, z, _ = pedestrian_spot(i)
+        return math.hypot(GYM_DOORS_XZ[0] - x, GYM_DOORS_XZ[1] - z)
+    return sorted(range(len(PEDESTRIANS)), key=dist)
+
+
+def gym_assignments():
+    """{pedestrian index: (mat, entry delay seconds)}: the first in get the mats furthest in."""
+    mats = sorted(gym_mats(), key=_gym_inside_length)
+    if len(mats) < len(PEDESTRIANS):
+        raise SystemExit("not enough gym mats: %d for %d people" % (len(mats), len(PEDESTRIANS)))
+    mats = mats[:len(PEDESTRIANS)][::-1]          # the nearest ones, furthest first
+    out = {}
+    for rank, i in enumerate(gym_entry_order()):
+        out[i] = (mats[rank], GYM_ENTRY_DELAY_FIRST + GYM_ENTRY_DELAY_STEP * rank)
+    return out
+
+
+def pedestrian_gym_route(i, spot, mat):
+    """(world points from the waiting spot to the seat, index of the doorway point, seat yaw)."""
+    x, z, group = spot
+    lane = round(_jitter(i, 7, -GYM_LANE, GYM_LANE), 2)
+    out_x, door_z = gym_to_world(lane, GYM_OUT_Z)
+    route = []
+    if group == "track":                  # north across the ground, then east to the doors
+        route.append((x, door_z))
+    route.append((out_x, door_z))
+    door_index = len(route)
+    mx, mz, head, aisle = mat
+    seat_z = mz + head * GYM_SEAT_BACK
+    inside = [(lane, GYM_DOOR_IN_Z), (lane, GYM_IN_Z)]
+    if aisle > GYM_IN_Z - 3.0:            # the open floor just inside the doors
+        inside.append((mx, aisle))
+    else:                                 # down the centre aisle, then along the row's aisle
+        inside += [(max(-1.0, min(1.0, lane * 0.8)), aisle), (mx, aisle)]
+    inside.append((mx, seat_z))
+    route += [gym_to_world(px, pz) for px, pz in inside]
+    # Facing the aisle (away from the pillow): model yaw 0 is +z; the gym is turned -90.
+    model_yaw = 0.0 if head < 0 else math.pi
+    seat_yaw = math.atan2(math.sin(model_yaw - math.pi / 2), math.cos(model_yaw - math.pi / 2))
+    return route, door_index, seat_yaw + _jitter(i, 8, -0.3, 0.3)
+
+
 def pedestrian_nodes():
     """Nodes for the Pedestrians group (the ext_resource id is "1_pedestrian")."""
     lines = ['[node name="Pedestrians" type="Node3D" parent="."]', ""]
+    gym = gym_assignments()
     for i, (variant, points, speed, offset) in enumerate(PEDESTRIANS):
         pts = ", ".join("%g, 0, %g" % (x, z) for x, z in points)
         spot = pedestrian_spot(i)
+        mat, gym_delay = gym[i]
+        gym_route, gym_door_index, seat_yaw = pedestrian_gym_route(i, spot, mat)
         run = PEDESTRIAN_RUN_SPEEDS[variant] * _jitter(i, 5, 0.9, 1.1)
         lines += ['[node name="Pedestrian%d" parent="Pedestrians" instance=ExtResource("1_pedestrian")]' % (i + 1),
                   "transform = %s" % xform(0, points[0][0], 0, points[0][1]),
@@ -455,7 +551,13 @@ def pedestrian_nodes():
                   "run_speed = %.2f" % run] + (
                      ["evac_cross = true", "evac_cross_z = %g" % MAIN_ROAD_RUN_Z] if max(p[1] for p in points) < 0 else []) + [
                   "reaction_delay = %.2f" % _jitter(i, 6, 0.0, 3.0),
-                  "wait_yaw = %.3f" % pedestrian_wait_yaw(i, spot), ""]
+                  "wait_yaw = %.3f" % pedestrian_wait_yaw(i, spot),
+                  "gym_route = PackedVector3Array(%s)" % ", ".join("%g, 0, %g" % p for p in gym_route),
+                  "gym_door_index = %d" % gym_door_index,
+                  "gym_entry_delay = %.2f" % gym_delay,
+                  "gym_walk_speed = %.2f" % (GYM_WALK_SPEEDS[variant] * _jitter(i, 10, 0.92, 1.05)),
+                  "seat_yaw = %.3f" % seat_yaw,
+                  "sit_style = %d" % (1 if _jitter(i, 11, 0.0, 1.0) < 0.35 else 0), ""]
     return lines
 
 

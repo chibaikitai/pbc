@@ -8,11 +8,17 @@ extends AnimatableBody3D
 ## (scripts/world/town_evacuation.gd) calls start_evacuation() on the group
 ## "town_evacuees" when the player steps out of the apartment building after the quake.
 ## After `reaction_delay` seconds they run along `evac_route` to the school ground (the
-## evacuation site) and wait there, facing `wait_yaw`. Placed by
-## docs/models/make_town_scene.py (PEDESTRIANS) in scenes/world/neighborhood.tscn.
+## evacuation site) and wait there, facing `wait_yaw`. Once the player opens the gym doors
+## (GymDoor, group "gym_door", signal `opened`) they go into the hall: those waiting walk
+## in after `gym_entry_delay` seconds (a staggered stream), those still running carry on
+## past their waiting spot straight in. Each follows `gym_route` (doorway, the open aisles
+## between the mat rows) to their own mat and sits down on it facing `seat_yaw`.
+## Placed by docs/models/make_town_scene.py (PEDESTRIANS) in scenes/world/neighborhood.tscn.
 ##
 ## The body is a thin capsule on layer 1 so the player cannot walk through them; it is
-## moved directly (it never gets stuck: nothing pushes it back). Far from the camera the
+## moved directly (it never gets stuck: nothing pushes it back). From the moment they
+## head into the gym the body leaves every collision layer, so the crowd never blocks the
+## doorway or shoves the player, and the seated people inside have no collision. Far from the camera the
 ## limbs are posed less often (every third physics frame beyond POSE_FULL_DISTANCE) and
 ## not at all beyond DRAW_DISTANCE, where the mesh is hidden.
 
@@ -25,6 +31,9 @@ const MODELS: Array[PackedScene] = [
 	preload("res://assets/models/people/ped_parka.glb"),
 ]
 const MATERIAL: Material = preload("res://assets/materials/person_night.tres")
+## Inside the brightly lit gym hall the night material reads as black silhouettes: past
+## the doorway they switch to the brighter indoor people material.
+const MATERIAL_INDOOR: Material = preload("res://assets/materials/person.tres")
 ## Stride length in metres per walk cycle (2 pi of phase = two steps).
 const STRIDE: float = 1.35
 const TURN_SPEED: float = 5.0
@@ -39,6 +48,8 @@ const DRAW_DISTANCE: float = 70.0
 const POSE_FULL_DISTANCE: float = 28.0
 ## The group TownEvacuation calls start_evacuation() on (cars join it too).
 const EVACUEE_GROUP: StringName = &"town_evacuees"
+## How fast they sit down on the mat (sit amount per second).
+const SIT_SPEED: float = 1.1
 
 @export_enum("Office Man", "Office Woman", "Grandma", "High School", "Parka") var variant: int = 0
 ## Loop of points to walk through, in the parent's local space (y is ignored: the
@@ -61,6 +72,19 @@ const EVACUEE_GROUP: StringName = &"town_evacuees"
 @export_range(0.0, 5.0) var reaction_delay: float = 0.0
 ## Which way they face while waiting at the school (yaw in radians; PI / 2 = +X, the gym).
 @export var wait_yaw: float = ARRIVED_YAW
+## Into the gym once its doors open: points from the waiting spot through the doorway and
+## the aisles between the mats to the seat (the last point), in the parent's local space.
+## Empty = they stay outside.
+@export var gym_route: PackedVector3Array = PackedVector3Array()
+## Index in gym_route of the doorway point: a late runner keeps running up to it, inside
+## the hall everyone walks.
+@export var gym_door_index: int = 0
+## Seconds after the doors open before someone already waiting starts to walk in.
+@export_range(0.0, 10.0) var gym_entry_delay: float = 0.0
+@export_range(0.5, 3.0) var gym_walk_speed: float = 1.8
+## Which way they face sitting on their mat (yaw in radians).
+@export var seat_yaw: float = 0.0
+@export_enum("Knees Up", "Legs Out") var sit_style: int = HumanRig.SitStyle.KNEES_UP
 
 ## The GameState autoload. Found in _ready (read through the tree, not the autoload
 ## name, so unit tests can hand in their own instance).
@@ -76,12 +100,28 @@ var evacuation_called: bool = false
 var evacuating: bool = false
 ## True once they have reached the last point of evac_route.
 var arrived: bool = false
+## The gym's doors (GymDoor). Found in _ready / start_evacuation through the group
+## GymDoor.GROUP when left empty (unit tests hand in their own).
+var gym_door: GymDoor = null
+## True once the gym doors have opened (they go in when they can).
+var gym_called: bool = false
+## True once they have started walking into the gym (collision is off from then on).
+var entering_gym: bool = false
+## True once they have reached their seat (they sit down there).
+var seated: bool = false
+## 0 standing .. 1 sitting on the mat.
+var sit_amount: float = 0.0
 
 var _rig: HumanRig = HumanRig.new()
 var _target: int = 0
 var _evac_target: int = 0
 var _yaw: float = 0.0
 var _delay_left: float = 0.0
+var _gym_target: int = 0
+var _gym_delay_left: float = 0.0
+## A late runner carries on running up to the doorway.
+var _gym_running: bool = false
+var _indoor_material: bool = false
 ## Seconds spent standing still (drives the look-around head turns).
 var _idle_time: float = 0.0
 ## True when the limbs are not posed this frame (far from the camera).
@@ -106,6 +146,7 @@ func _ready() -> void:
 	_rig.setup(model)
 	_place_at_offset(start_offset)
 	walk_phase = fmod(start_offset * 1.7, TAU)
+	_connect_gym_door()
 
 
 func _physics_process(delta: float) -> void:
@@ -151,6 +192,41 @@ func start_evacuation() -> void:
 		return
 	evacuation_called = true
 	_delay_left = reaction_delay
+	_connect_gym_door()
+
+
+## Follows the gym doors' `opened` signal (the doors found through their group if
+## gym_door was left empty). If they are already open, go in when possible.
+func _connect_gym_door() -> void:
+	if gym_route.is_empty():
+		return
+	if gym_door == null and is_inside_tree():
+		gym_door = get_tree().get_first_node_in_group(GymDoor.GROUP) as GymDoor
+	if gym_door == null:
+		return
+	if not gym_door.opened.is_connected(_on_gym_door_opened):
+		gym_door.opened.connect(_on_gym_door_opened)
+	if gym_door.is_open:
+		_on_gym_door_opened()
+
+
+## The gym doors have started to open: those waiting walk in after gym_entry_delay,
+## those still on the way go straight in when they reach their waiting spot.
+func _on_gym_door_opened() -> void:
+	if gym_called:
+		return
+	gym_called = true
+	_gym_delay_left = gym_entry_delay
+
+
+## Starts the walk into the gym (running up to the doorway if `keep_running`).
+func _begin_gym(keep_running: bool) -> void:
+	entering_gym = true
+	_gym_running = keep_running
+	_gym_target = 0
+	# Never block the doorway or push the player from here on.
+	collision_layer = 0
+	collision_mask = 0
 
 
 ## Advances the pedestrian by delta seconds (called every physics frame).
@@ -164,13 +240,26 @@ func step(delta: float) -> void:
 			_evac_target = 0
 			if evac_cross:
 				evac_route.insert(0, Vector3(position.x, 0.0, evac_cross_z))
+	if entering_gym:
+		_step_gym(delta)
+		return
 	if evacuating:
 		var running: bool = cover_amount <= 0.0 and not arrived
 		if running:
 			_run(delta)
 			_idle_time = 0.0
+			if arrived and not gym_route.is_empty() and (gym_called or _gym_door_open()):
+				# A late runner: the doors are already open, carry straight on into the gym.
+				gym_called = true
+				_begin_gym(true)
 			_pose(RUN_STRIDE * (1.0 - cover_amount), 0.0)
 			return
+		if arrived and gym_called and not gym_route.is_empty():
+			_gym_delay_left -= delta
+			if _gym_delay_left <= 0.0:
+				_begin_gym(false)
+				_step_gym(0.0)
+				return
 		if arrived:
 			_yaw = wrapf(rotate_toward(_yaw, wait_yaw, TURN_SPEED * delta), -PI, PI)
 			rotation = Vector3(0.0, _yaw, 0.0)
@@ -184,6 +273,37 @@ func step(delta: float) -> void:
 	if moving:
 		_walk(delta)
 	_pose((1.0 - cover_amount) if moving else 0.0, 0.0)
+
+
+func _gym_door_open() -> bool:
+	return gym_door != null and gym_door.is_open
+
+
+## Into the gym along gym_route, then sitting down on the mat.
+func _step_gym(delta: float) -> void:
+	if not seated:
+		var running: bool = _gym_running and _gym_target < gym_door_index
+		var speed: float = run_speed if running else gym_walk_speed
+		_gym_target = _advance(gym_route, _gym_target, speed, delta)
+		if _gym_target > gym_door_index and not _indoor_material:
+			_indoor_material = true
+			HumanRig.set_material(model, MATERIAL_INDOOR)
+		walk_phase = fmod(walk_phase + speed / (STRIDE * (RUN_STRIDE if running else 1.0)) * PI * delta, TAU)
+		if _gym_target >= gym_route.size():
+			seated = true
+		_idle_time = 0.0
+		_pose(RUN_STRIDE if running else 1.0, 0.0)
+		return
+	_yaw = wrapf(rotate_toward(_yaw, seat_yaw, TURN_SPEED * delta), -PI, PI)
+	rotation = Vector3(0.0, _yaw, 0.0)
+	sit_amount = move_toward(sit_amount, 1.0, SIT_SPEED * delta)
+	_idle_time += delta
+	if _skip_pose:
+		return
+	var t: float = _idle_time * 0.35 + start_offset
+	var look: float = (0.45 * sin(t) + 0.15 * sin(t * 2.1 + 0.7)) * sit_amount
+	var breath: float = sin(_idle_time * 1.6 + start_offset)
+	_rig.apply_sit(sit_amount, sit_style, look, breath)
 
 
 ## Standing still (or crouched in the quake): the head turns slowly from side to side.
@@ -204,33 +324,39 @@ func _pose(walk: float, head_yaw: float) -> void:
 
 ## Runs along evac_route (no loop); stops at the last point.
 func _run(delta: float) -> void:
-	var budget: float = run_speed * delta
+	_evac_target = _advance(evac_route, _evac_target, run_speed, delta)
+	if _evac_target >= evac_route.size():
+		arrived = true
+	walk_phase = fmod(walk_phase + run_speed / (STRIDE * RUN_STRIDE) * PI * delta, TAU)
+
+
+## Moves `speed * delta` metres along the open route from point `target` on, turning
+## towards the way on. Returns the next target index, or route.size() at the end.
+func _advance(route: PackedVector3Array, target: int, speed: float, delta: float) -> int:
+	var budget: float = speed * delta
 	var pos: Vector3 = position
 	var guard: int = 0
-	while budget > 0.0 and guard < 8 and not arrived:
+	while budget > 0.0 and guard < 8 and target < route.size():
 		guard += 1
-		var goal: Vector3 = evac_route[_evac_target]
+		var goal: Vector3 = route[target]
 		goal.y = pos.y
 		var to_goal: Vector3 = goal - pos
 		var dist: float = to_goal.length()
 		if dist <= budget:
 			pos = goal
 			budget -= dist
-			if _evac_target == evac_route.size() - 1:
-				arrived = true
-			else:
-				_evac_target += 1
+			target += 1
 		else:
 			pos += to_goal / dist * budget
 			budget = 0.0
-	if not arrived:
-		var dir: Vector3 = evac_route[_evac_target] - pos
+	if target < route.size():
+		var dir: Vector3 = route[target] - pos
 		dir.y = 0.0
 		if dir.length_squared() > 0.0001:
 			_yaw = rotate_toward(_yaw, atan2(dir.x, dir.z), TURN_SPEED * 1.5 * delta)
 	position = pos
 	rotation = Vector3(0.0, _yaw, 0.0)
-	walk_phase = fmod(walk_phase + run_speed / (STRIDE * RUN_STRIDE) * PI * delta, TAU)
+	return target
 
 
 func _walk(delta: float) -> void:

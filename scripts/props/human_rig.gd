@@ -2,6 +2,7 @@ class_name HumanRig
 extends RefCounted
 ## Poses the small skeleton of the low-poly people (assets/models/people/*.glb, made by
 ## docs/models/make_people.py): walk cycle, crouch and "cover the head" (quake).
+## Pedestrians in the gym shelter also sit on the floor (apply_sit).
 ## Used by PlayerAvatar (the mirror body) and Pedestrian. No AnimationPlayer: the
 ## bones are set directly, a few quaternions per frame.
 ##
@@ -14,6 +15,10 @@ const BONE_NAMES: Array[StringName] = [
 ]
 ## How far the hips drop in a full crouch (metres).
 const CROUCH_DROP: float = 0.55
+## How far the hips drop to sit on a gym mat (the thighs rest on a mat top 8 cm up).
+const SIT_DROP: float = 0.71
+## Sitting styles for apply_sit().
+enum SitStyle { KNEES_UP, LEGS_OUT }
 
 var skeleton: Skeleton3D = null
 var _bones: Dictionary[StringName, int] = {}
@@ -114,3 +119,56 @@ func _rot(bone_name: StringName, angle: float) -> void:
 	var idx: int = _bones.get(bone_name, -1)
 	if idx >= 0:
 		skeleton.set_bone_pose_rotation(idx, Quaternion(Vector3.RIGHT, angle))
+
+
+## Sitting on the floor: amount 0 = standing .. 1 = seated (blends the hips down and the
+## legs round, so the same call shows them sitting down). style: SitStyle.KNEES_UP (knees
+## drawn up, arms round them) or SitStyle.LEGS_OUT (legs out in front, leaning back on the
+## hands). head_yaw turns the head (looking around); breath 0..1 is a slow idle sway.
+func apply_sit(amount: float, style: int, head_yaw: float = 0.0, breath: float = 0.0) -> void:
+	if skeleton == null:
+		return
+	var a: float = clampf(amount, 0.0, 1.0)
+	var knees_up: bool = style == SitStyle.KNEES_UP
+	var thigh: float = (-2.5 if knees_up else -1.57) * a
+	var shin: float = (2.05 if knees_up else 0.0) * a
+	if not knees_up:
+		# Half way down the knees bend like a crouch, then the legs straighten out.
+		shin = 1.6 * sin(a * PI)
+	var splay: float = (0.1 if knees_up else 0.06) * a
+	_rot_xz(&"ThighL", thigh, splay)
+	_rot_xz(&"ThighR", thigh, -splay)
+	_rot(&"ShinL", shin)
+	_rot(&"ShinR", shin)
+
+	var hips: int = _bones.get(&"Hips", -1)
+	if hips >= 0:
+		skeleton.set_bone_pose_position(hips, _hips_rest + Vector3(0.0, -SIT_DROP * a, 0.0))
+		skeleton.set_bone_pose_rotation(hips, Quaternion.IDENTITY)
+
+	var lean: float = (0.32 if knees_up else -0.38) + 0.03 * breath
+	_rot(&"Spine", lean * a)
+	var head: int = _bones.get(&"Head", -1)
+	if head >= 0:
+		var pitch: float = (-0.3 if knees_up else 0.22) * a
+		skeleton.set_bone_pose_rotation(head, Quaternion(Vector3.UP, head_yaw) * Quaternion(Vector3.RIGHT, pitch))
+
+	# Arms: round the knees, or back with the hands on the floor behind the hips.
+	var upper: float = (-0.75 if knees_up else 0.68) * a
+	var spread: float = (-0.1 if knees_up else 0.3) * a
+	var fore: float = (-1.0 if knees_up else 0.05) * a
+	for side: float in [1.0, -1.0]:
+		var up_idx: int = _bones.get(&"UpperArmL" if side > 0.0 else &"UpperArmR", -1)
+		var fore_idx: int = _bones.get(&"ForearmL" if side > 0.0 else &"ForearmR", -1)
+		if up_idx >= 0:
+			skeleton.set_bone_pose_rotation(up_idx, Quaternion.from_euler(Vector3(upper, 0.0, side * (0.06 + spread))))
+		if fore_idx >= 0:
+			# Knees up: the forearms swing in to meet in front of the shins.
+			var twist: float = -side * (0.9 if knees_up else 0.0) * a
+			skeleton.set_bone_pose_rotation(fore_idx, Quaternion.from_euler(Vector3(-0.15 + fore, twist, 0.0)))
+
+
+func _rot_xz(bone_name: StringName, x: float, z: float) -> void:
+	var idx: int = _bones.get(bone_name, -1)
+	if idx >= 0:
+		skeleton.set_bone_pose_rotation(idx, Quaternion.from_euler(Vector3(x, 0.0, z)))
