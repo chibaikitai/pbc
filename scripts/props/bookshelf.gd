@@ -34,12 +34,12 @@ extends Interactable
 	"Book_28": "book_28",
 	"Book_29": "book_29",
 }
-@export var take_prompt: String = "[E] Take Out %s"
-@export var put_back_prompt: String = "[E] Put Back %s"
+@export var take_prompt_key: String = "prompt.item.take_out"
+@export var put_back_prompt_key: String = "prompt.item.put_back"
 @export var model_path: NodePath = ^"Model"
-@export var holding_hint: String = "[%s] Put in Bag   [%s] Put Back (aim at the shelf)"
-@export var bagged_toast: String = "Put %s in the bag   ([%s] Take Out)"
-@export var already_bagged_toast: String = "You already have a %s in the bag"
+@export var holding_hint_key: String = "notice.item.holding"
+@export var bagged_toast_key: String = "notice.item.bagged"
+@export var already_bagged_toast_key: String = "notice.item.already_bagged"
 @export var toast_seconds: float = 2.0
 
 const HINT_LAYER: int = 3  # above the HUD, below the fade (5) and the bag UI (10)
@@ -61,7 +61,7 @@ func _ready() -> void:
 			push_warning("BookshelfProp: no mesh named %s" % node_name)
 			continue
 		var item := ShelfItemProp.new()
-		item.setup(mesh, pickable_items[node_name], take_prompt, put_back_prompt, catalog_ids.get(node_name, ""))
+		item.setup(mesh, pickable_items[node_name], GameText.get_text(take_prompt_key), GameText.get_text(put_back_prompt_key), catalog_ids.get(node_name, ""))
 		adopt(item)
 	GameState.phase_changed.connect(_on_phase_changed)
 	_bind_inventory.call_deferred()
@@ -89,7 +89,7 @@ func adopt(item: ShelfItemProp) -> void:
 func get_prompt() -> String:
 	if ShelfItemProp.held != null and GameState.current_phase == GameState.Phase.PREP \
 			and ShelfItemProp.held.can_put_back() and not ShelfItemProp.busy:
-		return put_back_prompt % ShelfItemProp.held.item_name
+		return GameText.format(put_back_prompt_key, [ShelfItemProp.held.item_name])
 	return ""
 
 
@@ -147,10 +147,10 @@ func _on_item_taken() -> void:
 
 
 func _hold_text() -> String:
-	var text: String = holding_hint % ["T", InputLabels.for_action(&"interact")]
+	var text: String = GameText.format(holding_hint_key, ["T", InputLabels.for_action(&"interact")])
 	var held: ShelfItemProp = ShelfItemProp.held
 	if held != null and not held.use_label.is_empty():
-		text += "   [%s] %s" % [InputLabels.for_action(&"item_use"), held.use_label]
+		text += GameText.format("notice.item.holding_use", [InputLabels.for_action(&"item_use"), held.use_label])
 	return text
 
 
@@ -184,7 +184,7 @@ func _hide_hint() -> void:
 
 func _on_item_bagged(item_name: String) -> void:
 	_kill_toast()
-	_hint.text = bagged_toast % [item_name, InputLabels.for_action(&"bag_take_out")]
+	_hint.text = GameText.format(bagged_toast_key, [item_name, InputLabels.for_action(&"bag_take_out")])
 	_hint.modulate.a = 1.0
 	_hint.visible = true
 	_toast_tween = create_tween()
@@ -195,7 +195,7 @@ func _on_item_bagged(item_name: String) -> void:
 
 func _on_bag_refused(item_name: String) -> void:
 	_kill_toast()
-	_hint.text = already_bagged_toast % item_name.to_lower()
+	_hint.text = GameText.format(already_bagged_toast_key, [item_name.to_lower()])
 	_hint.modulate.a = 1.0
 	_hint.visible = true
 	_toast_tween = create_tween()

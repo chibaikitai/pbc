@@ -92,22 +92,22 @@ flowchart LR
 |---|---|---|---|
 | **E1 Elevator or stairs** | In the corridor the elevator is a trap: going down in it stops the cab between floors. The text says you should never take the elevator after an earthquake, the clock runs backwards (**time slip**, as in E3) and you are back in the **corridor outside your door**, with your back to it, looking out over the town, with the mission "Get Out Without the Elevator". The emergency stairs door is at the end of the corridor. | 19 Stairs | You choose the stairs |
 | **E2 Down the stairs** | Crouch on the landing, then a black screen counts 5F to 1F. You arrive in the 1F lobby ("Now get out of the building!"). The route is recorded. | 19 Stairs | You walk out |
-| **E3 Out on the street** | You step out of the building. If the gas valve or the breaker is still on, then once you are about 16 m away with a clear view of the 6th floor (or 40 m away in any case), the view turns up by itself and you see a room on the 6th floor burning: your apartment. The text only hints at the cause ("an electrical leak", "leaking gas"); it never says what to do. The clock runs backwards (**time slip**) and you are back in the room after the quake, in front of the entrance door with your back to it (the door is shut again), with a mission such as "Prevent the Electrical Leak"; the Profile overlay (`P`) shows the same mission until it is done. Everything you did stays; the way out is undone. Leave again: if both are off, nothing burns. | (none) | Nothing is left on |
-| **E4 Street to the gym** | Follow the green evacuation signs and the phone's map, about 170 m with three turns, to the primary-school gym. | (free exploring) | You reach the gym doors |
-| **E5 Gym doors** | `[E]` slides the doors open; walk into the hall. The run ends (Game Clear). | (none) | The final result opens |
+| **E3 Out on the street** | You step out of the building. If the gas valve or the breaker is still on, then once you are about 16 m away with a clear view of the 6th floor (or 40 m away in any case), the view turns up by itself and you see a room on the 6th floor burning: your apartment. The text only hints at the cause ("an electrical leak", "leaking gas"); it never says what to do. The clock runs backwards (**time slip**) and you are back in the room after the quake with a mission such as "Prevent the Electrical Leak"; the Profile overlay (`P`) shows the same mission until it is done. Everything you did stays; the way out is undone. Leave again: if both are off, nothing burns. | (none) | Nothing is left on |
+| **E4 Street to the gym** | Follow the green evacuation signs and the phone's map, about 170 m with three turns, to the primary-school gym. | (free exploring) | You reach the gym entrance |
+| **E5 Gym shelter** | Walk through the open gym doors into the hall (`GymShelterGoal`). The run ends (Game Clear). | (none) | The final result opens |
 
 After E5 (or a Game Over): **Screen 20 Final Result** shows both scores and what to learn ("Learn More").
 
 Phase changes: `PREP` at Game Start, `QUAKE` when the shaking starts (Q1), `MITIGATION` when it stops (M1),
-`EVACUATION` when the player goes down the stairs after the quake (E2) or opens the gym doors (E5). The time slip (E3) sets the phase back to `MITIGATION` and counts in `GameState.time_slips`.
+`EVACUATION` when the player goes down the stairs after the quake (E2) or enters the gym shelter hall (E5). The time slip (E3) sets the phase back to `MITIGATION` and counts in `GameState.time_slips`.
 Screen numbers match the GitHub issues: **issue number = screen number + 1** (Screen 12 = #13).
-Still open: #5 (Screen 04, item discovery), #15 (Screen 14) and #17 (Screen 16, breaker).
+Still open among screen issues: #5 (Screen 04, item discovery).
 
 ### Scoring
 
-- **Preparation Score:** from the items packed in the bag (item data in `assets/data/`, rules in `scripts/data/scoring.gd`).
+- **Preparation Score:** from the items packed in the bag (item data in `scripts/data/`, rules in `scripts/data/scoring.gd`).
 - **Response Score (100):** taking cover (30, faster is better), the stairs (40), gas shut off (15) and breaker shut off (15).
-- Game Over: a hazard hits you. The elevator and leaving the gas or the breaker on are not Game Overs: they send you back in time (`GameState.time_slips` counts them). Game Clear: you open the gym doors.
+- Game Over: a hazard hits you, or you are trapped in the elevator. Game Clear: you reach the gym shelter hall after the earthquake.
 - HARU owns the final scoring review (#74). Change weights only in `scoring.gd`, with tests.
 
 ### Where things live
@@ -130,9 +130,12 @@ docs/                     rules, content text (docs/content), models and tools
 |---|---|
 | `W` `A` `S` `D` / mouse | Move / look |
 | `E` | Interact, continue on a message screen |
-| `C` | Crouch |
+| `C` | Crouch (hold) |
+| `F` | Toggle the phone flashlight (or use a held item such as the first aid kit or mobile battery) |
+| `T` / `R` | Put a held item in the bag / take the last bagged item out (`R` also rotates an item in the bag UI) |
 | `P` / `B` / `G` | Profile / Bag / How to Play guide (press again to close) |
 | `Up` | Take out the phone while exploring (arrows move, `Enter` or `Space` open, `Backspace` back) |
+| `Esc` | Close an overlay or cancel a mini-game |
 
 ## Debug keys (development only)
 
@@ -162,7 +165,7 @@ the bag or the phone is open.
 - **Every PR needs a Godot screenshot** (or short GIF) in the description. For UI changes show before and after. Claude cannot take Godot screenshots, so add them yourself.
 - Only one person edits `apartment_1k.tscn` or rebakes the lightmap at a time; say so in the team chat first. Build new props as their own `scenes/props/*.tscn`.
 - Commit the `.uid` and `.import` files that come with new or moved scripts and assets. Do not commit `.godot/`, or `.import` / `.tres` changes that only appear because Godot was opened.
-- Keep the web build working: no threads, no Forward+ effects, one or two shadow lights per room, no extra real lights. Test the `web-build` artifact from CI before merging UI, input, audio or rendering changes.
+- Keep the web build working: no threads, no Forward+ effects, no real-time shadows on any light, no extra real lights. Test the `web-build` artifact from CI before merging UI, input, audio or rendering changes.
 - Player-facing text goes through `GameText` / `ScreenTexts`, in plain Latin characters (arrows and emoji show as empty boxes in the browser).
 
 | Member | GitHub | Focus |

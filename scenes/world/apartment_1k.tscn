@@ -5,7 +5,6 @@
 [ext_resource type="LightmapGIData" uid="uid://bsuams2q5lvrf" path="res://scenes/world/apartment_1k.lmbake" id="2_prbg3"]
 [ext_resource type="PackedScene" uid="uid://3s7oqoc00ilt" path="res://scenes/player/player.tscn" id="2_ytumw"]
 [ext_resource type="PackedScene" uid="uid://3tnin7w3uk5x" path="res://scenes/props/circuit_breaker.tscn" id="3_fc6vu"]
-[ext_resource type="PackedScene" uid="uid://dh1umeioetgwb" path="res://scenes/ui/mock_bag_ui.tscn" id="7_u3u0o"]
 [ext_resource type="Script" uid="uid://djuhbywtqqec" path="res://scripts/world/quake_controller.gd" id="8_quake"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debrief_ui.tscn" id="9_debrief"]
 [ext_resource type="PackedScene" path="res://scenes/ui/exploration_ui.tscn" id="40_exploration_ui"]
@@ -771,12 +770,6 @@ theme_override_constants/margin_top = 12
 [node name="DebugStatusLabel" type="Label" parent="DebugUI/MarginContainer" unique_id=286492772]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="BagLayer" type="CanvasLayer" parent="." unique_id=1225919334]
-layer = 10
-visible = false
-
-[node name="MockBagUI" parent="BagLayer" unique_id=1957031861 instance=ExtResource("7_u3u0o")]
 
 [node name="DebriefLayer" type="CanvasLayer" parent="." unique_id=108414595]
 layer = 20

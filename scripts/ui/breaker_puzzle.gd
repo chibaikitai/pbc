@@ -260,9 +260,9 @@ func _draw_success_overlay() -> void:
 	_success_overlay.draw_rect(Rect2(Vector2.ZERO, area), Color(0.03, 0.09, 0.08, 0.84))
 	_success_overlay.draw_rect(banner, Color("173d39"))
 	_success_overlay.draw_rect(banner, Color("68e6a4"), false, 3.0 * scale_factor)
-	_success_overlay.draw_string(font, Vector2(banner.position.x, area.y * 0.48), "MISSION COMPLETED",
+	_success_overlay.draw_string(font, Vector2(banner.position.x, area.y * 0.48), GameText.get_text("screen.minigame.completed"),
 			HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, maxi(20, int(52 * scale_factor)), Color("e6ffce"))
-	_success_overlay.draw_string(font, Vector2(banner.position.x, area.y * 0.55), "Breaker shut off",
+	_success_overlay.draw_string(font, Vector2(banner.position.x, area.y * 0.55), GameText.get_text("screen.breaker.completed_sub"),
 			HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, maxi(12, int(20 * scale_factor)), Color("fff0d0"))
 
 

@@ -1,4 +1,6 @@
 extends CharacterBody3D
+## First-person player controller: WASD movement, mouse look with browser Pointer Lock,
+## crouching (`StandCheck` ceiling clearance), camera shake, and Layer-2 raycast interaction.
 
 @export var speed: float = 4.0
 @export var crouch_speed: float = 2.2

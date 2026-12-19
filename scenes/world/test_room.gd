@@ -1,8 +1,8 @@
 extends Node3D
+## Main level controller for `apartment_1k.tscn`. Wires `GameState`, `ScreenFlow`,
+## `PackingInventory`, the HUD objective banner, the gas/breaker 2D puzzles, and `DebriefUI`.
 
 @onready var player: CharacterBody3D = $Player
-@onready var bag_layer: CanvasLayer = $BagLayer
-@onready var bag_ui: Control = $BagLayer/MockBagUI
 @onready var debrief_layer: CanvasLayer = $DebriefLayer
 @onready var debrief_ui: DebriefUI = $DebriefLayer/DebriefUI
 @onready var screen_flow: ScreenFlow = $ScreenFlow
@@ -29,11 +29,8 @@ func _ready() -> void:
 	add_child(inventory)
 	var pickups: PackingPickupSpawner = PackingPickupSpawner.new()
 	add_child(pickups)
-	GameState.bag_packing_requested.connect(_on_bag_packing_requested)
 	GameState.evacuation_completed.connect(_on_evacuation_completed)
 	GameState.state_changed.connect(_on_state_changed)
-	if is_instance_valid(bag_ui):
-		bag_ui.packing_finished.connect(_on_bag_packing_finished)
 	screen_flow.elevator_trap_finished.connect(_show_debrief)
 	var elevator: Node = get_node_or_null("Props/Exterior/Elevator")
 	if elevator != null and elevator.has_signal(&"entrapment_triggered"):
@@ -46,7 +43,7 @@ func _ready() -> void:
 			bed.connect(&"woke_up", _update_quake_alert)
 	_connect_home_arrival()
 	_on_state_changed()
-	# Layer 10 (like BagLayer): the 2D mini-games. Only one of them is open at a time.
+	# Layer 10: the 2D mini-games (gas valve and breaker). Only one of them is open at a time.
 	var puzzle_layer: CanvasLayer = CanvasLayer.new()
 	puzzle_layer.name = "PuzzleLayer"
 	puzzle_layer.layer = 10
@@ -205,12 +202,6 @@ func _prep_objective_key() -> String:
 	return HomeArrival.prep_objective_key(GameState.current_phase, home_reached, GameState.bag_packed)
 
 
-func _on_bag_packing_requested() -> void:
-	bag_layer.visible = true
-	player.can_move = false
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-
-
 ## Screen 15 (#16): the gas valve dials. The player is frozen while it is open.
 func _open_gas_puzzle() -> void:
 	if not player.can_move or gas_puzzle.visible:
@@ -256,12 +247,6 @@ func _resume_after_puzzle() -> void:
 	# One frame later, so the key that closed the puzzle is not also handled by the player.
 	await get_tree().process_frame
 	player.can_move = true
-
-
-func _on_bag_packing_finished() -> void:
-	bag_layer.visible = false
-	# Screen 07: ScreenFlow shows the Preparation Score, then gives control back.
-	screen_flow.show_preparation_result()
 
 
 func _on_evacuation_completed() -> void:

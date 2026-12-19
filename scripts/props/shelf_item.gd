@@ -45,8 +45,8 @@ var item_name: String = "Item"
 var item_id: String = ""
 ## What [F] does with the held item ("Turn On Light"); empty = nothing to do.
 var use_label: String = ""
-var take_prompt: String = "[E] Take Out %s"
-var put_back_prompt: String = "[E] Put Back %s"
+var take_prompt: String = ""
+var put_back_prompt: String = ""
 
 var _visual: Node3D = null  # the mesh (or whole model) that is shown and carried
 var _shape: CollisionShape3D = null
@@ -122,10 +122,12 @@ func get_prompt() -> String:
 	if held != null:
 		if not held.can_put_back():
 			return ""
-		return put_back_prompt % held.item_name
+		var back_fmt: String = held.put_back_prompt if not held.put_back_prompt.is_empty() else GameText.get_text("prompt.item.put_back")
+		return back_fmt % held.item_name
 	if not _in_take_range():
 		return ""
-	return take_prompt % item_name
+	var take_fmt: String = take_prompt if not take_prompt.is_empty() else GameText.get_text("prompt.item.take_out")
+	return take_fmt % item_name
 
 
 func interact(interactor: Node) -> void:

@@ -1,5 +1,6 @@
 class_name ElevatorButton
 extends Interactable
+## Button on an inside or outside elevator panel (floor selection, door open/close, or call).
 
 @export var elevator: Node3D
 @export_enum("toggle", "open", "close", "floor", "call") var action: String = "toggle"

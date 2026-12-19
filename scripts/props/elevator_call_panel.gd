@@ -1,5 +1,6 @@
 class_name ElevatorCallPanel
 extends Node3D
+## Hallway elevator call panel: assigns `floor_number` to its child call buttons on ready.
 
 @export var floor_number: int = 6
 

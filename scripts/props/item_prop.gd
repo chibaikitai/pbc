@@ -42,8 +42,8 @@ const FIRST_AID_OUT: Dictionary = {
 ## Stand the item with its light pointing straight down (flashlight on the desk).
 @export var light_down: bool = false
 @export var pickable: bool = true
-@export var take_prompt: String = "[E] Take %s"
-@export var put_back_prompt: String = "[E] Put Back %s"
+@export var take_prompt_key: String = "prompt.item.take"
+@export var put_back_prompt_key: String = "prompt.item.put_back"
 
 var item: ShelfItemProp = null
 
@@ -85,17 +85,17 @@ func _ready() -> void:
 	if not pickable:
 		return
 	item = ShelfItemProp.new()
-	item.setup_model(model, display_name, take_prompt, put_back_prompt, catalog_item_id)
+	item.setup_model(model, display_name, GameText.get_text(take_prompt_key), GameText.get_text(put_back_prompt_key), catalog_item_id)
 	if hold_basis is Basis:
 		item.set_hold_basis(hold_basis as Basis)
 	item.used.connect(_on_used)
 	match kind:
 		Kind.FLASHLIGHT:
-			item.use_label = "Turn On Light"
+			item.use_label = GameText.get_text("prompt.item.use_light_on")
 		Kind.FIRST_AID:
-			item.use_label = "Open"
+			item.use_label = GameText.get_text("prompt.item.use_open")
 		Kind.BATTERY:
-			item.use_label = "Charge Phone"
+			item.use_label = GameText.get_text("prompt.item.use_charge")
 	_adopt.call_deferred()
 
 
@@ -179,7 +179,7 @@ func _toggle_light() -> void:
 	_light_on = not _light_on
 	_beam.visible = _light_on
 	_set_glow(_light_on)
-	item.use_label = "Turn Off Light" if _light_on else "Turn On Light"
+	item.use_label = GameText.get_text("prompt.item.use_light_off" if _light_on else "prompt.item.use_light_on")
 	_refresh_hint()
 
 
@@ -210,8 +210,8 @@ func _toggle_pouch() -> void:
 		_anim.play(ZIPPER_ANIMATION, -1.0, ZIPPER_SPEED, false)
 		await _anim.animation_finished
 		await _move_contents(true)
-		_tell("Inside: adhesive bandages, a bandage roll and antiseptic")
-		item.use_label = "Close"
+		_tell(GameText.get_text("notice.item.first_aid_contents"))
+		item.use_label = GameText.get_text("prompt.item.use_close")
 	else:
 		item.use_label = ""
 		_refresh_hint()
@@ -220,7 +220,7 @@ func _toggle_pouch() -> void:
 		_anim.play(ZIPPER_ANIMATION, -1.0, -ZIPPER_SPEED, true)
 		await _anim.animation_finished
 		_zip_open = false
-		item.use_label = "Open"
+		item.use_label = GameText.get_text("prompt.item.use_open")
 	_zip_busy = false
 	_refresh_hint()
 
@@ -248,7 +248,7 @@ func _charge_phone() -> void:
 	if phone == null:
 		return
 	if phone.battery_level >= 0.999:
-		_tell("Your phone is already fully charged")
+		_tell(GameText.get_text("notice.item.phone_already_charged"))
 		return
 	_charging = true
 	item.use_label = ""
@@ -256,13 +256,13 @@ func _charge_phone() -> void:
 	# The battery goes into the bag and charges the phone there.
 	item.put_in_bag()
 	await item.bagged
-	_tell("Charging your phone in the bag. It will be done in 5 minutes.")
+	_tell(GameText.get_text("notice.item.phone_charging"))
 	phone.charge_to(1.0, CHARGE_SECONDS)
 	await get_tree().create_timer(CHARGE_SECONDS).timeout
 	_charging = false
 	_set_glow(false)
-	item.use_label = "Charge Phone"
-	_tell("Your phone is fully charged (100%)")
+	item.use_label = GameText.get_text("prompt.item.use_charge")
+	_tell(GameText.get_text("notice.item.phone_charged"))
 
 
 # --- Glow -------------------------------------------------------------------------------

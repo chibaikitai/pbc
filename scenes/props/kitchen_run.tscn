@@ -208,8 +208,8 @@ shape = SubResource("Shape_drawer")
 [node name="FridgeUpperBody" type="StaticBody3D" parent="Model/Kitchen/FridgeDoorUpper"]
 collision_layer = 3
 script = ExtResource("2_door")
-open_prompt = "[E] Open Freezer"
-close_prompt = "[E] Close Freezer"
+open_prompt_key = "prompt.freezer.open"
+close_prompt_key = "prompt.freezer.close"
 open_angle_deg = -90.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/FridgeDoorUpper/FridgeUpperBody"]
@@ -219,8 +219,8 @@ shape = SubResource("Shape_fridge_upper")
 [node name="FridgeLowerBody" type="StaticBody3D" parent="Model/Kitchen/FridgeDoorLower"]
 collision_layer = 3
 script = ExtResource("2_door")
-open_prompt = "[E] Open Fridge"
-close_prompt = "[E] Close Fridge"
+open_prompt_key = "prompt.fridge.open"
+close_prompt_key = "prompt.fridge.close"
 open_angle_deg = -90.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/FridgeDoorLower/FridgeLowerBody"]
@@ -230,8 +230,8 @@ shape = SubResource("Shape_fridge_lower")
 [node name="MicrowaveDoorBody" type="StaticBody3D" parent="Model/Kitchen/FridgeRack/Microwave/MicrowaveDoor"]
 collision_layer = 3
 script = ExtResource("2_door")
-open_prompt = "[E] Open Microwave"
-close_prompt = "[E] Close Microwave"
+open_prompt_key = "prompt.microwave.open"
+close_prompt_key = "prompt.microwave.close"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Kitchen/FridgeRack/Microwave/MicrowaveDoor/MicrowaveDoorBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1705, 0.135, 0.0125)

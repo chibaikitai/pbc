@@ -6,9 +6,9 @@ extends Interactable
 @export var knob_pivot: Node3D
 @export var flame_anchor: Node3D
 @export var knob_turn_deg: float = -90.0
-@export var ignite_prompt: String = "[E] Ignite Burner"
-@export var extinguish_prompt: String = "[E] Turn Off Burner"
-@export var no_gas_prompt: String = "[Gas is shut off]"
+@export var ignite_prompt_key: String = "prompt.stove.ignite"
+@export var extinguish_prompt_key: String = "prompt.stove.extinguish"
+@export var no_gas_prompt_key: String = "prompt.stove.no_gas"
 
 const FLAME_COUNT: int = 14
 const RING_RADIUS: float = 0.034
@@ -30,10 +30,10 @@ func _ready() -> void:
 
 func get_prompt() -> String:
 	if lit:
-		return extinguish_prompt
+		return GameText.get_text(extinguish_prompt_key)
 	if GameState.gas_shut_off:
-		return no_gas_prompt
-	return ignite_prompt
+		return GameText.get_text(no_gas_prompt_key)
+	return GameText.get_text(ignite_prompt_key)
 
 
 func interact(interactor: Node) -> void:
