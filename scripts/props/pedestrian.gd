@@ -182,6 +182,8 @@ var waiting_for_car: bool = false
 ## True after a time slip until the next start_evacuation(): they walk their loop again
 ## as at the start of the game, although it is after the quake.
 var walking_again: bool = false
+## True while ScreenFlow holds the crowd still (set_held); nothing moves or animates.
+var held: bool = false
 var _car_half: PackedVector2Array = PackedVector2Array()
 
 
@@ -204,8 +206,17 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if held:
+		return
 	_skip_pose = _pose_skipped_this_frame()
 	step(delta)
+
+
+## Holds them still where they are (walking, running or sitting) while a mission screen or a
+## phone notification is open (ScreenFlow, through TownEvacuation.hold_crowd()), so nobody
+## moves on while the player reads; false lets them carry on from the same moment.
+func set_held(on: bool) -> void:
+	held = on
 
 
 ## Far from the camera the limbs are posed every third frame; out of sight never.
