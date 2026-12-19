@@ -98,6 +98,8 @@ var clips_view: PhoneClipsView
 ## The Map app's map. ScreenFlow feeds it the player's pose through set_map_pose().
 var map_view: PhoneMapView
 
+## Charge of the phone, 0.0 - 1.0. A mobile battery (ItemProp) fills it up.
+var battery_level: float = 0.35
 var _open: bool = false
 var _alert_mode: bool = false
 ## False while the phone rings before the Alerts app opens, and while it slides away.
@@ -170,6 +172,7 @@ var _cap_rows: Array[HFlowContainer] = []
 
 
 func _ready() -> void:
+	add_to_group(&"smartphone")
 	visible = false
 	_create_sound_players()
 	_build_status_icons()
@@ -187,6 +190,13 @@ func _ready() -> void:
 
 
 # --- Public API -------------------------------------------------------------------
+
+## Fills the battery up to `target` over `seconds` (the status bar icon follows it).
+func charge_to(target: float, seconds: float) -> Tween:
+	var tween: Tween = create_tween()
+	tween.tween_method(_set_battery_level, battery_level, clampf(target, 0.0, 1.0), seconds)
+	return tween
+
 
 ## Alert mode: ring and vibrate, rise, then open the Alerts app. Closing emits alert_closed.
 func show_alert() -> void:
@@ -1273,6 +1283,11 @@ func _draw_signal_fallback(slot: Control) -> void:
 		slot.draw_rect(rect, TEXT_COLOR)
 
 
+func _set_battery_level(value: float) -> void:
+	battery_level = value
+	battery_slot.queue_redraw()
+
+
 func _draw_battery_fallback(slot: Control) -> void:
 	var tip: float = slot.size.x * 0.1
 	var body: Rect2 = Rect2(0, slot.size.y * 0.1, slot.size.x - tip, slot.size.y * 0.8)
@@ -1280,8 +1295,9 @@ func _draw_battery_fallback(slot: Control) -> void:
 	slot.draw_rect(body, TEXT_COLOR, false, line)
 	slot.draw_rect(Rect2(body.end.x, slot.size.y * 0.35, tip, slot.size.y * 0.3), TEXT_COLOR)
 	var inner: Rect2 = body.grow(-line * 1.6)
-	inner.size.x *= 0.78
-	slot.draw_rect(inner, Color(0.45, 0.9, 0.5))
+	inner.size.x *= battery_level
+	var fill: Color = Color(0.45, 0.9, 0.5) if battery_level > 0.2 else Color(0.95, 0.35, 0.3)
+	slot.draw_rect(inner, fill)
 
 
 ## The shindo scale 0 - 7 as ten blocks from calm green to red; 5 Upper is raised and outlined.
