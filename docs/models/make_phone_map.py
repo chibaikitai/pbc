@@ -4,6 +4,8 @@
 
 Writes assets/images/phone/town_map.png from the town layout in make_town_scene.py
 (building footprints come from the glb bounds, so run the model generators first).
+Like a street map: roads, buildings, home, the store and the school's name. It does not
+mark the shelter or the way there; the player finds that from the street signs.
 Re-run it whenever the town layout changes.
 
 Orientation (keep in step with scripts/ui/phone_map_view.gd): up is world +Z (the school
@@ -41,8 +43,6 @@ STORE = (120, 200, 190)
 HOME = (90, 140, 235)
 SCHOOL_GROUND = (205, 224, 186)
 SCHOOL_BUILDING = (190, 205, 175)
-SHELTER = (46, 170, 90)
-ROUTE = (30, 160, 80)
 TEXT = (60, 60, 66)
 
 APARTMENT = ((-5.6, -9.8), (7.6, 3.7))   # the apartment's footprint (x0, z0), (x1, z1)
@@ -115,41 +115,18 @@ def main():
             fill = SHOP
         elif model == "convenience_store":
             fill = STORE
-        elif model == "school_main":
+        elif model in ("school_main", "school_gym"):
             fill = SCHOOL_BUILDING
-        elif model == "school_gym":
-            fill = SHELTER
         rect(d, x0, z0, x1, z1, fill, BUILDING_EDGE, 2)
     (ax0, az0), (ax1, az1) = APARTMENT
     rect(d, ax0, az0, ax1, az1, HOME, (40, 80, 170), 3)
-
-    # The evacuation route: a dashed green line with a dot at each end.
-    pts = [px(x, z) for x, z in town.EVAC_ROUTE]
-    dash, gap, lw = 18, 10, 9
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        length = math.hypot(x1 - x0, y1 - y0)
-        t = 0.0
-        while t < length:
-            t1 = min(t + dash, length)
-            d.line([(x0 + (x1 - x0) * t / length, y0 + (y1 - y0) * t / length),
-                    (x0 + (x1 - x0) * t1 / length, y0 + (y1 - y0) * t1 / length)], fill=ROUTE, width=lw)
-            t = t1 + gap
-    ex, ey = pts[-1]
-    d.ellipse([ex - 12, ey - 12, ex + 12, ey + 12], fill=ROUTE, outline=(255, 255, 255), width=3)
 
     # Labels.
     label(d, "HOME", (ax0 + ax1) / 2, (az0 + az1) / 2, 30, fill=(255, 255, 255), halo=(40, 80, 170))
     store = [p for p in town.BUILDINGS if p[0] == "convenience_store"][0]
     label(d, "1019", store[1], store[2] + 2.0, 26)
-    gym = [p for p in town.BUILDINGS if p[0] == "school_gym"][0]
-    label(d, "SHELTER", gym[1], gym[2] + 2.5, 34, fill=(255, 255, 255), halo=(20, 110, 55))
-    label(d, "(GYM)", gym[1], gym[2] - 3.5, 24, fill=(255, 255, 255), halo=(20, 110, 55))
     label(d, "SAKURA", -12.0, 61.0, 24, fill=(40, 90, 50))
     label(d, "ELEMENTARY SCHOOL", -12.0, 56.5, 24, fill=(40, 90, 50))
-    for x, z, yaw, _ in town.EVAC_SIGNS:
-        sx, sy = px(x, z)
-        d.ellipse([sx - 6, sy - 6, sx + 6, sy + 6], fill=(240, 120, 40), outline=(255, 255, 255), width=2)
-
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     img.save(OUT, optimize=True)
     print("wrote", os.path.relpath(OUT, ROOT), img.size)

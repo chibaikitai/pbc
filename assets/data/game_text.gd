@@ -147,7 +147,7 @@ const TEXT: Dictionary[String, String] = {
 	"phone.hint.like": "[%s] Like",
 	"phone.hint.next": "[%s] Next",
 	"phone.hint.zoom": "[%s/%s] Zoom",
-	"phone.map.caption": "Blue arrow: you. Green line: the way to the shelter (school gym).",
+	"phone.map.caption": "Blue arrow: you and your direction.",
 	# Clips app (a made-up short-video feed; creators and numbers are not real).
 	"phone.clips.tab_following": "Following",
 	"phone.clips.tab_for_you": "For You",
