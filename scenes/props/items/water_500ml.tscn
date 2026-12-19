@@ -7,6 +7,5 @@
 script = ExtResource("1_item")
 catalog_item_id = "water_500ml"
 display_name = "Water (500 ml Bottle)"
-model_scale = 0.127
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
