@@ -1,0 +1,152 @@
+class_name EmergencyStairs
+extends Node3D
+## Screen 19 (#20): the emergency stairs, the safe way down after the earthquake.
+##
+## Behind the stairwell door the player stands on the landing (the StairsTop trigger). The
+## instruction asks them to stay low: crouching for a moment starts the descent, standing up
+## keeps the hint on screen. The descent is a short scene (fade, floor numbers 5F..1F) that
+## ends outside the building on the ground floor, where the run ends as a Game Clear through
+## GameState.complete_evacuation() (the level controller shows Screen 20). The route is
+## recorded as Route.STAIRS so the scoring and the final review can see it.
+## The elevator is never involved.
+
+signal descent_started
+## The player stands outside on the ground floor and the run is about to end.
+signal descent_finished
+
+## Seconds the player must stay crouched on the landing before going down.
+@export var crouch_hold_seconds: float = 0.8
+## Floors passed on the way down (the apartment is on the 6th floor).
+@export var floors: Array[int] = [5, 4, 3, 2, 1]
+@export var floor_seconds: float = 0.55
+## Where the player stands, and which way they look, after reaching the ground floor.
+@export var ground_position: Vector3 = Vector3(1.1, -14.85, -11.6)
+@export var ground_yaw_deg: float = 0.0
+@export var arrive_pause_seconds: float = 1.6
+
+var is_descending: bool = false
+var is_finished: bool = false
+
+var _player: CharacterBody3D = null
+var _crouch_time: float = 0.0
+var _hint: Label = null
+var _fade: ColorRect = null
+
+@onready var _top: Area3D = $StairsTop
+
+
+func _ready() -> void:
+	_build_overlay()
+	_top.body_entered.connect(_on_top_body_entered)
+	_top.body_exited.connect(_on_top_body_exited)
+	set_process(false)
+
+
+func _process(delta: float) -> void:
+	if _player == null or is_descending or is_finished:
+		return
+	var blocked: String = _blocked_text()
+	if blocked != "":
+		_show_hint(blocked)
+		_crouch_time = 0.0
+		return
+	if bool(_player.get("is_crouching")):
+		_crouch_time += delta
+		_show_hint(GameText.get_text("prompt.stairs.keep_low"))
+		if _crouch_time >= crouch_hold_seconds:
+			_descend()
+	else:
+		_crouch_time = 0.0
+		_show_hint(GameText.format("prompt.stairs.hint_crouch", [InputLabels.for_action(&"crouch")]))
+
+
+## Why the stairs cannot be used right now ("" when they can).
+func _blocked_text() -> String:
+	match GameState.current_phase:
+		GameState.Phase.PREP:
+			return GameText.get_text("prompt.door.prep_first")
+		GameState.Phase.QUAKE:
+			return GameText.get_text("prompt.door.no_exit_quake")
+	return ""
+
+
+func _on_top_body_entered(body: Node3D) -> void:
+	if body is CharacterBody3D and not is_finished:
+		_player = body as CharacterBody3D
+		_crouch_time = 0.0
+		set_process(true)
+
+
+func _on_top_body_exited(body: Node3D) -> void:
+	if body == _player and not is_descending:
+		_player = null
+		_crouch_time = 0.0
+		set_process(false)
+		_hint.visible = false
+
+
+func _descend() -> void:
+	if is_descending or is_finished or _player == null:
+		return
+	is_descending = true
+	descent_started.emit()
+	GameState.choose_evacuation_route(ResponseRecord.Route.STAIRS)
+	GameState.set_phase(GameState.Phase.EVACUATION)
+	var player: CharacterBody3D = _player
+	player.set("can_move", false)
+	_show_hint(GameText.get_text("prompt.stairs.descending"))
+	await _fade_to(1.0, 0.6)
+	for floor_num: int in floors:
+		_show_hint(GameText.format("prompt.stairs.floor", [floor_num]))
+		await get_tree().create_timer(floor_seconds).timeout
+	player.global_position = ground_position
+	player.velocity = Vector3.ZERO
+	player.rotation.y = deg_to_rad(ground_yaw_deg)
+	_show_hint(GameText.get_text("prompt.stairs.arrived"))
+	await _fade_to(0.0, 0.8)
+	await get_tree().create_timer(arrive_pause_seconds).timeout
+	_hint.visible = false
+	is_finished = true
+	set_process(false)
+	descent_finished.emit()
+	GameState.complete_evacuation()
+
+
+func _fade_to(alpha: float, seconds: float) -> void:
+	var tween: Tween = create_tween()
+	tween.tween_property(_fade, "color:a", alpha, seconds)
+	await tween.finished
+
+
+func _show_hint(text: String) -> void:
+	_hint.text = text
+	_hint.visible = true
+
+
+func _build_overlay() -> void:
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_fade)
+	_hint = Label.new()
+	_hint.visible = false
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.anchor_left = 0.1
+	_hint.anchor_right = 0.9
+	_hint.offset_left = 0.0
+	_hint.offset_right = 0.0
+	_hint.offset_top = -190.0
+	_hint.offset_bottom = -110.0
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.add_theme_font_size_override("font_size", 30)
+	_hint.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75))
+	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	_hint.add_theme_constant_override("outline_size", 8)
+	layer.add_child(_hint)

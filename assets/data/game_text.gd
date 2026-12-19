@@ -64,6 +64,14 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.door.no_exit_quake": "[Door] Take cover! Do not exit during quake",
 	"prompt.gym_door.open": "[E] Open the Gym Doors (Evacuation Shelter)",
 	"prompt.gym_door.locked": "[Gym Doors] Locked",
+	# Emergency stairs (Screen 19, #20).
+	"prompt.stairs.open": "[E] Open Emergency Stairs Door",
+	"prompt.stairs.close": "[E] Close Emergency Stairs Door",
+	"prompt.stairs.hint_crouch": "Stay low on the stairs! Hold [%s] to crouch, then go down.",
+	"prompt.stairs.keep_low": "Keep low... hold the handrail.",
+	"prompt.stairs.descending": "Going down the emergency stairs. Stay low.",
+	"prompt.stairs.floor": "%dF",
+	"prompt.stairs.arrived": "You reached the ground floor. You are safe outside!",
 
 	# Sliding glass door
 	"prompt.sliding_door.open": "[E] Open Sliding Door",
