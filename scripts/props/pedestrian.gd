@@ -52,6 +52,11 @@ const EVACUEE_GROUP: StringName = &"town_evacuees"
 ## loop; the last one is where they wait. Empty = they just walk on.
 @export var evac_route: PackedVector3Array = PackedVector3Array()
 @export_range(1.0, 5.0) var run_speed: float = 3.2
+## Main-road people: when they start running they first cross straight (at their own x)
+## to the line z = evac_cross_z, the middle of the road clear of the stopped cars, and only
+## then follow evac_route (which then runs along that line).
+@export var evac_cross: bool = false
+@export var evac_cross_z: float = -19.6
 ## Seconds between start_evacuation() and starting to run, so the crowd streams off.
 @export_range(0.0, 5.0) var reaction_delay: float = 0.0
 ## Which way they face while waiting at the school (yaw in radians; PI / 2 = +X, the gym).
@@ -157,6 +162,8 @@ func step(delta: float) -> void:
 		if _delay_left <= 0.0 and cover_amount <= 0.0:
 			evacuating = true
 			_evac_target = 0
+			if evac_cross:
+				evac_route.insert(0, Vector3(position.x, 0.0, evac_cross_z))
 	if evacuating:
 		var running: bool = cover_amount <= 0.0 and not arrived
 		if running:

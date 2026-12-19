@@ -130,6 +130,9 @@ GYM_DOOR = (SHELTER_X - GYM_DOOR_Z, SHELTER_Z, -90)   # world x, z, yaw
 # (scenes/world/gym_shelter_goal.tscn, GymShelterGoal) sits at the gym's origin and yaw;
 # its trigger box (in the gym's own coordinates) starts 8 m inside the doorway.
 GYM_GOAL = (SHELTER_X, SHELTER_Z, -90)                # world x, z, yaw
+# The fire seen from the flat after the quake (scenes/props/fire_flames.tscn, #97):
+# (x, y, z) in the neighbourhood's space.
+FIRE_FLAMES = (8.9, 6.4, 13.0)
 # The school gate on the back street (z 40 .. 45): a 4 m opening at x = GATE_X.
 GATE_X = 0.0
 
@@ -385,6 +388,9 @@ EVAC_WAIT_SPOTS = _evac_wait_spots()
 PEDESTRIAN_RUN_SPEEDS = {0: 3.4, 1: 3.0, 2: 1.8, 3: 3.9, 4: 3.4}   # by variant (grandma: slow)
 GYM_DOORS_XZ = (GYM_DOOR[0], GYM_DOOR[1])
 EVAC_SIDE_SPLIT_X = 14.0      # main-road people west of this run to the west side road
+# Main-road people run along the middle of the road (z -16.1 .. -23.1): stopped cars sit in
+# the lanes at about z -17.6 and -21.6.
+MAIN_ROAD_RUN_Z = -19.6
 
 
 def _jitter(i, salt, lo, hi):
@@ -407,14 +413,11 @@ def pedestrian_evac_route(i, points, spot):
     back_lane = round(_jitter(i, 2, -1.6, 1.6), 2)     # across the back street
     gate_lane = round(_jitter(i, 3, -1.2, 1.2), 2)     # through the 4 m gate
     back_z = 42.5 + back_lane
-    if max(zs) < 0:                       # main road: along their line to a side road
+    if max(zs) < 0:                       # main road: cross to its middle, then along it
+        # Pedestrian.evac_cross puts a first point at their own x on MAIN_ROAD_RUN_Z (the
+        # middle of the road, between the lanes where the cars stop after the quake).
         side = (-36.0 if mx < EVAC_SIDE_SPLIT_X else 36.0) + side_lane
-        if min(zs) < -23.1:               # the store forecourt: out onto the road first
-            route = [(mx, -21.0), (side, -21.0)]
-        else:
-            z = zs[0] if len(set(zs)) == 1 else -19.6   # middle of the main road (z -16.1 .. -23.1)
-            route = [(side, z)]
-        route.append((side, back_z))
+        route = [(side, MAIN_ROAD_RUN_Z), (side, back_z)]
     elif len(set(xs)) == 1:               # a side road: straight along it
         route = [(xs[0], back_z)]
     else:                                 # the back street: along it to the gate
@@ -449,7 +452,8 @@ def pedestrian_nodes():
                   "start_offset = %g" % offset,
                   "evac_route = PackedVector3Array(%s)" % ", ".join(
                       "%g, 0, %g" % p for p in pedestrian_evac_route(i, points, spot)),
-                  "run_speed = %.2f" % run,
+                  "run_speed = %.2f" % run] + (
+                     ["evac_cross = true", "evac_cross_z = %g" % MAIN_ROAD_RUN_Z] if max(p[1] for p in points) < 0 else []) + [
                   "reaction_delay = %.2f" % _jitter(i, 6, 0.0, 3.0),
                   "wait_yaw = %.3f" % pedestrian_wait_yaw(i, spot), ""]
     return lines
@@ -524,6 +528,7 @@ def neighborhood(scene_paths):
             used.append(model)
     lines = ["[gd_scene format=3]", "",
              '[ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]',
+             '[ext_resource type="PackedScene" path="res://scenes/props/fire_flames.tscn" id="99_fire_flames"]',
              '[ext_resource type="PackedScene" path="res://scenes/props/gym_door.tscn" id="1_gym_door"]',
              '[ext_resource type="PackedScene" path="res://scenes/world/gym_shelter_goal.tscn" id="1_gym_goal"]',
              '[ext_resource type="PackedScene" path="%s" id="1_pedestrian"]' % PEDESTRIAN_SCENE,
@@ -545,6 +550,8 @@ def neighborhood(scene_paths):
                   "transform = %s" % xform(0, x, 6, z), 'shape = SubResource("Box_wall_%s")' % shape, ""]
     lines += ['[node name="GymDoor" parent="." instance=ExtResource("1_gym_door")]',
               "transform = %s" % xform(GYM_DOOR[2], GYM_DOOR[0], 0, GYM_DOOR[1]), "",
+              '[node name="FireFlames" parent="." instance=ExtResource("99_fire_flames")]',
+              "transform = %s" % xform(0, *FIRE_FLAMES), "",
               '[node name="GymShelterGoal" parent="." node_paths=PackedStringArray("door") instance=ExtResource("1_gym_goal")]',
               "transform = %s" % xform(GYM_GOAL[2], GYM_GOAL[0], 0, GYM_GOAL[1]), 'door = NodePath("../GymDoor")', ""]
     # The town crowd starts evacuating when the player steps out of the apartment building

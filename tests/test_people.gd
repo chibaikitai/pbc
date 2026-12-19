@@ -142,6 +142,28 @@ func test_pedestrian_runs_to_the_school_when_called() -> void:
 	_free(ped, state)
 
 
+func test_pedestrian_crosses_to_the_road_middle_first() -> void:
+	var state: Node = GameStateScript.new()
+	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, -17), Vector3(10, 0, -17)])
+	var ped: Pedestrian = _new_pedestrian(state, points, 4.0)
+	ped.evac_route = PackedVector3Array([Vector3(-20, 0, -19.6), Vector3(-20, 0, 0)])
+	ped.evac_cross = true
+	ped.evac_cross_z = -19.6
+	ped.run_speed = 2.0
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	ped.start_evacuation()
+	ped.step(0.1)
+	check(ped.evacuating, "running")
+	check(ped.evac_route[0].is_equal_approx(Vector3(4, 0, -19.6)), "first crosses at its own x: %s" % ped.evac_route[0])
+	for i: int in 6:
+		ped.step(0.1)
+	check(absf(ped.position.x - 4.0) < 0.001, "straight across the lanes, no diagonal: %s" % ped.position)
+	for i: int in 20:
+		ped.step(0.1)
+	check(absf(ped.position.z + 19.6) < 0.001 and ped.position.x < 4.0, "then along the middle: %s" % ped.position)
+	_free(ped, state)
+
+
 func test_pedestrian_without_route_stays_put_when_called() -> void:
 	var state: Node = GameStateScript.new()
 	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, 0), Vector3(10, 0, 0)])
