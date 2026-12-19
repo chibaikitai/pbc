@@ -8,7 +8,7 @@ var _flashlight_signals: Array[bool] = []
 
 
 func test_apps_are_in_a_two_column_grid() -> void:
-	check_eq(PhoneHome.APP_IDS, ids(["alerts", "shindo", "flashlight", "controls", "clips", "map", "chat"]), "app ids")
+	check_eq(PhoneHome.APP_IDS, ids(["alerts", "chat", "flashlight", "controls", "clips", "map", "shindo"]), "app ids")
 	check_eq(PhoneHome.COLUMNS, 2, "columns")
 	check_eq(PhoneHome.rows(), 4, "rows")
 	var home: PhoneHome = PhoneHome.new()
@@ -20,9 +20,9 @@ func test_apps_are_in_a_two_column_grid() -> void:
 func test_move_selects_neighbours() -> void:
 	var home: PhoneHome = PhoneHome.new()
 	check(home.move(1, 0), "right moves")
-	check_eq(home.selected_app_id(), "shindo", "right of alerts")
+	check_eq(home.selected_app_id(), "chat", "right of alerts")
 	check(home.move(0, 1), "down moves")
-	check_eq(home.selected_app_id(), "controls", "below shindo")
+	check_eq(home.selected_app_id(), "controls", "below chat")
 	check(home.move(-1, 0), "left moves")
 	check_eq(home.selected_app_id(), "flashlight", "left of controls")
 	check(home.move(0, -1), "up moves")

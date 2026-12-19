@@ -15,8 +15,9 @@ const APP_MAP: String = "map"
 const APP_CHAT: String = "chat"
 
 ## The apps in reading order (left to right, top to bottom). Ids are fixed by the contract.
-const APP_IDS: Array[String] = [APP_ALERTS, APP_SHINDO, APP_FLASHLIGHT, APP_CONTROLS, APP_CLIPS, APP_MAP,
-		APP_CHAT]
+## The Chat App sits near the top (next to Alerts); Shindo moved to the last row in its place.
+const APP_IDS: Array[String] = [APP_ALERTS, APP_CHAT, APP_FLASHLIGHT, APP_CONTROLS, APP_CLIPS, APP_MAP,
+		APP_SHINDO]
 const COLUMNS: int = 2
 
 ## Index into APP_IDS of the highlighted app.
