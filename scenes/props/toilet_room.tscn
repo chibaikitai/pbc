@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/props/cabinet_door.gd" id="2_door"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/toilet_paper.tscn" id="3_paper"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/portable_toilet.tscn" id="4_portable"]
+[ext_resource type="PackedScene" path="res://assets/models/items/toilet_paper.glb" id="5_stock"]
 
 [sub_resource type="BoxShape3D" id="Shape_toilet"]
 size = Vector3(0.4, 0.8, 0.66)
@@ -44,7 +45,34 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.825, 0.01)
 shape = SubResource("Shape_door")
 
 [node name="toilet_paper" parent="." instance=ExtResource("3_paper")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 1.522, 0.16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.637, 0.17)
+
+[node name="Stock1" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.522, 0.17)
+
+[node name="Stock2" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.522, 0.17)
+
+[node name="Stock3" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 1.522, 0.17)
+
+[node name="Stock4" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.637, 0.17)
+
+[node name="Stock5" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 1.637, 0.17)
+
+[node name="Stock6" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.846, 0.17)
+
+[node name="Stock7" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.846, 0.17)
+
+[node name="Stock8" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.961, 0.17)
+
+[node name="Stock9" parent="." instance=ExtResource("5_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.961, 0.17)
 
 [node name="portable_toilet" parent="." instance=ExtResource("4_portable")]
-transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 0.15, 1.54, 0.16)
+transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 0.24, 1.848, 0.17)
