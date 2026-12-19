@@ -31,6 +31,9 @@ var urgent_evacuation: bool = false
 ## True once the player has taken the coat from the clothes rack and put it on.
 ## Optional: it adds a line to the final review and gives no points.
 var wore_coat: bool = false
+## Candidate item IDs (ItemCatalog) the player has found while exploring (Screen 04, #5),
+## each once, in the order found. Screen 06 (bag packing, #7) offers these items.
+var discovered_items: Array[String] = []
 
 
 func reset_run() -> void:
@@ -45,6 +48,7 @@ func reset_run() -> void:
 	run_outcome = ResponseRecord.Outcome.IN_PROGRESS
 	urgent_evacuation = false
 	wore_coat = false
+	discovered_items = []
 	phase_changed.emit(current_phase)
 	state_changed.emit()
 
@@ -126,6 +130,20 @@ func put_on_coat() -> void:
 		return
 	wore_coat = true
 	state_changed.emit()
+
+
+## Records that the player found the item `id` (an ItemCatalog ID). Returns true only the
+## first time; an unknown ID or an item already found changes nothing and returns false.
+func discover_item(id: String) -> bool:
+	if not ItemCatalog.has_item(id) or discovered_items.has(id):
+		return false
+	discovered_items.append(id)
+	state_changed.emit()
+	return true
+
+
+func is_item_discovered(id: String) -> bool:
+	return discovered_items.has(id)
 
 
 ## A typed snapshot of this run's response actions, for Scoring.

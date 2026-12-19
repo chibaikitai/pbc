@@ -52,6 +52,17 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.bag.pack": "[E] Pack Emergency Bag",
 	"prompt.bag.repack": "[E] Repack Emergency Bag",
 
+	# Candidate items lying in the room (ItemPickup, Screen 04). %s is the item's display name.
+	"prompt.item.take": "[E] Take %s",
+
+	# [B] Bag overlay: the items found so far, then what is in the bag.
+	"screen.bag.found_heading": "Found items (%d):",
+	"screen.bag.found_none": "You have not found any items yet. Look around the room.",
+	"screen.bag.contents_heading": "In the bag:",
+	"screen.bag.empty": "The bag is empty.",
+	"screen.bag.line": "- %s",
+	"screen.bag.line_count": "- %s x%d",
+
 	# Clothes rack coat
 	"prompt.coat.wear": "[E] Put On Coat",
 	"notice.coat.worn": "You put on the coat.",

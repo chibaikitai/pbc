@@ -85,3 +85,34 @@ func test_reset_run_leaves_nothing_from_the_previous_run() -> void:
 	var final_result: Scoring.FinalResult = Scoring.calculate_final(state.packed_items, state.get_response_record())
 	check_eq(final_result.total, 0, "a fresh run scores 0")
 	state.free()
+
+
+func test_discover_item_records_once() -> void:
+	var state: Node = _new_state()
+	var changes: Array[int] = [0]
+	state.state_changed.connect(func() -> void: changes[0] += 1)
+	check(state.discover_item("flashlight"), "first find is recorded")
+	check(not state.discover_item("flashlight"), "second find of the same item is ignored")
+	check(state.discover_item("guitar"), "another item is recorded")
+	check_eq(state.discovered_items, ids(["flashlight", "guitar"]), "found items, in order, once each")
+	check(state.is_item_discovered("guitar"), "guitar found")
+	check(not state.is_item_discovered("whistle"), "whistle not found")
+	check_eq(changes[0], 2, "state_changed only for new finds")
+	state.free()
+
+
+func test_discover_item_rejects_unknown_id() -> void:
+	var state: Node = _new_state()
+	check(not state.discover_item("not_an_item"), "unknown ID")
+	check(not state.discover_item(""), "empty ID")
+	check(state.discovered_items.is_empty(), "nothing recorded")
+	state.free()
+
+
+func test_discovered_items_reset_on_new_run() -> void:
+	var state: Node = _new_state()
+	state.discover_item("water_500ml")
+	state.reset_run()
+	check(state.discovered_items.is_empty(), "reset clears found items")
+	check(state.discover_item("water_500ml"), "can be found again in the new run")
+	state.free()

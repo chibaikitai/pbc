@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/study_desk.glb" id="1_model"]
+[ext_resource type="PackedScene" path="res://scenes/props/item_pickup.tscn" id="9_item_pickup"]
 
 [sub_resource type="BoxShape3D" id="Shape_desk"]
 size = Vector3(1.2, 0.72, 0.6)
@@ -20,3 +21,13 @@ shape = SubResource("Shape_desk")
 [node name="ChairCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.475, 0.78)
 shape = SubResource("Shape_chair")
+
+[node name="GlassMugPickup" parent="." node_paths=PackedStringArray("model") instance=ExtResource("9_item_pickup")]
+item_id = "glass_mug"
+model = NodePath("../Model")
+mesh_names = PackedStringArray("Glass")
+
+[node name="PenNotebookPickup" parent="." node_paths=PackedStringArray("model") instance=ExtResource("9_item_pickup")]
+item_id = "pen_notebook"
+model = NodePath("../Model")
+mesh_names = PackedStringArray("Notebook")
