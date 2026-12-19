@@ -39,6 +39,10 @@ const CLEAR_BASE_TOP: float = 0.55
 
 enum Stance { DUCK, CROUCH, STAND }
 var stance: Stance = Stance.STAND
+## A stance kept without holding the crouch key (taking cover under the desk, looking under the
+## stove at the gas valve), set by hold_stance(); -1 = none. Holding crouch can still go lower.
+var held_stance: int = -1
+var _anim_tween: Tween
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Click inside the viewport to lock the cursor (also required for browser Pointer Lock)
@@ -102,6 +106,8 @@ func _update_crouch(delta: float) -> void:
 	var desired: Stance = Stance.STAND
 	if wants_crouch:
 		desired = Stance.DUCK if in_duck_zone else Stance.CROUCH
+	if held_stance >= 0:
+		desired = mini(desired, held_stance) as Stance
 
 	if desired < stance:
 		stance = desired # shrinking is always safe
@@ -115,17 +121,30 @@ func _update_crouch(delta: float) -> void:
 			lvl -= 1
 	is_crouching = stance != Stance.STAND
 
+	_apply_shape(stance)
+	head.position.y = move_toward(head.position.y, head_y_for(stance), delta * 8.0)
+
+
+## Head height (eye level) of a stance.
+static func head_y_for(s: Stance) -> float:
+	match s:
+		Stance.CROUCH:
+			return CROUCH_HEAD_Y
+		Stance.DUCK:
+			return DUCK_HEAD_Y
+	return STAND_HEAD_Y
+
+
+## Sizes the body capsule for a stance (the bottom stays on the floor).
+func _apply_shape(s: Stance) -> void:
 	var target_height: float = STAND_HEIGHT
 	var target_radius: float = STAND_RADIUS
-	var target_head_y: float = STAND_HEAD_Y
-	match stance:
+	match s:
 		Stance.CROUCH:
 			target_height = CROUCH_HEIGHT
-			target_head_y = CROUCH_HEAD_Y
 		Stance.DUCK:
 			target_height = DUCK_HEIGHT
 			target_radius = DUCK_RADIUS
-			target_head_y = DUCK_HEAD_Y
 	var capsule: CapsuleShape3D = collision_shape.shape as CapsuleShape3D
 	if capsule:
 		# Godot keeps height >= 2 * radius: shrink the radius first, grow it last.
@@ -136,7 +155,40 @@ func _update_crouch(delta: float) -> void:
 			capsule.height = target_height
 			capsule.radius = target_radius
 		collision_shape.position.y = target_height * 0.5
-	head.position.y = move_toward(head.position.y, target_head_y, delta * 8.0)
+
+
+## Keeps the player low without the crouch key (e.g. in cover under the desk). Shrinks the body
+## at once; the head is moved by play_move() or, with control back, by _update_crouch().
+func hold_stance(s: Stance) -> void:
+	held_stance = s
+	if s < stance:
+		stance = s
+	is_crouching = stance != Stance.STAND
+	_apply_shape(stance)
+
+
+## Lets the player stand up again (only where there is headroom: _update_crouch checks it).
+func release_stance() -> void:
+	held_stance = -1
+
+
+## Plays a short movement animation with no input: moves the player to `to_position` (global, feet),
+## turns to `to_yaw` and tweens the head to `to_head_y` / `to_pitch` (radians, + looks up).
+## can_move goes false and stays false: the caller gives control back. Await the returned tween's
+## `finished`. The body passes through nothing on the way if the caller shrinks it first (hold_stance).
+func play_move(to_position: Vector3, to_yaw: float, to_head_y: float, to_pitch: float, seconds: float) -> Tween:
+	can_move = false
+	velocity = Vector3.ZERO
+	if _anim_tween != null and _anim_tween.is_valid():
+		_anim_tween.kill()
+	var yaw: float = rotation.y + wrapf(to_yaw - rotation.y, -PI, PI)
+	_anim_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_anim_tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_anim_tween.tween_property(self, "global_position", to_position, seconds)
+	_anim_tween.tween_property(self, "rotation:y", yaw, seconds)
+	_anim_tween.tween_property(head, "position:y", to_head_y, seconds)
+	_anim_tween.tween_property(head, "rotation:x", clampf(to_pitch, deg_to_rad(-80.0), deg_to_rad(80.0)), seconds)
+	return _anim_tween
 
 
 ## True when nothing solid is above the player up to the height of `target`.
