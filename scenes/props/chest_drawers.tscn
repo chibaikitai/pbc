@@ -23,14 +23,14 @@ size = Vector3(0.37, 0.146, 0.36)
 size = Vector3(0.76, 0.196, 0.36)
 
 [sub_resource type="StandardMaterial3D" id="Mat_divider"]
-albedo_color = Color(0.86, 0.8, 0.66, 1)
+albedo_color = Color(0.5, 0.32, 0.19, 1)
 roughness = 0.95
 
 [sub_resource type="BoxMesh" id="Divider_cross_small"]
-size = Vector3(0.326, 0.07, 0.006)
+size = Vector3(0.326, 0.07, 0.012)
 
 [sub_resource type="BoxMesh" id="Divider_long"]
-size = Vector3(0.006, 0.07, 0.304)
+size = Vector3(0.012, 0.07, 0.304)
 
 [node name="ChestDrawers" type="StaticBody3D"]
 
@@ -128,7 +128,7 @@ mesh = SubResource("Divider_long")
 surface_material_override/0 = SubResource("Mat_divider")
 
 [node name="portable_radio" parent="Model/Drawer0" instance=ExtResource("item_portable_radio")]
-transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.0, 0.026, -0.083)
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.0, 0.026, -0.04)
 
 [node name="heat_pack" parent="Model/Drawer1" instance=ExtResource("item_heat_pack")]
 transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0, 0.014, -0.1)
@@ -140,10 +140,10 @@ transform = Transform3D(0.98481, 0.00000, -0.17365, 0.00000, 1.00000, 0.00000, 0
 transform = Transform3D(0.99452, 0.00000, 0.10453, 0.00000, 1.00000, 0.00000, -0.10453, 0.00000, 0.99452, 0.18, 0.014, -0.18)
 
 [node name="first_aid" parent="Model/Drawer3" instance=ExtResource("item_first_aid")]
-transform = Transform3D(0.99756, -0.06976, 0.00000, 0.00000, 0.00000, 1.00000, -0.06976, -0.99756, 0.00000, -0.19, 0.034, -0.12)
+transform = Transform3D(0.99756, -0.06976, 0.00000, 0.00000, 0.00000, 1.00000, -0.06976, -0.99756, 0.00000, -0.19, 0.034, -0.06)
 
 [node name="spare_clothes" parent="Model/Drawer6" instance=ExtResource("item_spare_clothes")]
-transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.232, 0.072, -0.18)
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.232, 0.072, -0.04)
 
 [node name="aroma_candle" parent="." instance=ExtResource("item_aroma_candle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1.36, 0.0)

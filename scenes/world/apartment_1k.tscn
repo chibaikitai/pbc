@@ -12,7 +12,6 @@
 [ext_resource type="PackedScene" path="res://scenes/props/sliding_glass_door.tscn" id="10_sliding_door"]
 [ext_resource type="PackedScene" path="res://scenes/props/fire_glow.tscn" id="91_fire_glow"]
 [ext_resource type="PackedScene" path="res://scenes/props/mirror.tscn" id="11_mirror"]
-[ext_resource type="PackedScene" uid="uid://shfa8nfibmuw" path="res://scenes/props/cover_table.tscn" id="17_cover_table"]
 [ext_resource type="PackedScene" path="res://scenes/props/interior_door.tscn" id="18_interior_door"]
 [ext_resource type="Material" path="res://assets/materials/wall_matte.tres" id="20_wall_mat"]
 [ext_resource type="Material" path="res://assets/materials/light_glow.tres" id="21_light_glow_mat"]
@@ -520,9 +519,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.1, -0.875)
 
 [node name="Desk" parent="Props/MainRoom" unique_id=33041291 instance=ExtResource("29_desk")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.49, 0.1, -0.33)
-
-[node name="CoverTable" parent="Props/MainRoom" unique_id=417659622 instance=ExtResource("17_cover_table")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.1, 0.013719171)
 
 [node name="ClothesRack" parent="Props/MainRoom" instance=ExtResource("97_clothes_rack")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.21, 0.1, 0.08)
