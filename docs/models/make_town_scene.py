@@ -290,6 +290,41 @@ for i in range(22):
     SKYLINE_RING.append(("skyline_" + "abcd"[(i * 3) % 4], round(x, 1), round(z, 1), round(ang + 180.0, 1)))
 DECOR_PLACES += SKYLINE_RING
 
+# People walking around the town at night (scenes/props/pedestrian.tscn, Pedestrian):
+# (variant, loop of waypoints (x, z), speed m/s, start offset m along the loop).
+# Variants: 0 office man, 1 office woman, 2 grandma, 3 high school student, 4 parka.
+# The routes keep to the white-line walking strips at the road edges (clear of the lamp
+# and pole line at z -16.35 / -22.85 and of the evacuation signs) and to the side roads
+# and the back street; a loop of two points walks there and back.
+PEDESTRIANS = [
+    (0, [(-30.0, -16.95), (28.0, -16.95)], 1.4, 5.0),          # apartment side of the main road
+    (3, [(26.0, -17.55), (-22.0, -17.55)], 1.3, 30.0),          # same side, a little further out
+    (2, [(-31.3, -18.15), (-1.5, -18.15), (-1.5, -21.65), (-31.3, -21.65)], 1.05, 30.0),  # round the crossings
+    (1, [(30.0, -22.3), (-27.0, -22.3)], 1.25, 20.0),           # far side, past the shops
+    (4, [(2.0, -21.7), (30.0, -21.7)], 1.3, 14.0),              # far side, east of the crossing
+    (2, [(4.0, -18.15), (24.0, -18.15)], 0.95, 9.0),            # an old lady near the apartment
+    (1, [(-4.0, -24.3), (10.0, -24.3)], 1.15, 3.0),             # in front of the 1019 store
+    (3, [(-37.6, -14.0), (-37.6, 36.0)], 1.35, 12.0),           # west side road
+    (4, [(37.6, 34.0), (37.6, -14.0)], 1.3, 8.0),               # east side road
+    (0, [(-30.0, 41.3), (30.0, 41.3)], 1.4, 40.0),              # back street, school side
+]
+PEDESTRIAN_SCENE = "res://scenes/props/pedestrian.tscn"
+
+
+def pedestrian_nodes():
+    """Nodes for the Pedestrians group (the ext_resource id is "1_pedestrian")."""
+    lines = ['[node name="Pedestrians" type="Node3D" parent="."]', ""]
+    for i, (variant, points, speed, offset) in enumerate(PEDESTRIANS):
+        pts = ", ".join("%g, 0, %g" % (x, z) for x, z in points)
+        lines += ['[node name="Pedestrian%d" parent="Pedestrians" instance=ExtResource("1_pedestrian")]' % (i + 1),
+                  "transform = %s" % xform(0, points[0][0], 0, points[0][1]),
+                  "variant = %d" % variant,
+                  "waypoints = PackedVector3Array(%s)" % pts,
+                  "walk_speed = %g" % speed,
+                  "start_offset = %g" % offset, ""]
+    return lines
+
+
 BOUNDARY = 75.0      # invisible walls keep the player inside the town
 
 
@@ -360,7 +395,8 @@ def neighborhood(scene_paths):
     lines = ["[gd_scene format=3]", "",
              '[ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]',
              '[ext_resource type="PackedScene" path="res://scenes/props/gym_door.tscn" id="1_gym_door"]',
-             '[ext_resource type="PackedScene" path="res://scenes/world/gym_shelter_goal.tscn" id="1_gym_goal"]']
+             '[ext_resource type="PackedScene" path="res://scenes/world/gym_shelter_goal.tscn" id="1_gym_goal"]',
+             '[ext_resource type="PackedScene" path="%s" id="1_pedestrian"]' % PEDESTRIAN_SCENE]
     for i, model in enumerate(used):
         path = scene_paths.get(model, "res://assets/models/town/%s.glb" % model)
         lines.append('[ext_resource type="PackedScene" path="%s" id="%d_%s"]' % (path, i + 2, model))
@@ -388,6 +424,7 @@ def neighborhood(scene_paths):
             name = "".join(p.capitalize() for p in model.split("_")) + str(count[model])
             lines += ['[node name="%s" parent="%s" instance=ExtResource("%d_%s")]' % (name, group, used.index(model) + 2, model),
                       "transform = %s" % xform(yaw, x, 0, z), ""]
+    lines += pedestrian_nodes()
     return "\n".join(lines).rstrip() + "\n"
 
 

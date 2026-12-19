@@ -19,6 +19,9 @@ const THUMB_CURL_DEG: Vector3 = Vector3(15.0, 35.0, 40.0)
 const POKE_SECONDS: float = 0.12
 const WALL_CHECK_LENGTH: float = 0.9
 const WALL_LOWER: Vector3 = Vector3(0.05, -0.22, 0.12)
+## Render layer 12 (bit 1 << 11): first-person only. The player's camera draws it;
+## MirrorCamera (cull_mask 1 + layer 11) does not, so mirrors show no floating hand.
+const FIRST_PERSON_LAYER_BIT: int = 1 << 11
 
 var curl: float = 0.25:
 	set(value):
@@ -37,6 +40,8 @@ var _away: bool = true  # resting off-screen: the model is hidden
 
 func _ready() -> void:
 	_model = $Model as Node3D
+	for node: Node in _model.find_children("*", "GeometryInstance3D", true, false):
+		(node as GeometryInstance3D).layers = FIRST_PERSON_LAYER_BIT
 	var palm: Node3D = _model.find_child("Palm", true, false) as Node3D
 	_anchor = Marker3D.new()
 	_anchor.name = "HoldAnchor"
