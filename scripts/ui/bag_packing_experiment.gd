@@ -5,6 +5,10 @@ extends OverlayScreen
 
 signal packing_finished
 
+## Collected items are listed three to a row, as big cards.
+const ITEM_LIST_COLUMNS: int = 3
+const ITEM_TILE_SIZE: float = 150.0
+
 ## "Are you sure?" box shown when the player ends packing (button or [E]); Yes finishes, No goes back.
 var confirm_box: Control
 
@@ -59,13 +63,41 @@ class InventoryTile extends TextureButton:
 	var item_id: String = ""
 	## Read-only bag (after the preparation): no dragging.
 	var locked: bool = false
+	## The item picture, drawn inside the card with a margin.
+	var icon_texture: Texture2D:
+		set(value):
+			icon_texture = value
+			if _picture == null:
+				_picture = TextureRect.new()
+				_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				_picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				for side: String in ["left", "top", "right", "bottom"]:
+					_picture.set("offset_" + side, 12.0 if side in ["left", "top"] else -12.0)
+				add_child(_picture)
+			_picture.texture = value
+	var _picture: TextureRect = null
+
+	func _draw() -> void:
+		var card: StyleBoxFlat = StyleBoxFlat.new()
+		card.bg_color = Color(0.17, 0.19, 0.22)
+		card.set_corner_radius_all(14)
+		if is_hovered() and not disabled:
+			card.set_border_width_all(3)
+			card.border_color = Color(0.95, 0.75, 0.30)
+		draw_style_box(card, Rect2(Vector2.ZERO, size))
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_MOUSE_ENTER or what == NOTIFICATION_MOUSE_EXIT:
+			queue_redraw()
 
 	func _get_drag_data(_at_position: Vector2) -> Variant:
 		if locked:
 			return null
 		var preview: TextureRect = TextureRect.new()
-		preview.texture = texture_normal
-		preview.custom_minimum_size = Vector2(72, 72)
+		preview.texture = icon_texture
+		preview.custom_minimum_size = Vector2(96, 96)
 		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		set_drag_preview(preview)
@@ -259,7 +291,9 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	inventory_layout.add_child(scroll)
 	item_list = GridContainer.new()
-	item_list.columns = 4
+	item_list.columns = ITEM_LIST_COLUMNS
+	item_list.add_theme_constant_override("h_separation", 12)
+	item_list.add_theme_constant_override("v_separation", 12)
 	item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(item_list)
 	var backpack_panel: PanelContainer = PanelContainer.new()
@@ -493,10 +527,8 @@ func _refresh() -> void:
 			continue
 		var button: InventoryTile = InventoryTile.new()
 		button.item_id = item.id
-		button.texture_normal = icons.get(item.id) as Texture2D
-		button.ignore_texture_size = true
-		button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		button.custom_minimum_size = Vector2(86, 86)
+		button.icon_texture = icons.get(item.id) as Texture2D
+		button.custom_minimum_size = Vector2(ITEM_TILE_SIZE, ITEM_TILE_SIZE)
 		button.tooltip_text = GameText.format("screen.bag.tooltip", [item.display_name, item.size.x, item.size.y])
 		button.locked = _locked
 		button.disabled = _locked

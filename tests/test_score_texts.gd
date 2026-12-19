@@ -42,7 +42,7 @@ func test_traps_are_shown_even_with_many_left_out() -> void:
 
 
 func test_best_bag_praises_and_hides_priority_names() -> void:
-	var best: Array[String] = ids(["water_500ml", "no_cook_food", "flashlight", "power_bank",
+	var best: Array[String] = ids(["water_500ml", "no_cook_food", "power_bank",
 		"portable_toilet", "valuables", "first_aid", "regular_medication", "clothing",
 		"rain_cold_gear", "portable_radio", "work_gloves", "toiletries", "toilet_paper", "towel", "whistle", "pen_notebook"])
 	var result: Scoring.PreparationResult = Scoring.calculate_preparation(best)

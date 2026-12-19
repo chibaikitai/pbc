@@ -78,7 +78,7 @@ func test_details_has_every_section() -> void:
 
 func test_new_run_starts_clean() -> void:
 	var state: Node = GameStateScript.new()
-	state.complete_bag_packing(ids(["water_500ml", "flashlight", "guitar"]))
+	state.complete_bag_packing(ids(["water_500ml", "power_bank", "guitar"]))
 	state.set_took_cover_in_quake(true)
 	state.set_gas_shut_off(true)
 	state.set_breaker_shut_off(true)
@@ -122,8 +122,8 @@ func test_review_shows_every_bag_line() -> void:
 	var all_lines: PackedStringArray = PrepResultScreen.build_feedback_lines(result.preparation, false)
 	var capped: PackedStringArray = PrepResultScreen.build_feedback_lines(result.preparation)
 	check(all_lines.size() > capped.size(), "uncapped list is longer than Screen 07's")
-	# 16 useful items with feedback (toilet_paper has none) + 3 traps + 1 summary line.
-	check_eq(all_lines.size(), 16 + 3 + 1, "every line")
+	# 15 useful items with feedback (toilet_paper has none) + 3 traps + 1 summary line.
+	check_eq(all_lines.size(), 15 + 3 + 1, "every line")
 	var text: String = DebriefUIScript.build_review_bbcode(result)
 	for line: String in all_lines:
 		check(text.contains(line), "review shows: %s" % line.left(40))

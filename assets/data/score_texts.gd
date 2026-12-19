@@ -18,7 +18,6 @@ const PACKED_PREFIX: String = "You packed: "
 const ITEM_FEEDBACK: Dictionary[String, String] = {
 	"water_500ml": "Water: after a strong earthquake, the water supply may stop. Small bottles are light enough to carry.",
 	"no_cook_food": "No-cook food: gas and electricity may stop, and shops may have no supplies for days. Energy bars and pull-tab cans need no cooking or tools.",
-	"flashlight": "Flashlight: blackouts are common after strong shaking. You need light to move safely at night.",
 	"power_bank": "Power bank: your phone is how you get news and contact family. It may be days before you can charge it.",
 	"portable_toilet": "Portable toilet: in an apartment building, flushing a toilet may push dirty water into homes below if the pipes are damaged.",
 	"valuables": "Cash and ID: card payments may not work during a blackout. Keep coins too, and bring your ID or a copy of it.",
@@ -32,10 +31,8 @@ const ITEM_FEEDBACK: Dictionary[String, String] = {
 	"towel": "Towel: in smoke, cover your mouth and nose with it. It also keeps you dry and warm.",
 	"whistle": "Whistle: if you are trapped, a whistle lets people know where you are.",
 	"pen_notebook": "Pen and notebook: write down important information and leave messages when phones do not work.",
-	"cashless_card_case": "Cashless cards: credit cards and e-money may not work during a blackout. Bring cash instead.",
 	"canned_food_needs_opener": "Canned food without a pull tab: you cannot open it without a can opener. Choose pull-tab cans.",
 	"microwave_rice": "Microwavable rice: you cannot heat it when the power and gas are off.",
-	"charging_cables": "Charging cables: without a power bank or electricity, cables cannot charge your phone.",
 	"cup_noodles": "Cup noodles: you need hot water, and you may not be able to boil any.",
 	"water_2l": "A case of 2-liter bottles: it is too heavy to carry while you evacuate. Small bottles are better.",
 	"scented_candles": "Candles: aftershocks can knock them over and start a fire. Use a flashlight instead.",
