@@ -62,7 +62,7 @@ flowchart LR
 |---|---|---|---|
 | **P1 Title** | Game Start or How to Play Guide. | 01 Title, 02 Guide | Game Start (the run is reset) |
 | **P2 Mission 1** | Briefing: you live alone in Tokyo and are on your way home; go home, search the room and prepare your emergency bag. | 03 Mission 1 | `[E] Start` |
-| **P3 Go home** | You start on the street outside your apartment building. Top left: "Go to your home: Room 601, 6F" (the phone's Map, `Up`, marks YOUR HOME). Through the entrance, `[E]` unlocks the autolock with your key, take the elevator to 6F; your door is just to the left as you step out. | 04 Exploration | You walk into your flat (the objective changes) |
+| **P3 Go home** | You start on the street across the road from your apartment building (by the 1019 store); cross the road (watch the cars). Top left: "Go to your home: Room 601, 6F" (the phone's Map, `Up`, marks YOUR HOME). Through the entrance, `[E]` unlocks the autolock with your key, take the elevator to 6F; your door is just to the left as you step out. | 04 Exploration | You walk into your flat (the objective changes) |
 | **P4 Search the room** | Walk around, find and pick up supplies. `P` Profile, `G` Guide. | 04 Exploration, 05 Profile | The bag is opened |
 | **P5 Pack the bag** | Fit items into the grid bag. Priority labels are never shown here. | 06 Bag packing | The bag is packed |
 | **P6 Preparation Score** | Score and a short reason for each item. | 07 Score | `Next` |
@@ -147,6 +147,7 @@ the bag or the phone is open.
 | Key | Jumps to |
 |---|---|
 | `F3` | Show / hide the debug status readout (phase, cover, bag, gas, breaker; hidden by default) |
+| `F4` | Chat App: the friend's message on the way home (the phase stays as it is) |
 | `F5` | Force the earthquake now (only in `PREP`) |
 | `F6` | Screen 03: Mission 1 briefing (starts the preparation over; stops the fire effects) |
 | `F7` | Screen 13: Mission 2 briefing (phase becomes `MITIGATION`) |

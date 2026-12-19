@@ -2,6 +2,13 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/chest_drawers.glb" id="1_model"]
 [ext_resource type="Script" path="res://scripts/props/sliding_drawer.gd" id="2_drawer"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/aluminum_blanket.tscn" id="item_aluminum_blanket"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/heat_pack.tscn" id="item_heat_pack"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/portable_radio.tscn" id="item_portable_radio"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/raincoat.tscn" id="item_raincoat"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/spare_clothes.tscn" id="item_spare_clothes"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/first_aid.tscn" id="item_first_aid"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/aroma_candle.tscn" id="item_aroma_candle"]
 
 [sub_resource type="BoxShape3D" id="Shape_carcass"]
 size = Vector3(0.8, 1.33, 0.37)
@@ -14,6 +21,16 @@ size = Vector3(0.37, 0.146, 0.36)
 
 [sub_resource type="BoxShape3D" id="Shape_large"]
 size = Vector3(0.76, 0.196, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="Mat_divider"]
+albedo_color = Color(0.5, 0.32, 0.19, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="Divider_cross_small"]
+size = Vector3(0.326, 0.07, 0.012)
+
+[sub_resource type="BoxMesh" id="Divider_long"]
+size = Vector3(0.012, 0.07, 0.304)
 
 [node name="ChestDrawers" type="StaticBody3D"]
 
@@ -89,3 +106,44 @@ slide_distance = 0.27
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Drawer6/DrawerBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, -0.18)
 shape = SubResource("Shape_large")
+
+[node name="DividerBack" type="MeshInstance3D" parent="Model/Drawer0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.047, -0.14)
+mesh = SubResource("Divider_cross_small")
+surface_material_override/0 = SubResource("Mat_divider")
+
+[node name="DividerBack" type="MeshInstance3D" parent="Model/Drawer1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.047, -0.19)
+mesh = SubResource("Divider_cross_small")
+surface_material_override/0 = SubResource("Mat_divider")
+
+[node name="DividerMiddle" type="MeshInstance3D" parent="Model/Drawer2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.047, -0.178)
+mesh = SubResource("Divider_long")
+surface_material_override/0 = SubResource("Mat_divider")
+
+[node name="DividerMiddle" type="MeshInstance3D" parent="Model/Drawer3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.047, -0.178)
+mesh = SubResource("Divider_long")
+surface_material_override/0 = SubResource("Mat_divider")
+
+[node name="portable_radio" parent="Model/Drawer0" instance=ExtResource("item_portable_radio")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.0, 0.026, -0.04)
+
+[node name="heat_pack" parent="Model/Drawer1" instance=ExtResource("item_heat_pack")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0, 0.014, -0.1)
+
+[node name="aluminum_blanket" parent="Model/Drawer2" instance=ExtResource("item_aluminum_blanket")]
+transform = Transform3D(0.98481, 0.00000, -0.17365, 0.00000, 1.00000, 0.00000, 0.17365, 0.00000, 0.98481, -0.18, 0.014, -0.15)
+
+[node name="raincoat" parent="Model/Drawer2" instance=ExtResource("item_raincoat")]
+transform = Transform3D(0.99452, 0.00000, 0.10453, 0.00000, 1.00000, 0.00000, -0.10453, 0.00000, 0.99452, 0.18, 0.014, -0.18)
+
+[node name="first_aid" parent="Model/Drawer3" instance=ExtResource("item_first_aid")]
+transform = Transform3D(0.99756, -0.06976, 0.00000, 0.00000, 0.00000, 1.00000, -0.06976, -0.99756, 0.00000, -0.19, 0.034, -0.06)
+
+[node name="spare_clothes" parent="Model/Drawer6" instance=ExtResource("item_spare_clothes")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.232, 0.072, -0.04)
+
+[node name="aroma_candle" parent="." instance=ExtResource("item_aroma_candle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1.36, 0.0)

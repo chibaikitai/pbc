@@ -8,6 +8,7 @@ extends RefCounted
 ##
 ## Key groups (the first part of each key):
 ##   objective.*  the objective banner (HUD, layer 1)
+##   mission.*    the mission banner (HUD, layer 1): title and objective per mission (MissionRules)
 ##   prompt.*     interaction prompts shown at the crosshair; prompt.<prop>.<state>
 ##   sign.*       text written on in-world signs and displays (autolock LCD)
 ##   screen.*     shared text of full-screen and overlay UI
@@ -25,6 +26,7 @@ const TEXT: Dictionary[String, String] = {
 	# The game starts outside the apartment building: shown (small, top left) until the player
 	# walks into their flat. %s is the phone key (InputLabels).
 	"objective.go_home": "Go to your home: Room 601, 6F",
+	"objective.pack_bag": "Pack your emergency bag",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
 	"objective.quake_take_cover": "EARTHQUAKE! Protect yourself!",
 	# Small hints under it. %s is the key name from InputLabels.
@@ -32,6 +34,21 @@ const TEXT: Dictionary[String, String] = {
 	"objective.quake_leave_bed_hint": "[%s] Get out of bed",
 	"objective.mitigation": "Take your bag and get out of the building",
 	"objective.evacuation": "All safety checks done - evacuate to the Sakura Elementary School gym. Follow the signs!",
+	# Mission banner (large at the top centre when a mission starts, then top left)
+	"mission.title.1_1": "Mission 1-1: Go Home",
+	"mission.title.1_2": "Mission 1-2: Prepare for the Earthquake",
+	"mission.title.2": "Mission 2: Evacuate from the Building",
+	"mission.title.3": "Mission 3: Evacuate to the Shelter",
+	"mission.title.2p_breaker": "Mission 2+: Prevent the Electrical Leak",
+	"mission.title.2p_gas": "Mission 2+: Prevent the Gas Leak",
+	"mission.title.2p_both": "Mission 2+: Prevent the Electrical and Gas Leaks",
+	"mission.objective.2p_breaker": "Prevent the Electrical Leak",
+	"mission.objective.2p_gas": "Prevent the Gas Leak",
+	"mission.objective.2p_both": "Prevent the Electrical and Gas Leaks",
+	"mission.objective.1_1": "Go to your home: Room 601, 6F",
+	"mission.objective.1_2": "Pack your emergency bag",
+	"mission.objective.2": "Get out of the building",
+	"mission.objective.3": "Evacuate to the Sakura Elementary School gym. Follow the signs!",
 
 	# Shared screen text. %s is a key name from InputLabels.
 	"screen.continue_prompt": "[%s] Continue",
@@ -40,7 +57,7 @@ const TEXT: Dictionary[String, String] = {
 	"screen.results_prompt": "[%s] See Results",
 	"screen.close_hint": "Press [%s] again to close",
 	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
-	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Phone",
+	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Mission    [%s] Phone",
 
 	# Title screen (Screen 01, #2). The hints take key names from InputLabels.
 	"screen.title.label": "EARTHQUAKE SURVIVAL",
@@ -212,6 +229,7 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.autolock.unlock": "[E] Unlock Autolock (Room 601 Key)",
 	"prompt.autolock.open_exit": "[E] Open Autolock Door (Exit)",
 	"prompt.autolock.door_open": "[Autolock] Door Open",
+	"prompt.item.put_in_bag": "[T] Put in Bag",
 
 	# Elevator buttons. %d is a floor number; %s is a floor label.
 	"prompt.elevator.seismic_stop": "[Elevator] Seismic Stop Active",
@@ -241,6 +259,16 @@ const TEXT: Dictionary[String, String] = {
 	"phone.app.controls": "Controls",
 	"phone.app.clips": "Clips",
 	"phone.app.map": "Map",
+	"phone.app.chat": "Chat App",
+	# Chat App: the friend's messages (the first arrive in the lobby on the way home).
+	"phone.chat.contact": "Yuki",
+	"phone.chat.empty": "No messages yet.",
+	"phone.chat.typing": "%s is typing...",
+	"phone.chat.banner_label": "Chat App",
+	"phone.chat.banner_title": "New message from %s",
+	"phone.chat.msg_1": "Hey! Are you home yet?",
+	"phone.chat.msg_2": "There have been a lot of earthquakes lately, so please be careful.",
+	"phone.chat.msg_3": "Just in case, pack a bag with the things you need, so you can evacuate quickly!",
 	# Alerts app: the earthquake alert (docs/content/smartphone_alert.md, verbatim).
 	"phone.alert.title": "EARTHQUAKE INFORMATION",
 	"phone.alert.line_occurred": "An earthquake has occurred.",

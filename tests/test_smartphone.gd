@@ -8,9 +8,9 @@ var _flashlight_signals: Array[bool] = []
 
 
 func test_apps_are_in_a_two_column_grid() -> void:
-	check_eq(PhoneHome.APP_IDS, ids(["alerts", "shindo", "flashlight", "controls", "clips", "map"]), "app ids")
+	check_eq(PhoneHome.APP_IDS, ids(["alerts", "chat", "flashlight", "controls", "clips", "map", "shindo"]), "app ids")
 	check_eq(PhoneHome.COLUMNS, 2, "columns")
-	check_eq(PhoneHome.rows(), 3, "rows")
+	check_eq(PhoneHome.rows(), 4, "rows")
 	var home: PhoneHome = PhoneHome.new()
 	check_eq(home.selected_app_id(), "alerts", "first app selected")
 	check(home.is_home(), "starts on the home screen")
@@ -20,9 +20,9 @@ func test_apps_are_in_a_two_column_grid() -> void:
 func test_move_selects_neighbours() -> void:
 	var home: PhoneHome = PhoneHome.new()
 	check(home.move(1, 0), "right moves")
-	check_eq(home.selected_app_id(), "shindo", "right of alerts")
+	check_eq(home.selected_app_id(), "chat", "right of alerts")
 	check(home.move(0, 1), "down moves")
-	check_eq(home.selected_app_id(), "controls", "below shindo")
+	check_eq(home.selected_app_id(), "controls", "below chat")
 	check(home.move(-1, 0), "left moves")
 	check_eq(home.selected_app_id(), "flashlight", "left of controls")
 	check(home.move(0, -1), "up moves")
@@ -83,6 +83,32 @@ func test_every_phone_text_exists() -> void:
 			check(GameText.has_text("phone.clips.%s.%s" % [post_id, part]), "clips %s %s" % [post_id, part])
 	for key: String in ["phone.alert.none_title", "phone.alert.none_body", "phone.shindo.title_general", "phone.shindo.none"]:
 		check(GameText.has_text(key), key)
+
+
+func test_message_mode() -> void:
+	var phone: Smartphone = _make_phone()
+	check(not phone.chat.has_messages(), "no chat messages before the lobby")
+	phone.show_message()
+	check(phone.is_open() and phone.is_message_mode(), "message mode open")
+	check(not phone.is_alert_mode(), "not the earthquake alert")
+	check_eq(phone.home.current_app, PhoneHome.APP_CHAT, "Chat App opened")
+	check(phone.chat.is_complete(), "every message arrived (no animation)")
+	check(phone.close_pill.visible, "close prompt shows once all messages are in")
+	phone.show_alert()
+	check(phone.is_message_mode() and not phone.is_alert_mode(), "an alert does not interrupt the message")
+	phone.handle_action(&"phone_down")
+	check(phone.is_open(), "arrows scroll, they do not close")
+	phone.handle_action(&"interact")
+	check(not phone.is_open() and not phone.is_message_mode(), "E closes the message")
+	check_eq(_closed_signals, ids(["message_closed"]), "message_closed emitted once")
+	# Free mode later: the conversation is still in the Chat App.
+	phone.open_phone()
+	phone.home.open_app(PhoneHome.APP_CHAT)
+	check(phone.chat.is_complete(), "messages kept for reading again")
+	phone.handle_action(&"phone_back")
+	phone.handle_action(&"phone_back")
+	check_eq(_closed_signals, ids(["message_closed", "phone_closed"]), "free mode closes normally")
+	_free_phone(phone)
 
 
 ## Smartphone state with animations off, so every transition is immediate.
@@ -246,6 +272,7 @@ func _make_phone() -> Smartphone:
 	if not phone.is_inside_tree():
 		phone.notification(Node.NOTIFICATION_READY)
 	phone.alert_closed.connect(_on_alert_closed)
+	phone.message_closed.connect(_on_message_closed)
 	phone.phone_closed.connect(_on_phone_closed)
 	phone.flashlight_toggled.connect(_on_flashlight_toggled)
 	return phone
@@ -258,6 +285,10 @@ func _free_phone(phone: Smartphone) -> void:
 
 func _on_alert_closed() -> void:
 	_closed_signals.append("alert_closed")
+
+
+func _on_message_closed() -> void:
+	_closed_signals.append("message_closed")
 
 
 func _on_phone_closed() -> void:

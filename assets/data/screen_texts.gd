@@ -14,9 +14,17 @@ const MESSAGES: Dictionary = {
 	# "Start" (docs/content/missions.md); Continue opens Screen 14, the evacuation exploration.
 	&"mission2_intro": {
 		"label": "MISSION 2",
-		"title": "Prepare to Evacuate",
-		"body": "A fire has started near your building.\nIt is not safe to stay here.\nGet ready to leave your apartment, and find a safe way out of the building.\nTake your emergency bag with you.",
+		"title": "Evacuate from the Building",
+		"body": "A fire has started near your building.\nIt is not safe to stay here.\nGet ready to leave, and find a safe way out of the building.\nDon't leave anything behind that could start a second disaster.",
 		"goal": "Get out of the building.",
+		"prompt_key": "screen.start_prompt",
+	},
+	# Mission 3: opens when the player steps out of the building (Mission 2 done); [M] shows it again.
+	&"mission3_intro": {
+		"label": "MISSION 3",
+		"title": "Evacuate to the Shelter",
+		"body": "You are out of the building.\nFollow the evacuation signs to the Sakura Elementary School gym.\nStay safe and keep away from walls and power lines.",
+		"goal": "Go to the school gym.",
 		"prompt_key": "screen.start_prompt",
 	},
 	# Screen 18 (#19): the player took the elevator down after the quake. Its prompt opens the
@@ -33,17 +41,17 @@ const MESSAGES: Dictionary = {
 	# After the time slip (the player saw their own apartment burn): the mission names what to
 	# prevent. It does not say how.
 	&"mission_prevent_breaker": {
-		"label": "MISSION",
+		"label": "MISSION 2+",
 		"title": "Prevent the Electrical Leak",
 		"prompt_key": "screen.start_prompt",
 	},
 	&"mission_prevent_gas": {
-		"label": "MISSION",
+		"label": "MISSION 2+",
 		"title": "Prevent the Gas Leak",
 		"prompt_key": "screen.start_prompt",
 	},
 	&"mission_prevent_both": {
-		"label": "MISSION",
+		"label": "MISSION 2+",
 		"title": "Prevent the Electrical and Gas Leaks",
 		"prompt_key": "screen.start_prompt",
 	},
@@ -116,16 +124,16 @@ const PROFILE: Dictionary = {
 const PROFILE_MISSIONS: Dictionary = {
 	&"PREP": "Mission 1: Prepare\nSearch the room for disaster supplies and prepare your emergency bag.",
 	&"QUAKE": "Protect yourself\nTake cover until the shaking stops.",
-	&"MITIGATION": "Mission 2: Prepare to Evacuate\nGet ready to leave your apartment, then find a safe way out of the building.",
-	&"EVACUATION": "Mission 2: Prepare to Evacuate\nLeave the apartment through the entrance door.",
+	&"MITIGATION": "Mission 2: Evacuate from the Building\nGet ready to leave your apartment, then find a safe way out of the building.",
+	&"EVACUATION": "Mission 2: Evacuate from the Building\nLeave the apartment through the entrance door.",
 }
 
 ## The Profile overlay's mission after a time slip, by what is still on (HomeFire). It names what
 ## to prevent, never how.
 const PROFILE_LEAK_MISSIONS: Dictionary = {
-	&"BREAKER": "Mission: Prevent the Electrical Leak\nYour apartment caught fire after you left. Do not let it happen again.",
-	&"GAS": "Mission: Prevent the Gas Leak\nYour apartment caught fire after you left. Do not let it happen again.",
-	&"BOTH": "Mission: Prevent the Electrical and Gas Leaks\nYour apartment caught fire after you left. Do not let it happen again.",
+	&"BREAKER": "Mission 2+: Prevent the Electrical Leak\nYour apartment caught fire after you left. Do not let it happen again.",
+	&"GAS": "Mission 2+: Prevent the Gas Leak\nYour apartment caught fire after you left. Do not let it happen again.",
+	&"BOTH": "Mission 2+: Prevent the Electrical and Gas Leaks\nYour apartment caught fire after you left. Do not let it happen again.",
 }
 
 const GUIDE_TITLE: String = "How to Play"

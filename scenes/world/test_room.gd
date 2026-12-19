@@ -8,18 +8,31 @@ extends Node3D
 @onready var screen_flow: ScreenFlow = $ScreenFlow
 @onready var debug_label: Label = %DebugStatusLabel
 
-const GO_HOME_FONT_SIZE: int = 30
-const GO_HOME_COLOR: Color = Color(1.0, 0.82, 0.25)
-const GO_HOME_OUTLINE: int = 9
+## The mission strip (top left) copies the look of the mission message screens (message_screen.tscn):
+## dark card, amber left edge, amber small chip, white text.
+const MISSION_ACCENT: Color = Color(1.0, 0.72, 0.2)
+const MISSION_CARD: Color = Color(0.09, 0.1, 0.13, 0.9)
+const MISSION_CHIP_SIZE: int = 18
+const MISSION_TEXT_SIZE: int = 22
 @onready var objective_label: Label = %ObjectiveLabel
 var gas_puzzle: Control
 var breaker_puzzle: BreakerPuzzle
 var quake_alert: VBoxContainer
 var quake_hint: Label
+## The one-line mission strip at the top left: chip ("Mission 1-1") and the current objective.
+var mission_panel: PanelContainer
+var mission_chip: Label
+var mission_text: Label
 ## The game starts outside the building: until the player walks into their flat (HomeArrival),
-## the PREP objective says "go to your home" (top left); after that the banner is empty until
-## the quake. Local to this controller.
+## the PREP objective says "go to your home" (top left), then "pack your emergency bag" until the
+## bag is packed; after that the banner is empty until the quake. Local to this controller.
 var home_reached: bool = true
+## True once the Mission 2 message screen (Screen 13) was shown; the top-left Mission 2 waits for it.
+## It starts over with PREP (a new run, or the time slip).
+var mission2_shown: bool = false
+## True once the player has stepped out of the building after the quake (TownEvacuation): Mission 3
+## (go to the shelter) starts then, not when the breaker, gas and bag are done. Reset with PREP.
+var stepped_out: bool = false
 
 
 func _ready() -> void:
@@ -42,6 +55,11 @@ func _ready() -> void:
 		if bed.has_signal(&"woke_up"):
 			bed.connect(&"woke_up", _update_quake_alert)
 	_connect_home_arrival()
+	screen_flow.step_changed.connect(_on_step_changed)
+	var entrance: EntranceExitTrigger = get_tree().get_first_node_in_group(EntranceExitTrigger.GROUP) \
+			as EntranceExitTrigger
+	if entrance != null:
+		entrance.player_exited.connect(_on_player_exited_entrance)
 	_on_state_changed()
 	# Layer 10: the 2D mini-games (gas valve and breaker). Only one of them is open at a time.
 	var puzzle_layer: CanvasLayer = CanvasLayer.new()
@@ -74,7 +92,25 @@ func _on_home_arrived() -> void:
 	_on_state_changed()
 
 
+func _on_step_changed(step: ScreenFlow.Step) -> void:
+	if step == ScreenFlow.Step.MISSION2_INTRO and not mission2_shown:
+		mission2_shown = true
+		_on_state_changed()
+
+
+func _on_player_exited_entrance() -> void:
+	# Only walking out of the entrance with everything done (EVACUATION) completes Mission 2; with
+	# the gas or the breaker still on (MITIGATION) it stays Mission 2 (the time slip follows).
+	stepped_out = GameState.current_phase == GameState.Phase.EVACUATION
+	_on_state_changed()
+
+
 func _on_state_changed() -> void:
+	if GameState.current_phase == GameState.Phase.PREP:
+		mission2_shown = false
+	if GameState.current_phase != GameState.Phase.EVACUATION:
+		# Also after a time slip (back in MITIGATION): the way out starts over.
+		stepped_out = false
 	if GameState.current_phase == GameState.Phase.MITIGATION \
 			and GameState.bag_packed \
 			and GameState.gas_shut_off \
@@ -91,12 +127,7 @@ func _on_state_changed() -> void:
 		GameState.breaker_shut_off
 	]
 	objective_label.text = _get_objective_text()
-	# "Go to your home" sits in the top-left corner, larger and amber so it stands out;
-	# the other objectives are centred in the normal style.
-	var going_home: bool = _going_home()
-	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if going_home \
-			else HORIZONTAL_ALIGNMENT_CENTER
-	_style_objective(going_home)
+	_update_mission_strip()
 	_update_quake_alert()
 
 	for light in get_tree().get_nodes_in_group("apartment_lights"):
@@ -156,38 +187,96 @@ func _make_alert_label(text: String, font_size: int, color: Color) -> Label:
 
 
 func _get_objective_text() -> String:
+	# A mission (1-1, 1-2, 2, 3) shows in the top-left strip instead (_update_mission_strip).
 	match GameState.current_phase:
-		GameState.Phase.PREP:
-			# Once home, the go-home line disappears and nothing shows until the quake.
-			if _going_home():
-				return GameText.get_text("objective.go_home")
-			return ""
 		GameState.Phase.QUAKE:
 			if GameState.took_cover_in_quake:
 				return GameText.get_text("objective.quake_in_cover")
 			return GameText.get_text("objective.quake_take_cover")
-		GameState.Phase.MITIGATION:
-			return GameText.get_text("objective.mitigation")
-		GameState.Phase.EVACUATION:
-			return GameText.get_text("objective.evacuation")
 	return ""
 
 
-## The go-home objective is bigger and amber with a thick outline; the others use the
-## label's own style from apartment_1k.tscn.
-func _style_objective(going_home: bool) -> void:
-	if going_home:
-		objective_label.add_theme_font_size_override("font_size", GO_HOME_FONT_SIZE)
-		objective_label.add_theme_color_override("font_color", GO_HOME_COLOR)
-		objective_label.add_theme_constant_override("outline_size", GO_HOME_OUTLINE)
-	else:
-		objective_label.remove_theme_font_size_override("font_size")
-		objective_label.remove_theme_color_override("font_color")
-		objective_label.add_theme_constant_override("outline_size", 5)
+## The mission screen [M] shows. In PREP it is always Mission 1's, even once the bag is packed.
+func _mission_screen_key() -> StringName:
+	var key: StringName = MissionRules.screen_key(_current_mission())
+	if key == &"" and GameState.current_phase == GameState.Phase.PREP:
+		return MissionRules.screen_key(MissionRules.ID_1_1)
+	return key
+
+
+func _current_mission() -> String:
+	return MissionRules.mission_id(GameState.current_phase, home_reached, GameState.bag_packed,
+			mission2_shown, stepped_out, _leak_cause())
+
+
+## What is still on after a time slip (HomeFire.Cause), so the mission becomes "Prevent the ... Leak".
+func _leak_cause() -> int:
+	if GameState.time_slips <= 0:
+		return HomeFire.Cause.NONE
+	return HomeFire.cause_for(GameState.gas_shut_off, GameState.breaker_shut_off)
+
+
+## The mission strip: one line at the top left, "Mission 1-1" in an amber chip, then what to do
+## now. Hidden when there is no mission (the quake, or the bag is packed).
+func _update_mission_strip() -> void:
+	if mission_panel == null:
+		_build_mission_strip()
+	var mission: String = _current_mission()
+	mission_panel.visible = mission != MissionRules.NONE
+	if mission == MissionRules.NONE:
+		return
+	# "Mission 1-1: Go Home" -> the chip keeps only "Mission 1-1".
+	mission_chip.text = GameText.get_text(MissionRules.title_key(mission)).split(":")[0]
+	mission_text.text = GameText.get_text(MissionRules.objective_key(mission))
+
+
+func _build_mission_strip() -> void:
+	mission_panel = PanelContainer.new()
+	mission_panel.name = "MissionStrip"
+	mission_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mission_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	mission_panel.offset_left = 24.0
+	mission_panel.offset_top = 16.0
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = MISSION_CARD
+	style.border_color = MISSION_ACCENT
+	style.border_width_left = 6
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 16.0
+	style.content_margin_right = 18.0
+	style.content_margin_top = 8.0
+	style.content_margin_bottom = 8.0
+	mission_panel.add_theme_stylebox_override("panel", style)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 14)
+	mission_panel.add_child(row)
+	mission_chip = Label.new()
+	mission_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mission_chip.add_theme_color_override("font_color", MISSION_ACCENT)
+	mission_chip.add_theme_font_size_override("font_size", MISSION_CHIP_SIZE)
+	row.add_child(mission_chip)
+	mission_text = Label.new()
+	mission_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mission_text.add_theme_font_size_override("font_size", MISSION_TEXT_SIZE)
+	row.add_child(mission_text)
+	$HUD.add_child(mission_panel)
 
 
 ## F3 (debug builds only) shows or hides the DebugUI phase/status readout (hidden by default).
 func _unhandled_input(event: InputEvent) -> void:
+	# [M]: read the current mission's screen again, and [M] again closes it (not only in debug
+	# builds).
+	if event.is_action_pressed(&"mission_review") and not event.is_echo():
+		if screen_flow.is_reviewing_mission():
+			get_viewport().set_input_as_handled()
+			screen_flow.close_mission_review()
+			return
+		var key: StringName = _mission_screen_key()
+		if key != &"" and screen_flow.can_review_mission():
+			get_viewport().set_input_as_handled()
+			screen_flow.review_mission(key)
+		return
 	if not OS.is_debug_build():
 		return
 	var key: InputEventKey = event as InputEventKey
@@ -197,10 +286,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		var debug_ui: CanvasLayer = get_node_or_null(^"DebugUI") as CanvasLayer
 		if debug_ui != null:
 			debug_ui.visible = not debug_ui.visible
-
-
-func _going_home() -> bool:
-	return HomeArrival.go_home_pending(GameState.current_phase, home_reached)
 
 
 ## Screen 15 (#16): the gas valve dials. The player is frozen while it is open.

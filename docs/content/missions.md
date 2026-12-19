@@ -24,19 +24,19 @@ Notes:
 
 ## Screen 13: Mission 2 Introduction (#14) — key `mission2_intro`
 
-**Title:** Mission 2: Prepare to Evacuate
+**Title:** Mission 2: Evacuate from the Building
 
 **Body:**
 
 > A fire has started near your building.
 > It is not safe to stay here.
-> Get ready to leave your apartment, and find a safe way out of the building.
-> Take your emergency bag with you.
+> Get ready to leave, and find a safe way out of the building.
+> Don't leave anything behind that could start a second disaster.
 
 **Continue prompt:** [E] Start
 
 Notes:
-- The body does not say what to do with the gas, the breaker or the elevator. Those are the
+- The body only hints at a second disaster; it never names the gas, the breaker or the elevator. Those are the
   player's choices, and the review (Screen 20) explains them.
 
 ## Sources

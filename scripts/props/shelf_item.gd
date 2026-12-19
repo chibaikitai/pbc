@@ -26,6 +26,7 @@ const STASH_ANCHOR: Vector3 = Vector3(0.40, -0.62, -0.38)  # camera space, bag i
 const HOLD_TILT_FLAT_DEG: float = 65.0
 const HOLD_YAW_DEG: float = -20.0
 const COLLISION_MARGIN: float = 0.01
+const AIM_GRACE_MSEC: int = 250  # the prompt is refreshed every frame while it is aimed at
 const TAKE_RANGE: float = 0.9  # horizontal metres, camera -> item: the player has to step up to the shelf
 const PUT_BACK_RANGE: float = 1.1  # horizontal metres, camera -> the held item's shelf spot
 const REACH_SECONDS: float = 0.16
@@ -33,6 +34,9 @@ const FLY_SECONDS: float = 0.32
 const BAG_SECONDS: float = 0.3
 
 static var held: ShelfItemProp = null
+## The item whose take prompt was shown last (the one the player is looking at) and when.
+static var aimed: ShelfItemProp = null
+static var _aimed_msec: int = 0
 ## True while an item is flying between the shelf, the hand and the bag.
 static var busy: bool = false
 ## IDs (snake_case of the display name, e.g. "dinosaur_plush") of everything put in the bag.
@@ -127,6 +131,10 @@ func get_prompt() -> String:
 	if not _in_take_range():
 		return ""
 	var take_fmt: String = take_prompt if not take_prompt.is_empty() else GameText.get_text("prompt.item.take_out")
+	aimed = self
+	_aimed_msec = Time.get_ticks_msec()
+	if inventory != null and inventory.has_backpack:
+		return take_fmt % item_name + "   " + GameText.get_text("prompt.item.put_in_bag")
 	return take_fmt % item_name
 
 
@@ -147,6 +155,8 @@ func interact(interactor: Node) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if held == null and _bag_aimed_item(event):
+		return
 	if held == self and not busy and event.is_action_pressed("item_use") and not event.is_echo() \
 			and GameState.current_phase == GameState.Phase.PREP and not use_label.is_empty():
 		get_viewport().set_input_as_handled()
@@ -166,6 +176,32 @@ func _input(event: InputEvent) -> void:
 		bag_refused.emit()  # the catalog holds one of each kind
 		return
 	put_in_bag()
+
+
+## [T] while looking at an item that can be taken (the prompt is on screen): take it and put
+## it straight into the bag. Returns true when the key was used.
+func _bag_aimed_item(event: InputEvent) -> bool:
+	if aimed != self or Time.get_ticks_msec() - _aimed_msec > AIM_GRACE_MSEC or busy:
+		return false
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return false
+	if event.keycode != KEY_T and event.physical_keycode != KEY_T:
+		return false
+	if GameState.current_phase != GameState.Phase.PREP:
+		return false
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	if inventory == null or not inventory.has_backpack or not is_instance_valid(inventory.player) \
+			or not inventory.player.get("can_move") or not inventory.held_id.is_empty():
+		return false
+	get_viewport().set_input_as_handled()
+	if inventory.collected_ids.has(catalog_id()):
+		bag_refused.emit()  # the catalog holds one of each kind
+		return true
+	if not _in_take_range():
+		return true
+	taken.connect(put_in_bag, CONNECT_ONE_SHOT)
+	_take(inventory.player)
+	return true
 
 
 func _process(_delta: float) -> void:
