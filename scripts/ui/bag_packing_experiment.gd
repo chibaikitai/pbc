@@ -3,6 +3,14 @@ extends OverlayScreen
 
 signal packing_finished
 
+const LOCKED_STATUS: String = "The bag is packed. You cannot change it now."
+
+## The preparation is over once the earthquake has started: the bag can still be opened to look
+## at, but not changed (Mission 2). Only PREP lets the player pack.
+static func is_locked_in_phase(phase: int) -> bool:
+	return phase != GameState.Phase.PREP
+
+
 class BagOpening extends Control:
 	var rise: float = 0.0:
 		set(value):
@@ -46,8 +54,12 @@ class BagOpening extends Control:
 
 class InventoryTile extends TextureButton:
 	var item_id: String = ""
+	## Read-only bag (after the preparation): no dragging.
+	var locked: bool = false
 
 	func _get_drag_data(_at_position: Vector2) -> Variant:
+		if locked:
+			return null
 		var preview: TextureRect = TextureRect.new()
 		preview.texture = texture_normal
 		preview.custom_minimum_size = Vector2(72, 72)
@@ -64,6 +76,8 @@ class BackpackGrid extends Control:
 	var icons: Dictionary = {}
 	var rotated: bool = false
 	var drag_started: bool = false
+	## Read-only bag (after the preparation): no clicking, dragging or dropping.
+	var locked: bool = false
 	var hover_cell: Vector2i = Vector2i(-1, -1)
 	var hover_size: Vector2i = Vector2i.ZERO
 	var hover_valid: bool = false
@@ -78,6 +92,8 @@ class BackpackGrid extends Control:
 		return Vector2i(int(floor(pos.x / unit)), int(floor(pos.y / unit)))
 
 	func _get_drag_data(pos: Vector2) -> Variant:
+		if locked:
+			return null
 		var cell: Vector2i = _cell_at(pos)
 		var id: String = bag.item_at(cell)
 		if id.is_empty():
@@ -104,6 +120,9 @@ class BackpackGrid extends Control:
 		return _cell_at(pos) - offset
 
 	func _can_drop_data(pos: Vector2, data: Variant) -> bool:
+		if locked:
+			_clear_hover()
+			return false
 		var id: String = _drag_id(data)
 		if not ItemCatalog.has_item(id):
 			_clear_hover()
@@ -141,6 +160,8 @@ class BackpackGrid extends Control:
 		queue_redraw()
 
 	func _gui_input(event: InputEvent) -> void:
+		if locked:
+			return
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and not drag_started:
 			cell_clicked.emit(_cell_at(event.position))
 
@@ -176,6 +197,8 @@ class BackpackGrid extends Control:
 
 var bag: BagGrid = BagGrid.new()
 var rotated: bool = false
+## True after the preparation (not PREP): the bag is shown but cannot be changed.
+var _locked: bool = false
 var selected_id: String = ""
 var item_list: GridContainer
 var grid: BackpackGrid
@@ -306,7 +329,7 @@ func close() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
+	if visible and not _locked and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
 		rotated = not rotated
 		grid.rotated = rotated
 		status_label.text = "Rotated: %s. Select a cell." % ("yes" if rotated else "no")
@@ -314,7 +337,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _select_item(item_id: String) -> void:
-	if not _has_collected(item_id):
+	if _locked or not _has_collected(item_id):
 		return
 	selected_id = item_id
 	rotated = false
@@ -323,6 +346,8 @@ func _select_item(item_id: String) -> void:
 
 
 func _on_cell_pressed(cell: Vector2i) -> void:
+	if _locked:
+		return
 	if cell.x < 0 or cell.x >= BagGrid.COLUMNS or cell.y < 0 or cell.y >= BagGrid.ROWS:
 		return
 	var existing: String = bag.item_at(cell)
@@ -339,7 +364,7 @@ func _on_cell_pressed(cell: Vector2i) -> void:
 
 
 func _on_item_dropped(item_id: String, cell: Vector2i) -> void:
-	if not _has_collected(item_id):
+	if _locked or not _has_collected(item_id):
 		return
 	var previous: BagGrid.Placement = bag.get_placement(item_id)
 	var place_rotated: bool = previous.rotated if previous != null else rotated
@@ -359,6 +384,10 @@ func _on_item_dropped(item_id: String, cell: Vector2i) -> void:
 func _refresh() -> void:
 	if not is_instance_valid(item_list):
 		return
+	_locked = is_locked_in_phase(GameState.current_phase)
+	grid.locked = _locked
+	if _locked:
+		status_label.text = LOCKED_STATUS
 	for child: Node in item_list.get_children():
 		child.queue_free()
 	for placement: BagGrid.Placement in bag.placements():
@@ -375,11 +404,17 @@ func _refresh() -> void:
 		button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		button.custom_minimum_size = Vector2(86, 86)
 		button.tooltip_text = "%s (%d x %d)" % [item.display_name, item.size.x, item.size.y]
+		button.locked = _locked
+		button.disabled = _locked
 		button.pressed.connect(_select_item.bind(item.id))
 		item_list.add_child(button)
 	count_label.text = "BACKPACK  %d / %d CELLS" % [bag.used_cells(), BagGrid.CAPACITY]
 	grid.queue_redraw()
-	ready_button.text = "READY TO SLEEP" if bag.used_cells() == BagGrid.CAPACITY else "FINISH PREPARATION"
+	ready_button.disabled = _locked
+	if _locked:
+		ready_button.text = "PREPARATION FINISHED"
+	else:
+		ready_button.text = "READY TO SLEEP" if bag.used_cells() == BagGrid.CAPACITY else "FINISH PREPARATION"
 
 
 func _has_collected(item_id: String) -> bool:
@@ -388,6 +423,8 @@ func _has_collected(item_id: String) -> bool:
 
 
 func _on_finish() -> void:
+	if _locked:
+		return
 	GameState.complete_bag_packing(bag.packed_item_ids())
 	visible = false
 	packing_finished.emit()
