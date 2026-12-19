@@ -58,6 +58,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/door_nameplate.tscn" id="99_door_nameplate"]
 [ext_resource type="PackedScene" path="res://scenes/props/dining_table.tscn" id="100_dining_table"]
 [ext_resource type="PackedScene" path="res://scenes/props/dining_chair.tscn" id="101_dining_chair"]
+[ext_resource type="PackedScene" path="res://scenes/props/door_close_zone.tscn" id="102_door_close_zone"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -493,6 +494,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.1, 1.2)
 slide_distance = 0.92
 set_lever_x = true
 lever_x = -0.32
+
+[node name="WashroomDoorCloseZone" parent="Props/InteriorDoors" node_paths=PackedStringArray("door") instance=ExtResource("102_door_close_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.1, 1.3)
+door = NodePath("../WashroomDoor")
 
 [node name="ShowerDoor" parent="Props/InteriorDoors" unique_id=1875763061 instance=ExtResource("95_bath_door")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.8, 0.15, 1.85)
