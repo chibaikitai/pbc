@@ -49,10 +49,21 @@ COLLISION = {
     "evac_sign_left": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
     "evac_sign_right": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
     "evac_sign_up": [((0.08, 3.0, 0.08), (0, 1.5, 0))],
-    # The primary school (docs/models/make_town_school.py). The gym's collision front is at
-    # z = 9.1 so the player can walk under the canopy up to the open doors.
-    "school_gym": [((34.0, 13.0, 21.75), (0, 6.5, -0.125)),
+    # The primary school (docs/models/make_town_school.py). The gym is hollow so the player
+    # can walk in: outer walls (the hall's inner walls are 0.3 m inside, x +-16.7,
+    # z -10.7 .. 10.75), the front wall either side of the 4 m doorway (x -2..2, 2.7 m high;
+    # shut by GymDoor until it opens), a lintel over it, the roof space above the 9 m
+    # ceiling, the stage at the -X end (solid up to the ceiling, so it stays a backdrop),
+    # the stacks of supply boxes, and the canopy posts. The floor is the town ground.
+    "school_gym": [((34.0, 9.5, 0.3), (0, 4.75, -10.85)),
+                   ((0.3, 9.5, 22.0), (-16.85, 4.75, 0)), ((0.3, 9.5, 22.0), (16.85, 4.75, 0)),
                    ((15.0, 9.5, 0.25), (-9.5, 4.75, 10.875)), ((15.0, 9.5, 0.25), (9.5, 4.75, 10.875)),
+                   ((4.0, 6.8, 0.25), (0, 6.1, 10.875)),
+                   ((34.0, 4.0, 22.0), (0, 11.0, 0)),
+                   ((4.5, 9.0, 21.45), (-14.45, 4.5, 0.025)),
+                   ((0.9, 1.3, 3.8), (16.25, 0.65, -8.3)), ((0.9, 1.3, 2.5), (16.25, 0.65, -0.35)),
+                   ((0.9, 1.3, 3.8), (16.25, 0.65, 7.5)),
+                   ((2.5, 1.3, 0.9), (5.65, 0.65, 10.25)), ((3.8, 1.3, 0.9), (-6.5, 0.65, 10.25)),
                    ((0.14, 2.8, 0.14), (-2.85, 1.4, 13.85)), ((0.14, 2.8, 0.14), (2.85, 1.4, 13.85))],
     "school_gate": [((0.6, 1.8, 0.6), (-2.3, 0.9, 0)), ((0.6, 1.8, 0.6), (2.3, 0.9, 0)),
                     ((4.1, 1.45, 0.12), (4.72, 0.725, -0.5))],
@@ -112,9 +123,13 @@ def far(model, x):
 SHELTER_X, SHELTER_Z = 21.5, 66.0
 # The end of the game: the gym's sliding doors (scenes/props/gym_door.tscn, GymDoor) sit
 # in its doorway, GYM_DOOR_Z in front of the gym's centre in the gym's own coordinates
-# (see make_town_school.py). Shut until the quake; opening them after it is a Game Clear.
+# (see make_town_school.py). Shut until the quake; after it [E] opens them.
 GYM_DOOR_Z = 10.9
 GYM_DOOR = (SHELTER_X - GYM_DOOR_Z, SHELTER_Z, -90)   # world x, z, yaw
+# Game Clear: walking into the hall once the doors are open. The goal
+# (scenes/world/gym_shelter_goal.tscn, GymShelterGoal) sits at the gym's origin and yaw;
+# its trigger box (in the gym's own coordinates) starts 8 m inside the doorway.
+GYM_GOAL = (SHELTER_X, SHELTER_Z, -90)                # world x, z, yaw
 # The school gate on the back street (z 40 .. 45): a 4 m opening at x = GATE_X.
 GATE_X = 0.0
 
@@ -275,6 +290,67 @@ for i in range(22):
     SKYLINE_RING.append(("skyline_" + "abcd"[(i * 3) % 4], round(x, 1), round(z, 1), round(ang + 180.0, 1)))
 DECOR_PLACES += SKYLINE_RING
 
+# People walking around the town at night (scenes/props/pedestrian.tscn, Pedestrian):
+# (variant, loop of waypoints (x, z), speed m/s, start offset m along the loop).
+# Variants: 0 office man, 1 office woman, 2 grandma, 3 high school student, 4 parka.
+# The routes keep to the white-line walking strips at the road edges (clear of the lamp
+# and pole line at z -16.35 / -22.85 and of the evacuation signs) and to the side roads
+# and the back street; a loop of two points walks there and back.
+PEDESTRIANS = [
+    (0, [(-30.0, -16.95), (28.0, -16.95)], 1.4, 5.0),          # apartment side of the main road
+    (3, [(26.0, -17.55), (-22.0, -17.55)], 1.3, 30.0),          # same side, a little further out
+    (2, [(-31.3, -18.15), (-1.5, -18.15), (-1.5, -21.65), (-31.3, -21.65)], 1.05, 30.0),  # round the crossings
+    (1, [(30.0, -22.3), (-27.0, -22.3)], 1.25, 20.0),           # far side, past the shops
+    (4, [(2.0, -21.7), (30.0, -21.7)], 1.3, 14.0),              # far side, east of the crossing
+    (2, [(4.0, -18.15), (24.0, -18.15)], 0.95, 9.0),            # an old lady near the apartment
+    (1, [(-4.0, -24.3), (10.0, -24.3)], 1.15, 3.0),             # in front of the 1019 store
+    (3, [(-37.6, -14.0), (-37.6, 36.0)], 1.35, 12.0),           # west side road
+    (4, [(37.6, 34.0), (37.6, -14.0)], 1.3, 8.0),               # east side road
+    (0, [(-30.0, 41.3), (30.0, 41.3)], 1.4, 40.0),              # back street, school side
+]
+PEDESTRIAN_SCENE = "res://scenes/props/pedestrian.tscn"
+
+# After the quake everyone runs to the school ground (the evacuation site): along their own
+# line to a side road (or the back street), up to the back street, through the school gate
+# and to a waiting spot beside the gym doors. The spots leave the player's way from the
+# gate to the doors (x 0, then z 66) free.
+EVAC_WAIT_SPOTS = [(5.5, 60.5), (7.5, 60.5), (5.5, 62.5), (7.5, 62.5), (6.5, 58.6),
+                   (5.5, 69.5), (7.5, 69.5), (5.5, 71.5), (7.5, 71.5), (6.5, 73.5)]
+PEDESTRIAN_RUN_SPEEDS = {0: 3.4, 1: 3.0, 2: 1.8, 3: 3.8, 4: 3.4}   # by variant (grandma: slow)
+
+
+def pedestrian_evac_route(points, spot):
+    xs = [p[0] for p in points]
+    zs = [p[1] for p in points]
+    mx, mz = sum(xs) / len(xs), sum(zs) / len(zs)
+    if max(zs) < 0:                       # main road: along their line to the nearer side road
+        side = -36.0 if mx < 0 else 36.0
+        z = zs[0] if len(set(zs)) == 1 else -19.6   # middle of the main road (z -16.1 .. -23.1)
+        route = [(side, z), (side, 42.5)]
+    elif len(set(xs)) == 1:               # a side road: straight along it
+        route = [(xs[0], 42.5)]
+    else:                                 # the back street: along it to the gate
+        route = [(GATE_X, mz)]
+    return route + [(GATE_X, 42.5), (GATE_X, 47.0), (GATE_X, 51.0), spot]
+
+
+def pedestrian_nodes():
+    """Nodes for the Pedestrians group (the ext_resource id is "1_pedestrian")."""
+    lines = ['[node name="Pedestrians" type="Node3D" parent="."]', ""]
+    for i, (variant, points, speed, offset) in enumerate(PEDESTRIANS):
+        pts = ", ".join("%g, 0, %g" % (x, z) for x, z in points)
+        lines += ['[node name="Pedestrian%d" parent="Pedestrians" instance=ExtResource("1_pedestrian")]' % (i + 1),
+                  "transform = %s" % xform(0, points[0][0], 0, points[0][1]),
+                  "variant = %d" % variant,
+                  "waypoints = PackedVector3Array(%s)" % pts,
+                  "walk_speed = %g" % speed,
+                  "start_offset = %g" % offset,
+                  "evac_route = PackedVector3Array(%s)" % ", ".join(
+                      "%g, 0, %g" % p for p in pedestrian_evac_route(points, EVAC_WAIT_SPOTS[i])),
+                  "run_speed = %g" % PEDESTRIAN_RUN_SPEEDS[variant], ""]
+    return lines
+
+
 BOUNDARY = 75.0      # invisible walls keep the player inside the town
 
 
@@ -344,7 +420,9 @@ def neighborhood(scene_paths):
             used.append(model)
     lines = ["[gd_scene format=3]", "",
              '[ext_resource type="PackedScene" path="res://assets/models/town/town_ground.glb" id="1_ground"]',
-             '[ext_resource type="PackedScene" path="res://scenes/props/gym_door.tscn" id="1_gym_door"]']
+             '[ext_resource type="PackedScene" path="res://scenes/props/gym_door.tscn" id="1_gym_door"]',
+             '[ext_resource type="PackedScene" path="res://scenes/world/gym_shelter_goal.tscn" id="1_gym_goal"]',
+             '[ext_resource type="PackedScene" path="%s" id="1_pedestrian"]' % PEDESTRIAN_SCENE]
     for i, model in enumerate(used):
         path = scene_paths.get(model, "res://assets/models/town/%s.glb" % model)
         lines.append('[ext_resource type="PackedScene" path="%s" id="%d_%s"]' % (path, i + 2, model))
@@ -361,7 +439,9 @@ def neighborhood(scene_paths):
         lines += ['[node name="Boundary%d" type="CollisionShape3D" parent="GroundBody"]' % i,
                   "transform = %s" % xform(0, x, 6, z), 'shape = SubResource("Box_wall_%s")' % shape, ""]
     lines += ['[node name="GymDoor" parent="." instance=ExtResource("1_gym_door")]',
-              "transform = %s" % xform(GYM_DOOR[2], GYM_DOOR[0], 0, GYM_DOOR[1]), ""]
+              "transform = %s" % xform(GYM_DOOR[2], GYM_DOOR[0], 0, GYM_DOOR[1]), "",
+              '[node name="GymShelterGoal" parent="." node_paths=PackedStringArray("door") instance=ExtResource("1_gym_goal")]',
+              "transform = %s" % xform(GYM_GOAL[2], GYM_GOAL[0], 0, GYM_GOAL[1]), 'door = NodePath("../GymDoor")', ""]
     for group, items in (("Buildings", BUILDINGS), ("StreetProps", STREET_PROPS), ("Decor", DECOR_PLACES)):
         lines += ['[node name="%s" type="Node3D" parent="."]' % group, ""]
         count = {}
@@ -370,6 +450,7 @@ def neighborhood(scene_paths):
             name = "".join(p.capitalize() for p in model.split("_")) + str(count[model])
             lines += ['[node name="%s" parent="%s" instance=ExtResource("%d_%s")]' % (name, group, used.index(model) + 2, model),
                       "transform = %s" % xform(yaw, x, 0, z), ""]
+    lines += pedestrian_nodes()
     return "\n".join(lines).rstrip() + "\n"
 
 

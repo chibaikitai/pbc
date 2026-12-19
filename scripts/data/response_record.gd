@@ -12,7 +12,7 @@ enum Route {
 
 enum Outcome {
 	IN_PROGRESS,
-	GAME_CLEAR,			# opened the doors of the shelter (the school gym, GymDoor)
+	GAME_CLEAR,			# walked into the shelter (the school gym hall, GymShelterGoal)
 	GAME_OVER_HAZARD,	# hit by the falling furniture during the quake
 	GAME_OVER_ELEVATOR,	# trapped in the elevator
 }

@@ -37,12 +37,24 @@ from town_common import box, export, merge, new_image, plain, srgb, textured, wi
 # Axis-aligned collision boxes: ((sx, sy, sz), (cx, cy, cz)) in model coordinates.
 COLLISION_SCHOOL = {
     "school_gym": [
-        # Main hall up to the inner end of the doorway reveal (z = 10.75), so the player can
-        # step into the 4 m doorway up to the door leaves (z = 10.9, own collision).
-        ((34.0, 13.0, 21.75), (0.0, 6.5, -0.125)),
-        # Front wall either side of the doorway (z 10.75..11, the doorway line).
+        # Hollow, so the player can walk into the hall: outer walls, the front wall either
+        # side of the doorway (z 10.75..11, the doorway line; the door leaves at z = 10.9
+        # have their own collision), the lintel, the roof space, the stage (solid), the
+        # supply stacks and the canopy posts. Keep in step with COLLISION["school_gym"] in
+        # make_town_scene.py, which is what the game uses.
+        ((34.0, 9.5, 0.3), (0.0, 4.75, -10.85)),
+        ((0.3, 9.5, 22.0), (-16.85, 4.75, 0.0)),
+        ((0.3, 9.5, 22.0), (16.85, 4.75, 0.0)),
         ((15.0, 9.5, 0.25), (-9.5, 4.75, 10.875)),
         ((15.0, 9.5, 0.25), (9.5, 4.75, 10.875)),
+        ((4.0, 6.8, 0.25), (0.0, 6.1, 10.875)),
+        ((34.0, 4.0, 22.0), (0.0, 11.0, 0.0)),
+        ((4.5, 9.0, 21.45), (-14.45, 4.5, 0.025)),
+        ((0.9, 1.3, 3.8), (16.25, 0.65, -8.3)),
+        ((0.9, 1.3, 2.5), (16.25, 0.65, -0.35)),
+        ((0.9, 1.3, 3.8), (16.25, 0.65, 7.5)),
+        ((2.5, 1.3, 0.9), (5.65, 0.65, 10.25)),
+        ((3.8, 1.3, 0.9), (-6.5, 0.65, 10.25)),
         # Canopy posts.
         ((0.14, 2.8, 0.14), (-2.85, 1.4, 13.85)),
         ((0.14, 2.8, 0.14), (2.85, 1.4, 13.85)),

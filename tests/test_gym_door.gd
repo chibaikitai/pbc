@@ -1,5 +1,5 @@
 extends "res://tests/unit_test_base.gd"
-## The school gym doors end the run (GymDoor). Autoloads are not loaded in --script
+## The school gym doors (GymDoor) open the shelter; they no longer end the run. Autoloads are not loaded in --script
 ## mode, so each test hands the door its own GameState instance.
 
 const GameStateScript = preload("res://autoloads/game_state.gd")
@@ -44,13 +44,13 @@ func test_locked_before_the_quake() -> void:
 	_free_door(door)
 
 
-func test_opening_after_the_quake_ends_the_run_once() -> void:
+func test_opening_after_the_quake_does_not_end_the_run() -> void:
 	var door: GymDoor = _new_door(GameStateScript.Phase.MITIGATION)
 	check_eq(door.get_prompt(), GameText.get_text("prompt.gym_door.open"), "prompt after the quake")
 	door.interact(null)
 	door.interact(null)
 	check(door.is_open, "open")
-	check_eq(_completed, 1, "evacuation_completed emitted once")
+	check_eq(_completed, 0, "no Game Clear from the doors alone")
 	check_eq(door.state.get(&"current_phase"), GameStateScript.Phase.EVACUATION, "phase")
 	check_eq(door.get_prompt(), "", "no prompt once open")
 	check(door.left_leaf.position.x < -2.5 and door.right_leaf.position.x > 2.5, "leaves slid apart")

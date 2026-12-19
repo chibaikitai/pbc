@@ -1,11 +1,12 @@
 class_name CoatPickup
 extends Interactable
 ## The charcoal coat on the clothes rack. The player takes it and puts it on:
-## it leaves the rack, the first-person sleeves appear under the camera and
-## GameState records it (review text only, no points).
+## it leaves the rack, a short notice appears and GameState records it (review text
+## only, no points). The coat is then seen on the player's body in the washroom mirror
+## (PlayerAvatar listens to GameState.state_changed); there are no first-person sleeves.
 
-const SLEEVES_SCENE: PackedScene = preload("res://scenes/player/coat_sleeves.tscn")
-const SLEEVES_NODE_NAME: String = "CoatSleeves"
+const NOTICE_SCENE: PackedScene = preload("res://scenes/ui/coat_notice.tscn")
+const NOTICE_NODE_NAME: String = "CoatNotice"
 
 
 func _ready() -> void:
@@ -24,7 +25,7 @@ func interact(interactor: Node) -> void:
 		return
 	GameState.put_on_coat()
 	_remove_from_rack()
-	_attach_sleeves()
+	_show_notice(interactor)
 	super.interact(interactor)
 
 
@@ -34,10 +35,10 @@ func _remove_from_rack() -> void:
 	collision_mask = 0
 
 
-func _attach_sleeves() -> void:
-	var camera: Camera3D = get_viewport().get_camera_3d()
-	if camera == null or camera.has_node(SLEEVES_NODE_NAME):
+func _show_notice(interactor: Node) -> void:
+	var host: Node = interactor if interactor != null else get_tree().current_scene
+	if host == null or host.has_node(NOTICE_NODE_NAME):
 		return
-	var sleeves: Node3D = SLEEVES_SCENE.instantiate() as Node3D
-	sleeves.name = SLEEVES_NODE_NAME
-	camera.add_child(sleeves)
+	var notice: Node = NOTICE_SCENE.instantiate()
+	notice.name = NOTICE_NODE_NAME
+	host.add_child(notice)
