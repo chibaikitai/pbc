@@ -479,7 +479,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.1, 1.7)
 [node name="InteriorDoors" type="Node3D" parent="Props" unique_id=1135721509]
 
 [node name="ToiletDoor" parent="Props/InteriorDoors" unique_id=862854629 instance=ExtResource("18_interior_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.75, 0.1, -2.35)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.83, 0.1, -2.35)
+slide_distance = 0.92
 
 [node name="WashroomDoor" parent="Props/InteriorDoors" unique_id=694651781 instance=ExtResource("18_interior_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.1, 1.2)

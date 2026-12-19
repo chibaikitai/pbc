@@ -5,6 +5,8 @@ extends Interactable
 @export var door_width: float = 1.0
 @export var open_angle_deg: float = -95.0
 @export var open_duration: float = 0.45
+## When not zero the door slides this far along its local X axis instead of swinging on a hinge.
+@export var slide_distance: float = 0.0
 @export var trigger_evacuation: bool = false
 ## The apartment's entrance door: after the quake (MITIGATION) it stays shut until the player
 ## is ready to evacuate: has taken the bag, closed the gas valve and turned off the breaker.
@@ -14,6 +16,7 @@ var is_open: bool = false
 var _closed_transform: Transform3D
 var _hinge_world_pos: Vector3
 var _current_angle_rad: float = 0.0
+var _current_slide: float = 0.0
 var _tween: Tween = null
 
 
@@ -88,8 +91,12 @@ func set_open(open: bool) -> void:
 	if _tween and _tween.is_running():
 		_tween.kill()
 
-	var target_rad := deg_to_rad(open_angle_deg) if is_open else 0.0
 	_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if slide_distance != 0.0:
+		var to_slide: float = slide_distance if is_open else 0.0
+		_tween.tween_method(_apply_slide, _current_slide, to_slide, open_duration)
+		return
+	var target_rad := deg_to_rad(open_angle_deg) if is_open else 0.0
 	_tween.tween_method(_apply_hinge_angle, _current_angle_rad, target_rad, open_duration)
 
 
@@ -100,4 +107,12 @@ func _apply_hinge_angle(angle_rad: float) -> void:
 	global_transform = Transform3D(
 		rot * _closed_transform.basis,
 		_hinge_world_pos + rot * offset_from_hinge
+	)
+
+
+func _apply_slide(amount: float) -> void:
+	_current_slide = amount
+	global_transform = Transform3D(
+		_closed_transform.basis,
+		_closed_transform.origin + _closed_transform.basis.x * amount
 	)
