@@ -15,6 +15,11 @@ var quake_hint: Label
 
 func _ready() -> void:
 	GameState.reset_run()
+	var inventory: PackingInventory = PackingInventory.new()
+	inventory.player = player
+	add_child(inventory)
+	var pickups: PackingPickupSpawner = PackingPickupSpawner.new()
+	add_child(pickups)
 	GameState.bag_packing_requested.connect(_on_bag_packing_requested)
 	GameState.gas_puzzle_requested.connect(_on_gas_puzzle_requested)
 	GameState.evacuation_completed.connect(_on_evacuation_completed)

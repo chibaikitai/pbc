@@ -61,6 +61,11 @@ const TEXT: Dictionary[String, String] = {
 	# Emergency bag
 	"prompt.bag.pack": "[E] Pack Emergency Bag",
 	"prompt.bag.repack": "[E] Repack Emergency Bag",
+	"prompt.bag.pickup": "[E] Pick Up Backpack",
+	"prompt.pickup.item": "[E] Pick Up %s",
+	"notice.pickup.held": "Holding %s - [T] Store in inventory",
+	"notice.pickup.need_bag": "Holding %s - find the backpack first",
+	"notice.pickup.shelf_need_bag": "Find the backpack, or [E] put the item back",
 
 	# Clothes rack coat
 	"prompt.coat.wear": "[E] Put On Coat",

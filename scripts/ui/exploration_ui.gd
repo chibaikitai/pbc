@@ -24,6 +24,7 @@ func _ready() -> void:
 	}
 	for overlay: OverlayScreen in _overlays.values():
 		overlay.closed.connect(_on_overlay_closed)
+	bag_overlay.packing_finished.connect(_on_packing_finished)
 	shortcut_label.text = GameText.format("screen.shortcut_bar", [
 		InputLabels.for_action(&"profile_toggle"),
 		InputLabels.for_action(&"bag_toggle"),
@@ -43,8 +44,10 @@ func _input(event: InputEvent) -> void:
 	for action: StringName in _overlays:
 		if not event.is_action_pressed(action):
 			continue
-		if action == &"bag_toggle" and ShelfItemProp.held != null:
-			continue  # [B] puts the held shelf item in the bag instead
+		if action == &"bag_toggle":
+			var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+			if inventory == null or not inventory.has_backpack:
+				return
 		if _active_action == action:
 			get_viewport().set_input_as_handled()
 			_overlays[action].close()
@@ -82,3 +85,10 @@ func _on_overlay_closed() -> void:
 	player.can_move = true
 	# In the browser the pointer can only be re-locked by a click; player.gd already handles that.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _on_packing_finished() -> void:
+	_active_action = &""
+	var flow: ScreenFlow = get_tree().current_scene.get_node_or_null("ScreenFlow") as ScreenFlow
+	if is_instance_valid(flow):
+		flow.show_preparation_result()

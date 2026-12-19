@@ -11,7 +11,7 @@ extends RefCounted
 ## Returned ItemDefinition objects are shared: treat them as read-only.
 
 const BAG_COLUMNS: int = 5
-const BAG_ROWS: int = 6
+const BAG_ROWS: int = 8
 
 const P := ItemDefinition.Priority
 
@@ -31,7 +31,7 @@ const ITEM_TABLE: Array = [
 	["valuables", "Valuables (Cash and ID)", Vector2i(1, 2), P.TOP_PRIORITY,
 		"Coins, 1,000-yen bills, and an ID card."],
 	# Correct ②: Semi-Essential
-	["first_aid", "First Aid Kit", Vector2i(1, 2), P.SEMI_ESSENTIAL,
+	["first_aid", "First Aid Kit", Vector2i(2, 2), P.SEMI_ESSENTIAL,
 		"Bandages, gauze, and disinfectant."],
 	["regular_medication", "Regular Medication", Vector2i(1, 1), P.SEMI_ESSENTIAL,
 		"Medicine you take every day."],
