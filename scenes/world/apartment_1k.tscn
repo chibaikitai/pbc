@@ -57,6 +57,9 @@
 [ext_resource type="PackedScene" path="res://scenes/world/entrance_exit_trigger.tscn" id="entrance_exit_trigger"]
 [ext_resource type="PackedScene" path="res://scenes/props/door_nameplate.tscn" id="99_door_nameplate"]
 [ext_resource type="PackedScene" path="res://scenes/props/door_close_zone.tscn" id="102_door_close_zone"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/game_console.tscn" id="item_game_console"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/pen_notebook.tscn" id="item_pen_notebook"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/towel.tscn" id="item_towel"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -784,6 +787,15 @@ visible = false
 
 [node name="mobile_battery" parent="Items" instance=ExtResource("item_mobile_battery")]
 transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -0.32167137, 0.82, 0.5759542)
+
+[node name="game_console" parent="Items" instance=ExtResource("item_game_console")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.2, 0.824, 0.93)
+
+[node name="pen_notebook" parent="Items" instance=ExtResource("item_pen_notebook")]
+transform = Transform3D(-0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, -0.9903, 0.64, 0.82, 0.72)
+
+[node name="towel" parent="Items" instance=ExtResource("item_towel")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.25, 0.9, 1.49)
 
 [node name="toiletries" parent="Items" instance=ExtResource("item_toiletries")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.46, 1.05, 1.58)

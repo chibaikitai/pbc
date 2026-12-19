@@ -9,6 +9,10 @@
 [ext_resource type="PackedScene" path="res://scenes/props/items/spare_clothes.tscn" id="item_spare_clothes"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/first_aid.tscn" id="item_first_aid"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/aroma_candle.tscn" id="item_aroma_candle"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/emergency_whistle.tscn" id="item_whistle"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/regular_medication.tscn" id="item_medication"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/work_gloves.tscn" id="item_gloves"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/manga_stack.tscn" id="item_manga"]
 
 [sub_resource type="BoxShape3D" id="Shape_carcass"]
 size = Vector3(0.8, 1.33, 0.37)
@@ -147,3 +151,20 @@ transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.
 
 [node name="aroma_candle" parent="." instance=ExtResource("item_aroma_candle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1.36, 0.0)
+
+[node name="DividerMiddle" type="MeshInstance3D" parent="Model/Drawer4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.047, -0.178)
+mesh = SubResource("Divider_long")
+surface_material_override/0 = SubResource("Mat_divider")
+
+[node name="emergency_whistle" parent="Model/Drawer4" instance=ExtResource("item_whistle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.014, -0.08)
+
+[node name="regular_medication" parent="Model/Drawer4" instance=ExtResource("item_medication")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.014, -0.27)
+
+[node name="work_gloves" parent="Model/Drawer4" instance=ExtResource("item_gloves")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.014, -0.18)
+
+[node name="manga_stack" parent="." instance=ExtResource("item_manga")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.36, 0.0)

@@ -14,6 +14,9 @@
 [ext_resource type="Script" path="res://scripts/props/microwave_control.gd" id="9_mw"]
 [ext_resource type="Script" path="res://scripts/props/door_close_proxy.gd" id="11_proxy"]
 [ext_resource type="Shader" path="res://assets/shaders/water_stream.gdshader" id="10_water"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/canned_food.tscn" id="item_canned_food"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/microwave_rice.tscn" id="item_microwave_rice"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/water_box.tscn" id="item_water_box"]
 
 [sub_resource type="BoxShape3D" id="Shape_worktop"]
 size = Vector3(1.52, 0.04, 0.58)
@@ -340,3 +343,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.39, -0.22)
 
 [node name="CupRamen" parent="Model/Kitchen/Drawer1" instance=ExtResource("item_cup_ramen")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.39, -0.34)
+
+[node name="canned_food" parent="Model/Kitchen/Drawer0" instance=ExtResource("item_canned_food")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.108, -0.22)
+
+[node name="microwave_rice" parent="Model/Kitchen/Drawer2" instance=ExtResource("item_microwave_rice")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.655, -0.22)
+
+[node name="water_box" parent="." instance=ExtResource("item_water_box")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.91, 0.1, 0.28)
