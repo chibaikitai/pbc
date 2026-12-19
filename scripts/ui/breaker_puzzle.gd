@@ -106,6 +106,7 @@ var _hint_style: StyleBoxFlat
 var _panel_style: StyleBoxFlat
 var _plate_style: StyleBoxFlat
 var _feed_style: StyleBoxFlat
+var _success_overlay: Control
 
 @onready var title_label: Label = %TitleLabel
 @onready var instruction_label: Label = %InstructionLabel
@@ -122,6 +123,13 @@ func _ready() -> void:
 	board.draw.connect(_draw_board)
 	board.gui_input.connect(_on_board_gui_input)
 	board.resized.connect(board.queue_redraw)
+	_success_overlay = Control.new()
+	_success_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_success_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_success_overlay.visible = false
+	add_child(_success_overlay)
+	_success_overlay.draw.connect(_draw_success_overlay)
+	_success_overlay.resized.connect(_success_overlay.queue_redraw)
 	# A copy, so the hint colour never changes the style saved in the scene.
 	_hint_style = (hint_panel.get_theme_stylebox(&"panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
 	hint_panel.add_theme_stylebox_override(&"panel", _hint_style)
@@ -150,6 +158,7 @@ func start_puzzle() -> void:
 	cursor = START_CURSOR
 	_time = 0.0
 	_success_time = 0.0
+	_success_overlay.visible = false
 	_spark_cell = -1
 	_spark_start = -100.0
 	_trip_start = -100.0
@@ -239,6 +248,22 @@ func _show_success() -> void:
 	_set_hint(GameText.get_text("screen.breaker.success_body"), SUCCESS_COLOR)
 	keys_label.text = GameText.format("screen.continue_prompt", [InputLabels.for_action(&"interact")])
 	_success_time = 0.0
+	_success_overlay.visible = true
+	_success_overlay.queue_redraw()
+
+
+func _draw_success_overlay() -> void:
+	var area: Vector2 = _success_overlay.size
+	var scale_factor: float = minf(area.x / 1152.0, area.y / 648.0)
+	var banner: Rect2 = Rect2(area.x * 0.1, area.y * 0.37, area.x * 0.8, area.y * 0.23)
+	var font: Font = ThemeDB.fallback_font
+	_success_overlay.draw_rect(Rect2(Vector2.ZERO, area), Color(0.03, 0.09, 0.08, 0.84))
+	_success_overlay.draw_rect(banner, Color("173d39"))
+	_success_overlay.draw_rect(banner, Color("68e6a4"), false, 3.0 * scale_factor)
+	_success_overlay.draw_string(font, Vector2(banner.position.x, area.y * 0.48), "MISSION COMPLETED",
+			HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, maxi(20, int(52 * scale_factor)), Color("e6ffce"))
+	_success_overlay.draw_string(font, Vector2(banner.position.x, area.y * 0.55), "Breaker shut off",
+			HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, maxi(12, int(20 * scale_factor)), Color("fff0d0"))
 
 
 func _process(delta: float) -> void:
