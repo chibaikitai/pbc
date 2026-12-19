@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/moving_car.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/shaders/light_pool.gdshader" id="2_pool"]
+
+[sub_resource type="PlaneMesh" id="Pool_mesh"]
+size = Vector2(9, 4.2)
+
+[sub_resource type="ShaderMaterial" id="Pool_mat"]
+shader = ExtResource("2_pool")
+shader_parameter/pool_color = Color(1, 0.95, 0.82, 1)
+shader_parameter/strength = 0.55
+shader_parameter/softness = 1.3
+
+[node name="MovingCar" type="AnimatableBody3D"]
+sync_to_physics = false
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+
+[node name="HeadlightPool" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("Pool_mesh")
+surface_material_override/0 = SubResource("Pool_mat")
