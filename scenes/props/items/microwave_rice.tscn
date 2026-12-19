@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/item_prop.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/microwave_rice.glb" id="2_model"]
+
+[node name="microwave_rice" type="Node3D"]
+script = ExtResource("1_item")
+catalog_item_id = "microwave_rice"
+display_name = "Microwavable Rice"
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
