@@ -61,6 +61,10 @@ enum Step {
 	## done (EVACUATION): Mission 3 (go to the shelter) opens in the middle of the screen. Once
 	## per run; continuing goes back to exploring. The phase stays EVACUATION.
 	MISSION3_INTRO,
+	## Mission 1-2 (prepare for the earthquake): opens when the player has walked about a step into
+	## the flat (HomeArrival.arrived, then MISSION12_STEP_DISTANCE). Once per run; continuing goes
+	## back to exploring. The phase stays PREP.
+	MISSION1_2_INTRO,
 }
 
 signal step_changed(step: Step)
@@ -78,6 +82,7 @@ signal game_started
 ## Message text key per step (see ScreenTexts). Steps without an entry have no message screen.
 const STEP_MESSAGE_KEYS: Dictionary = {
 	Step.MISSION1_INTRO: &"mission1_intro",
+	Step.MISSION1_2_INTRO: &"mission1_2_intro",
 	Step.MISSION2_INTRO: &"mission2_intro",
 	Step.MISSION3_INTRO: &"mission3_intro",
 	Step.ELEVATOR_TRAP: &"elevator_trap",
@@ -86,6 +91,8 @@ const STEP_MESSAGE_KEYS: Dictionary = {
 
 ## The old lady's lines (GameText keys) and the speaker name shown on the tag.
 const GRANDMA_NAME_KEY: String = "screen.grandma.name"
+## Metres the player walks into the flat (from where they crossed the genkan) before Mission 1-2 opens.
+const MISSION12_STEP_DISTANCE: float = 1.0
 const GRANDMA_LINE_KEYS: Array[String] = [
 	"screen.grandma.line_1",
 	"screen.grandma.line_2",
@@ -94,6 +101,8 @@ const GRANDMA_LINE_KEYS: Array[String] = [
 ## Metres: she appears this far to the player's right and a little ahead, walks to stand
 ## GRANDMA_STAND_DISTANCE in front of them, and afterwards leaves to the same side.
 const GRANDMA_SIDE_DISTANCE: float = 7.0
+## How far to the side she walks off before Mission 1-1 opens (shorter than the way in).
+const GRANDMA_LEAVE_DISTANCE: float = 4.5
 const GRANDMA_AHEAD_START: float = 2.0
 const GRANDMA_STAND_DISTANCE: float = 1.8
 ## Seconds the view takes to turn towards her once she has arrived.
@@ -184,6 +193,10 @@ var _mission3_pending: bool = false
 ## True while the townspeople are held still (see crowd_should_hold()).
 var _crowd_held: bool = false
 var _mission3_shown: bool = false
+## Mission 1-2's screen: waits from arriving home until the player has walked a step in.
+var _mission12_pending: bool = false
+var _mission12_shown: bool = false
+var _mission12_origin: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
@@ -511,7 +524,7 @@ func _on_grandma_talk_finished() -> void:
 	forward = forward.normalized()
 	var right: Vector3 = forward.cross(Vector3.UP).normalized()
 	var world: Node3D = _grandma.get_parent() as Node3D
-	_grandma.leave(world.to_local(player.global_position + right * GRANDMA_SIDE_DISTANCE + forward * GRANDMA_AHEAD_START))
+	_grandma.leave(world.to_local(player.global_position + right * GRANDMA_LEAVE_DISTANCE + forward * GRANDMA_AHEAD_START))
 
 
 func _on_grandma_left() -> void:
@@ -548,6 +561,14 @@ func _process(delta: float) -> void:
 		_mission3_pending = false
 		_mission3_shown = true
 		go_to(Step.MISSION3_INTRO)
+	# Mission 1-2 opens once the player has walked a step into the flat (and nothing else is open).
+	if _mission12_pending and _player_is_exploring() and not smartphone.visible and not _alert_pending \
+			and is_instance_valid(player):
+		var moved: Vector3 = player.global_position - _mission12_origin
+		if Vector2(moved.x, moved.z).length() >= MISSION12_STEP_DISTANCE:
+			_mission12_pending = false
+			_mission12_shown = true
+			go_to(Step.MISSION1_2_INTRO)
 	# The friend's message waits until the player explores and the phone is fully put away.
 	if _friend_message_pending and _player_is_exploring() and not smartphone.visible \
 			and not _alert_pending:
@@ -642,6 +663,8 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		_friend_message_shown = false
 		_mission3_pending = false
 		_mission3_shown = false
+		_mission12_pending = false
+		_mission12_shown = false
 		_kill_fire_tween()
 		get_tree().call_group(FireGlow.GROUP, &"stop")
 		get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
@@ -751,7 +774,18 @@ func _look_angles(point: Vector3, max_pitch_deg: float) -> Vector2:
 
 
 ## Finds the town's street trigger (it sits in the neighbourhood scene, which loads after us).
+## The player walked into the flat's hallway: Mission 1-2 follows after a step (once per run).
+func _on_home_arrived() -> void:
+	if _mission12_shown or GameState.current_phase != GameState.Phase.PREP or not is_instance_valid(player):
+		return
+	_mission12_pending = true
+	_mission12_origin = player.global_position
+
+
 func _connect_town() -> void:
+	var arrival: HomeArrival = get_tree().get_first_node_in_group(HomeArrival.GROUP) as HomeArrival
+	if arrival != null and not arrival.arrived.is_connected(_on_home_arrived):
+		arrival.arrived.connect(_on_home_arrived)
 	var town: Node = get_tree().get_first_node_in_group(TownEvacuation.GROUP)
 	if town != null and not town.is_connected(&"player_stepped_out", _on_player_stepped_out):
 		town.connect(&"player_stepped_out", _on_player_stepped_out)

@@ -17,6 +17,8 @@ const MODEL: PackedScene = preload("res://assets/models/people/ped_grandma.glb")
 const MATERIAL: Material = preload("res://assets/materials/person_night.tres")
 ## Metres per second: an unhurried stroll.
 const WALK_SPEED: float = 1.4
+## Walking away is brisker, so the Mission 1-1 screen does not wait long after the dialogue.
+const LEAVE_SPEED: float = 2.6
 ## Metres covered per half cycle of walk_phase (the same as Pedestrian.STRIDE).
 const STRIDE: float = 1.35
 const TURN_SPEED: float = 5.0
@@ -72,18 +74,18 @@ func step(delta: float) -> void:
 			_turn_towards(yaw_to(position, _face_point), delta)
 			_pose(0.0)
 		State.WALKING_OUT:
-			_walk_towards_goal(delta)
+			_walk_towards_goal(delta, LEAVE_SPEED)
 			if _at_goal():
 				state = State.GONE
 				visible = false
 				left.emit()
 
 
-func _walk_towards_goal(delta: float) -> void:
+func _walk_towards_goal(delta: float, speed: float = WALK_SPEED) -> void:
 	var pos: Vector3 = position
 	_turn_towards(yaw_to(pos, _goal), delta)
-	position = step_toward(pos, _goal, WALK_SPEED * delta)
-	walk_phase = fmod(walk_phase + WALK_SPEED / STRIDE * PI * delta, TAU)
+	position = step_toward(pos, _goal, speed * delta)
+	walk_phase = fmod(walk_phase + speed / STRIDE * PI * delta, TAU)
 	_pose(1.0)
 
 
