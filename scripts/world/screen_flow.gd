@@ -192,6 +192,8 @@ var _grandma: OldLady = null
 var _mission3_pending: bool = false
 ## True while the townspeople are held still (see crowd_should_hold()).
 var _crowd_held: bool = false
+## Plays the sound effects (created in _ready, see SoundDirector).
+var _sounds: SoundDirector = null
 ## True from continuing the mission after a time slip until the player steps out again: the gas
 ## door, the valve and the breaker that are still on glow red now and then (LeakHintRules).
 var _leak_hint_on: bool = false
@@ -208,6 +210,10 @@ var run_clock: RunClock = RunClock.new()
 
 func _ready() -> void:
 	message_screen.continued.connect(_on_message_continued)
+	_sounds = SoundDirector.new()
+	_sounds.player = player
+	_sounds.title_open = Callable(self, &"_is_title_open")
+	add_child(_sounds)
 	prep_result_screen.next_pressed.connect(_on_prep_result_next)
 	smartphone.alert_closed.connect(_on_phone_alert_closed)
 	smartphone.message_closed.connect(_on_phone_message_closed)
@@ -270,6 +276,7 @@ func go_to(step: Step) -> void:
 	if step == Step.HOME_FIRE:
 		_slip_running = true
 		_set_slip_by_elevator(false)
+		_sounds.set_fire(true)
 		_show_home_fire()
 		return
 	if step == Step.ELEVATOR_SLIP:
@@ -285,6 +292,7 @@ func go_to(step: Step) -> void:
 	if step == Step.TIME_REWIND:
 		_put_phone_away()
 		_freeze_player(true)
+		_sounds.play_rewind()
 		time_rewind_screen.start()
 		return
 	var key: StringName = _message_key(step)
@@ -316,6 +324,10 @@ func last_slip_by_elevator() -> bool:
 func _set_slip_by_elevator(value: bool) -> void:
 	_slip_by_elevator = value
 	get_tree().call_group(ProfileScreen.GROUP, &"set_elevator_slip", value)
+
+
+func _is_title_open() -> bool:
+	return title_screen.visible
 
 
 func _enter_gameplay_step(step: Step) -> void:
@@ -691,6 +703,7 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		get_tree().call_group(FireGlow.GROUP, &"stop")
 		get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
 		time_rewind_screen.stop()
+		_sounds.set_fire(false)
 		_stop_leak_hint()
 		_home_fire_cause = HomeFire.Cause.NONE
 		_home_fire_armed = false

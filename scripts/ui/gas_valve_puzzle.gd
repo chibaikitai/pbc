@@ -79,6 +79,7 @@ func _on_intro_cancelled() -> void:
 ## The overview's Start: new random dials, and the minigame is live.
 func _begin_dials() -> void:
 	intro_active = false
+	GameSounds.play_once(self, &"minigame_start")
 	for i: int in GasValveRules.DIAL_COUNT:
 		angles[i] = randf() * TAU
 		targets[i] = GasValveRules.target_for(angles[i], randf(), randf())
@@ -137,6 +138,7 @@ func release() -> void:
 	closed[index] = GasValveRules.is_closed(angles[index], targets[index])
 	if _closed_count() == GasValveRules.DIAL_COUNT:
 		solved = true
+		GameSounds.play_once(self, &"minigame_complete")
 	queue_redraw()
 
 

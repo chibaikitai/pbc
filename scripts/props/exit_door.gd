@@ -134,6 +134,8 @@ func interact(interactor: Node) -> void:
 			GameState.set_phase(GameState.Phase.EVACUATION)
 			GameState.complete_evacuation()
 	else:
+		if is_in_group(ENTRANCE_GROUP):
+			GameSounds.play_once(self, &"door")
 		toggle_door()
 	super.interact(interactor)
 
