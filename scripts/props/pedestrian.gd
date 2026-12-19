@@ -6,7 +6,7 @@ extends AnimatableBody3D
 ## Once the shaking stops (MITIGATION / EVACUATION) they stand up and stay where they are,
 ## looking around, until the town crowd is told to evacuate: TownEvacuation
 ## (scripts/world/town_evacuation.gd) calls start_evacuation() on the group
-## "town_evacuees" when the player steps out of the apartment building after the quake.
+## "town_evacuees" when the player reaches the ground floor of the apartment building after the quake.
 ## After `reaction_delay` seconds they run along `evac_route` to the school ground (the
 ## evacuation site) and wait there, facing `wait_yaw`. Once the player opens the gym doors
 ## (GymDoor, group "gym_door", signal `opened`) they go into the hall: those waiting walk
@@ -184,7 +184,7 @@ func _phase() -> int:
 	return int(state.get(&"current_phase"))
 
 
-## Called by TownEvacuation (group "town_evacuees") when the player leaves the building
+## Called by TownEvacuation (group "town_evacuees") when the player reaches the building's ground floor
 ## after the quake: run to the school after reaction_delay seconds. Calling it again does
 ## nothing. Without an evac_route they just stay where they are.
 func start_evacuation() -> void:

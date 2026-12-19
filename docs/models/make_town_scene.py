@@ -723,7 +723,7 @@ def neighborhood(scene_paths):
               "transform = %s" % xform(0, *FIRE_FLAMES), "",
               '[node name="GymShelterGoal" parent="." node_paths=PackedStringArray("door") instance=ExtResource("1_gym_goal")]',
               "transform = %s" % xform(GYM_GOAL[2], GYM_GOAL[0], 0, GYM_GOAL[1]), 'door = NodePath("../GymDoor")', ""]
-    # The town crowd starts evacuating when the player steps out of the apartment building
+    # The town crowd starts evacuating when the player reaches the ground floor of the apartment building
     # after the quake (scenes/world/town_evacuation.tscn, at the neighbourhood's origin).
     lines += ['[node name="TownEvacuation" parent="." instance=ExtResource("1_town_evacuation")]', ""]
     for group, items in (("Buildings", BUILDINGS), ("StreetProps", STREET_PROPS), ("Decor", DECOR_PLACES)):

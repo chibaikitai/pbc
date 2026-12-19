@@ -159,7 +159,7 @@ func hazards_on() -> bool:
 
 
 ## Called by the town's evacuation controller (group "town_evacuees") once the player
-## leaves the building after the quake. A car just stays pulled over with its hazards on.
+## reaches the building's ground floor after the quake. A car just stays pulled over with its hazards on.
 func start_evacuation() -> void:
 	abandoned = true
 
