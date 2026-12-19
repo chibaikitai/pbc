@@ -29,6 +29,10 @@ enum Step {
 	## Screen 18 (#19): the elevator stopped with the player inside (Game Over). Continue opens
 	## the final result. The phase stays as it was; the run has already ended.
 	ELEVATOR_TRAP,
+	## Screen 01 (#2): the title screen, the first step of a fresh start. Game Start resets the
+	## run and opens Screen 03 (MISSION1_INTRO); the How to Play guide (Screen 02) opens over it.
+	## Added last so the numbers of the other steps (saved in scenes) do not change.
+	TITLE,
 }
 
 signal step_changed(step: Step)
@@ -40,6 +44,8 @@ signal safety_check_finished
 signal fire_announcement_finished
 ## The player continued past the elevator-trap Game Over screen. The final result follows.
 signal elevator_trap_finished
+## The player chose Game Start on the title screen; the run has just been reset.
+signal game_started
 
 ## Message text key per step (see ScreenTexts). Steps without an entry have no message screen.
 const STEP_MESSAGE_KEYS: Dictionary = {
@@ -62,12 +68,17 @@ const DEBUG_FIRE_KEY: Key = KEY_F10
 
 @export var player: CharacterBody3D
 ## Where to begin. Change it to test later screens when running the apartment scene directly (F6).
-@export var start_step: Step = Step.MISSION1_INTRO
+@export var start_step: Step = Step.TITLE
+
+## Set by skip_title_on_next_load() ("Play Again"): the next ScreenFlow to start goes straight
+## to Screen 03 instead of the title. Static, so it survives reload_current_scene().
+static var _skip_title_once: bool = false
 
 @onready var message_screen: MessageScreen = %MessageScreen
 @onready var prep_result_screen: PrepResultScreen = %PrepResultScreen
 @onready var smartphone: Smartphone = %Smartphone
 @onready var fire_announcement_screen: FireAnnouncementScreen = %FireAnnouncementScreen
+@onready var title_screen: TitleScreen = %TitleScreen
 
 var current_step: Step = Step.MISSION1_INTRO
 var _last_phase: GameState.Phase = GameState.Phase.PREP
@@ -86,14 +97,33 @@ func _ready() -> void:
 	smartphone.phone_closed.connect(_on_phone_closed)
 	smartphone.flashlight_toggled.connect(_on_flashlight_toggled)
 	fire_announcement_screen.finished.connect(_on_fire_announcement_finished)
+	title_screen.start_pressed.connect(_on_title_start_pressed)
 	_last_phase = GameState.current_phase
 	GameState.phase_changed.connect(_on_phase_changed)
-	go_to(start_step)
+	go_to(first_step(start_step))
+
+
+## "Play Again" on the final result: call before reloading the scene so the new run skips the
+## title and starts at Screen 03. "Return to Title" just reloads.
+static func skip_title_on_next_load() -> void:
+	_skip_title_once = true
+
+
+## The step a freshly loaded ScreenFlow starts at. Uses up a pending skip_title_on_next_load().
+static func first_step(configured: Step) -> Step:
+	var skip: bool = _skip_title_once
+	_skip_title_once = false
+	if skip and configured == Step.TITLE:
+		return Step.MISSION1_INTRO
+	return configured
 
 
 func go_to(step: Step) -> void:
 	current_step = step
 	step_changed.emit(step)
+	if step == Step.TITLE:
+		_show_title()
+		return
 	if step == Step.PREP_RESULT:
 		_put_phone_away()
 		_show_prep_result()
@@ -126,6 +156,30 @@ func _enter_gameplay_step(step: Step) -> void:
 	if step == Step.EXPLORE_PREP:
 		GameState.set_phase(GameState.Phase.PREP)
 	_resume_player()
+
+
+# --- Title screen (Screen 01, #2) -----------------------------------------------------------
+
+
+func _show_title() -> void:
+	_alert_pending = false
+	_put_phone_away()
+	_freeze_player(true)
+	# The buttons take mouse clicks.
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	title_screen.open()
+
+
+## Game Start: a new run from a clean state, then Screen 03 (Mission 1 introduction).
+func _on_title_start_pressed() -> void:
+	if current_step != Step.TITLE:
+		return
+	title_screen.close()
+	GameState.reset_run()
+	game_started.emit()
+	# The click or key press is a user gesture, so the browser allows Pointer Lock here.
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	go_to(Step.MISSION1_INTRO)
 
 
 ## Call when the elevator has trapped the player (Screen 18). The run must already be ended.
@@ -220,7 +274,8 @@ func _can_open_phone() -> bool:
 func _player_is_exploring() -> bool:
 	if not is_instance_valid(player) or not player.can_move:
 		return false
-	if message_screen.visible or prep_result_screen.visible or fire_announcement_screen.visible:
+	if message_screen.visible or prep_result_screen.visible or fire_announcement_screen.visible \
+			or title_screen.visible:
 		return false
 	var phase: GameState.Phase = GameState.current_phase
 	return phase != GameState.Phase.QUAKE

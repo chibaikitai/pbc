@@ -39,6 +39,15 @@ const TEXT: Dictionary[String, String] = {
 	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
 	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Phone",
 
+	# Title screen (Screen 01, #2). The hints take key names from InputLabels.
+	"screen.title.label": "EARTHQUAKE SURVIVAL",
+	"screen.title.title": "Disaster in Japan",
+	"screen.title.subtitle": "Survive a major earthquake in a small Tokyo apartment.",
+	"screen.title.start": "Game Start",
+	"screen.title.guide": "How to Play Guide",
+	"screen.title.choose_hint": "[%s] [%s] Choose     [%s] Select     or click with the mouse",
+	"screen.title.guide_back": "[%s] Back to Title",
+
 	# Guide (How to Play) rows: what each key does.
 	"screen.guide.move": "Move (forward / left / back / right)",
 	"screen.guide.interact": "Interact / Continue",
