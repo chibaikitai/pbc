@@ -25,7 +25,6 @@ const TEXT: Dictionary[String, String] = {
 	# The game starts outside the apartment building: shown (small, top left) until the player
 	# walks into their flat. %s is the phone key (InputLabels).
 	"objective.go_home": "Go to your home: Room 601, 6F",
-	"objective.go_home_map_hint": "Not sure where it is? [%s] Phone > Map",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
 	"objective.quake_take_cover": "EARTHQUAKE! Protect yourself!",
 	# Small hints under it. %s is the key name from InputLabels.

@@ -748,13 +748,14 @@ player = NodePath("../Player")
 
 [node name="DebugUI" type="CanvasLayer" parent="." unique_id=709690889]
 layer = 2
+visible = false
 
 [node name="MarginContainer" type="MarginContainer" parent="DebugUI" unique_id=143607631]
 offset_right = 260.0
 offset_bottom = 150.0
 mouse_filter = 2
 theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 76
+theme_override_constants/margin_top = 12
 
 [node name="DebugStatusLabel" type="Label" parent="DebugUI/MarginContainer" unique_id=286492772]
 unique_name_in_owner = true

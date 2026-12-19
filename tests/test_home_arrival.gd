@@ -129,9 +129,7 @@ func test_game_starts_outside_and_the_trigger_is_in_the_flat() -> void:
 
 func test_go_home_text() -> void:
 	check_eq(GameText.get_text("objective.go_home"), "Go to your home: Room 601, 6F", "go home")
-	check_eq(GameText.format("objective.go_home_map_hint", ["Up"]),
-			"Not sure where it is? [Up] Phone > Map", "map hint")
-	for key: String in ["objective.go_home", "objective.go_home_map_hint"]:
+	for key: String in ["objective.go_home"]:
 		var text: String = GameText.get_text(key)
 		for i: int in text.length():
 			check(text.unicode_at(i) < 128, "%s is plain ASCII (web font)" % key)

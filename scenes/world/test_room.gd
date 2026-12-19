@@ -7,6 +7,10 @@ extends Node3D
 @onready var debrief_ui: DebriefUI = $DebriefLayer/DebriefUI
 @onready var screen_flow: ScreenFlow = $ScreenFlow
 @onready var debug_label: Label = %DebugStatusLabel
+
+const GO_HOME_FONT_SIZE: int = 30
+const GO_HOME_COLOR: Color = Color(1.0, 0.82, 0.25)
+const GO_HOME_OUTLINE: int = 9
 @onready var objective_label: Label = %ObjectiveLabel
 var gas_puzzle: Control
 var breaker_puzzle: BreakerPuzzle
@@ -92,9 +96,12 @@ func _on_state_changed() -> void:
 		GameState.breaker_shut_off
 	]
 	objective_label.text = _get_objective_text()
-	# "Go to your home" sits small in the top-left corner; the other objectives are centred.
-	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if _going_home() \
+	# "Go to your home" sits in the top-left corner, larger and amber so it stands out;
+	# the other objectives are centred in the normal style.
+	var going_home: bool = _going_home()
+	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if going_home \
 			else HORIZONTAL_ALIGNMENT_CENTER
+	_style_objective(going_home)
 	_update_quake_alert()
 
 	for light in get_tree().get_nodes_in_group("apartment_lights"):
@@ -157,8 +164,7 @@ func _get_objective_text() -> String:
 	match GameState.current_phase:
 		GameState.Phase.PREP:
 			if _going_home():
-				return GameText.get_text("objective.go_home") + "\n" + GameText.format(
-						"objective.go_home_map_hint", [InputLabels.for_action(&"phone_toggle")])
+				return GameText.get_text("objective.go_home")
 			return GameText.get_text("objective.prep")
 		GameState.Phase.QUAKE:
 			if GameState.took_cover_in_quake:
@@ -171,6 +177,32 @@ func _get_objective_text() -> String:
 				return GameText.get_text("objective.enter_gym")
 			return GameText.get_text("objective.evacuation")
 	return ""
+
+
+## The go-home objective is bigger and amber with a thick outline; the others use the
+## label's own style from apartment_1k.tscn.
+func _style_objective(going_home: bool) -> void:
+	if going_home:
+		objective_label.add_theme_font_size_override("font_size", GO_HOME_FONT_SIZE)
+		objective_label.add_theme_color_override("font_color", GO_HOME_COLOR)
+		objective_label.add_theme_constant_override("outline_size", GO_HOME_OUTLINE)
+	else:
+		objective_label.remove_theme_font_size_override("font_size")
+		objective_label.remove_theme_color_override("font_color")
+		objective_label.add_theme_constant_override("outline_size", 5)
+
+
+## F3 (debug builds only) shows or hides the DebugUI phase/status readout (hidden by default).
+func _unhandled_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+	var key: InputEventKey = event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.keycode == KEY_F3 or key.physical_keycode == KEY_F3:
+		var debug_ui: CanvasLayer = get_node_or_null(^"DebugUI") as CanvasLayer
+		if debug_ui != null:
+			debug_ui.visible = not debug_ui.visible
 
 
 func _going_home() -> bool:
