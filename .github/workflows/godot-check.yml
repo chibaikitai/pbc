@@ -1,9 +1,10 @@
 # Runs on every PR and every push to main.
 # - headless-check: Godot exits with code 0 even on script errors (see CLAUDE.md §4), so this
 #   job reads the engine output and fails if it finds errors or broken UID/path warnings.
-# - web-export: exports the "Web" preset from export_presets.cfg, uploads it as the
-#   `web-build` artifact and, once the Netlify secrets are set, deploys a preview per PR
-#   (and the live build from main).
+# - web-export: exports the "Web" preset from export_presets.cfg and uploads it as the
+#   `web-build` artifact (runs in parallel with headless-check).
+# - deploy: once the Netlify secrets are set, deploys a preview per PR (and the live build from
+#   main). It needs both jobs above, so a failing headless check or export never deploys.
 name: Godot headless check
 
 on:
@@ -93,7 +94,6 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: read
-      pull-requests: write # to comment the preview link on the PR
     steps:
       - uses: actions/checkout@v7
 
@@ -160,6 +160,20 @@ jobs:
           name: web-build
           path: build/web
           retention-days: 14
+
+  deploy:
+    needs: [headless-check, web-export]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write # to comment the preview link on the PR
+    steps:
+      - name: Download web build
+        uses: actions/download-artifact@v7
+        with:
+          name: web-build
+          path: build/web
 
       - name: Check for Netlify secrets
         id: netlify
