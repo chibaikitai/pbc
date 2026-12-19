@@ -350,7 +350,13 @@ func _window_view_angles() -> Vector2:
 			break
 	if fire == null:
 		return Vector2(player.rotation.y, head.rotation.x)
-	var dir: Vector3 = fire.call(&"look_point") - head.global_position
+	var aim: Vector3 = fire.call(&"look_point")
+	# From a spot where the line to the fire hits the wall (the desk side), look at the window.
+	for node: Node in get_tree().get_nodes_in_group(FireGlow.GROUP):
+		if node.has_method(&"aim_point"):
+			aim = node.call(&"aim_point", head.global_position, aim)
+			break
+	var dir: Vector3 = aim - head.global_position
 	var flat: float = Vector2(dir.x, dir.z).length()
 	# The player faces -Z at yaw 0.
 	return Vector2(atan2(-dir.x, -dir.z), clampf(atan2(dir.y, flat), deg_to_rad(-30.0), deg_to_rad(30.0)))
