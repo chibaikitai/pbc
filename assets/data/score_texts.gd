@@ -82,6 +82,11 @@ const SCORE_DETAILS_HEADING: String = "Score details"
 const DETAIL_LINE_FORMAT: String = "%s: %s"
 ## Shown when no packed item changed the Preparation Score.
 const DETAIL_NO_ITEMS: String = "No items packed"
+## The right side of the result screen before a card is chosen, and for a card without a note.
+const DETAIL_PICK_HINT: String = "Choose an item on the left to see why it matters."
+const DETAIL_NO_NOTE: String = "No extra note for this item."
+## Preparation card of an item the player left out (0 points).
+const DETAIL_LEFT_OUT_FORMAT: String = "Left out: %s"
 
 ## Labels of the Response Score lines, by "<Scoring line subject>.<done|missed|urgent>".
 ## Lines without a label (the coat, which gives no points) are not listed.
@@ -96,6 +101,8 @@ const DETAIL_LABELS: Dictionary[String, String] = {
 	"breaker.urgent": "Breaker: left right away (danger)",
 	"route.done": "Used the stairs",
 	"route.missed": "Did not use the stairs",
+	"coat.done": "Put on a coat",
+	"time.done": "Clear time",
 }
 
 const REVIEW: Dictionary[String, String] = {
@@ -115,8 +122,63 @@ const REVIEW: Dictionary[String, String] = {
 	"review_urgent": "Your life comes first. If a fire is coming close, or you feel you are in danger, do not stop for the gas or breaker. Leave right away and go to a safe place.",
 	"review_stairs_done": "You used the stairs. Well done. In strong shaking, elevators stop automatically, and they may stay stopped until they are checked. People can be trapped inside.",
 	"review_elevator_trap": "You were trapped in the elevator. In strong shaking, elevators stop automatically, and they may stay stopped until they are checked. Use the stairs when you evacuate. If you are ever in an elevator when shaking starts, press all the floor buttons and get off at the first floor where it stops. If you are trapped, use the intercom to call for help.",
+	"review_late_gas_breaker": "You closed it, but only after the fire sent you back in time. Close the gas valve and turn off the breaker before you leave, so the fire never starts. Many earthquake fires are caused by electricity, including fires that start when the power comes back on.",
+	"review_late_stairs": "You took the stairs, but only after the elevator stopped and sent you back in time. In strong shaking, elevators stop automatically, and people can be trapped inside. Use the stairs the first time.",
+	"review_time": "A fast evacuation matters. You get full points for finishing in 6 minutes or less, and the points fall to 0 at 15 minutes.",
 	"review_coat_on": "You put on a coat before you left. Good thinking. After an earthquake you may wait outside or in a cold shelter for a long time, and long sleeves also protect your arms from broken glass.",
 }
+
+## Key phrases of the explanations on the result screen: DebriefUI.mark_keywords() wraps them in
+## [kw] tags (KeywordText), so they are light yellow with a dotted underline like the key words in
+## the subtitles and missions. Each phrase
+## must occur in a text (a test checks it, and that every text has at least one).
+const KEY_PHRASES: Array[String] = [
+	"Get under a strong table",
+	"your safety comes first",
+	"protect yourself first",
+	"Do not run outside",
+	"turn off the breaker",
+	"close the gas valve",
+	"turned off the breaker and closed the gas",
+	"caused by electricity",
+	"Your life comes first",
+	"Leave right away",
+	"elevators stop automatically",
+	"Use the stairs",
+	"use the intercom",
+	"long sleeves",
+	"before you leave",
+	"6 minutes or less",
+	"fall to 0 at 15 minutes",
+	"may not be able to boil any",
+	"water supply may stop",
+	"need no cooking",
+	"get news and contact family",
+	"dirty water into homes below",
+	"card payments may not work",
+	"broken glass and fallen objects",
+	"hard to see a doctor",
+	"clean underwear and socks",
+	"keeps body heat in",
+	"take your body heat",
+	"quick to warm up",
+	"official news",
+	"protect your hands",
+	"wet wipes",
+	"cover your mouth and nose",
+	"lets people know where you are",
+	"leave messages",
+	"without a can opener",
+	"cannot heat it",
+	"too heavy to carry",
+	"start a fire",
+	"far too big",
+	"does not work in a blackout",
+	"heavy and slows you down",
+	"can break while you move",
+	"very heavy",
+	"Keep digital copies",
+]
 
 ## Details panel sections, in order: [key, title, body].
 const LEARN_MORE: Array[Array] = [
