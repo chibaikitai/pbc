@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/toilet_room.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/props/cabinet_door.gd" id="2_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/toilet_paper.tscn" id="3_paper"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/portable_toilet.tscn" id="4_portable"]
+
+[sub_resource type="BoxShape3D" id="Shape_toilet"]
+size = Vector3(0.4, 0.8, 0.66)
+
+[sub_resource type="BoxShape3D" id="Shape_cabinet"]
+size = Vector3(0.8, 0.65, 0.32)
+
+[sub_resource type="BoxShape3D" id="Shape_door"]
+size = Vector3(0.4, 0.65, 0.04)
+
+[node name="ToiletRoom" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="ToiletShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.33)
+shape = SubResource("Shape_toilet")
+
+[node name="CabinetShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.825, 0.16)
+shape = SubResource("Shape_cabinet")
+
+[node name="DoorBodyL" type="StaticBody3D" parent="Model/ToiletRoom/CabinetDoorL"]
+collision_layer = 3
+script = ExtResource("2_door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/ToiletRoom/CabinetDoorL/DoorBodyL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.825, 0.01)
+shape = SubResource("Shape_door")
+
+[node name="DoorBodyR" type="StaticBody3D" parent="Model/ToiletRoom/CabinetDoorR"]
+collision_layer = 3
+script = ExtResource("2_door")
+open_angle_deg = 105.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/ToiletRoom/CabinetDoorR/DoorBodyR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.825, 0.01)
+shape = SubResource("Shape_door")
+
+[node name="toilet_paper" parent="." instance=ExtResource("3_paper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 1.522, 0.16)
+
+[node name="portable_toilet" parent="." instance=ExtResource("4_portable")]
+transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 0.15, 1.54, 0.16)
