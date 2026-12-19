@@ -45,12 +45,14 @@ flowchart LR
         M1[M1 Safety Check] --> M2[M2 Phone alert] --> M3[M3 Fire] --> M4[M4 Mission 2] --> M5[M5 Act] --> M6[M6 Entrance door]
     end
     subgraph EVACUATION
-        E1[E1 Elevator or stairs] --> E2[E2 Down the stairs] --> E3[E3 Street to the gym] --> E4[E4 Gym doors]
+        E1[E1 Elevator or stairs] --> E2[E2 Down the stairs] --> E3[E3 Out on the street] --> E4[E4 Street to the gym] --> E5[E5 Gym doors]
     end
     P7 --> Q1
     Q2 --> M1
     M6 --> E1
-    E4 --> END[Final result]
+    E5 --> END[Final result]
+    E3 -. gas or breaker still on .-> SLIP[Apartment burns, time slip]
+    SLIP -.-> M5
     E1 -. elevator .-> OVER[Game Over]
 ```
 
@@ -81,8 +83,8 @@ flowchart LR
 | **M2 Phone alert** | About 1 s later the phone slides up with the earthquake alert (place, magnitude, intensity, tsunami, advice). | 11 Smartphone | `[E]` closes it |
 | **M3 Fire noticed** | The view turns to the window; the sky glows red, flames and smoke rise from a nearby house; the text "It looks like there is a fire nearby..." appears. | 12 Nearby fire | The text ends |
 | **M4 Mission 2** | Briefing: it is not safe to stay, get ready to leave, take your bag. | 13 Mission 2 | `[E] Start` |
-| **M5 Prepare to leave** | Free exploring. Three things are **required**: take the backpack, close the gas valve, turn off the breaker (mini games). Putting on a coat is optional. The bag opens (`B`) to look at but cannot be changed any more. The phone (`Up`) has a map. | 14 Exploration, 15 Gas valve, 16 Breaker | All three are done |
-| **M6 Entrance door** | The entrance door stays shut until M5 is done: aiming at it shows "You are not ready to evacuate yet". Then open it. | 17 Entrance door | The door is open |
+| **M5 Prepare to leave** | Free exploring. Take the backpack (**required**). Closing the gas valve and turning off the breaker (mini games) are not forced, but skipping them has a price (see E3). Putting on a coat is optional. The bag opens (`B`) to look at but cannot be changed any more. The phone (`Up`) has a map. | 14 Exploration, 15 Gas valve, 16 Breaker | You have the backpack |
+| **M6 Entrance door** | The entrance door stays shut until you have the backpack: aiming at it shows "You are not ready to evacuate yet". Then open it. | 17 Entrance door | The door is open |
 
 ### EVACUATION: get out and reach the shelter
 
@@ -90,13 +92,14 @@ flowchart LR
 |---|---|---|---|
 | **E1 Elevator or stairs** | In the corridor the elevator is a trap: using it traps you (Game Over). The emergency stairs door is at the end of the corridor. | 18 Elevator trap, 19 Stairs | You choose the stairs |
 | **E2 Down the stairs** | Crouch on the landing, then a black screen counts 5F to 1F. You arrive in the 1F lobby ("Now get out of the building!"). The route is recorded. | 19 Stairs | You walk out |
-| **E3 Street to the gym** | Follow the green evacuation signs and the phone's map, about 170 m with three turns, to the primary-school gym. | (free exploring) | You reach the gym doors |
-| **E4 Gym doors** | `[E]` slides the doors open; walk into the hall. The run ends (Game Clear). | (none) | The final result opens |
+| **E3 Out on the street** | You step out of the building. If the gas valve or the breaker is still on, then once you are about 16 m away with a clear view of the 6th floor (or 40 m away in any case), the view turns up by itself and you see a room on the 6th floor burning: your apartment. The text only hints at the cause ("an electrical leak", "leaking gas"); it never says what to do. The clock runs backwards (**time slip**) and you are back in the room after the quake with a mission such as "Prevent the Electrical Leak"; the Profile overlay (`P`) shows the same mission until it is done. Everything you did stays; the way out is undone. Leave again: if both are off, nothing burns. | (none) | Nothing is left on |
+| **E4 Street to the gym** | Follow the green evacuation signs and the phone's map, about 170 m with three turns, to the primary-school gym. | (free exploring) | You reach the gym doors |
+| **E5 Gym doors** | `[E]` slides the doors open; walk into the hall. The run ends (Game Clear). | (none) | The final result opens |
 
-After E4 (or a Game Over): **Screen 20 Final Result** shows both scores and what to learn ("Learn More").
+After E5 (or a Game Over): **Screen 20 Final Result** shows both scores and what to learn ("Learn More").
 
 Phase changes: `PREP` at Game Start, `QUAKE` when the shaking starts (Q1), `MITIGATION` when it stops (M1),
-`EVACUATION` when the player goes down the stairs after the quake (E2) or opens the gym doors (E4).
+`EVACUATION` when the player goes down the stairs after the quake (E2) or opens the gym doors (E5). The time slip (E3) sets the phase back to `MITIGATION` and counts in `GameState.time_slips`.
 Screen numbers match the GitHub issues: **issue number = screen number + 1** (Screen 12 = #13).
 Still open: #5 (Screen 04, item discovery), #15 (Screen 14) and #17 (Screen 16, breaker).
 

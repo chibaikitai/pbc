@@ -19,6 +19,10 @@ and flat, so the player never meets a step.
 
 import math
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import gym_shelter_layout as SHELTER  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
@@ -52,7 +56,7 @@ COLLISION = {
     # The primary school (docs/models/make_town_school.py). The gym is hollow so the player
     # can walk in: outer walls (the hall's inner walls are 0.3 m inside, x +-16.7,
     # z -10.7 .. 10.75), the front wall either side of the 4 m doorway (x -2..2, 2.7 m high;
-    # shut by GymDoor until it opens), a lintel over it, the roof space above the 9 m
+    # GymDoor stands open in it), a lintel over it, the roof space above the 9 m
     # ceiling, the stage at the -X end (solid up to the ceiling, so it stays a backdrop),
     # the stacks of supply boxes, and the canopy posts. The floor is the town ground.
     "school_gym": [((34.0, 9.5, 0.3), (0, 4.75, -10.85)),
@@ -121,12 +125,12 @@ def far(model, x):
 # The school gym (34 x 22 m), the evacuation shelter, turned -90 so its doors face west
 # onto the school ground (the gym's +Z front becomes world -X).
 SHELTER_X, SHELTER_Z = 21.5, 66.0
-# The end of the game: the gym's sliding doors (scenes/props/gym_door.tscn, GymDoor) sit
-# in its doorway, GYM_DOOR_Z in front of the gym's centre in the gym's own coordinates
-# (see make_town_school.py). Shut until the quake; after it [E] opens them.
+# The gym's sliding doors (scenes/props/gym_door.tscn, GymDoor) sit in its doorway,
+# GYM_DOOR_Z in front of the gym's centre in the gym's own coordinates (see
+# make_town_school.py). They stand open (start_open in gym_door.tscn).
 GYM_DOOR_Z = 10.9
 GYM_DOOR = (SHELTER_X - GYM_DOOR_Z, SHELTER_Z, -90)   # world x, z, yaw
-# Game Clear: walking into the hall once the doors are open. The goal
+# Game Clear: walking into the hall after the quake. The goal
 # (scenes/world/gym_shelter_goal.tscn, GymShelterGoal) sits at the gym's origin and yaw;
 # its trigger box (in the gym's own coordinates) starts 8 m inside the doorway.
 GYM_GOAL = (SHELTER_X, SHELTER_Z, -90)                # world x, z, yaw
@@ -135,6 +139,9 @@ GATE_X = 0.0
 # The burning house seen from the balcony (scenes/props/fire_flames.tscn, FireFlames, #97):
 # flames and smoke on the roof of HouseC7 (world x, y, z).
 FIRE_FLAMES = (8.9, 6.4, 13.0)
+# The player's own apartment burning when they left with the gas or breaker on
+# (HomeFireFlames, group home_fire, ScreenFlow / HomeFire): on the apartment roof, at 0.6 scale.
+HOME_FIRE_FLAMES = (0.5, 15.6, -4.8)
 
 # (model, x, z, yaw degrees)
 BUILDINGS = [
@@ -355,42 +362,66 @@ PEDESTRIANS = [
     (4, [(5.0, 41.3), (28.0, 41.3)], 1.3, 6.0),
     (0, [(-20.0, 41.3), (-8.0, 41.3)], 1.25, 3.0),
 ]
+# Friends walking together: (variants, loop of waypoints (x, z), speed, start offset). Each
+# member walks the same loop shifted sideways (GROUP_SPACING apart) and, after the quake,
+# runs the leader's evacuation route side by side with the others (same reaction delay,
+# the group's slowest pace). Appended to PEDESTRIANS; PEDESTRIAN_GROUPS lists the indices.
+WALKING_GROUPS = [
+    ((0, 1), [(-22.0, -17.25), (8.0, -17.25)], 1.2, 12.0),               # a couple, apartment side
+    ((3, 3, 3), [(-26.0, -21.95), (2.0, -21.95)], 1.4, 6.0),             # students, far side
+    ((4, 1), [(-37.0, 30.0), (-37.0, -8.0)], 1.25, 9.0),                 # west side road
+    ((3, 3), [(-24.0, 42.5), (22.0, 42.5)], 1.45, 18.0),                 # back street
+    ((0, 4, 1), [(18.0, -17.55), (44.0, -17.55)], 1.25, 4.0),            # three office workers, east
+]
+GROUP_SPACING = 0.7
+GROUP_SQUEEZE = 0.35           # their spacing through the gate, on the school ground
+PEDESTRIAN_GROUPS = []
+for _variants, _loop, _speed, _offset in WALKING_GROUPS:
+    _dx, _dz = _loop[1][0] - _loop[0][0], _loop[1][1] - _loop[0][1]
+    _n = math.hypot(_dx, _dz)
+    _px, _pz = -_dz / _n, _dx / _n
+    _members = []
+    for _k, _v in enumerate(_variants):
+        _lat = (_k - (len(_variants) - 1) / 2.0) * GROUP_SPACING
+        _members.append((len(PEDESTRIANS), _lat, (_px * _lat, _pz * _lat)))
+        PEDESTRIANS.append((_v, [(round(x + _px * _lat, 2), round(z + _pz * _lat, 2)) for x, z in _loop], _speed, _offset))
+    PEDESTRIAN_GROUPS.append(_members)
+GROUP_OF = {m[0]: members[0][0] for members in PEDESTRIAN_GROUPS for m in members}
+
 PEDESTRIAN_SCENE = "res://scenes/props/pedestrian.tscn"
 TOWN_EVACUATION_SCENE = "res://scenes/world/town_evacuation.tscn"
 
-# After the quake everyone stands still where they are. When the player steps out of the
-# apartment building, TownEvacuation (scripts/world/town_evacuation.gd) calls
-# start_evacuation() on the group "town_evacuees" and, after a short reaction delay each,
-# they run to the school ground (the evacuation site): along their own line to a side
-# road (main-road people west of x = 14 take the west one, like the player), up it to
-# the back street, through the school gate and to a waiting spot. Each runs in their own
-# lane so the crowd does not move in single file.
-# Waiting spots on the school ground (free ground x -33 .. 10.5, z 47 .. 72: the gym is
-# east of x 10.5, the main building north of z 72). They leave the player's way from the
-# gate to the doors clear (x -1.5 .. 1.5 for z 47 .. 66, then z 64 .. 68 for x 0 .. 10.5)
-# and keep off the goals, the tetsubo, the junglegym, the flagpole and the choreidai.
-# (x, z, group): "door_s" / "door_n" beside the gym doors, "track" west of the gate path.
-def _evac_wait_spots():
-    spots = []
-    for row, z in enumerate((60.6, 61.8, 63.0)):            # south of the doors' approach
-        for col, x in enumerate((4.9, 6.0, 7.1, 8.2, 9.3)):
-            spots.append((x + 0.3 * (row % 2), z, "door_s"))
-    for row, z in enumerate((69.2, 70.4, 71.4)):             # north of it, before the main building
-        for col, x in enumerate((3.2, 4.4, 5.6, 6.8, 8.0, 9.2)):
-            spots.append((x + 0.3 * (row % 2), z, "door_n"))
-    for row, z in enumerate((51.2, 52.6, 54.0, 55.4, 56.8, 58.2)):   # the track, west of the path
-        for col, x in enumerate((-3.2, -4.5, -5.8, -7.1, -8.4)):
-            spots.append((x - 0.4 * (row % 2), z, "track"))
-    return spots
-
-
-EVAC_WAIT_SPOTS = _evac_wait_spots()
-PEDESTRIAN_RUN_SPEEDS = {0: 3.4, 1: 3.0, 2: 1.8, 3: 3.9, 4: 3.4}   # by variant (grandma: slow)
-GYM_DOORS_XZ = (GYM_DOOR[0], GYM_DOOR[1])
+# After the quake everyone stands still where they are. When the player reaches the ground
+# floor of the apartment building, TownEvacuation (scripts/world/town_evacuation.gd) calls
+# start_evacuation() on the group "town_evacuees" and, after a reaction delay each
+# (0 .. 5 s, so they set off spread out), they RUN to the school gym and straight in: along
+# the main road to a side road (main-road people west of x = 14 take the west one, like the
+# player), up it to the back street, along it to the school gate, through it, across the
+# school ground to the open gym doors, in through the doorway and on to their own mat.
+# The crowd is scattered, not a column: every route point is drawn at random (seeded per
+# person) across the usable width of the street there, so people drift across the road,
+# cut the corners differently and overtake each other (different speeds); friends
+# (WALKING_GROUPS) run side by side. Each choice is checked against the building, fence and
+# street-prop footprints (route_is_clear) and drawn again if it would touch one.
+# Bands (world metres) they may run in, clear of walls, fences, lamp posts and sign posts.
+# Cars stop in their lanes during the quake (main road lanes z -17.85 / -21.35, side road
+# lanes x -34.75 / 34.75, pulled 0.25 m to the left) wherever they happen to be; a running
+# Pedestrian steps round a stopped car it meets (Pedestrian._avoid_cars), and the bands
+# keep most of the crowd off the lanes: the main road band is centred between them.
+MAIN_ROAD_RUN_Z = -19.6       # the middle of the main road, between the car lanes
+MAIN_ROAD_BAND = 2.2          # +- around MAIN_ROAD_RUN_Z (the road is z -23.1 .. -16.1)
+SIDE_BAND_WEST = (-40.0, -34.0)    # west side road (x -38.5 .. -33.5) and its paved edge
+SIDE_BAND_EAST = (34.0, 40.0)      # east side road
+SIDE_BAND_CORNER_Z = -3.0     # south of this the corner shops stand 1.5 m closer
+SIDE_BAND_CORNER_EDGE = 38.4
+BACK_BAND = (40.4, 44.6)      # the back street (z 40 .. 45), inside the lamp line
 EVAC_SIDE_SPLIT_X = 14.0      # main-road people west of this run to the west side road
-# Main-road people run along the middle of the road (z -16.1 .. -23.1): stopped cars sit in
-# the lanes at about z -17.6 and -21.6.
-MAIN_ROAD_RUN_Z = -19.6
+RUN_SPEEDS = {0: (3.8, 5.0), 1: (3.8, 4.8), 2: (2.2, 2.6), 3: (4.5, 5.5), 4: (3.8, 5.0)}   # by variant
+REACTION_DELAY = (0.0, 5.0)
+BODY_CLEARANCE = 0.45         # body radius plus a margin, kept from every footprint
+GATE_Z = 47.0
+# The 4 m gate opening is x GATE_X -2 .. 2; its posts stand at +-2.3 (0.6 m thick).
+GATE_LANE = 1.3
 
 
 def _jitter(i, salt, lo, hi):
@@ -399,63 +430,404 @@ def _jitter(i, salt, lo, hi):
     return lo + (v - math.floor(v)) * (hi - lo)
 
 
-def pedestrian_spot(i):
-    """Waiting spot for pedestrian i: spread over the three groups, never shared."""
-    order = sorted(range(len(EVAC_WAIT_SPOTS)), key=lambda k: _jitter(k, 9, 0.0, 1.0))
-    return EVAC_WAIT_SPOTS[order[i % len(order)]]
+def _footprints():
+    """Oriented boxes of everything solid on the ground: (cx, cz, ux, uz, hx, hz) with the
+    box's local x axis (ux, uz) in world space and its half sizes."""
+    out = []
+    for model, x, z, yaw in BUILDINGS + STREET_PROPS:
+        boxes = COLLISION.get(model) or PROPS.get(model) or []
+        a = math.radians(yaw)
+        ca, sa = math.cos(a), math.sin(a)
+        for (sx, sy, sz), (bx, by, bz) in boxes:
+            if by - sy / 2 > 1.5:          # high up (roof space, lintel): not in the way
+                continue
+            wx = x + bx * ca + bz * sa
+            wz = z - bx * sa + bz * ca
+            out.append((wx, wz, ca, -sa, sx / 2, sz / 2))
+    return out
 
 
-def pedestrian_evac_route(i, points, spot):
+FOOTPRINTS = None
+# While planning a group's shared route: how far the friends run either side of it. The
+# bands shrink by this much and the footprints are kept this much further away.
+_GROUP_HALF_WIDTH = 0.0
+# Draws a group's route again (other random picks) when a friend's way would be blocked.
+_REPLAN = 0
+
+
+def point_is_clear(x, z, margin=BODY_CLEARANCE):
+    global FOOTPRINTS
+    if FOOTPRINTS is None:
+        FOOTPRINTS = _footprints()
+    for cx, cz, ux, uz, hx, hz in FOOTPRINTS:
+        dx, dz = x - cx, z - cz
+        lx = dx * ux + dz * uz
+        lz = -dx * uz + dz * ux
+        if abs(lx) < hx + margin and abs(lz) < hz + margin:
+            return False
+    return True
+
+
+def route_is_clear(a, b, margin=None):
+    """True if a body walking straight from a to b touches no footprint."""
+    if margin is None:
+        margin = BODY_CLEARANCE + _GROUP_HALF_WIDTH
+    n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 0.15))
+    return all(point_is_clear(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n, margin)
+               for t in range(n + 1))
+
+
+def _pick(i, salt, prev, sample, tries=200):
+    """The first sample(rand) whose straight way from prev is clear. rand(lo, hi) draws
+    the next seeded number for pedestrian i. A sample may be a list of points (a chain)."""
+    for k in range(tries):
+        state = [0]
+
+        def rand(lo, hi):
+            state[0] += 1
+            return _jitter(i, salt * 101 + k * 7 + state[0] * 13 + _REPLAN * 997, lo, hi)
+        p = sample(rand)
+        chain = list(p) if isinstance(p, list) else [p]
+        if all(route_is_clear(a, b) for a, b in zip(([prev] if prev else []) + chain[:-1], chain)):
+            return p
+    raise SystemExit("pedestrian %d: no clear route point (salt %d) after %r" % (i, salt, prev))
+
+
+def _side_band(side, z):
+    lo, hi = SIDE_BAND_WEST if side < 0 else SIDE_BAND_EAST
+    if z < SIDE_BAND_CORNER_Z:
+        if side < 0:
+            lo = -SIDE_BAND_CORNER_EDGE
+        else:
+            hi = SIDE_BAND_CORNER_EDGE
+    return lo + _GROUP_HALF_WIDTH, hi - _GROUP_HALF_WIDTH
+
+
+def _main_band():
+    return MAIN_ROAD_BAND - _GROUP_HALF_WIDTH
+
+
+def _back_band():
+    return BACK_BAND[0] + _GROUP_HALF_WIDTH, BACK_BAND[1] - _GROUP_HALF_WIDTH
+
+
+def _main_road_points(i, xs, side):
+    """Drift points along the middle of the main road towards the side road `side` (-1 west,
+    1 east) from the far end of the loop, then the turn into the side road.
+    Returns (points, cross z)."""
+    corner = 36.0 * side
+    cross_z = round(MAIN_ROAD_RUN_Z + _jitter(i, 21, -_main_band(), _main_band()), 2)
+    # Between the side roads they come from the corner's inner side and may cut it.
+    inner = abs((min(xs) + max(xs)) / 2) < 36.0
+    way = side if inner else -side
+    x = min(xs) if way > 0 else max(xs)
+    pts = []
+    k = 0
+    while True:
+        x += way * _jitter(i, 30 + k, 7.0, 14.0)
+        if (corner - x) * way <= 7.0:
+            break
+        pts.append((round(x, 2), round(MAIN_ROAD_RUN_Z + _jitter(i, 40 + k, -_main_band(), _main_band()), 2)))
+        k += 1
+    prev = pts[-1] if pts else None
+    band = _main_band()
+    if inner:
+        # The last point on the main road, 1 .. 7 m before the side road's middle, then
+        # diagonally onto the side road (some take the corner wide, some cut it).
+        reach = 2.5 if _GROUP_HALF_WIDTH else 7.0
+        turn = _pick(i, 50, prev, lambda r: [
+            (round(corner - way * r(1.0, reach), 2), round(MAIN_ROAD_RUN_Z + r(-band, band), 2)),
+            _side_point(side, r(-14.0, -7.0), r)])
+    else:
+        lo, hi = _side_band(side, MAIN_ROAD_RUN_Z)
+        turn = _pick(i, 50, prev, lambda r: [
+            (round(r(lo, hi), 2), round(MAIN_ROAD_RUN_Z + r(-band, band), 2)),
+            _side_point(side, r(-14.0, -7.0), r)])
+    pts += turn
+    return pts, cross_z
+
+
+def _side_point(side, z, r):
+    lo, hi = _side_band(side, z)
+    return (round(r(lo, hi), 2), round(z, 2))
+
+
+def _side_road_points(i, side, z_from, prev):
+    """Drift points up the side road from z_from, then round the corner into the back street."""
+    pts = []
+    z = z_from
+    k = 0
+    while True:
+        z += _jitter(i, 60 + k, 8.0, 13.0)
+        if z > 33.0:
+            break
+        p = _pick(i, 70 + k, prev, lambda r, zz=z: _side_point(side, zz, r))
+        pts.append(p)
+        prev = p
+        k += 1
+    # The corner: the last point on the side road (up to z 39), then into the back street.
+    z0 = max(prev[1] + 2.0, 31.0)
+    p = _pick(i, 90, prev, lambda r: _side_point(side, r(z0, 39.0), r))
+    pts.append(p)
+    q = _pick(i, 91, p, lambda r: (round(side * r(26.0, 34.5), 2), round(r(*_back_band()), 2)))
+    pts.append(q)
+    return pts
+
+
+def _back_street_points(i, x_from, prev):
+    """Drift points along the back street from x_from to just before the gate."""
+    pts = []
+    side = -1 if x_from < GATE_X else 1
+    x = x_from
+    k = 0
+    while True:
+        x -= side * _jitter(i, 100 + k, 7.0, 12.0)
+        if (x - GATE_X) * side < 8.0:
+            break
+        p = _pick(i, 110 + k, prev, lambda r, xx=x: (round(xx, 2), round(r(*_back_band()), 2)))
+        pts.append(p)
+        prev = p
+        k += 1
+    return pts
+
+
+def _school_points(i, prev, door_lane):
+    """In front of the gate, through it, across the school ground to the gym doors.
+    Returns (points, index of the gate point)."""
+    pts = []
+    # In front of the gate, on the side they come from (back-street people: anywhere).
+    lo, hi = -4.0, 4.0
+    if prev is not None:
+        lo, hi = (-4.0, 1.5) if prev[0] < GATE_X else (-1.5, 4.0)
+    p = _pick(i, 120, prev, lambda r: (round(GATE_X + r(lo, hi), 2), round(r(42.0, 45.4), 2)))
+    pts.append(p)
+    # Then past the football goal (x 2.25 .. 3.75, z 54.5 .. 59.5), west or east of it.
+    west = _jitter(i, 125, 0.0, 1.0) < 0.4
+    h = _GROUP_HALF_WIDTH
+    g = _pick(i, 121, p, lambda r: (round(GATE_X + r(-GATE_LANE + h, (GATE_LANE if west else 0.6) - h), 2), GATE_Z))
+    gate_index = len(pts)
+    pts.append(g)
+    a = _pick(i, 122, g, lambda r: (round(GATE_X + (r(-1.5, 1.0 - h) if west else r(4.5 + h, 6.8 + h)), 2),
+                                    round(r(49.5 if west else 50.5, 53.0), 2)))
+    pts.append(a)
+    b = _pick(i, 123, a, lambda r: (round(r(0.0, 1.5), 2), round(r(60.5, 63.0), 2)) if west
+              else (round(r(4.4 + h, 8.8), 2), round(r(57.0, 61.3), 2)))
+    pts.append(b)
+    out_x, out_z = gym_to_world(door_lane, GYM_OUT_Z)
+    c = _pick(i, 124, b, lambda r: (round(out_x - r(1.0, 4.5), 2), round(out_z + r(-0.8, 0.8), 2)))
+    if not route_is_clear(c, (out_x, out_z), BODY_CLEARANCE):
+        raise SystemExit("pedestrian %d: blocked in front of the gym doors" % i)
+    pts += [c, (out_x, out_z)]
+    return pts, gate_index
+
+
+def _shift_route(route, lateral, squeeze_from):
+    """The route moved sideways by `lateral` metres (left of the way on), corner by corner;
+    from point squeeze_from on (in front of the school gate) only by a third of that."""
+    out = []
+    for k, (x, z) in enumerate(route):
+        lat = lateral if k < squeeze_from else lateral * GROUP_SQUEEZE
+        a = route[max(0, k - 1)]
+        b = route[min(len(route) - 1, k + 1)]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        n = math.hypot(dx, dz) or 1.0
+        out.append((round(x - dz / n * lat, 2), round(z + dx / n * lat, 2)))
+    return out
+
+
+def _evac_plan(i):
+    """(evac route points, cross z or None, gate index, door lane) for a leader / single."""
+    variant, points, _speed, _offset = PEDESTRIANS[i]
     xs = [p[0] for p in points]
     zs = [p[1] for p in points]
-    mx, mz = sum(xs) / len(xs), sum(zs) / len(zs)
-    side_lane = round(_jitter(i, 1, -1.8, 1.8), 2)     # across a side road
-    back_lane = round(_jitter(i, 2, -1.6, 1.6), 2)     # across the back street
-    gate_lane = round(_jitter(i, 3, -1.2, 1.2), 2)     # through the 4 m gate
-    back_z = 42.5 + back_lane
-    if max(zs) < 0:                       # main road: cross to its middle, then along it
-        # Pedestrian.evac_cross puts a first point at their own x on MAIN_ROAD_RUN_Z (the
-        # middle of the road, between the lanes where the cars stop after the quake).
-        side = (-36.0 if mx < EVAC_SIDE_SPLIT_X else 36.0) + side_lane
-        route = [(side, MAIN_ROAD_RUN_Z), (side, back_z)]
-    elif len(set(xs)) == 1:               # a side road: straight along it
-        route = [(xs[0], back_z)]
-    else:                                 # the back street: along it to the gate
-        route, back_z = [], mz
-    route += [(GATE_X + gate_lane, back_z), (GATE_X + gate_lane, 47.0), (GATE_X + gate_lane, 51.0)]
-    x, z, group = spot
-    if group != "track":                  # beside the gym doors: up the path, then across
-        route.append((GATE_X + gate_lane, z))
-    route.append((x, z))
-    return route
+    door_lane = round(_jitter(i, 7, -GYM_LANE, GYM_LANE), 2)
+    cross_z = None
+    if max(zs) < 0:                       # main road: cross to its middle, along it, up a side road
+        side = -1 if (min(xs) + max(xs)) / 2 < EVAC_SIDE_SPLIT_X else 1
+        route, cross_z = _main_road_points(i, xs, side)
+        route += _side_road_points(i, side, route[-1][1], route[-1])
+        route += _back_street_points(i, route[-1][0], route[-1])
+    elif max(zs) < 39.0:                  # a side road: along it, then the back street
+        side = -1 if xs[0] < 0 else 1
+        first = _pick(i, 59, None, lambda r: _side_point(side, min(zs), r))
+        route = [first] + _side_road_points(i, side, min(zs), first)
+        route += _back_street_points(i, route[-1][0], route[-1])
+    else:                                 # the back street: straight on to the gate
+        route = []
+    # Friends squeeze together through the gate and across the school ground (_shift_route
+    # narrows their spacing from the point before the gate on).
+    global _GROUP_HALF_WIDTH
+    half, _GROUP_HALF_WIDTH = _GROUP_HALF_WIDTH, 0.0
+    school, gate_index = _school_points(i, route[-1] if route else None, door_lane)
+    _GROUP_HALF_WIDTH = half
+    gate_index += len(route)
+    return route + school, cross_z, gate_index, door_lane
 
 
-def pedestrian_wait_yaw(i, spot):
-    """Yaw (radians) a waiting pedestrian faces: towards the gym doors, a little off."""
-    x, z, _ = spot
-    dx, dz = GYM_DOORS_XZ[0] - x, GYM_DOORS_XZ[1] - z
-    return math.atan2(dx, dz) + _jitter(i, 4, -0.35, 0.35)
+def _group_plans(group, attempt):
+    """Plans for the friends in `group` (leader first), or None if a friend's way is blocked."""
+    global _GROUP_HALF_WIDTH, _REPLAN
+    i = group[0][0]
+    _GROUP_HALF_WIDTH = max(abs(lat) for _m, lat, _o in group)
+    _REPLAN = attempt
+    try:
+        route, cross_z, ghost, lane = _evac_plan(i)
+    finally:
+        _GROUP_HALF_WIDTH, _REPLAN = 0.0, 0
+    run = min(_jitter(m, 5, *RUN_SPEEDS[PEDESTRIANS[m][0]]) for m, _lat, _off in group)
+    delay = _jitter(i, 6, *REACTION_DELAY)
+    plans = {}
+    for m, lat, (ox, oz) in group:
+        # Sideways the same way as on the walking loop (the first leg decides the side).
+        (ax, az), (bx, bz) = route[0], route[1]
+        left = (-(bz - az), bx - ax)
+        sign = 1.0 if left[0] * ox + left[1] * oz >= 0 else -1.0
+        moved = _shift_route(route, sign * math.hypot(ox, oz), ghost - 1)
+        out_lane = round(max(-1.5, min(1.5, lane + lat * GROUP_SQUEEZE)), 2)
+        moved[-1] = gym_to_world(out_lane, GYM_OUT_Z)
+        for a, b in zip(moved, moved[1:]):
+            if not route_is_clear(a, b, BODY_CLEARANCE - 0.1):
+                return None
+        plans[m] = dict(route=moved, cross_z=None if cross_z is None else round(cross_z + oz, 2),
+                        ghost=ghost, lane=out_lane, run=run * _jitter(m, 12, 0.99, 1.01),
+                        delay=delay + _jitter(m, 13, 0.0, 0.25))
+    return plans
+
+
+def evac_plans():
+    """{pedestrian index: dict(route, cross_z, ghost, lane, run, delay)}: friends share the
+    leader's route, moved sideways as they walked, and the slowest member's pace."""
+    plans = {}
+    for i, (variant, _points, _speed, _offset) in enumerate(PEDESTRIANS):
+        if GROUP_OF.get(i, i) != i:
+            continue
+        group = [g for g in PEDESTRIAN_GROUPS if g[0][0] == i]
+        if not group:
+            route, cross_z, ghost, lane = _evac_plan(i)
+            plans[i] = dict(route=route, cross_z=cross_z, ghost=ghost, lane=lane,
+                            run=_jitter(i, 5, *RUN_SPEEDS[variant]), delay=_jitter(i, 6, *REACTION_DELAY))
+            continue
+        for attempt in range(20):
+            members = _group_plans(group[0], attempt)
+            if members:
+                plans.update(members)
+                break
+        else:
+            raise SystemExit("group of %d: no clear shared route" % i)
+    return plans
+
+
+# Into the gym, straight on from the run: through the open doorway (gym x -2 .. 2 at z 10.9,
+# gym_shelter_layout.py) in the person's own lane (GYM_LANE metres either side of the
+# middle), walking from the doorway on, down the centre aisle (x -1.6 .. 1.6) to the aisle
+# in front of their row, along it and onto their own mat, where they sit facing the aisle.
+# The first to arrive get the mats furthest in. Left free: the row against the back wall
+# (reached only over the partitions) and the family spaces either side of the centre
+# aisle just inside the doors (the player's way in).
+GYM_DOOR_IN_Z = 10.9          # model z of the doorway (the door leaves)
+GYM_IN_Z = 9.6                # model z just inside the doorway
+GYM_OUT_Z = 12.1              # model z in front of the doors outside (world x 9.4)
+GYM_LANE = 1.2
+GYM_WALK_SPEEDS = {0: 1.9, 1: 1.8, 2: 1.5, 3: 2.0, 4: 1.9}   # by variant (grandma: slow)
+GYM_SEAT_BACK = 0.3           # hips this far from the mat centre towards the pillow
+
+
+def gym_to_world(x, z):
+    """A point in the gym's own coordinates (x, z) in the neighbourhood (yaw -90)."""
+    return (round(SHELTER_X - z, 3), round(SHELTER_Z + x, 3))
+
+
+def gym_mats():
+    """The mats the evacuees sit on: (mx, mz, head, aisle z) in gym coordinates."""
+    mats = []
+    for sp in SHELTER.layout():
+        aisle = SHELTER.AISLE_Z[(sp["pair"], sp["row"])]
+        if aisle is None:
+            continue
+        if sp["pair"] == len(SHELTER.ROWS) - 1 and sp["row"] == 1 and sp["cx"] in SHELTER.CENTRE_COLS:
+            continue
+        for mx, mz, _mi, _pillow, _blanket in sp["mats"]:
+            mats.append((mx, mz, sp["head"], aisle))
+    return mats
+
+
+def _gym_inside_length(mat):
+    mx, mz, head, aisle = mat
+    return abs(GYM_IN_Z - aisle) + abs(mx) + abs(aisle - mz)
+
+
+def _route_length(points):
+    return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(points, points[1:]))
+
+
+def arrival_time(i, plan):
+    """Rough seconds from start_evacuation() to the gym doors, starting from the middle
+    of the walking loop (the points behind them are skipped as in Pedestrian)."""
+    pts = PEDESTRIANS[i][1]
+    mid = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+    route = plan["route"]
+    start = mid if plan["cross_z"] is None else (mid[0], plan["cross_z"])
+    first = 0
+    while first + 1 < len(route) and math.dist(start, route[first + 1]) <= math.dist(route[first], route[first + 1]):
+        first += 1
+    return plan["delay"] + (math.dist(mid, start) + _route_length([start] + route[first:])) / plan["run"]
+
+
+def gym_assignments(plans):
+    """{pedestrian index: mat}: the first to arrive get the mats furthest in."""
+    mats = sorted(gym_mats(), key=_gym_inside_length)
+    if len(mats) < len(PEDESTRIANS):
+        raise SystemExit("not enough gym mats: %d for %d people" % (len(mats), len(PEDESTRIANS)))
+    mats = mats[:len(PEDESTRIANS)][::-1]          # the nearest ones, furthest first
+    order = sorted(range(len(PEDESTRIANS)), key=lambda i: arrival_time(i, plans[i]))
+    return {i: mats[rank] for rank, i in enumerate(order)}
+
+
+def pedestrian_gym_route(i, lane, mat):
+    """(world points from the doorway to the seat, seat yaw)."""
+    mx, mz, head, aisle = mat
+    seat_z = mz + head * GYM_SEAT_BACK
+    inside = [(lane, GYM_DOOR_IN_Z), (lane, GYM_IN_Z)]
+    if aisle > GYM_IN_Z - 3.0:            # the open floor just inside the doors
+        inside.append((mx, aisle))
+    else:                                 # down the centre aisle, then along the row's aisle
+        inside += [(max(-1.0, min(1.0, lane * 0.8)), aisle), (mx, aisle)]
+    inside.append((mx, seat_z))
+    route = [gym_to_world(px, pz) for px, pz in inside]
+    # Facing the aisle (away from the pillow): model yaw 0 is +z; the gym is turned -90.
+    model_yaw = 0.0 if head < 0 else math.pi
+    seat_yaw = math.atan2(math.sin(model_yaw - math.pi / 2), math.cos(model_yaw - math.pi / 2))
+    return route, seat_yaw + _jitter(i, 8, -0.3, 0.3)
+
+
+def _vec3s(points):
+    return "PackedVector3Array(%s)" % ", ".join("%g, 0, %g" % p for p in points)
 
 
 def pedestrian_nodes():
     """Nodes for the Pedestrians group (the ext_resource id is "1_pedestrian")."""
     lines = ['[node name="Pedestrians" type="Node3D" parent="."]', ""]
+    plans = evac_plans()
+    mats = gym_assignments(plans)
     for i, (variant, points, speed, offset) in enumerate(PEDESTRIANS):
-        pts = ", ".join("%g, 0, %g" % (x, z) for x, z in points)
-        spot = pedestrian_spot(i)
-        run = PEDESTRIAN_RUN_SPEEDS[variant] * _jitter(i, 5, 0.9, 1.1)
+        plan = plans[i]
+        gym_route, seat_yaw = pedestrian_gym_route(i, plan["lane"], mats[i])
         lines += ['[node name="Pedestrian%d" parent="Pedestrians" instance=ExtResource("1_pedestrian")]' % (i + 1),
                   "transform = %s" % xform(0, points[0][0], 0, points[0][1]),
                   "variant = %d" % variant,
-                  "waypoints = PackedVector3Array(%s)" % pts,
+                  "waypoints = %s" % _vec3s(points),
                   "walk_speed = %g" % speed,
                   "start_offset = %g" % offset,
-                  "evac_route = PackedVector3Array(%s)" % ", ".join(
-                      "%g, 0, %g" % p for p in pedestrian_evac_route(i, points, spot)),
-                  "run_speed = %.2f" % run] + (
-                     ["evac_cross = true", "evac_cross_z = %g" % MAIN_ROAD_RUN_Z] if max(p[1] for p in points) < 0 else []) + [
-                  "reaction_delay = %.2f" % _jitter(i, 6, 0.0, 3.0),
-                  "wait_yaw = %.3f" % pedestrian_wait_yaw(i, spot), ""]
+                  "evac_route = %s" % _vec3s(plan["route"]),
+                  "run_speed = %.2f" % plan["run"]]
+        if plan["cross_z"] is not None:
+            lines += ["evac_cross = true", "evac_cross_z = %g" % plan["cross_z"]]
+        lines += ["reaction_delay = %.2f" % plan["delay"],
+                  "evac_ghost_index = %d" % plan["ghost"],
+                  "gym_route = %s" % _vec3s(gym_route),
+                  "gym_walk_speed = %.2f" % (GYM_WALK_SPEEDS[variant] * _jitter(i, 10, 0.92, 1.05)),
+                  "seat_yaw = %.3f" % seat_yaw,
+                  "sit_style = %d" % (1 if _jitter(i, 11, 0.0, 1.0) < 0.35 else 0), ""]
     return lines
 
 
@@ -619,9 +991,12 @@ def neighborhood(scene_paths):
               "transform = %s" % xform(GYM_DOOR[2], GYM_DOOR[0], 0, GYM_DOOR[1]), "",
               '[node name="FireFlames" parent="." instance=ExtResource("99_fire_flames")]',
               "transform = %s" % xform(0, *FIRE_FLAMES), "",
-              '[node name="GymShelterGoal" parent="." node_paths=PackedStringArray("door") instance=ExtResource("1_gym_goal")]',
-              "transform = %s" % xform(GYM_GOAL[2], GYM_GOAL[0], 0, GYM_GOAL[1]), 'door = NodePath("../GymDoor")', ""]
-    # The town crowd starts evacuating when the player steps out of the apartment building
+              '[node name="HomeFireFlames" parent="." instance=ExtResource("99_fire_flames")]',
+              "transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, %g, %g, %g)" % HOME_FIRE_FLAMES,
+              'group_name = &"home_fire"', "",
+              '[node name="GymShelterGoal" parent="." instance=ExtResource("1_gym_goal")]',
+              "transform = %s" % xform(GYM_GOAL[2], GYM_GOAL[0], 0, GYM_GOAL[1]), ""]
+    # The town crowd starts evacuating when the player reaches the ground floor of the apartment building
     # after the quake (scenes/world/town_evacuation.tscn, at the neighbourhood's origin).
     lines += ['[node name="TownEvacuation" parent="." instance=ExtResource("1_town_evacuation")]', ""]
     for group, items in (("Buildings", BUILDINGS), ("StreetProps", STREET_PROPS), ("Decor", DECOR_PLACES)):

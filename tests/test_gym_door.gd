@@ -1,25 +1,14 @@
 extends "res://tests/unit_test_base.gd"
-## The school gym doors (GymDoor) open the shelter; they no longer end the run. Autoloads are not loaded in --script
-## mode, so each test hands the door its own GameState instance.
+## The school gym doors (GymDoor) stand open: the evacuees run straight in and the player
+## walks in after the quake. They are not interactable and never end the run.
 
-const GameStateScript = preload("res://autoloads/game_state.gd")
 const GymDoorScene: PackedScene = preload("res://scenes/props/gym_door.tscn")
 
-var _completed: int = 0
 
-
-func _on_completed() -> void:
-	_completed += 1
-
-
-func _new_door(phase: int) -> GymDoor:
-	var state: Node = GameStateScript.new()
-	state.set_phase(phase)
-	_completed = 0
-	state.evacuation_completed.connect(_on_completed)
+func _new_door(start_open: bool) -> GymDoor:
 	var door: GymDoor = GymDoorScene.instantiate()
 	door.animate = false
-	door.state = state
+	door.start_open = start_open
 	var tree_root: Window = (Engine.get_main_loop() as SceneTree).root
 	tree_root.add_child(door)
 	# The runner works before the root enters the tree: run _ready() by hand.
@@ -29,29 +18,34 @@ func _new_door(phase: int) -> GymDoor:
 
 
 func _free_door(door: GymDoor) -> void:
-	var state: Node = door.state
 	door.get_parent().remove_child(door)
 	door.free()
-	state.free()
 
 
-func test_locked_before_the_quake() -> void:
-	var door: GymDoor = _new_door(GameStateScript.Phase.PREP)
-	check_eq(door.get_prompt(), GameText.get_text("prompt.gym_door.locked"), "prompt in PREP")
-	door.interact(null)
-	check(not door.is_open, "stays shut in PREP")
-	check_eq(_completed, 0, "no Game Clear in PREP")
+func test_the_scene_starts_open() -> void:
+	var door: GymDoor = GymDoorScene.instantiate()
+	check(door.start_open, "start_open set in gym_door.tscn")
+	check(not door.has_method(&"get_prompt"), "no interact prompt")
+	check_eq(door.collision_layer & 2, 0, "not on the raycast layer")
+	door.free()
+
+
+func test_open_from_the_start() -> void:
+	var door: GymDoor = _new_door(true)
+	check(door.is_open, "open")
+	check(door.collision.disabled, "nothing blocks the doorway")
+	check(door.left_leaf.position.x < -2.5 and door.right_leaf.position.x > 2.5, "leaves slid apart")
 	_free_door(door)
 
 
-func test_opening_after_the_quake_does_not_end_the_run() -> void:
-	var door: GymDoor = _new_door(GameStateScript.Phase.MITIGATION)
-	check_eq(door.get_prompt(), GameText.get_text("prompt.gym_door.open"), "prompt after the quake")
-	door.interact(null)
-	door.interact(null)
+func test_a_shut_door_opens_once() -> void:
+	var door: GymDoor = _new_door(false)
+	var opened: Array[int] = [0]
+	door.opened.connect(func() -> void: opened[0] += 1)
+	check(not door.is_open and not door.collision.disabled, "shut and solid")
+	door.open()
+	door.open()
 	check(door.is_open, "open")
-	check_eq(_completed, 0, "no Game Clear from the doors alone")
-	check_eq(door.state.get(&"current_phase"), GameStateScript.Phase.EVACUATION, "phase")
-	check_eq(door.get_prompt(), "", "no prompt once open")
+	check_eq(opened[0], 1, "opened emitted once")
 	check(door.left_leaf.position.x < -2.5 and door.right_leaf.position.x > 2.5, "leaves slid apart")
 	_free_door(door)

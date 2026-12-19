@@ -9,7 +9,8 @@ extends Interactable
 @export var slide_distance: float = 0.0
 @export var trigger_evacuation: bool = false
 ## The apartment's entrance door: after the quake (MITIGATION) it stays shut until the player
-## is ready to evacuate: has taken the bag, closed the gas valve and turned off the breaker.
+## has taken the bag. The gas valve and the breaker are NOT required: leaving them on makes the
+## apartment burn (see HomeFire), which sends the player back in time.
 @export var requires_evacuation_prep: bool = false
 
 var is_open: bool = false
@@ -29,17 +30,17 @@ func _ready() -> void:
 		collision_layer = 1
 
 
-## The three things Mission 2 asks for before the player may leave.
-static func evacuation_ready(has_bag: bool, gas_off: bool, breaker_off: bool) -> bool:
-	return has_bag and gas_off and breaker_off
+## What the player needs before the door opens: the bag.
+static func evacuation_ready(has_bag: bool) -> bool:
+	return has_bag
 
 
 ## True when the player has taken the backpack (the old bag-packing flow counts when the
-## packing inventory does not exist), shut off the gas and turned off the breaker.
+## packing inventory does not exist).
 func _evacuation_ready() -> bool:
 	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
 	var has_bag: bool = inventory.has_backpack if inventory != null else GameState.bag_packed
-	return evacuation_ready(has_bag, GameState.gas_shut_off, GameState.breaker_shut_off)
+	return evacuation_ready(has_bag)
 
 
 ## The door is locked: it is the entrance door, the quake is over, it is still shut, and the

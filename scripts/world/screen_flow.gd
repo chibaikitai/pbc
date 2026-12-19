@@ -34,6 +34,13 @@ enum Step {
 	## run and opens Screen 03 (MISSION1_INTRO); the How to Play guide (Screen 02) opens over it.
 	## Added last so the numbers of the other steps (saved in scenes) do not change.
 	TITLE,
+	## The player left the building with the gas or the breaker still on: the view turns up to
+	## their burning apartment and the text hints at the cause (HomeFire). The phase stays.
+	HOME_FIRE,
+	## The clock runs backwards (TimeRewindScreen); the player is moved back into the room.
+	TIME_REWIND,
+	## The mission shown in the room after the time slip ("Prevent the Electrical Leak").
+	LEAK_MISSION,
 }
 
 signal step_changed(step: Step)
@@ -63,6 +70,14 @@ const NEXT_STEP: Dictionary = {
 ## Screen 12: seconds the view takes to turn to the window, and the pause after the red glow
 ## starts (about its fade-in) before the text appears.
 const FIRE_VIEW_SECONDS: float = 1.2
+## The view turns round and up to the burning apartment (a longer turn, looking up steeply).
+const HOME_FIRE_VIEW_SECONDS: float = 2.0
+const HOME_FIRE_MAX_PITCH_DEG: float = 75.0
+## Metres (on the ground) between the player and the burning room before the view turns up.
+## Right outside the entrance the canopy and the roof edge hide the 6th floor.
+const HOME_FIRE_DISTANCE: float = 16.0
+## Past this distance the view turns up even if something hides the room.
+const HOME_FIRE_FORCE_DISTANCE: float = 40.0
 const FIRE_TEXT_DELAY: float = 1.5
 
 ## Seconds between continuing from Screen 10 and the phone alert.
@@ -90,6 +105,7 @@ static var _skip_title_once: bool = false
 @onready var smartphone: Smartphone = %Smartphone
 @onready var fire_announcement_screen: FireAnnouncementScreen = %FireAnnouncementScreen
 @onready var title_screen: TitleScreen = %TitleScreen
+@onready var time_rewind_screen: TimeRewindScreen = %TimeRewindScreen
 
 var current_step: Step = Step.MISSION1_INTRO
 var _last_phase: GameState.Phase = GameState.Phase.PREP
@@ -97,6 +113,11 @@ var _safety_check_shown: bool = false
 ## True from continuing past Screen 10 until the alert is shown.
 var _alert_pending: bool = false
 var _fire_tween: Tween = null
+## What burns the apartment in the current time slip (HomeFire.Cause).
+var _home_fire_cause: HomeFire.Cause = HomeFire.Cause.NONE
+## True from stepping out with the gas or the breaker on until the player is far enough away to
+## see the burning room (HOME_FIRE_DISTANCE).
+var _home_fire_armed: bool = false
 var _alert_delay_left: float = 0.0
 ## True while the phone is out in free mode (taken out with phone_toggle).
 var _free_phone_out: bool = false
@@ -109,6 +130,9 @@ func _ready() -> void:
 	smartphone.phone_closed.connect(_on_phone_closed)
 	smartphone.flashlight_toggled.connect(_on_flashlight_toggled)
 	fire_announcement_screen.finished.connect(_on_fire_announcement_finished)
+	time_rewind_screen.black_reached.connect(_on_time_slip_black)
+	time_rewind_screen.finished.connect(_on_time_rewind_finished)
+	_connect_town.call_deferred()
 	title_screen.start_pressed.connect(_on_title_start_pressed)
 	_last_phase = GameState.current_phase
 	GameState.phase_changed.connect(_on_phase_changed)
@@ -148,6 +172,14 @@ func go_to(step: Step) -> void:
 	if step == Step.FIRE_ANNOUNCEMENT:
 		_show_fire_announcement()
 		return
+	if step == Step.HOME_FIRE:
+		_show_home_fire()
+		return
+	if step == Step.TIME_REWIND:
+		_put_phone_away()
+		_freeze_player(true)
+		time_rewind_screen.start()
+		return
 	var key: StringName = _message_key(step)
 	if key != &"" and ScreenTexts.has_message(key):
 		_put_phone_away()
@@ -163,6 +195,8 @@ func go_to(step: Step) -> void:
 func _message_key(step: Step) -> StringName:
 	if step == Step.SAFETY_CHECK:
 		return &"quake_avoided" if GameState.took_cover_in_quake else &"quake_hit"
+	if step == Step.LEAK_MISSION:
+		return HomeFire.mission_key(_home_fire_cause)
 	return STEP_MESSAGE_KEYS.get(step, &"")
 
 
@@ -259,6 +293,9 @@ func _process(delta: float) -> void:
 	# The Map app shows where the player is (the phone never reads the player itself).
 	if smartphone.is_open() and is_instance_valid(player):
 		smartphone.set_map_pose(player.global_position, -player.global_transform.basis.z)
+	if _home_fire_armed and _player_is_exploring() and _far_enough_to_see_home_fire():
+		_home_fire_armed = false
+		_start_home_fire_if_needed()
 	if _alert_pending:
 		_alert_delay_left -= delta
 		# Wait for the delay, and until no other screen is open, so the alert never stacks on one.
@@ -282,6 +319,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_free_phone_out = true
 		smartphone.open_phone()
+		return
+	# [F] switches the phone light on and off. A held item that has its own [F] use
+	# (first aid kit, mobile battery) handles the key first.
+	if event.is_action_pressed(&"item_use") and _player_is_exploring() and not smartphone.is_open():
+		get_viewport().set_input_as_handled()
+		smartphone.toggle_flashlight_quick()
 
 
 ## The Step a debug key jumps to, or -1 when the key is not a debug key.
@@ -300,6 +343,7 @@ func _debug_jump_to(step: Step) -> void:
 		_alert_pending = false
 		_kill_fire_tween()
 		get_tree().call_group(FireGlow.GROUP, &"stop")
+		get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
 	elif GameState.current_phase == GameState.Phase.PREP:
 		GameState.set_phase(GameState.Phase.MITIGATION)
 	go_to(step)
@@ -316,7 +360,7 @@ func _player_is_exploring() -> bool:
 	if not is_instance_valid(player) or not player.can_move:
 		return false
 	if message_screen.visible or prep_result_screen.visible or fire_announcement_screen.visible \
-			or title_screen.visible:
+			or title_screen.visible or time_rewind_screen.visible:
 		return false
 	var phase: GameState.Phase = GameState.current_phase
 	return phase != GameState.Phase.QUAKE
@@ -335,6 +379,10 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		_alert_pending = false
 		_kill_fire_tween()
 		get_tree().call_group(FireGlow.GROUP, &"stop")
+		get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
+		time_rewind_screen.stop()
+		_home_fire_cause = HomeFire.Cause.NONE
+		_home_fire_armed = false
 
 
 func _show_phone_alert() -> void:
@@ -356,15 +404,16 @@ func _on_phone_alert_closed() -> void:
 func _show_fire_announcement() -> void:
 	_put_phone_away()
 	_freeze_player(true)
-	# 1) the view turns to the window, 2) the window glows red, 3) the text appears.
+	# 1) the fire starts and the view turns to the window, so the house is already burning
+	# when the view gets there, 2) the text appears.
 	_kill_fire_tween()
+	_start_fire_glow()
 	var start_yaw: float = player.rotation.y
 	var start_pitch: float = (player.get_node("Head") as Node3D).rotation.x
 	var target: Vector2 = _window_view_angles()
 	_fire_tween = create_tween()
 	_fire_tween.tween_method(_turn_view.bind(start_yaw, start_pitch, target),
 			0.0, 1.0, FIRE_VIEW_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_fire_tween.tween_callback(_start_fire_glow)
 	_fire_tween.tween_interval(FIRE_TEXT_DELAY)
 	_fire_tween.tween_callback(fire_announcement_screen.start)
 
@@ -387,10 +436,115 @@ func _window_view_angles() -> Vector2:
 		if node.has_method(&"aim_point"):
 			aim = node.call(&"aim_point", head.global_position, aim)
 			break
-	var dir: Vector3 = aim - head.global_position
+	return _look_angles(aim, 30.0)
+
+
+## Yaw (x) and head pitch (y), in radians, to look at `point`; the pitch is limited to
+## +-`max_pitch_deg`. The player faces -Z at yaw 0.
+func _look_angles(point: Vector3, max_pitch_deg: float) -> Vector2:
+	var head: Node3D = player.get_node("Head") as Node3D
+	var dir: Vector3 = point - head.global_position
 	var flat: float = Vector2(dir.x, dir.z).length()
-	# The player faces -Z at yaw 0.
-	return Vector2(atan2(-dir.x, -dir.z), clampf(atan2(dir.y, flat), deg_to_rad(-30.0), deg_to_rad(30.0)))
+	var limit: float = deg_to_rad(max_pitch_deg)
+	return Vector2(atan2(-dir.x, -dir.z), clampf(atan2(dir.y, flat), -limit, limit))
+
+
+# --- The player's own apartment burns (time slip) ---------------------------------------------
+
+
+## Finds the town's street trigger (it sits in the neighbourhood scene, which loads after us).
+func _connect_town() -> void:
+	var town: Node = get_tree().get_first_node_in_group(TownEvacuation.GROUP)
+	if town != null and not town.is_connected(&"player_stepped_out", _on_player_stepped_out):
+		town.connect(&"player_stepped_out", _on_player_stepped_out)
+
+
+## The player stepped out of the building after the quake. With the gas or the breaker still on
+## their own apartment is burning: once they are far enough away to see the 6th floor, the view
+## turns up to it (Step.HOME_FIRE).
+func _on_player_stepped_out() -> void:
+	if current_step in [Step.HOME_FIRE, Step.TIME_REWIND, Step.LEAK_MISSION] or title_screen.visible:
+		return
+	if HomeFire.cause_for(GameState.gas_shut_off, GameState.breaker_shut_off) != HomeFire.Cause.NONE:
+		_home_fire_armed = true
+
+
+## True when the player is HOME_FIRE_DISTANCE or more from the burning room and nothing (a
+## house, a pole, the canopy) stands between their eyes and it. Far away (HOME_FIRE_FORCE_DISTANCE)
+## it starts anyway, so the player cannot walk past it.
+func _far_enough_to_see_home_fire() -> bool:
+	var fire: Node3D = get_tree().get_first_node_in_group(FireFlames.HOME_GROUP) as Node3D
+	if fire == null or not is_instance_valid(player):
+		return false
+	var offset: Vector3 = player.global_position - fire.global_position
+	var flat: float = Vector2(offset.x, offset.z).length()
+	if flat < HOME_FIRE_DISTANCE:
+		return false
+	if flat >= HOME_FIRE_FORCE_DISTANCE:
+		return true
+	var eye: Vector3 = (player.get_node("Head") as Node3D).global_position
+	# Stop short of the flames: they sit on the building, whose own walls must not count.
+	var to_fire: Vector3 = fire.global_position + Vector3.UP - eye
+	var query := PhysicsRayQueryParameters3D.create(eye, eye + to_fire * (1.0 - 2.5 / to_fire.length()), 1)
+	query.exclude = [player.get_rid()]
+	return player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _start_home_fire_if_needed() -> void:
+	var cause: HomeFire.Cause = HomeFire.cause_for(GameState.gas_shut_off, GameState.breaker_shut_off)
+	if cause == HomeFire.Cause.NONE:
+		return
+	_home_fire_cause = cause
+	go_to(Step.HOME_FIRE)
+
+
+func _show_home_fire() -> void:
+	_put_phone_away()
+	_freeze_player(true)
+	_kill_fire_tween()
+	var start_yaw: float = player.rotation.y
+	var start_pitch: float = (player.get_node("Head") as Node3D).rotation.x
+	var target: Vector2 = Vector2(start_yaw, start_pitch)
+	for node: Node in get_tree().get_nodes_in_group(FireFlames.HOME_GROUP):
+		if node.has_method(&"look_point"):
+			target = _look_angles(node.call(&"look_point"), HOME_FIRE_MAX_PITCH_DEG)
+			break
+	# The flames start first (out of sight), so the apartment is already burning when the view
+	# has turned round and up to it; then the text.
+	_start_home_fire()
+	_fire_tween = create_tween()
+	_fire_tween.tween_method(_turn_view.bind(start_yaw, start_pitch, target),
+			0.0, 1.0, HOME_FIRE_VIEW_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_fire_tween.tween_interval(FIRE_TEXT_DELAY)
+	_fire_tween.tween_callback(_show_home_fire_text)
+
+
+func _start_home_fire() -> void:
+	get_tree().call_group(FireFlames.HOME_GROUP, &"start")
+
+
+func _show_home_fire_text() -> void:
+	fire_announcement_screen.start(HomeFire.notice_keys(_home_fire_cause))
+
+
+## The screen is black: take the player back to the room after the quake. Everything the player
+## did stays (GameState.rewind_to_mitigation); only the way out is undone.
+func _on_time_slip_black() -> void:
+	get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
+	GameState.rewind_to_mitigation()
+	_alert_pending = false
+	_home_fire_armed = false
+	if is_instance_valid(player):
+		var bed: Node = get_tree().get_first_node_in_group(&"bed")
+		if bed != null and bed.has_method(&"place_player_beside_bed"):
+			bed.call(&"place_player_beside_bed", player)
+		player.set("is_crouching", false)
+		(player.get_node("Head") as Node3D).rotation.x = 0.0
+
+
+func _on_time_rewind_finished() -> void:
+	# The mission names what to prevent; the player stays frozen until it is continued.
+	go_to(Step.LEAK_MISSION)
 
 
 func _turn_view(t: float, start_yaw: float, start_pitch: float, target: Vector2) -> void:
@@ -410,6 +564,10 @@ func _kill_fire_tween() -> void:
 
 
 func _on_fire_announcement_finished() -> void:
+	if current_step == Step.HOME_FIRE:
+		# The text about the burning apartment is over: the clock runs back.
+		go_to(Step.TIME_REWIND)
+		return
 	fire_announcement_finished.emit()
 	# Screen 13 comes next and does not skip the briefing; the red glow stays on. The player
 	# stays frozen until the message is continued.

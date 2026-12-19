@@ -30,9 +30,8 @@ const TEXT: Dictionary[String, String] = {
 	# Small hints under it. %s is the key name from InputLabels.
 	"objective.quake_crouch_hint": "[%s] Crouch",
 	"objective.quake_leave_bed_hint": "[%s] Get out of bed",
-	"objective.mitigation": "Shut off gas & breaker, pack your bag, then head to the exit",
+	"objective.mitigation": "Take your bag and get out of the building",
 	"objective.evacuation": "All safety checks done - evacuate to the Sakura Elementary School gym. Follow the signs!",
-	"objective.enter_gym": "The shelter is open - go inside the gym.",
 
 	# Shared screen text. %s is a key name from InputLabels.
 	"screen.continue_prompt": "[%s] Continue",
@@ -81,8 +80,6 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.door.prep_first": "[Door] Complete preparation first",
 	"prompt.door.no_exit_quake": "[Door] Take cover! Do not exit during quake",
 	"prompt.door.not_ready": "[Door] You are not ready to evacuate yet",
-	"prompt.gym_door.open": "[E] Open the Gym Doors (Evacuation Shelter)",
-	"prompt.gym_door.locked": "[Gym Doors] Locked",
 	# Emergency stairs (Screen 19, #20).
 	"prompt.stairs.open": "[E] Open Emergency Stairs Door",
 	"prompt.stairs.close": "[E] Close Emergency Stairs Door",
@@ -247,6 +244,11 @@ const TEXT: Dictionary[String, String] = {
 	# Nearby fire noticed (Screen 12, #13): shown after the view turns to the window and the
 	# red glow has started (docs/content/fire_announcement.md).
 	"screen.fire_notice": "It looks like there is a fire nearby...",
+	# The player's own apartment burns (seen from the street after leaving with the gas or the
+	# breaker still on). The causes are hints, never instructions (HomeFire).
+	"screen.home_fire.seen": "A room on the 6th floor is on fire. That is your apartment!",
+	"screen.home_fire.breaker": "It seems an electrical leak started the fire.",
+	"screen.home_fire.gas": "It seems leaking gas started the fire.",
 }
 
 

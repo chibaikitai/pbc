@@ -2,8 +2,9 @@ class_name TownEvacuation
 extends Area3D
 ## Starts the town crowd's evacuation (scenes/world/town_evacuation.tscn). During the quake
 ## the player is inside the flat and cannot see the street, so the townspeople only stand
-## and wait after it. The moment the player steps out of the apartment building onto the
-## street after the quake (phase MITIGATION or EVACUATION, never PREP or QUAKE), this fires
+## and wait after it. The moment the player reaches the ground floor of the apartment
+## building after the quake (down the stairs or the elevator into the 1F lobby, or straight
+## out onto the street; phase MITIGATION or EVACUATION, never PREP or QUAKE), this fires
 ## once: every node in the group "town_evacuees" gets start_evacuation() and
 ## evacuation_started is emitted, so the player sees the crowd running to the school.
 ##
@@ -11,13 +12,21 @@ extends Area3D
 ## EVACUEE_GROUP ("town_evacuees") and implement `start_evacuation() -> void`. It is called
 ## once, from a physics callback; it must not assume the player is anywhere in particular.
 ##
-## The trigger boxes cover the whole town at street level except the apartment building
-## (its 1F lobby and vestibule end at the outer archway, z -9.8 in the neighbourhood's
-## space), so it also fires if the player reaches the town another way, e.g. the gym area.
+## The trigger boxes cover the whole town at street level, and the GroundFloor box covers
+## the building's 1F (lobby, vestibule, the stairs exit next to the elevator) up to 2.4 m
+## above the street only, so the upper floors never count. Starting already on the ground
+## floor means the crowd is on its way by the time the player walks out of the entrance.
+## It also fires if the player reaches the town another way, e.g. the gym area.
 ## If the player is already outside when the quake ends, it fires as the phase changes.
 ## Placed by docs/models/make_town_scene.py at the origin of scenes/world/neighborhood.tscn.
 
 signal evacuation_started
+## The player stepped out of the building onto the street after the quake. Unlike
+## evacuation_started it fires every time (ScreenFlow checks the gas and the breaker here).
+signal player_stepped_out
+
+## ScreenFlow finds this node through the group (it sits in the neighbourhood scene).
+const GROUP: StringName = &"town_evacuation"
 
 const GameStateScript = preload("res://autoloads/game_state.gd")
 ## The group whose members get start_evacuation() (pedestrians, cars).
@@ -32,6 +41,7 @@ var started: bool = false
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if state == null and is_inside_tree():
 		state = get_node_or_null(^"/root/GameState")
 	body_entered.connect(_on_body_entered)
@@ -54,6 +64,8 @@ static func is_player(body: Node) -> bool:
 
 func _on_body_entered(body: Node3D) -> void:
 	if is_player(body):
+		if is_after_quake():
+			player_stepped_out.emit()
 		player_left_building()
 
 

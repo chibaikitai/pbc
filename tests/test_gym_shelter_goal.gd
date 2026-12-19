@@ -1,9 +1,9 @@
 extends "res://tests/unit_test_base.gd"
-## Walking into the gym hall after the doors are open is the Game Clear (GymShelterGoal).
-## Autoloads are not loaded in --script mode, so each test hands in its own GameState.
+## Walking into the gym hall (its doors stand open) after the quake is the Game Clear
+## (GymShelterGoal). Autoloads are not loaded in --script mode, so each test hands in its
+## own GameState.
 
 const GameStateScript = preload("res://autoloads/game_state.gd")
-const GymDoorScene: PackedScene = preload("res://scenes/props/gym_door.tscn")
 const GoalScene: PackedScene = preload("res://scenes/world/gym_shelter_goal.tscn")
 
 var _completed: int = 0
@@ -26,23 +26,16 @@ func _new_goal(phase: int) -> GymShelterGoal:
 	state.set_phase(phase)
 	_completed = 0
 	state.evacuation_completed.connect(_on_completed)
-	var door: GymDoor = GymDoorScene.instantiate()
-	door.animate = false
-	door.state = state
-	_add(door)
 	var goal: GymShelterGoal = GoalScene.instantiate()
 	goal.state = state
-	goal.door = door
 	_add(goal)
 	return goal
 
 
 func _free_goal(goal: GymShelterGoal) -> void:
 	var state: Node = goal.state
-	var door: GymDoor = goal.door
-	for node: Node in [goal, door]:
-		node.get_parent().remove_child(node)
-		node.free()
+	goal.get_parent().remove_child(goal)
+	goal.free()
 	state.free()
 
 
@@ -71,23 +64,32 @@ func test_trigger_box_is_inside_the_hall() -> void:
 	goal.free()
 
 
-func test_nothing_before_the_doors_open() -> void:
-	var goal: GymShelterGoal = _new_goal(GameStateScript.Phase.EVACUATION)
-	check(not goal.is_ready_to_clear(), "doors shut")
-	goal.reach()
-	check_eq(_completed, 0, "no Game Clear while the doors are shut")
-	_free_goal(goal)
+func test_nothing_before_the_quake() -> void:
+	for phase: int in [GameStateScript.Phase.PREP, GameStateScript.Phase.QUAKE]:
+		var goal: GymShelterGoal = _new_goal(phase)
+		check(not goal.is_ready_to_clear(), "not ready in phase %d" % phase)
+		goal.reach()
+		check_eq(_completed, 0, "no Game Clear in phase %d" % phase)
+		check_eq(goal.state.get(&"current_phase"), phase, "phase unchanged")
+		_free_goal(goal)
 
 
-func test_walking_in_after_opening_clears_once() -> void:
+func test_walking_in_during_mitigation_clears_once() -> void:
 	var goal: GymShelterGoal = _new_goal(GameStateScript.Phase.MITIGATION)
-	goal.door.interact(null)
-	check(goal.is_ready_to_clear(), "doors open, phase EVACUATION")
-	check_eq(_completed, 0, "opening alone is no Game Clear")
+	check(goal.is_ready_to_clear(), "ready right after the quake (the doors stand open)")
 	goal.reach()
 	goal.reach()
 	check_eq(_completed, 1, "evacuation_completed emitted once")
+	check_eq(goal.state.get(&"current_phase"), GameStateScript.Phase.EVACUATION, "phase becomes EVACUATION")
 	check(not goal.is_ready_to_clear(), "done")
+	_free_goal(goal)
+
+
+func test_walking_in_during_evacuation_clears_once() -> void:
+	var goal: GymShelterGoal = _new_goal(GameStateScript.Phase.EVACUATION)
+	goal.reach()
+	goal.reach()
+	check_eq(_completed, 1, "evacuation_completed emitted once")
 	_free_goal(goal)
 
 

@@ -589,6 +589,13 @@ func _refresh_selection() -> void:
 		name_label.add_theme_color_override("font_color", TEXT_COLOR if selected else MUTED_COLOR.lightened(0.1))
 
 
+## Turns the phone light on or off without opening the phone (the [F] key while exploring).
+func toggle_flashlight_quick() -> void:
+	var on: bool = home.toggle_flashlight()
+	_refresh_flashlight()
+	flashlight_toggled.emit(on)
+
+
 func _refresh_flashlight() -> void:
 	if _flashlight_button == null:
 		return
