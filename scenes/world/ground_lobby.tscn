@@ -177,6 +177,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 2.88, -10.75)
 size = Vector3(4.6, 0.22, 1.9)
 material = ExtResource("5_dark_mat")
 
+; The lobby's south wall and ceiling slab reach into the lift shaft (z up to -3.73), where the car's
+; door travels (z -3.785 to -3.735): they cut through the door as the car rides past 1F and 2F.
+; Last child, so it carves everything before it. The 1F opening and the lobby face stay.
+[node name="LiftShaftCutout" type="CSGBox3D" parent="LobbyStructure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1.55, -3.645)
+operation = 2
+size = Vector3(1.62, 3.5, 0.29)
+
 [node name="GlassSidelights" type="Node3D" parent="."]
 
 [node name="InnerGlassLeft" type="MeshInstance3D" parent="GlassSidelights"]
