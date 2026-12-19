@@ -97,6 +97,13 @@ size = Vector3(13.12, 0.16, 2.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 3.58, -6.07)
 size = Vector3(13.12, 0.9, 0.06)
 
+; The walkway slabs above are added after ShaftClearanceCutout, so they filled the shaft again
+; by 0.1 m and cut through the lift car's door (flicker while it rides past). This cuts them back.
+[node name="WalkwaySlabShaftCutout" type="CSGBox3D" parent="LowerBuildingShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 7.45, -3.65)
+operation = 2
+size = Vector3(1.62, 15.2, 0.3)
+
 [node name="LobbyStructure" type="CSGCombiner3D" parent="."]
 material_override = ExtResource("1_wall_mat")
 use_collision = true
