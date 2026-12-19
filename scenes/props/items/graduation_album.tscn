@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/item_prop.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/graduation_album.glb" id="2_model"]
+
+[node name="graduation_album" type="Node3D"]
+script = ExtResource("1_item")
+catalog_item_id = "photo_album"
+display_name = "Graduation Photo Album"
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

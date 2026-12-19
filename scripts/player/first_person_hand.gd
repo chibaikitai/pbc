@@ -28,8 +28,13 @@ var curl: float = 0.25:
 		curl = value
 		_apply_curl()
 
+## Set by the carried item: something is close to the camera, so the item and the hand are both
+## drawn nearer the camera and smaller by this factor (same picture, but nothing cuts into them).
+var near_scale: float = 1.0
+
 var _tween: Tween = null
 var _model: Node3D = null
+var _model_basis: Basis = Basis.IDENTITY
 var _anchor: Marker3D = null
 var _joints: Array[Dictionary] = []  # {node, rest: Basis, max_deg: float}
 var _time: float = 0.0
@@ -40,6 +45,7 @@ var _away: bool = true  # resting off-screen: the model is hidden
 
 func _ready() -> void:
 	_model = $Model as Node3D
+	_model_basis = _model.transform.basis
 	for node: Node in _model.find_children("*", "GeometryInstance3D", true, false):
 		(node as GeometryInstance3D).layers = FIRST_PERSON_LAYER_BIT
 	var palm: Node3D = _model.find_child("Palm", true, false) as Node3D
@@ -66,7 +72,13 @@ func _process(delta: float) -> void:
 		return
 	# Gentle breathing sway plus the lowering when a wall is close.
 	var sway: Vector3 = Vector3(0.0, sin(_time * 1.7) * 0.003, 0.0)
-	_model.position = sway + WALL_LOWER * _wall_factor
+	var rest: Transform3D = Transform3D(_model_basis, sway + WALL_LOWER * _wall_factor)
+	if is_equal_approx(near_scale, 1.0):
+		_model.transform = rest
+		return
+	# Scale the whole hand about the camera: self * model' = S(k) * self * model.
+	var scaling: Transform3D = Transform3D(Basis.from_scale(Vector3.ONE * near_scale), Vector3.ZERO)
+	_model.transform = transform.affine_inverse() * scaling * transform * rest
 
 
 func _input(event: InputEvent) -> void:
@@ -124,6 +136,15 @@ func go(pose: StringName, seconds: float) -> Tween:
 ## Where the carried item's centre should be, in world space.
 func anchor_position() -> Vector3:
 	return _anchor.global_position
+
+
+## The same point as `anchor_position()`, as if `near_scale` were 1 (what the item has to follow).
+func anchor_position_unscaled() -> Vector3:
+	var camera: Camera3D = get_parent() as Camera3D
+	if camera == null or is_equal_approx(near_scale, 1.0):
+		return _anchor.global_position
+	var local: Vector3 = camera.global_transform.affine_inverse() * _anchor.global_position
+	return camera.global_transform * (local / near_scale)
 
 
 ## Shows the hand instantly at `pose` (e.g. coming up from the bag).

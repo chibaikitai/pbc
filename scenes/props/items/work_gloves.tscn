@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/item_prop.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/work_gloves.glb" id="2_model"]
+
+[node name="work_gloves" type="Node3D"]
+script = ExtResource("1_item")
+catalog_item_id = "work_gloves"
+display_name = "Work Gloves"
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

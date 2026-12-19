@@ -18,7 +18,6 @@ extends Interactable
 	"Book_16": "Book",
 	"Book_21": "Book",
 	"Book_28": "Book",
-	"Book_29": "Book",
 }
 ## Shelf mesh name -> ItemCatalog ID (every pickable object is its own catalog item).
 @export var catalog_ids: Dictionary[String, String] = {
@@ -32,8 +31,10 @@ extends Interactable
 	"Book_16": "book_16",
 	"Book_21": "book_21",
 	"Book_28": "book_28",
-	"Book_29": "book_29",
+	"Book_29": "book_29",  # no longer on the shelf (see hidden_meshes), the catalog entry stays
 }
+## Shelf meshes that are not shown: the graduation album lies where the yellow book was.
+@export var hidden_meshes: PackedStringArray = ["Book_29"]
 @export var take_prompt_key: String = "prompt.item.take_out"
 @export var put_back_prompt_key: String = "prompt.item.put_back"
 @export var model_path: NodePath = ^"Model"
@@ -55,6 +56,10 @@ func _ready() -> void:
 	var model: Node = get_node_or_null(model_path)
 	if model == null:
 		return
+	for hidden_name: String in hidden_meshes:
+		var hidden_mesh := model.find_child(hidden_name, true, false) as MeshInstance3D
+		if hidden_mesh != null:
+			hidden_mesh.visible = false
 	for node_name: String in pickable_items:
 		var mesh := model.find_child(node_name, true, false) as MeshInstance3D
 		if mesh == null:

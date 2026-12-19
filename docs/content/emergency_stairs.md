@@ -8,8 +8,8 @@ Texts are in `assets/data/game_text.gd` (`prompt.stairs.*`).
 | During the quake (on the landing) | [Door] Take cover! Do not exit during quake |
 | After the quake, standing on the landing | Stay low on the stairs! Hold [C] to crouch, then go down. |
 | Crouching | Keep low... hold the handrail. |
-| Descending (black screen) | Going down the emergency stairs. Stay low. then 5F, 4F, 3F, 2F, 1F |
-| Arrived (after the quake only) | You reached the ground floor. Now get out of the building! |
+| Descending (black screen) | Going down. Stay low. (stays on screen; 5F, 4F, 3F, 2F, 1F appear under it, 0.5 s each) |
+| Arrived (after the quake only) | You are on the ground floor. Head outside calmly. (control returns after about 1.8 s; the line stays 4.5 s) |
 
 ## Flow
 

@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/shelf_normal.glb" id="1_model"]
 [ext_resource type="Script" path="res://scripts/props/bookshelf.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/graduation_album.tscn" id="3_album"]
 
 [sub_resource type="BoxShape3D" id="Shape_side"]
 size = Vector3(0.024, 1.36, 0.3)
@@ -59,3 +60,7 @@ shape = SubResource("Shape_board")
 [node name="Back" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, -0.144)
 shape = SubResource("Shape_back")
+
+[node name="graduation_album" parent="." instance=ExtResource("3_album")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.23, 1.066, 0.0)
+model_scale = 0.75

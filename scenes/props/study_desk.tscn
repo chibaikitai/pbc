@@ -20,3 +20,6 @@ shape = SubResource("Shape_desk")
 [node name="ChairCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.475, 0.78)
 shape = SubResource("Shape_chair")
+
+[node name="Glass" parent="Model/StudyDesk/Desk" index="7"]
+visible = false

@@ -56,6 +56,8 @@ func _ready() -> void:
 			bed.connect(&"woke_up", _update_quake_alert)
 	_connect_home_arrival()
 	screen_flow.step_changed.connect(_on_step_changed)
+	# [M] inside Profile / Bag / Guide jumps to the mission screen.
+	$ExplorationUI.mission_key_provider = _mission_screen_key
 	var entrance: EntranceExitTrigger = get_tree().get_first_node_in_group(EntranceExitTrigger.GROUP) \
 			as EntranceExitTrigger
 	if entrance != null:
@@ -111,10 +113,8 @@ func _on_state_changed() -> void:
 	if GameState.current_phase != GameState.Phase.EVACUATION:
 		# Also after a time slip (back in MITIGATION): the way out starts over.
 		stepped_out = false
-	if GameState.current_phase == GameState.Phase.MITIGATION \
-			and GameState.bag_packed \
-			and GameState.gas_shut_off \
-			and GameState.breaker_shut_off:
+	if MissionRules.should_start_evacuation(GameState.current_phase, GameState.bag_packed,
+			GameState.gas_shut_off, GameState.breaker_shut_off):
 		GameState.set_phase(GameState.Phase.EVACUATION)
 		return
 
@@ -206,14 +206,18 @@ func _mission_screen_key() -> StringName:
 
 func _current_mission() -> String:
 	return MissionRules.mission_id(GameState.current_phase, home_reached, GameState.bag_packed,
-			mission2_shown, stepped_out, _leak_cause())
+			mission2_shown, stepped_out, _leak_cause(), _elevator_slip())
 
 
 ## What is still on after a time slip (HomeFire.Cause), so the mission becomes "Prevent the ... Leak".
 func _leak_cause() -> int:
-	if GameState.time_slips <= 0:
-		return HomeFire.Cause.NONE
-	return HomeFire.cause_for(GameState.gas_shut_off, GameState.breaker_shut_off)
+	return HomeFire.leak_cause_after_slip(GameState.time_slips, screen_flow.last_slip_by_elevator(),
+			GameState.gas_shut_off, GameState.breaker_shut_off)
+
+
+## True when the last time slip was the elevator one (until a new run).
+func _elevator_slip() -> bool:
+	return GameState.time_slips > 0 and screen_flow.last_slip_by_elevator()
 
 
 ## The mission strip: one line at the top left, "Mission 1-1" in an amber chip, then what to do
@@ -358,6 +362,8 @@ func _show_debrief() -> void:
 	var record: ResponseRecord = GameState.get_response_record()
 	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome)
 	debrief_layer.visible = true
+	# The result screen is opaque: ScreenFlow stops drawing the 3D world behind it.
+	screen_flow.show_final_result_backdrop()
 	player.can_move = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

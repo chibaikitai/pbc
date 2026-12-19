@@ -26,6 +26,7 @@ const STASH_ANCHOR: Vector3 = Vector3(0.40, -0.62, -0.38)  # camera space, bag i
 const HOLD_TILT_FLAT_DEG: float = 65.0
 const HOLD_YAW_DEG: float = -20.0
 const COLLISION_MARGIN: float = 0.01
+const MAX_HOLD_SIZE: float = 0.16  # metres: longer items are carried scaled down
 const AIM_GRACE_MSEC: int = 250  # the prompt is refreshed every frame while it is aimed at
 const TAKE_RANGE: float = 0.9  # horizontal metres, camera -> item: the player has to step up to the shelf
 const PUT_BACK_RANGE: float = 1.1  # horizontal metres, camera -> the held item's shelf spot
@@ -61,6 +62,7 @@ var _camera: Camera3D = null
 var _hand: FirstPersonHand = null
 var _hold_basis: Basis = Basis.IDENTITY
 var _hold_offset: Vector3 = Vector3.ZERO  # shifts big items so the hand stays in front of them
+var _reachable: bool = true  # false while a closed drawer or door hides the item
 var _attached: bool = false  # true once the item sits in the hand and follows it
 
 
@@ -115,6 +117,11 @@ func _setup_visual(visual: Node3D, box: AABB, display_name: String, take_text: S
 	# Hold the item up and to the left of the palm, slightly behind it, so the fingers
 	# are drawn over its edge instead of being buried inside it.
 	_hold_offset = Vector3(-_aabb.size.x * 0.35, view_height * 0.30, -0.04)
+	# Big things (manga stack, album, water case) are carried smaller, or they poke into the furniture.
+	var longest: float = maxf(_aabb.size.x, maxf(_aabb.size.y, _aabb.size.z))
+	var hold_scale: float = clampf(MAX_HOLD_SIZE / longest, 0.4, 1.0)
+	_hold_basis = _hold_basis.scaled(Vector3.ONE * hold_scale)
+	_hold_offset *= hold_scale
 
 
 func get_prompt() -> String:
@@ -162,6 +169,11 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		used.emit()
 		return
+	if held == self and not busy and event.is_action_pressed("interact") and not event.is_echo() \
+			and GameState.current_phase == GameState.Phase.PREP and can_put_back() and _put_back_target_free():
+		get_viewport().set_input_as_handled()
+		return_to_shelf()
+		return
 	if held != self or busy or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if event.keycode != KEY_T and event.physical_keycode != KEY_T:
@@ -176,6 +188,16 @@ func _input(event: InputEvent) -> void:
 		bag_refused.emit()  # the catalog holds one of each kind
 		return
 	put_in_bag()
+
+
+## [E] puts the held item back wherever the player looks, unless the crosshair is on something
+## else that answers [E] itself (a drawer, a door): that one gets the key.
+func _put_back_target_free() -> bool:
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	if inventory == null or not is_instance_valid(inventory.player):
+		return true
+	var target: Variant = inventory.player.get("current_target")
+	return target == null or target is ShelfItemProp or target is BookshelfProp
 
 
 ## [T] while looking at an item that can be taken (the prompt is on screen): take it and put
@@ -206,7 +228,40 @@ func _bag_aimed_item(event: InputEvent) -> bool:
 
 func _process(_delta: float) -> void:
 	if held == self and _attached and _camera != null:
-		position = _anchor_local()  # follow the hand
+		var anchor: Vector3 = _anchor_local()  # follow the hand
+		var k: float = _clearance_scale(anchor)
+		transform = Transform3D(_hold_basis.scaled(Vector3.ONE * k), anchor * k)
+		if _hand != null:
+			_hand.near_scale = k
+
+
+## Furniture must never cut into the carried item. When something is closer to the camera than
+## the item's far edge, the item is moved towards the camera and shrunk by the same factor: it
+## looks exactly as before, but it is nearer than the obstacle, so the depth test cannot hide it.
+func _clearance_scale(anchor: Vector3) -> float:
+	var reach: float = anchor.length() + maxf(_aabb.size.x, maxf(_aabb.size.y, _aabb.size.z)) * 0.5 * _hold_basis.get_scale().x
+	if reach <= 0.001:
+		return 1.0
+	var from: Vector3 = _camera.global_position
+	var dir: Vector3 = (_camera.global_transform.basis * anchor).normalized()
+	var query := PhysicsRayQueryParameters3D.create(from, from + dir * reach, 1)
+	var node: Node = _camera
+	while node != null and not node is CollisionObject3D:
+		node = node.get_parent()
+	if node is CollisionObject3D:
+		query.exclude = [(node as CollisionObject3D).get_rid()]
+	var hit: Dictionary = _camera.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return 1.0
+	var distance: float = from.distance_to(hit["position"] as Vector3)
+	return clampf((distance - 0.03) / reach, 0.25, 1.0)
+
+
+## A closed drawer or cabinet hides the item: its collision is off, so it cannot be aimed at.
+func set_reachable(on: bool) -> void:
+	_reachable = on
+	if _shape != null and held != self and not busy:
+		_shape.disabled = not on
 
 
 ## True when the camera is close enough to the held item's shelf spot to put it back.
@@ -338,6 +393,8 @@ func _take(interactor: Node) -> void:
 
 
 func _finish_return() -> void:
+	if _hand != null:
+		_hand.near_scale = 1.0
 	held = null
 	get_parent().remove_child(self)
 	_home_parent.add_child(self)
@@ -345,7 +402,7 @@ func _finish_return() -> void:
 	_visual.position = Vector3.ZERO
 	_set_shadows(true)
 	_set_first_person_only(false)
-	_shape.disabled = false
+	_shape.disabled = not _reachable
 	busy = false
 	if _hand != null:
 		_hand.go(&"rest", 0.25)
@@ -353,6 +410,8 @@ func _finish_return() -> void:
 
 
 func _finish_bag() -> void:
+	if _hand != null:
+		_hand.near_scale = 1.0
 	busy = false
 	get_parent().remove_child(self)  # _exit_tree clears `held`
 	bag_contents.append(self)
@@ -405,7 +464,7 @@ static func clear_bag() -> void:
 ## The carried item's centre in camera space: the palm anchor, or a fixed spot with no hand.
 func _anchor_local() -> Vector3:
 	if _hand != null:
-		return _camera.global_transform.affine_inverse() * _hand.anchor_position() + _hold_offset
+		return _camera.global_transform.affine_inverse() * _hand.anchor_position_unscaled() + _hold_offset
 	return FALLBACK_ANCHOR
 
 
@@ -428,5 +487,7 @@ func _home_in_camera_space() -> Transform3D:
 
 func _exit_tree() -> void:
 	if held == self:
+		if _hand != null and is_instance_valid(_hand):
+			_hand.near_scale = 1.0
 		held = null
 		busy = false
