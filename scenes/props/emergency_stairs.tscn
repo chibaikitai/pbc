@@ -6,8 +6,16 @@
 [sub_resource type="BoxShape3D" id="Shape_gate"]
 size = Vector3(1.8, 2.2, 0.06)
 
-[sub_resource type="BoxMesh" id="Mesh_leaf"]
-size = Vector3(1.8, 2.1, 0.05)
+[sub_resource type="BoxMesh" id="Mesh_bar"]
+size = Vector3(0.05, 2.0, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_frame"]
+size = Vector3(1.8, 0.08, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="Mat_bars"]
+albedo_color = Color(0.06, 0.06, 0.07, 1)
+metallic = 0.4
+roughness = 0.6
 
 [sub_resource type="SphereMesh" id="Mesh_knob"]
 radius = 0.04
@@ -55,30 +63,59 @@ emission_energy_multiplier = 0.8
 script = ExtResource("1_stairs")
 
 [node name="StairsGate" type="StaticBody3D" parent="."]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.5, 0.1, -5.2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 0.1, -5.2)
 collision_layer = 3
 script = ExtResource("2_gate")
 door_width = 1.8
-open_angle_deg = 95.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StairsGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 shape = SubResource("Shape_gate")
 
-[node name="Leaf" type="MeshInstance3D" parent="StairsGate"]
+[node name="FrameTop" type="MeshInstance3D" parent="StairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+mesh = SubResource("Mesh_frame")
+surface_material_override/0 = SubResource("Mat_bars")
+
+[node name="FrameBottom" type="MeshInstance3D" parent="StairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("Mesh_frame")
+surface_material_override/0 = SubResource("Mat_bars")
+
+[node name="Bar0" type="MeshInstance3D" parent="StairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.875, 1.05, 0)
+mesh = SubResource("Mesh_bar")
+surface_material_override/0 = SubResource("Mat_bars")
+
+[node name="Bar1" type="MeshInstance3D" parent="StairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.05, 0)
+mesh = SubResource("Mesh_bar")
+surface_material_override/0 = SubResource("Mat_bars")
+
+[node name="Bar2" type="MeshInstance3D" parent="StairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.05, 0)
+mesh = SubResource("Mesh_bar")
+surface_material_override/0 = SubResource("Mat_bars")
+
+[node name="Bar3" type="MeshInstance3D" parent="StairsGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
-mesh = SubResource("Mesh_leaf")
-surface_material_override/0 = SubResource("Mat_gate")
+mesh = SubResource("Mesh_bar")
+surface_material_override/0 = SubResource("Mat_bars")
 
-[node name="KnobA" type="MeshInstance3D" parent="StairsGate"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.05, -0.05)
-mesh = SubResource("Mesh_knob")
-surface_material_override/0 = SubResource("Mat_knob")
+[node name="Bar4" type="MeshInstance3D" parent="StairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.05, 0)
+mesh = SubResource("Mesh_bar")
+surface_material_override/0 = SubResource("Mat_bars")
 
-[node name="KnobB" type="MeshInstance3D" parent="StairsGate"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.05, 0.05)
-mesh = SubResource("Mesh_knob")
-surface_material_override/0 = SubResource("Mat_knob")
+[node name="Bar5" type="MeshInstance3D" parent="StairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
+mesh = SubResource("Mesh_bar")
+surface_material_override/0 = SubResource("Mat_bars")
+
+[node name="Bar6" type="MeshInstance3D" parent="StairsGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.875, 1.05, 0)
+mesh = SubResource("Mesh_bar")
+surface_material_override/0 = SubResource("Mat_bars")
 
 [node name="Landing" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 0.05, -5.2)

@@ -13,8 +13,8 @@ Texts are in `assets/data/game_text.gd` (`prompt.stairs.*`).
 
 ## Flow
 
-- The emergency stairs door is at the end of the corridor (green STAIRS sign). It is a normal door
-  (hinge on the left as you face it, it opens into the stairwell). No elevator is involved.
+- The emergency stairs door is at the end of the corridor (green STAIRS sign). It is a normal door (open/close with [E])
+  (a black barred sliding door that slides sideways into the wall). No elevator is involved.
 - Before the simulation (PREP) the stairs work normally: stepping onto the landing goes down at
   once. No crouch, nothing recorded, no text. During the quake only "Take cover!" shows.
 - After the quake the player crouches on the landing for 0.8 s to go down. The route is recorded
