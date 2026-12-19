@@ -62,6 +62,7 @@ var _camera: Camera3D = null
 var _hand: FirstPersonHand = null
 var _hold_basis: Basis = Basis.IDENTITY
 var _hold_offset: Vector3 = Vector3.ZERO  # shifts big items so the hand stays in front of them
+var _reachable: bool = true  # false while a closed drawer or door hides the item
 var _attached: bool = false  # true once the item sits in the hand and follows it
 
 
@@ -227,7 +228,38 @@ func _bag_aimed_item(event: InputEvent) -> bool:
 
 func _process(_delta: float) -> void:
 	if held == self and _attached and _camera != null:
-		position = _anchor_local()  # follow the hand
+		var anchor: Vector3 = _anchor_local()  # follow the hand
+		var k: float = _clearance_scale(anchor)
+		transform = Transform3D(_hold_basis.scaled(Vector3.ONE * k), anchor * k)
+
+
+## Furniture must never cut into the carried item. When something is closer to the camera than
+## the item's far edge, the item is moved towards the camera and shrunk by the same factor: it
+## looks exactly as before, but it is nearer than the obstacle, so the depth test cannot hide it.
+func _clearance_scale(anchor: Vector3) -> float:
+	var reach: float = anchor.length() + maxf(_aabb.size.x, maxf(_aabb.size.y, _aabb.size.z)) * 0.5 * _hold_basis.get_scale().x
+	if reach <= 0.001:
+		return 1.0
+	var from: Vector3 = _camera.global_position
+	var dir: Vector3 = (_camera.global_transform.basis * anchor).normalized()
+	var query := PhysicsRayQueryParameters3D.create(from, from + dir * reach, 1)
+	var node: Node = _camera
+	while node != null and not node is CollisionObject3D:
+		node = node.get_parent()
+	if node is CollisionObject3D:
+		query.exclude = [(node as CollisionObject3D).get_rid()]
+	var hit: Dictionary = _camera.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return 1.0
+	var distance: float = from.distance_to(hit["position"] as Vector3)
+	return clampf((distance - 0.03) / reach, 0.25, 1.0)
+
+
+## A closed drawer or cabinet hides the item: its collision is off, so it cannot be aimed at.
+func set_reachable(on: bool) -> void:
+	_reachable = on
+	if _shape != null and held != self and not busy:
+		_shape.disabled = not on
 
 
 ## True when the camera is close enough to the held item's shelf spot to put it back.
@@ -366,7 +398,7 @@ func _finish_return() -> void:
 	_visual.position = Vector3.ZERO
 	_set_shadows(true)
 	_set_first_person_only(false)
-	_shape.disabled = false
+	_shape.disabled = not _reachable
 	busy = false
 	if _hand != null:
 		_hand.go(&"rest", 0.25)
