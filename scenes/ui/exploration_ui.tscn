@@ -1,10 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/exploration_ui.gd" id="1_expl"]
-[ext_resource type="PackedScene" path="res://scenes/ui/placeholder_overlay.tscn" id="2_overlay"]
 [ext_resource type="PackedScene" path="res://scenes/ui/profile_screen.tscn" id="3_profile"]
 [ext_resource type="PackedScene" path="res://scenes/ui/guide_screen.tscn" id="4_guide"]
-[ext_resource type="Script" path="res://scripts/ui/bag_contents_overlay.gd" id="5_bag"]
 [ext_resource type="PackedScene" path="res://scenes/ui/bag_packing_experiment.tscn" id="6_bag_packing"]
 
 [node name="ExplorationUI" type="Node"]

@@ -1,9 +1,9 @@
 class_name BagPackingExperiment
 extends OverlayScreen
+## 5x8 backpack packing overlay (Screen 06, #7). Unlocked during PREP; opens read-only
+## after the earthquake so the player can review what they packed without changing it.
 
 signal packing_finished
-
-const LOCKED_STATUS: String = "The bag is packed. You cannot change it now."
 
 ## The preparation is over once the earthquake has started: the bag can still be opened to look
 ## at, but not changed (Mission 2). Only PREP lets the player pack.
@@ -229,12 +229,12 @@ func _ready() -> void:
 	var layout: VBoxContainer = VBoxContainer.new()
 	margin.add_child(layout)
 	var title: Label = Label.new()
-	title.text = "PACK YOUR EMERGENCY BAG - EXPERIMENT"
+	title.text = GameText.get_text("screen.bag.title")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 26)
 	layout.add_child(title)
 	status_label = Label.new()
-	status_label.text = "Drag items into or around the bag. Click to select or remove. R rotates. B closes."
+	status_label.text = GameText.get_text("screen.bag.instruction")
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layout.add_child(status_label)
@@ -250,7 +250,7 @@ func _ready() -> void:
 	var inventory_layout: VBoxContainer = VBoxContainer.new()
 	inventory_panel.add_child(inventory_layout)
 	var inventory_title: Label = Label.new()
-	inventory_title.text = "INVENTORY - COLLECTED ITEMS"
+	inventory_title.text = GameText.get_text("screen.bag.inventory_title")
 	inventory_layout.add_child(inventory_title)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -289,7 +289,7 @@ func _ready() -> void:
 			icons[item.id] = load(path) as Texture2D
 	grid.icons = icons
 	ready_button = Button.new()
-	ready_button.text = "FINISH PREPARATION"
+	ready_button.text = GameText.get_text("screen.bag.finish")
 	ready_button.pressed.connect(_on_finish)
 	bag_layout.add_child(ready_button)
 	bag.changed.connect(_refresh)
@@ -332,7 +332,8 @@ func _input(event: InputEvent) -> void:
 	if visible and not _locked and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
 		rotated = not rotated
 		grid.rotated = rotated
-		status_label.text = "Rotated: %s. Select a cell." % ("yes" if rotated else "no")
+		var state_word: String = GameText.get_text("screen.bag.rotated_yes" if rotated else "screen.bag.rotated_no")
+		status_label.text = GameText.format("screen.bag.status_rotated", [state_word])
 		get_viewport().set_input_as_handled()
 
 
@@ -342,7 +343,7 @@ func _select_item(item_id: String) -> void:
 	selected_id = item_id
 	rotated = false
 	grid.rotated = false
-	status_label.text = "Selected %s. Select a cell; press R to rotate." % ItemCatalog.get_item(item_id).display_name
+	status_label.text = GameText.format("screen.bag.status_selected", [ItemCatalog.get_item(item_id).display_name])
 
 
 func _on_cell_pressed(cell: Vector2i) -> void:
@@ -358,9 +359,9 @@ func _on_cell_pressed(cell: Vector2i) -> void:
 		return
 	if bag.place(ItemCatalog.get_item(selected_id), cell, rotated):
 		selected_id = ""
-		status_label.text = "Item packed. Select another item."
+		status_label.text = GameText.get_text("screen.bag.status_packed_next")
 	else:
-		status_label.text = "That item does not fit there. Try another cell or rotate it."
+		status_label.text = GameText.get_text("screen.bag.status_no_fit")
 
 
 func _on_item_dropped(item_id: String, cell: Vector2i) -> void:
@@ -374,11 +375,11 @@ func _on_item_dropped(item_id: String, cell: Vector2i) -> void:
 		selected_id = ""
 		rotated = false
 		grid.rotated = false
-		status_label.text = "Item moved." if previous != null else "Item packed."
+		status_label.text = GameText.get_text("screen.bag.status_moved" if previous != null else "screen.bag.status_packed")
 	else:
 		if previous != null:
 			bag.place(ItemCatalog.get_item(item_id), previous.cell, previous.rotated)
-		status_label.text = "That item does not fit there. Try another cell or rotate it."
+		status_label.text = GameText.get_text("screen.bag.status_no_fit")
 
 
 func _refresh() -> void:
@@ -387,7 +388,7 @@ func _refresh() -> void:
 	_locked = is_locked_in_phase(GameState.current_phase)
 	grid.locked = _locked
 	if _locked:
-		status_label.text = LOCKED_STATUS
+		status_label.text = GameText.get_text("screen.bag.locked_status")
 	for child: Node in item_list.get_children():
 		child.queue_free()
 	for placement: BagGrid.Placement in bag.placements():
@@ -403,18 +404,18 @@ func _refresh() -> void:
 		button.ignore_texture_size = true
 		button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		button.custom_minimum_size = Vector2(86, 86)
-		button.tooltip_text = "%s (%d x %d)" % [item.display_name, item.size.x, item.size.y]
+		button.tooltip_text = GameText.format("screen.bag.tooltip", [item.display_name, item.size.x, item.size.y])
 		button.locked = _locked
 		button.disabled = _locked
 		button.pressed.connect(_select_item.bind(item.id))
 		item_list.add_child(button)
-	count_label.text = "BACKPACK  %d / %d CELLS" % [bag.used_cells(), BagGrid.CAPACITY]
+	count_label.text = GameText.format("screen.bag.cell_count", [bag.used_cells(), BagGrid.CAPACITY])
 	grid.queue_redraw()
 	ready_button.disabled = _locked
 	if _locked:
-		ready_button.text = "PREPARATION FINISHED"
+		ready_button.text = GameText.get_text("screen.bag.finished")
 	else:
-		ready_button.text = "READY TO SLEEP" if bag.used_cells() == BagGrid.CAPACITY else "FINISH PREPARATION"
+		ready_button.text = GameText.get_text("screen.bag.ready_to_sleep" if bag.used_cells() == BagGrid.CAPACITY else "screen.bag.finish")
 
 
 func _has_collected(item_id: String) -> bool:

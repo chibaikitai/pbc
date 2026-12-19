@@ -1,5 +1,6 @@
 class_name SlidingGlassDoor
 extends Interactable
+## Balcony sliding glass door; joins `room_door` so sleeping closes it automatically.
 
 @export var slide_distance: float = 0.9
 @export var slide_duration: float = 0.5

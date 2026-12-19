@@ -16,8 +16,8 @@ signal sleep_started
 signal sleep_finished
 signal woke_up
 
-@export var sleep_prompt: String = "[E] Sleep"
-@export var wake_prompt: String = "[E] Get Up"
+@export var sleep_prompt_key: String = "prompt.bed.sleep"
+@export var wake_prompt_key: String = "prompt.bed.wake"
 @export var fade_time: float = 0.6
 ## Seconds the screen stays black after lying down, before `sleep_finished`.
 @export var black_hold_time: float = 3.0
@@ -57,7 +57,7 @@ func get_prompt() -> String:
 		return ""
 	if GameState.current_phase != GameState.Phase.PREP:
 		return ""
-	return sleep_prompt
+	return GameText.get_text(sleep_prompt_key)
 
 
 func interact(interactor: Node) -> void:
@@ -123,7 +123,7 @@ func _on_slept() -> void:
 	if not _sleeping:
 		return
 	_busy = true
-	_hint_label.text = wake_prompt
+	_hint_label.text = GameText.get_text(wake_prompt_key)
 	# During the quake the red instruction already says how to get out of bed.
 	_hint_label.visible = GameState.current_phase != GameState.Phase.QUAKE
 	_fade_to(0.0, fade_time, _end_busy)
