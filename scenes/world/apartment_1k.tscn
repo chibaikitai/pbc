@@ -56,6 +56,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/items/mobile_battery.tscn" id="item_mobile_battery"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/toiletries.tscn" id="item_toiletries"]
 [ext_resource type="PackedScene" path="res://scenes/world/home_arrival.tscn" id="home_arrival"]
+[ext_resource type="PackedScene" path="res://scenes/props/door_nameplate.tscn" id="99_door_nameplate"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -469,6 +470,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.1, -3.8)
 [node name="DummyDoorRightOfElevator" parent="Props/Exterior" unique_id=276026856 instance=ExtResource("2_0u7lr")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 4.45, 0.1, -4.28)
 is_interactable = false
+
+[node name="DoorNameplate601" parent="Props/Exterior" instance=ExtResource("99_door_nameplate")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.1, -4.3)
 
 [node name="EmergencyStairs" parent="Props/Exterior" instance=ExtResource("99_emergency_stairs")]
 

@@ -35,7 +35,9 @@ func test_cause_follows_what_is_still_on() -> void:
 func test_texts_exist_hint_and_never_instruct() -> void:
 	check(HomeFire.notice_keys(HomeFire.Cause.NONE).is_empty(), "no fire, no text")
 	check_eq(HomeFire.notice_keys(HomeFire.Cause.BREAKER).size(), 2, "seen + breaker")
-	check_eq(HomeFire.notice_keys(HomeFire.Cause.BOTH).size(), 3, "seen + breaker + gas")
+	check_eq(HomeFire.notice_keys(HomeFire.Cause.BOTH).size(), 2, "seen + one line naming both causes")
+	var both_line: String = GameText.get_text(HomeFire.notice_keys(HomeFire.Cause.BOTH)[1])
+	check(both_line.contains("electrical leak") and both_line.contains("gas leak"), "one sentence names both")
 	for cause: HomeFire.Cause in [HomeFire.Cause.BREAKER, HomeFire.Cause.GAS, HomeFire.Cause.BOTH]:
 		for key: String in HomeFire.notice_keys(cause):
 			check(GameText.has_text(key), "missing %s" % key)
@@ -117,3 +119,60 @@ func test_profile_mission_changes_after_a_time_slip() -> void:
 		var text: String = ScreenTexts.PROFILE_LEAK_MISSIONS[key]
 		check(text.begins_with("Mission: Prevent"), "%s says Prevent" % key)
 		check(not text.to_lower().contains("turn off") and not text.to_lower().contains("shut off"), "%s gives no instruction" % key)
+
+
+func test_elevator_and_sleepy_lines_exist() -> void:
+	for key: String in ScreenFlow.ELEVATOR_LINE_KEYS + ScreenFlow.SLEEPY_LINE_KEYS:
+		check(GameText.has_text(key), "missing %s" % key)
+	check(ScreenTexts.has_message(&"mission_no_elevator"), "elevator mission exists")
+	check(GameText.get_text("screen.elevator_slip.lesson").to_lower().contains("elevator"), "names the elevator")
+	for key: String in ScreenFlow.SLEEPY_LINE_KEYS:
+		var text: String = GameText.get_text(key).to_lower()
+		check(not text.contains("go to bed") and not text.contains("[e]"), "%s is a feeling, not an order" % key)
+
+
+func test_subtitle_stop_hides_without_finishing() -> void:
+	var screen: FireAnnouncementScreen = preload("res://scenes/ui/fire_announcement_screen.tscn").instantiate()
+	_add(screen)
+	_finished = 0
+	screen.finished.connect(_on_finished)
+	screen.start(ScreenFlow.SLEEPY_LINE_KEYS)
+	check(screen.visible and screen.is_playing(), "playing")
+	screen.stop()
+	check(not screen.visible and not screen.is_playing(), "hidden")
+	check_eq(_finished, 0, "stop does not report finished")
+	screen.free()
+
+
+func test_elevator_and_sleepy_text_are_one_line_each() -> void:
+	check_eq(ScreenFlow.ELEVATOR_LINE_KEYS.size(), 1, "one elevator line")
+	check_eq(ScreenFlow.SLEEPY_LINE_KEYS.size(), 1, "one sleepy line")
+	check(GameText.get_text("screen.sleepy").begins_with("(Yawn)"), "(Yawn)")
+
+
+func test_rank_colours_differ_and_none_is_the_gold_total() -> void:
+	var gold: Color = Color(1.0, 0.78, 0.3)
+	var seen: Array[Color] = []
+	for rank: String in ["S", "A", "B", "C"]:
+		var color: Color = DebriefUI.rank_color(rank)
+		check(not seen.has(color), "rank %s has its own colour" % rank)
+		check(color != gold, "rank %s is not gold" % rank)
+		seen.append(color)
+
+
+func test_entrance_door_puts_the_player_inside_back_to_the_door() -> void:
+	# The real door: turned half a circle at (0, 0.1, -4.22); the apartment is on +Z.
+	var door: Transform3D = Transform3D(Basis(Vector3.UP, PI), Vector3(0.0, 0.1, -4.22))
+	var spot: Transform3D = ExitDoor.inside_spot(door)
+	check(spot.origin.z > door.origin.z, "inside the apartment (+Z)")
+	check(absf(spot.origin.z - (door.origin.z + ExitDoor.SLIP_DISTANCE)) < 0.01, "in front of the door")
+	check(absf(spot.origin.y - door.origin.y) < 0.001, "on the floor")
+	check((-spot.basis.z).z > 0.99, "looking into the room, back to the door")
+
+
+func test_elevator_slip_puts_the_player_in_the_corridor_looking_out() -> void:
+	var door: Transform3D = Transform3D(Basis(Vector3.UP, PI), Vector3(0.0, 0.1, -4.22))
+	var spot: Transform3D = ExitDoor.outside_spot(door)
+	check(spot.origin.z < door.origin.z, "outside the apartment (-Z, the corridor)")
+	check(absf(spot.origin.z - (door.origin.z - ExitDoor.SLIP_DISTANCE)) < 0.01, "in front of the door")
+	check((-spot.basis.z).z < -0.99, "looking away from the door, out of the building")

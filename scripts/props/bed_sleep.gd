@@ -2,13 +2,15 @@ class_name BedProp
 extends Interactable
 ## Bed the player can lie down on.
 ##
-## Flow: [E] Sleep -> fade out -> camera moves to the pillow, looking at the ceiling -> the screen
-## stays black for `black_hold_time` seconds -> `sleep_finished` (QuakeController starts the
-## earthquake) -> fade in, still lying down and looking at the ceiling -> limited free look ->
-## [E] Get Up -> fade out -> player stands beside the bed -> fade in.
+## The player cannot get into the bed by hand (aiming at it shows nothing). After the preparation
+## ScreenFlow calls `sleep_automatically()`:
+## the player is put in front of the bed, looking at it -> fade out -> camera moves to the pillow,
+## looking at the ceiling -> the screen stays black for `black_hold_time` seconds ->
+## `sleep_finished` (QuakeController starts the earthquake) -> fade in, still lying down and
+## looking at the ceiling -> limited free look -> [E] Get Up -> fade out -> player stands beside
+## the bed -> fade in.
 ## If the player is still in bed when the shaking stops, they are put beside the bed at once.
-## Sleeping is only offered in the PREP phase. Every door in the "room_door" group closes
-## while the screen is black.
+## Every door in the "room_door" group closes while the screen is black.
 ## Nothing here touches GameState fields; other systems can listen to the signals.
 
 signal sleep_started
@@ -47,11 +49,15 @@ func _ready() -> void:
 	GameState.phase_changed.connect(_on_phase_changed)
 
 
+## Seconds the player sees the bed from in front before the screen fades out.
+@export var look_at_bed_time: float = 1.2
+
 ## True while the player is lying in the bed (including while getting up).
 func is_in_bed() -> bool:
 	return _sleeping
 
 
+## Aiming at the bed shows nothing: the player goes to bed by themselves (sleep_automatically).
 func get_prompt() -> String:
 	if _sleeping or _busy:
 		return ""
@@ -60,15 +66,30 @@ func get_prompt() -> String:
 	return GameText.get_text(sleep_prompt_key)
 
 
-func interact(interactor: Node) -> void:
+## The player goes to bed by themselves: they are put in front of the bed looking at it, then
+## the screen fades to black and they fall asleep (sleep_finished follows).
+func sleep_automatically(player: CharacterBody3D) -> void:
 	if _sleeping or _busy or GameState.current_phase != GameState.Phase.PREP:
 		return
-	var player := interactor as CharacterBody3D
-	if player == null:
-		return
 	_player = player
-	_start_sleep()
-	super.interact(interactor)
+	_busy = true
+	player.set("can_move", false)
+	player.set("is_crouching", false)
+	var spot: Node3D = _find_free_wake_point()
+	if spot != null:
+		player.global_position = spot.global_position
+		var to_bed: Vector3 = global_position - spot.global_position
+		to_bed.y = 0.0
+		if to_bed.length() > 0.01:
+			player.global_transform.basis = Basis.looking_at(to_bed.normalized(), Vector3.UP)
+		player.velocity = Vector3.ZERO
+	var head := player.get_node("Head") as Node3D
+	head.rotation.x = deg_to_rad(-25.0)
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_interval(look_at_bed_time)
+	_tween.tween_callback(_start_sleep)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -144,8 +165,7 @@ func _leave_bed_and_fade_in() -> void:
 	_fade_to(0.0, fade_time, _end_busy)
 
 
-## Puts the player beside the bed with the back to it, looking away from it. Also used by the
-## time slip, which takes the player back into the room after the quake.
+## Puts the player beside the bed with the back to it, looking away from it (getting up).
 func place_player_beside_bed(player: CharacterBody3D) -> void:
 	_player = player
 	var spot: Node3D = _find_free_wake_point()

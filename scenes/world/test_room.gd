@@ -17,7 +17,8 @@ var breaker_puzzle: BreakerPuzzle
 var quake_alert: VBoxContainer
 var quake_hint: Label
 ## The game starts outside the building: until the player walks into their flat (HomeArrival),
-## the PREP objective says "go to your home" (small, top left). Local to this controller.
+## the PREP objective says "go to your home" (top left); after that the banner is empty until
+## the quake. Local to this controller.
 var home_reached: bool = true
 
 
@@ -157,9 +158,10 @@ func _make_alert_label(text: String, font_size: int, color: Color) -> Label:
 func _get_objective_text() -> String:
 	match GameState.current_phase:
 		GameState.Phase.PREP:
+			# Once home, the go-home line disappears and nothing shows until the quake.
 			if _going_home():
 				return GameText.get_text("objective.go_home")
-			return GameText.get_text("objective.prep")
+			return ""
 		GameState.Phase.QUAKE:
 			if GameState.took_cover_in_quake:
 				return GameText.get_text("objective.quake_in_cover")
@@ -257,13 +259,12 @@ func _on_evacuation_completed() -> void:
 	_show_debrief()
 
 
-## Screen 18 (#19): the elevator stopped with the player inside. The choice and the Game Over
-## are recorded first, so Screen 20 and the scoring see them.
+## The elevator stopped with the player inside after the quake. It is not a Game Over any more:
+## the player is told why that was wrong and goes back in time (ScreenFlow.show_elevator_slip),
+## like after the apartment fire. GameState.time_slips counts it.
 func _on_elevator_trapped() -> void:
-	GameState.choose_evacuation_route(ResponseRecord.Route.ELEVATOR)
-	GameState.end_run(ResponseRecord.Outcome.GAME_OVER_ELEVATOR)
 	player.can_move = false
-	screen_flow.show_elevator_trap()
+	screen_flow.show_elevator_slip()
 
 
 func _show_debrief() -> void:

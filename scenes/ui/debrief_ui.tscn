@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/debrief_ui.gd" id="1_debrief"]
 [ext_resource type="PackedScene" path="res://scenes/ui/learn_more_panel.tscn" id="2_learn"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSans-Bold.ttf" id="3_bold"]
 
 [node name="DebriefUI" type="Control"]
 layout_mode = 3
@@ -76,6 +77,7 @@ alignment = 1
 [node name="PreparationBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Scores"]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 
 [node name="PreparationHeading" type="Label" parent="MarginContainer/VBoxContainer/Scores/PreparationBox"]
@@ -92,9 +94,45 @@ mouse_filter = 2
 theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 
+[node name="OverallBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Scores"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="OverallHeading" type="Label" parent="MarginContainer/VBoxContainer/Scores/OverallBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="OverallValue" type="Label" parent="MarginContainer/VBoxContainer/Scores/OverallBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.25, 0.12, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 60
+horizontal_alignment = 1
+
+[node name="RankLabel" type="Label" parent="MarginContainer/VBoxContainer/Scores/OverallBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.78, 0.66, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.12, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 52
+horizontal_alignment = 1
+
 [node name="ResponseBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Scores"]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 
 [node name="ResponseHeading" type="Label" parent="MarginContainer/VBoxContainer/Scores/ResponseBox"]
@@ -105,25 +143,6 @@ theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 
 [node name="ResponseValue" type="Label" parent="MarginContainer/VBoxContainer/Scores/ResponseBox"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 30
-horizontal_alignment = 1
-
-[node name="OverallBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Scores"]
-custom_minimum_size = Vector2(220, 0)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="OverallHeading" type="Label" parent="MarginContainer/VBoxContainer/Scores/OverallBox"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 18
-horizontal_alignment = 1
-
-[node name="OverallValue" type="Label" parent="MarginContainer/VBoxContainer/Scores/OverallBox"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2

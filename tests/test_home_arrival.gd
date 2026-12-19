@@ -75,7 +75,7 @@ func _covered_by_town(point_in_neighborhood: Vector3) -> bool:
 func test_go_home_shows_only_in_prep_before_arriving() -> void:
 	var phase: Dictionary = GameStateScript.Phase
 	check(HomeArrival.go_home_pending(phase.PREP, false), "PREP, not home: go home")
-	check(not HomeArrival.go_home_pending(phase.PREP, true), "PREP, home: normal objective")
+	check(not HomeArrival.go_home_pending(phase.PREP, true), "PREP, home: go-home line hidden")
 	for later: int in [phase.QUAKE, phase.MITIGATION, phase.EVACUATION]:
 		check(not HomeArrival.go_home_pending(later, false), "never after PREP (%d)" % later)
 
