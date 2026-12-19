@@ -208,6 +208,66 @@ func test_pick_layout_uses_the_rng() -> void:
 	check_eq(BreakerGrid.new().pick_layout(a), BreakerGrid.new().pick_layout(b), "same seed, same layout")
 
 
+## Wires a real cut would darken, for a fresh copy of the layout (cell must be good).
+func _wires_killed_by_real_cut(index: int, cell: int) -> Array[int]:
+	var copy: BreakerGrid = BreakerGrid.new(index)
+	var before: Array[int] = copy.live_wires()
+	copy.flip(cell)
+	var killed: Array[int] = []
+	for wire: int in before:
+		if not copy.is_wire_live(wire):
+			killed.append(wire)
+	return killed
+
+
+func test_preview_matches_a_real_cut_on_every_good_switch() -> void:
+	for index: int in range(BreakerGrid.layout_count()):
+		var grid: BreakerGrid = BreakerGrid.new(index)
+		for cell: int in range(BreakerGrid.CELL_COUNT):
+			if grid.faulty[cell]:
+				continue
+			var preview: Array[int] = grid.edges_cut_by(cell)
+			check_eq(preview, _wires_killed_by_real_cut(index, cell), "layout %d cell %d preview" % [index, cell])
+			check(not preview.is_empty(), "layout %d cell %d: a cut always darkens its own wires" % [index, cell])
+		check_eq(grid.flips_left, grid.budget, "layout %d: previews cost nothing" % index)
+		for cell: int in range(BreakerGrid.CELL_COUNT):
+			check_eq(grid.state(cell), BreakerGrid.SwitchState.CLOSED, "layout %d cell %d unchanged by previews" % [index, cell])
+
+
+func test_preview_never_reveals_a_hidden_fault() -> void:
+	var grid: BreakerGrid = BreakerGrid.new(0)
+	var bad: int = _cell(0, 0)
+	check(grid.faulty[bad], "(0,0) is faulty in layout 0")
+	# It is the only switch on the FEED, so a normal switch there would darken everything.
+	check_eq(grid.edges_cut_by(bad).size(), grid.wires.size(), "previewed like a normal switch")
+	check(not grid.is_burnt(bad), "the preview does not mark it")
+	grid.flip(bad)
+	check(grid.edges_cut_by(bad).is_empty(), "once known to be burnt there is nothing to preview")
+
+
+func test_preview_is_empty_for_off_switches_and_after_solving() -> void:
+	var grid: BreakerGrid = BreakerGrid.new(0)
+	grid.flip(_cell(0, 1))
+	check(grid.edges_cut_by(_cell(0, 1)).is_empty(), "an OFF switch has no cut preview")
+	check(grid.edges_cut_by(-1).is_empty() and grid.edges_cut_by(BreakerGrid.CELL_COUNT).is_empty(), "out of range")
+	grid.flip(_cell(1, 0))
+	check(grid.is_solved(), "solved")
+	check(grid.edges_cut_by(_cell(2, 1)).is_empty(), "nothing to preview once solved")
+
+
+func test_power_distances_follow_the_current() -> void:
+	var grid: BreakerGrid = BreakerGrid.new(0)
+	var distance: Array[int] = grid.power_distances()
+	check_eq(distance[_cell(0, 0)], 0, "the FEED switch is step 0")
+	check_eq(distance[_cell(0, 1)], 1, "its neighbours are step 1")
+	check_eq(distance[_cell(1, 0)], 1, "both of them")
+	check_eq(distance[_cell(3, 3)], 6, "the far corner is 6 steps away")
+	grid.flip(_cell(0, 1))
+	distance = grid.power_distances()
+	check_eq(distance[_cell(0, 1)], -1, "an OFF switch gets no power")
+	check(distance[_cell(0, 2)] > 1, "power now reaches (0,2) the long way round")
+
+
 func test_puzzle_full_solve_reports_finished_once() -> void:
 	var puzzle: BreakerPuzzle = _new_puzzle()
 	puzzle.forced_layout = 0

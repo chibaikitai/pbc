@@ -253,6 +253,50 @@ func powers_apartment_with_cuts(cuts: Array[int]) -> bool:
 	return false
 
 
+## Preview for the screen: indices into `wires` of the live wires that would go dark if
+## the switch at `cell` were flipped OFF now. Uses only what the player can know: a switch
+## that is not yet known to be burnt is treated as a normal switch, so hidden faults are
+## never revealed. Empty for a switch that is OFF or burnt, or once solved.
+func edges_cut_by(cell: int) -> Array[int]:
+	var result: Array[int] = []
+	if solved or cell < 0 or cell >= CELL_COUNT or states[cell] != SwitchState.CLOSED:
+		return result
+	var conducts: Array[bool] = []
+	for i: int in range(CELL_COUNT):
+		conducts.append(states[i] != SwitchState.OPEN and i != cell)
+	var reached: Array[bool] = _trace(conducts)
+	for i: int in range(wires.size()):
+		if is_wire_live(i) and not (_reached_end(reached, wires[i].x) and _reached_end(reached, wires[i].y)):
+			result.append(i)
+	return result
+
+
+## Steps from the FEED to each switch through switches that conduct now (breadth-first),
+## or -1 where power does not reach. The screen uses it to send the current from the
+## FEED towards the APARTMENT.
+func power_distances() -> Array[int]:
+	var distance: Array[int] = []
+	distance.resize(CELL_COUNT)
+	distance.fill(-1)
+	var queue: Array[int] = []
+	for cell: int in feed_cells():
+		if states[cell] != SwitchState.OPEN and distance[cell] < 0:
+			distance[cell] = 0
+			queue.append(cell)
+	while not queue.is_empty():
+		var cell: int = queue.pop_front()
+		for wire: Vector2i in wires:
+			var other: int = -100
+			if wire.x == cell:
+				other = wire.y
+			elif wire.y == cell:
+				other = wire.x
+			if other >= 0 and states[other] != SwitchState.OPEN and distance[other] < 0:
+				distance[other] = distance[cell] + 1
+				queue.append(other)
+	return distance
+
+
 ## Cells wired straight to the FEED terminal.
 func feed_cells() -> Array[int]:
 	return _terminal_cells(FEED)
@@ -279,6 +323,12 @@ func _end_live(end: int) -> bool:
 	if end == APARTMENT:
 		return true	# the switch on the other end decides
 	return is_live(end)
+
+
+static func _reached_end(reached: Array[bool], end: int) -> bool:
+	if end == FEED or end == APARTMENT:
+		return true
+	return reached[end]
 
 
 func _update_power() -> void:
