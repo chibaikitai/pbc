@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cdk6yuu4yvf38" path="res://scripts/core/toggle_interactable.gd" id="1_wqa5e"]
 [ext_resource type="Material" path="res://assets/materials/metal_brushed.tres" id="2_body_mat"]
 [ext_resource type="Material" path="res://assets/materials/emergency_accent.tres" id="3_handle_mat"]
+[ext_resource type="Script" path="res://scripts/props/hint_pulse.gd" id="hint_pulse_1"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_yxrvh"]
 top_radius = 0.036
@@ -12,6 +13,9 @@ height = 0.05
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_wqa5e"]
 height = 0.12
 radius = 0.09
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_reach"]
+size = Vector3(0.4, 0.75, 0.135)
 
 [sub_resource type="BoxMesh" id="BoxMesh_handle"]
 size = Vector3(0.14, 0.026, 0.026)
@@ -36,3 +40,11 @@ surface_material_override/0 = ExtResource("3_handle_mat")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=349018469]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
 shape = SubResource("CylinderShape3D_wqa5e")
+
+[node name="ReachCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, 0.4075)
+shape = SubResource("BoxShape3D_reach")
+
+[node name="ValveHint" type="Node" parent="."]
+script = ExtResource("hint_pulse_1")
+hint_id = &"valve"
