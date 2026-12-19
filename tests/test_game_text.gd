@@ -84,6 +84,8 @@ func test_chat_app_text() -> void:
 	check_eq(GameText.format("phone.chat.banner_title", ["Yuki"]), "New message from Yuki", "banner title")
 	check_eq(GameText.get_text("objective.pack_bag"), "Pack your emergency bag", "pack the bag objective")
 	check_eq(GameText.get_text("phone.app.chat"), "Chat App", "app name")
+
+func test_put_in_bag_hint() -> void:
 	check_eq(GameText.get_text("prompt.item.put_in_bag"), "[T] Put in Bag", "put in bag hint")
 
 func test_missing_key_is_visible() -> void:

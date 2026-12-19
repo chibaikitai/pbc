@@ -56,6 +56,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/home_arrival.tscn" id="home_arrival"]
 [ext_resource type="PackedScene" path="res://scenes/world/friend_message_trigger.tscn" id="friend_message_trigger"]
 [ext_resource type="PackedScene" path="res://scenes/props/door_nameplate.tscn" id="99_door_nameplate"]
+[ext_resource type="PackedScene" path="res://scenes/props/door_close_zone.tscn" id="102_door_close_zone"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
 lightmap_size_hint = Vector2i(486, 462)
@@ -488,6 +489,13 @@ slide_distance = -0.92
 
 [node name="WashroomDoor" parent="Props/InteriorDoors" unique_id=694651781 instance=ExtResource("18_interior_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.1, 1.2)
+slide_distance = 0.92
+set_lever_x = true
+lever_x = -0.32
+
+[node name="WashroomDoorCloseZone" parent="Props/InteriorDoors" node_paths=PackedStringArray("door") instance=ExtResource("102_door_close_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.1, 1.3)
+door = NodePath("../WashroomDoor")
 
 [node name="ShowerDoor" parent="Props/InteriorDoors" unique_id=1875763061 instance=ExtResource("95_bath_door")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.8, 0.15, 1.85)
@@ -519,13 +527,13 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.3592274, 0.1, 0.08)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.1, -0.875)
 
 [node name="Desk" parent="Props/MainRoom" unique_id=33041291 instance=ExtResource("29_desk")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.49, 0.1, -0.33)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.16478175, 0.1, 1.0859203)
 
 [node name="ClothesRack" parent="Props/MainRoom" instance=ExtResource("97_clothes_rack")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.21, 0.1, 0.08)
 
 [node name="ChestDrawers" parent="Props/MainRoom" instance=ExtResource("98_chest_drawers")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.565, 0.1, -0.827)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.29, 0.1, 0.726)
 
 [node name="Kitchen" type="Node3D" parent="Props" unique_id=1871224734]
 
@@ -568,7 +576,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.05, 2.9, 2.4)
 [node name="Interactables" type="Node3D" parent="." unique_id=304633572]
 
 [node name="CircuitBreaker" parent="Interactables" unique_id=1696096933 instance=ExtResource("3_fc6vu")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.65, 1.7, -3.6)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.65, 1.7, -3.6)
 
 [node name="ExitDoor" parent="Interactables" unique_id=1738700635 instance=ExtResource("2_0u7lr")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.1, -4.22)
@@ -775,7 +783,7 @@ visible = false
 [node name="Items" type="Node3D" parent="."]
 
 [node name="mobile_battery" parent="Items" instance=ExtResource("item_mobile_battery")]
-transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -2.0, 0.82, 0.12)
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -0.32167137, 0.82, 0.5759542)
 
 [node name="toiletries" parent="Items" instance=ExtResource("item_toiletries")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.46, 1.05, 1.58)
