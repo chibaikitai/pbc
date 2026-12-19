@@ -23,7 +23,7 @@ func test_body_lines_become_key_point_rows() -> void:
 	check(screen.label_chip.visible and screen.label_chip.text == "MISSION 2", "label shown")
 	check(screen.goal_panel.visible, "goal box shown")
 	check_eq(screen.goal_label.text, "Get out of the building.", "goal text")
-	check_eq(screen.prompt_label.text.begins_with("[") and screen.prompt_label.text.ends_with("Start"), true, "Start prompt")
+	check_eq(screen.prompt_label.text.begins_with("[") and screen.prompt_label.text.contains("] Start") and screen.prompt_label.text.ends_with("(or click)"), true, "Start prompt")
 	# Showing another message replaces the rows (queue_free is deferred: count after removal).
 	screen.show_message("Well done", "You appear to be uninjured.")
 	check_eq(screen.point_count(), 1, "rows replaced, not added")

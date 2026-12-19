@@ -169,7 +169,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		used.emit()
 		return
-	if held == self and not busy and event.is_action_pressed("interact") and not event.is_echo() \
+	if held == self and not busy \
+			and InteractInput.is_world_press(event, Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) \
 			and GameState.current_phase == GameState.Phase.PREP and can_put_back() and _put_back_target_free():
 		get_viewport().set_input_as_handled()
 		return_to_shelf()

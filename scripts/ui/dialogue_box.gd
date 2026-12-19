@@ -23,7 +23,7 @@ var _shown_at_msec: int = 0
 
 func _ready() -> void:
 	visible = false
-	prompt_label.text = GameText.format("screen.continue_prompt", [InputLabels.for_action(&"interact")])
+	prompt_label.text = InteractInput.screen_prompt("screen.continue_prompt")
 
 
 ## Opens the box with the speaker's name (a GameText key) and the lines (GameText keys).
