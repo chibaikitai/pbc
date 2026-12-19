@@ -101,6 +101,8 @@ const GRANDMA_LINE_KEYS: Array[String] = [
 ## Metres: she appears this far to the player's right and a little ahead, walks to stand
 ## GRANDMA_STAND_DISTANCE in front of them, and afterwards leaves to the same side.
 const GRANDMA_SIDE_DISTANCE: float = 7.0
+## How far to the side she walks off before Mission 1-1 opens (shorter than the way in).
+const GRANDMA_LEAVE_DISTANCE: float = 4.5
 const GRANDMA_AHEAD_START: float = 2.0
 const GRANDMA_STAND_DISTANCE: float = 1.8
 ## Seconds the view takes to turn towards her once she has arrived.
@@ -523,7 +525,7 @@ func _on_grandma_talk_finished() -> void:
 	forward = forward.normalized()
 	var right: Vector3 = forward.cross(Vector3.UP).normalized()
 	var world: Node3D = _grandma.get_parent() as Node3D
-	_grandma.leave(world.to_local(player.global_position + right * GRANDMA_SIDE_DISTANCE + forward * GRANDMA_AHEAD_START))
+	_grandma.leave(world.to_local(player.global_position + right * GRANDMA_LEAVE_DISTANCE + forward * GRANDMA_AHEAD_START))
 
 
 func _on_grandma_left() -> void:
