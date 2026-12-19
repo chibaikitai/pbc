@@ -2,37 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/props/fire_glow.gd" id="1_glow"]
 
-[sub_resource type="Gradient" id="Gradient_haze"]
-colors = PackedColorArray(1, 1, 1, 0.25, 1, 1, 1, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_haze"]
-gradient = SubResource("Gradient_haze")
-width = 4
-height = 64
-fill_from = Vector2(0, 0)
-fill_to = Vector2(0, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_haze"]
-resource_local_to_scene = true
-transparency = 1
-shading_mode = 0
-disable_fog = true
-albedo_color = Color(1, 0.22, 0.06, 0)
-albedo_texture = SubResource("GradientTexture2D_haze")
-cull_mode = 2
-
-[sub_resource type="QuadMesh" id="QuadMesh_haze"]
-size = Vector2(60, 20)
-
 [node name="FireGlow" type="Node3D"]
 script = ExtResource("1_glow")
 
-[node name="Haze" type="MeshInstance3D" parent="."]
+[node name="LookTarget" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 7, 22)
-cast_shadow = 0
-mesh = SubResource("QuadMesh_haze")
-surface_material_override/0 = SubResource("StandardMaterial3D_haze")
 
 [node name="GlowLight" type="OmniLight3D" parent="."]
 unique_name_in_owner = true

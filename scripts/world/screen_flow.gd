@@ -338,14 +338,19 @@ func _show_fire_announcement() -> void:
 	_fire_tween.tween_callback(fire_announcement_screen.start)
 
 
-## Yaw (x) and head pitch (y), in radians, that look at the fire glow beyond the window.
+## Yaw (x) and head pitch (y), in radians, that look at the fire (the first `fire_glow` node:
+## the burning house's flames, else the glow's look target) beyond the window.
 ## Without a glow node, or without a player, the view stays where it is.
 func _window_view_angles() -> Vector2:
 	var head: Node3D = player.get_node("Head") as Node3D
-	var glow: FireGlow = get_tree().get_first_node_in_group(FireGlow.GROUP) as FireGlow
-	if glow == null:
+	var fire: Node3D = null
+	for node: Node in get_tree().get_nodes_in_group(FireGlow.GROUP):
+		if node is Node3D and node.has_method(&"look_point"):
+			fire = node as Node3D
+			break
+	if fire == null:
 		return Vector2(player.rotation.y, head.rotation.x)
-	var dir: Vector3 = glow.haze.global_position - head.global_position
+	var dir: Vector3 = fire.call(&"look_point") - head.global_position
 	var flat: float = Vector2(dir.x, dir.z).length()
 	# The player faces -Z at yaw 0.
 	return Vector2(atan2(-dir.x, -dir.z), clampf(atan2(dir.y, flat), deg_to_rad(-30.0), deg_to_rad(30.0)))
