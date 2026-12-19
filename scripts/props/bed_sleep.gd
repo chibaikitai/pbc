@@ -90,7 +90,7 @@ func sleep_automatically(player: CharacterBody3D) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _sleeping or _busy or _player == null:
 		return
-	if event.is_action_pressed("interact"):
+	if InteractInput.is_world_press(event, Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
 		get_viewport().set_input_as_handled()
 		_start_wake(false)
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:

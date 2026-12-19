@@ -82,7 +82,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not event.is_action_pressed("interact") or event.is_echo() or not _away:
+	if not InteractInput.is_world_press(event, Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or not _away:
 		return
 	if _player == null or _player.get("can_move") != true:
 		return

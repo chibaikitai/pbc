@@ -57,6 +57,7 @@ const TEXT: Dictionary[String, String] = {
 	"screen.start_prompt": "[%s] Start",
 	"screen.goal_heading": "YOUR GOAL",
 	"screen.results_prompt": "[%s] See Results",
+	"screen.click_suffix": "   (or click)",
 	"screen.close_hint": "Press [%s] again to close",
 	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
 	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Mission    [%s] Phone",
