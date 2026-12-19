@@ -3,7 +3,6 @@ extends Control
 signal finished(success: bool)
 
 const SPEED: float = 1.15
-const TOLERANCE: float = 0.10
 const KEY_POOL: Array[Key] = [KEY_R, KEY_T, KEY_Y, KEY_U, KEY_F, KEY_G, KEY_H, KEY_J, KEY_V, KEY_B, KEY_N, KEY_M]
 var keys: Array[Key] = []
 var angles: Array[float] = [0.0, 0.0, 0.0]
@@ -76,7 +75,7 @@ func _process(delta: float) -> void:
 
 
 func _aligned(index: int) -> bool:
-	return absf(angle_difference(angles[index], target)) <= TOLERANCE
+	return GasValveRules.is_aligned(angles[index], target)
 
 
 func _close(success: bool) -> void:
@@ -129,8 +128,10 @@ func _draw() -> void:
 		var bolt: Vector2 = center + corner * radius * 0.73
 		draw_circle(bolt, radius * 0.035, Color(0.68, 0.62, 0.51))
 		draw_line(bolt - Vector2(radius * 0.018, 0), bolt + Vector2(radius * 0.018, 0), Color(0.12, 0.12, 0.12), 2.0, true)
+	# The red line is one radius, from the centre to the rim: it points at the only
+	# accepted direction (#67). A full diameter suggested a second, silent target.
 	var axis: Vector2 = Vector2.from_angle(target)
-	for step: int in range(-8, 9):
+	for step: int in range(0, 8):
 		var start: float = float(step) * radius * 0.14
 		draw_line(center + axis * start, center + axis * (start + radius * 0.07), Color(1.0, 0.15, 0.12), 3.0, true)
 	draw_circle(center + axis * radius * 1.14, radius * 0.025, Color(1.0, 0.32, 0.15))
