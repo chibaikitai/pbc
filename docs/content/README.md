@@ -11,7 +11,7 @@ suggested key, so text stays out of gameplay logic (CLAUDE.md §5).
 | [profile.md](profile.md) | 05 Profile overlay (#6) | `profile_*` |
 | [safety_check.md](safety_check.md) | 10 Safety check (#11) | `safety_check` |
 | [smartphone_alert.md](smartphone_alert.md) | 11 Smartphone alert (#12) | `phone_alert` |
-| [fire_announcement.md](fire_announcement.md) | 12 Nearby-fire announcement (#13) | `fire_announcement_*` |
+| [fire_announcement.md](fire_announcement.md) | 12 Nearby fire noticed (#13) | `screen.fire_notice` |
 | [item_feedback.md](item_feedback.md) | 07 Preparation result (#8) | `item_feedback.<item_id>` |
 | [education_review.md](education_review.md) | 20 Final result and review (#21) | `review_*` |
 

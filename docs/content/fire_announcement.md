@@ -1,23 +1,22 @@
-# Nearby-Fire Announcement (Screen 12, #13) — keys `fire_announcement_*`
+# Nearby Fire Noticed (Screen 12, #13) — key `screen.fire_notice`
 
-The building's emergency announcement. Each line is one subtitle, shown in order.
-The audio, if recorded, should say the same words.
+There is **no building announcement** (team decision). "Follow instructions" would contradict
+the player's own choices, and a fire near the building would not trigger one.
 
-| # | Key | Subtitle |
-|---|---|---|
-| 1 | `fire_announcement_1` | *(alarm sound)* |
-| 2 | `fire_announcement_2` | Attention, please. This is an emergency announcement. |
-| 3 | `fire_announcement_3` | A fire has broken out in a building near this apartment. |
-| 4 | `fire_announcement_4` | The fire may spread. |
-| 5 | `fire_announcement_5` | All residents, please prepare to evacuate now. |
-| 6 | `fire_announcement_6` | Stay calm and follow instructions. |
+Flow, after the player closes the phone alert with [E]:
+
+1. The view turns by itself to the window (about 1.2 s). The player cannot move meanwhile.
+2. The window glows red (`FireGlow`).
+3. About 1.5 s later this text appears at the bottom of the screen for 3.5 s:
+
+> It looks like there is a fire nearby...
+
+4. Screen 13 (Mission 2 Introduction) pops up. The view stays turned to the window.
 
 Notes:
-- Keep each subtitle on screen long enough to read: about 3 seconds per line.
-- The announcement deliberately gives no hint about the elevator or the stairs, so that choice
-  stays a test (team decision). The review (Screen 20) explains why to use the stairs.
-- Audio must start from a user action (WebGL rule in CLAUDE.md), for example the
-  "Continue" key on the previous screen.
+- The text gives no hint about the elevator or the stairs, so that choice stays a test
+  (team decision). The review (Screen 20) explains why to use the stairs.
+- English only: Japanese does not show in the web build (see CLAUDE.md).
 
 ## Sources
 
