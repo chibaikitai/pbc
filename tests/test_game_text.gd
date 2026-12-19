@@ -41,7 +41,7 @@ const BEFORE_33: Dictionary[String, String] = {
 	"screen.guide.guide": "How to Play",
 }
 
-const GROUPS: Array[String] = ["objective", "prompt", "sign", "screen", "notice", "phone", "debrief", "edu"]
+const GROUPS: Array[String] = ["objective", "mission", "prompt", "sign", "screen", "notice", "phone", "debrief", "edu"]
 
 
 func test_text_is_unchanged() -> void:
@@ -65,7 +65,7 @@ func test_quake_leave_bed_hint() -> void:
 func test_formatted_text_is_unchanged() -> void:
 	check_eq(GameText.format("screen.continue_prompt", ["E"]), "[E] Continue", "continue")
 	check_eq(GameText.format("screen.close_hint", ["B"]), "Press [B] again to close", "close hint")
-	check_eq(GameText.format("screen.shortcut_bar", ["P", "B", "G", "Up"]), "[P] Profile    [B] Bag    [G] Guide    [Up] Phone", "shortcut bar")
+	check_eq(GameText.format("screen.shortcut_bar", ["P", "B", "G", "M", "Up"]), "[P] Profile    [B] Bag    [G] Guide    [M] Mission    [Up] Phone", "shortcut bar")
 	check_eq(GameText.format("prompt.switch.turn_on", ["Ceiling Light"]), "[E] Turn On Ceiling Light", "switch on")
 	check_eq(GameText.format("prompt.switch.turn_off", ["Ceiling Light"]), "[E] Turn Off Ceiling Light", "switch off")
 	check_eq(GameText.format("prompt.elevator.moving", [3]), "[Elevator] Moving... (3F)", "moving")

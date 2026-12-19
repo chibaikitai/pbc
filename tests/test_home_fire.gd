@@ -117,7 +117,7 @@ func test_profile_mission_changes_after_a_time_slip() -> void:
 	check_eq(HomeFire.profile_mission_key(1, true, true), &"", "prevented: back to the normal mission")
 	for key: StringName in [&"BREAKER", &"GAS", &"BOTH"]:
 		var text: String = ScreenTexts.PROFILE_LEAK_MISSIONS[key]
-		check(text.begins_with("Mission: Prevent"), "%s says Prevent" % key)
+		check(text.begins_with("Mission 2+: Prevent"), "%s says Prevent" % key)
 		check(not text.to_lower().contains("turn off") and not text.to_lower().contains("shut off"), "%s gives no instruction" % key)
 
 

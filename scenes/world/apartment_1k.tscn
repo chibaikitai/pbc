@@ -57,6 +57,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/items/toiletries.tscn" id="item_toiletries"]
 [ext_resource type="PackedScene" path="res://scenes/world/home_arrival.tscn" id="home_arrival"]
 [ext_resource type="PackedScene" path="res://scenes/world/friend_message_trigger.tscn" id="friend_message_trigger"]
+[ext_resource type="PackedScene" path="res://scenes/world/entrance_exit_trigger.tscn" id="entrance_exit_trigger"]
 [ext_resource type="PackedScene" path="res://scenes/props/door_nameplate.tscn" id="99_door_nameplate"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_prbg3"]
@@ -726,6 +727,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -2.7)
 
 [node name="FriendMessageTrigger" parent="." instance=ExtResource("friend_message_trigger")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, -14.9, -6.3)
+
+[node name="EntranceExitTrigger" parent="." instance=ExtResource("entrance_exit_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, -14.9, -11.3)
 
 [node name="QuakeController" type="Node" parent="." unique_id=392721257 node_paths=PackedStringArray("player")]
 script = ExtResource("8_quake")
