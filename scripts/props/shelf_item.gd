@@ -26,6 +26,7 @@ const STASH_ANCHOR: Vector3 = Vector3(0.40, -0.62, -0.38)  # camera space, bag i
 const HOLD_TILT_FLAT_DEG: float = 65.0
 const HOLD_YAW_DEG: float = -20.0
 const COLLISION_MARGIN: float = 0.01
+const MAX_HOLD_SIZE: float = 0.16  # metres: longer items are carried scaled down
 const AIM_GRACE_MSEC: int = 250  # the prompt is refreshed every frame while it is aimed at
 const TAKE_RANGE: float = 0.9  # horizontal metres, camera -> item: the player has to step up to the shelf
 const PUT_BACK_RANGE: float = 1.1  # horizontal metres, camera -> the held item's shelf spot
@@ -115,6 +116,11 @@ func _setup_visual(visual: Node3D, box: AABB, display_name: String, take_text: S
 	# Hold the item up and to the left of the palm, slightly behind it, so the fingers
 	# are drawn over its edge instead of being buried inside it.
 	_hold_offset = Vector3(-_aabb.size.x * 0.35, view_height * 0.30, -0.04)
+	# Big things (manga stack, album, water case) are carried smaller, or they poke into the furniture.
+	var longest: float = maxf(_aabb.size.x, maxf(_aabb.size.y, _aabb.size.z))
+	var hold_scale: float = clampf(MAX_HOLD_SIZE / longest, 0.4, 1.0)
+	_hold_basis = _hold_basis.scaled(Vector3.ONE * hold_scale)
+	_hold_offset *= hold_scale
 
 
 func get_prompt() -> String:
@@ -162,6 +168,11 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		used.emit()
 		return
+	if held == self and not busy and event.is_action_pressed("interact") and not event.is_echo() \
+			and GameState.current_phase == GameState.Phase.PREP and can_put_back() and _put_back_target_free():
+		get_viewport().set_input_as_handled()
+		return_to_shelf()
+		return
 	if held != self or busy or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if event.keycode != KEY_T and event.physical_keycode != KEY_T:
@@ -176,6 +187,16 @@ func _input(event: InputEvent) -> void:
 		bag_refused.emit()  # the catalog holds one of each kind
 		return
 	put_in_bag()
+
+
+## [E] puts the held item back wherever the player looks, unless the crosshair is on something
+## else that answers [E] itself (a drawer, a door): that one gets the key.
+func _put_back_target_free() -> bool:
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	if inventory == null or not is_instance_valid(inventory.player):
+		return true
+	var target: Variant = inventory.player.get("current_target")
+	return target == null or target is ShelfItemProp or target is BookshelfProp
 
 
 ## [T] while looking at an item that can be taken (the prompt is on screen): take it and put

@@ -345,7 +345,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.39, -0.22)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.39, -0.34)
 
 [node name="canned_food" parent="Model/Kitchen/Drawer0" instance=ExtResource("item_canned_food")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.108, -0.22)
+transform = Transform3D(0.9659258, -0.25881904, 0, 0, 0, 1, -0.25881904, -0.9659258, 0, 0.0, 0.148, -0.14)
 
 [node name="microwave_rice" parent="Model/Kitchen/Drawer2" instance=ExtResource("item_microwave_rice")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.655, -0.3)

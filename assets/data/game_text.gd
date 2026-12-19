@@ -95,7 +95,7 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.item.use_open": "Open",
 	"prompt.item.use_close": "Close",
 	"prompt.item.use_charge": "Charge Phone",
-	"notice.item.holding": "[%s] Put in Bag   [%s] Put Back (aim at the shelf)",
+	"notice.item.holding": "[%s] Put in Bag   [%s] Put Back",
 	"notice.item.holding_use": "   [%s] %s",
 	"notice.item.bagged": "Put %s in the bag   ([%s] Take Out)",
 	"notice.item.already_bagged": "You already have a %s in the bag",
