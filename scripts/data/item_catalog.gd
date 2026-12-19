@@ -22,7 +22,7 @@ const ITEM_TABLE: Array = [
 		"A 500 ml plastic bottle of drinking water."],
 	["no_cook_food", "No-Cook Food", Vector2i(1, 2), P.TOP_PRIORITY,
 		"Energy bars and pull-tab cans."],
-	["power_bank", "Power Bank", Vector2i(1, 1), P.TOP_PRIORITY,
+	["power_bank", "Power Bank", Vector2i(1, 2), P.TOP_PRIORITY,
 		"A charged portable battery for a phone."],
 	["portable_toilet", "Portable Toilet Set", Vector2i(1, 2), P.TOP_PRIORITY,
 		"Emergency toilet bags with black trash bags."],
@@ -31,7 +31,7 @@ const ITEM_TABLE: Array = [
 	# Correct ②: Semi-Essential
 	["first_aid", "First Aid Kit", Vector2i(2, 2), P.SEMI_ESSENTIAL,
 		"Bandages, gauze, and disinfectant."],
-	["regular_medication", "Regular Medication", Vector2i(1, 1), P.SEMI_ESSENTIAL,
+	["regular_medication", "Regular Medication", Vector2i(1, 2), P.SEMI_ESSENTIAL,
 		"Medicine you take every day."],
 	["clothing", "Spare Clothes", Vector2i(2, 2), P.SEMI_ESSENTIAL,
 		"Underwear and socks."],
@@ -53,7 +53,7 @@ const ITEM_TABLE: Array = [
 		"A face towel."],
 	["whistle", "Whistle", Vector2i(1, 1), P.SEMI_ESSENTIAL,
 		"A small plastic whistle."],
-	["pen_notebook", "Pen and Notebook", Vector2i(1, 1), P.SEMI_ESSENTIAL,
+	["pen_notebook", "Pen and Notebook", Vector2i(1, 2), P.SEMI_ESSENTIAL,
 		"A ballpoint pen and a small notebook."],
 	# Incorrect: Traps
 	["canned_food_needs_opener", "Canned Food (Needs Opener)", Vector2i(1, 2), P.TRAP,
