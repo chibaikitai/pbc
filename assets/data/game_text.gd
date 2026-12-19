@@ -29,6 +29,7 @@ const TEXT: Dictionary[String, String] = {
 	"objective.quake_leave_bed_hint": "[%s] Get out of bed",
 	"objective.mitigation": "Shut off gas & breaker, pack your bag, then head to the exit",
 	"objective.evacuation": "All safety checks done - evacuate to the Sakura Elementary School gym. Follow the signs!",
+	"objective.enter_gym": "The shelter is open - go inside the gym.",
 
 	# Shared screen text. %s is a key name from InputLabels.
 	"screen.continue_prompt": "[%s] Continue",

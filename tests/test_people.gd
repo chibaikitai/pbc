@@ -1,0 +1,172 @@
+extends "res://tests/unit_test_base.gd"
+## Pedestrians (waypoint walking, quake cover) and the mirror-only player avatar
+## (coat switch, render layer). Autoloads are not loaded in --script mode, so each test
+## hands the node its own GameState instance.
+
+const GameStateScript = preload("res://autoloads/game_state.gd")
+const PedestrianScene: PackedScene = preload("res://scenes/props/pedestrian.tscn")
+const AvatarScene: PackedScene = preload("res://scenes/player/player_avatar.tscn")
+
+
+func _add(node: Node) -> void:
+	var tree_root: Window = (Engine.get_main_loop() as SceneTree).root
+	tree_root.add_child(node)
+	# The runner works before the root enters the tree: run _ready() by hand.
+	if not node.is_inside_tree():
+		node.notification(Node.NOTIFICATION_READY)
+
+
+func _free(node: Node, state: Node) -> void:
+	node.get_parent().remove_child(node)
+	node.free()
+	state.free()
+
+
+func _new_pedestrian(state: Node, points: PackedVector3Array, offset: float = 0.0) -> Pedestrian:
+	var ped: Pedestrian = PedestrianScene.instantiate()
+	ped.state = state
+	ped.waypoints = points
+	ped.walk_speed = 1.0
+	ped.start_offset = offset
+	_add(ped)
+	return ped
+
+
+func test_pedestrian_walks_the_loop() -> void:
+	var state: Node = GameStateScript.new()
+	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, 0), Vector3(4, 0, 0)])
+	var ped: Pedestrian = _new_pedestrian(state, points)
+	check(ped.position.is_equal_approx(Vector3.ZERO), "starts at the first waypoint")
+	check(ped.model != null, "model instanced")
+	for i: int in 20:
+		ped.step(0.1)
+	check(absf(ped.position.x - 2.0) < 0.01, "walks 2 m in 2 s at 1 m/s: %s" % ped.position)
+	for i: int in 30:
+		ped.step(0.1)
+	# 5 m in total: to x = 4 and 1 m back.
+	check(absf(ped.position.x - 3.0) < 0.01, "turns back at the end of the loop: %s" % ped.position)
+	check(absf(ped.position.z) < 0.001, "stays on the line")
+	_free(ped, state)
+
+
+func test_pedestrian_start_offset_and_facing() -> void:
+	var state: Node = GameStateScript.new()
+	var points: PackedVector3Array = PackedVector3Array(
+		[Vector3(0, 0, 0), Vector3(0, 0, 6), Vector3(3, 0, 6)])
+	var ped: Pedestrian = _new_pedestrian(state, points, 7.0)
+	check(ped.position.is_equal_approx(Vector3(1, 0, 6)), "7 m along the loop: %s" % ped.position)
+	check(absf(ped.rotation.y - PI / 2.0) < 0.01, "faces +X towards the next point")
+	_free(ped, state)
+
+
+func test_pedestrian_stops_and_covers_in_the_quake() -> void:
+	var state: Node = GameStateScript.new()
+	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, 0), Vector3(10, 0, 0)])
+	var ped: Pedestrian = _new_pedestrian(state, points)
+	ped.step(0.5)
+	state.set_phase(GameStateScript.Phase.QUAKE)
+	check(ped.is_sheltering(), "shelters in the quake")
+	var before: Vector3 = ped.position
+	for i: int in 20:
+		ped.step(0.1)
+	check(ped.position.distance_to(before) < 0.06, "stops walking (only the blend-out step)")
+	check(is_equal_approx(ped.cover_amount, 1.0), "crouched with arms over the head")
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	check(not ped.is_sheltering(), "no shelter after the quake")
+	var stopped: Vector3 = ped.position
+	for i: int in 20:
+		ped.step(0.1)
+	check(is_equal_approx(ped.cover_amount, 0.0), "stands up again")
+	check(ped.position.x > stopped.x + 0.5, "walks on after the quake")
+	_free(ped, state)
+
+
+func test_pedestrian_runs_to_the_school_after_the_quake() -> void:
+	var state: Node = GameStateScript.new()
+	var points: PackedVector3Array = PackedVector3Array([Vector3(0, 0, 0), Vector3(10, 0, 0)])
+	var ped: Pedestrian = _new_pedestrian(state, points)
+	ped.evac_route = PackedVector3Array([Vector3(-6, 0, 0), Vector3(-6, 0, 8)])
+	ped.run_speed = 3.0
+	ped.step(1.0)
+	check(not ped.evacuating, "walks normally before the quake")
+	state.set_phase(GameStateScript.Phase.QUAKE)
+	ped.step(0.1)
+	check(not ped.evacuating, "takes cover during the quake, no running yet")
+	for i: int in 10:
+		ped.step(0.1)
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	for i: int in 10:
+		ped.step(0.1)
+	check(ped.evacuating, "starts to evacuate once the shaking stops")
+	for i: int in 80:
+		ped.step(0.1)
+	check(ped.arrived, "reaches the end of the route")
+	check(ped.position.is_equal_approx(Vector3(-6, 0, 8)), "waits at the last point: %s" % ped.position)
+	for i: int in 20:
+		ped.step(0.1)
+	check(absf(angle_difference(ped.rotation.y, PI / 2.0)) < 0.05, "turns to face the gym (+X): %s" % ped.rotation.y)
+	_free(ped, state)
+
+
+func test_pedestrian_without_game_state_just_walks() -> void:
+	var ped: Pedestrian = PedestrianScene.instantiate()
+	ped.waypoints = PackedVector3Array([Vector3(0, 0, 0), Vector3(2, 0, 0)])
+	ped.walk_speed = 1.0
+	_add(ped)
+	ped.step(0.5)
+	check(not ped.is_sheltering(), "no GameState: never shelters")
+	check(ped.position.x > 0.4, "walks")
+	ped.get_parent().remove_child(ped)
+	ped.free()
+
+
+func test_avatar_switches_to_the_coat() -> void:
+	var state: Node = GameStateScript.new()
+	var avatar: PlayerAvatar = AvatarScene.instantiate()
+	avatar.state = state
+	_add(avatar)
+	check(not avatar.wearing_coat, "indoor clothes at the start")
+	check(avatar.plain_model.visible and not avatar.coat_model.visible, "plain model shown")
+	state.put_on_coat()
+	check(avatar.wearing_coat, "coat after put_on_coat")
+	check(avatar.coat_model.visible and not avatar.plain_model.visible, "coat model shown")
+	state.reset_run()
+	check(not avatar.wearing_coat, "a new run takes the coat off")
+	_free(avatar, state)
+
+
+func test_avatar_already_in_coat_at_ready() -> void:
+	var state: Node = GameStateScript.new()
+	state.put_on_coat()
+	var avatar: PlayerAvatar = AvatarScene.instantiate()
+	avatar.state = state
+	_add(avatar)
+	check(avatar.wearing_coat, "coat already on when the scene loads")
+	_free(avatar, state)
+
+
+func test_avatar_meshes_are_mirror_only() -> void:
+	var state: Node = GameStateScript.new()
+	var avatar: PlayerAvatar = AvatarScene.instantiate()
+	avatar.state = state
+	_add(avatar)
+	var meshes: Array[Node] = avatar.find_children("*", "GeometryInstance3D", true, false)
+	check(meshes.size() >= 2, "both models have meshes")
+	for node: Node in meshes:
+		var geom: GeometryInstance3D = node as GeometryInstance3D
+		check_eq(geom.layers, PlayerAvatar.AVATAR_LAYER_BIT, "avatar mesh on layer 11 only")
+		check_eq(geom.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no shadow")
+	_free(avatar, state)
+
+
+func test_cameras_split_the_avatar_layer() -> void:
+	var player: Node = (load("res://scenes/player/player.tscn") as PackedScene).instantiate()
+	var camera: Camera3D = player.get_node("Head/Camera3D") as Camera3D
+	check_eq(camera.cull_mask & PlayerAvatar.AVATAR_LAYER_BIT, 0, "player camera skips the avatar layer")
+	check(camera.cull_mask & 1 != 0, "player camera sees the world")
+	player.free()
+	var mirror: Node = (load("res://scenes/props/mirror.tscn") as PackedScene).instantiate()
+	var mirror_camera: Camera3D = mirror.get_node("SubViewport/MirrorCamera") as Camera3D
+	check(mirror_camera.cull_mask & PlayerAvatar.AVATAR_LAYER_BIT != 0, "mirror sees the avatar")
+	check_eq(mirror_camera.cull_mask & (1 << 11), 0, "mirror skips the first-person hand layer")
+	mirror.free()
