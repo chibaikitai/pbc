@@ -1,0 +1,168 @@
+# MOSHIMO: Earthquake Survival (`disastergame`)
+
+A first-person game about surviving a big earthquake in a small Tokyo apartment (a 1K), made by a
+five-person student team. You are an international student living alone. You prepare, the
+earthquake hits at night, a fire starts nearby, and you must leave the building and reach the
+evacuation shelter (the primary-school gym).
+
+- **Engine:** Godot 4.8, GDScript only (Jolt Physics)
+- **Target:** single-threaded WebGL 2.0 web build (`gl_compatibility` renderer)
+- **Player text:** English only
+- **Rules for the team:** [CLAUDE.md](CLAUDE.md) (short) and [docs/GODOT_RULES.md](docs/GODOT_RULES.md) (full). Read them before you edit.
+
+## Run it
+
+1. Install **Godot 4.8** (standard build, not .NET).
+2. Open the project (`project.godot`) and press **Play** (`F5` in the editor). The main scene is `scenes/world/apartment_1k.tscn`.
+3. Click **Game Start** on the title screen. Close the editor tab before `git pull` (it rewrites `.tscn` files).
+
+Checks to run before a pull request (see CLAUDE.md section 4 for the details):
+
+```bash
+godot --headless --path . --import
+godot --headless --path . --quit-after 60
+godot --headless --path . --script res://tests/run_tests.gd
+```
+
+Godot exits with code 0 even on script errors, so read the output: there must be no `SCRIPT ERROR`, `Parse Error` or `ERROR:`.
+
+## The game in one page
+
+The run has **four phases**, held by the `GameState` autoload: `PREP` -> `QUAKE` -> `MITIGATION` -> `EVACUATION`.
+`ScreenFlow` (`scripts/world/screen_flow.gd`) decides which screen comes next; screens never open each other.
+Below, each phase is split into **stages** as the player sees them. A stage is a teaching aid, not a new
+phase: do not add phases to `GameState` for them.
+
+```mermaid
+flowchart LR
+    subgraph PREP
+        P1[P1 Title] --> P2[P2 Mission 1] --> P3[P3 Search the room] --> P4[P4 Pack the bag] --> P5[P5 Score] --> P6[P6 Go to bed]
+    end
+    subgraph QUAKE
+        Q1[Q1 Shaking] --> Q2[Q2 Take cover]
+    end
+    subgraph MITIGATION
+        M1[M1 Safety Check] --> M2[M2 Phone alert] --> M3[M3 Fire] --> M4[M4 Mission 2] --> M5[M5 Act] --> M6[M6 Entrance door]
+    end
+    subgraph EVACUATION
+        E1[E1 Elevator or stairs] --> E2[E2 Down the stairs] --> E3[E3 Street to the gym] --> E4[E4 Gym doors]
+    end
+    P6 --> Q1
+    Q2 --> M1
+    M6 --> E1
+    E4 --> END[Final result]
+    E1 -. elevator .-> OVER[Game Over]
+```
+
+### PREP: get ready (a calm evening)
+
+| Stage | What the player does and sees | Screen | Ends when |
+|---|---|---|---|
+| **P1 Title** | Game Start or How to Play Guide. | 01 Title, 02 Guide | Game Start (the run is reset) |
+| **P2 Mission 1** | Briefing: you live alone in Tokyo; search the room and prepare your emergency bag. | 03 Mission 1 | `[E] Start` |
+| **P3 Search the room** | Walk around, find and pick up supplies. `P` Profile, `G` Guide. | 04 Exploration, 05 Profile | The bag is opened |
+| **P4 Pack the bag** | Fit items into the grid bag. Priority labels are never shown here. | 06 Bag packing | The bag is packed |
+| **P5 Preparation Score** | Score and a short reason for each item. | 07 Score | `Next` |
+| **P6 Go to bed** | Back to exploring; `[E] Sleep` on the bed. The screen fades to black and stays dark for a few seconds. | 08 Bed | The earthquake starts |
+
+### QUAKE: the earthquake (night, you are in bed)
+
+| Stage | What the player does and sees | Screen | Ends when |
+|---|---|---|---|
+| **Q1 Shaking** | You wake lying in bed, looking at the ceiling. Red text: "EARTHQUAKE! Protect yourself!". `[E]` gets you out of bed (you face away from it). | 09 Earthquake | You are out of bed and crouching |
+| **Q2 Take cover** | Hold `[C]` to crouch (a desk to hide under is planned). The sooner the better: cover time is scored. If you never take cover the shaking times out (15 s) and you are hit. | 09 Earthquake | Shaking stops after a short calm |
+
+### MITIGATION: the minutes after the shaking
+
+| Stage | What the player does and sees | Screen | Ends when |
+|---|---|---|---|
+| **M1 Safety Check** | "Well done, you appear to be uninjured" (took cover) or "Minor injury" (hit). | 10 Safety Check | `[E] Continue` |
+| **M2 Phone alert** | About 1 s later the phone slides up with the earthquake alert (place, magnitude, intensity, tsunami, advice). | 11 Smartphone | `[E]` closes it |
+| **M3 Fire noticed** | The view turns to the window; the sky glows red, flames and smoke rise from a nearby house; the text "It looks like there is a fire nearby..." appears. | 12 Nearby fire | The text ends |
+| **M4 Mission 2** | Briefing: it is not safe to stay, get ready to leave, take your bag. | 13 Mission 2 | `[E] Start` |
+| **M5 Act before you leave** | Free exploring. Optional: close the gas valve and turn off the breaker (mini games), put on a coat, take the bag. Skip the optional actions if leaving at once is safer. The phone (`Up`) has a map. | 14 Exploration, 15 Gas valve, 16 Breaker | You go to the entrance |
+| **M6 Entrance door** | Open the apartment's entrance door. | 17 Entrance door | The door is open |
+
+### EVACUATION: get out and reach the shelter
+
+| Stage | What the player does and sees | Screen | Ends when |
+|---|---|---|---|
+| **E1 Elevator or stairs** | In the corridor the elevator is a trap: using it traps you (Game Over). The emergency stairs door is at the end of the corridor. | 18 Elevator trap, 19 Stairs | You choose the stairs |
+| **E2 Down the stairs** | Crouch on the landing, then a black screen counts 5F to 1F. You arrive in the 1F lobby ("Now get out of the building!"). The route is recorded. | 19 Stairs | You walk out |
+| **E3 Street to the gym** | Follow the green evacuation signs and the phone's map, about 170 m with three turns, to the primary-school gym. | (free exploring) | You reach the gym doors |
+| **E4 Gym doors** | `[E]` slides the doors open; walk into the hall. The run ends (Game Clear). | (none) | The final result opens |
+
+After E4 (or a Game Over): **Screen 20 Final Result** shows both scores and what to learn ("Learn More").
+
+Phase changes: `PREP` at Game Start, `QUAKE` when the shaking starts (Q1), `MITIGATION` when it stops (M1),
+`EVACUATION` when the player goes down the stairs after the quake (E2) or opens the gym doors (E4).
+Screen numbers match the GitHub issues: **issue number = screen number + 1** (Screen 12 = #13).
+Still open: #5 (Screen 04, item discovery), #15 (Screen 14) and #17 (Screen 16, breaker).
+
+### Scoring
+
+- **Preparation Score:** from the items packed in the bag (item data in `assets/data/`, rules in `scripts/data/scoring.gd`).
+- **Response Score (100):** taking cover (30, faster is better), the stairs (40), gas shut off (15) and breaker shut off (15).
+- Game Over: a hazard hits you, or you are trapped in the elevator. Game Clear: you open the gym doors.
+- HARU owns the final scoring review (#74). Change weights only in `scoring.gd`, with tests.
+
+### Where things live
+
+```text
+autoloads/game_state.gd   phases, signals, run flags (ask before adding fields)
+scenes/world/             apartment_1k.tscn (main scene), neighborhood and town, level controller
+scenes/props/             every furniture, door, switch and interactable (one .tscn each)
+scenes/ui/, scripts/ui/   title, message screens, bag packing, smartphone, debrief
+scripts/world/            ScreenFlow, QuakeController, cover and evacuation controllers
+scripts/data/             items, bag grid, scoring (no UI code here)
+assets/data/              GameText / ScreenTexts: all player-facing text
+tests/                    unit tests (one test_*.gd per area)
+docs/                     rules, content text (docs/content), models and tools
+```
+
+## Controls
+
+| Key | Action |
+|---|---|
+| `W` `A` `S` `D` / mouse | Move / look |
+| `E` | Interact, continue on a message screen |
+| `C` | Crouch |
+| `P` / `B` / `G` | Profile / Bag / How to Play guide (press again to close) |
+| `Up` | Take out the phone while exploring (arrows move, `Enter` or `Space` open, `Backspace` back) |
+
+## Debug keys (development only)
+
+These jump to a screen so you do not replay the whole game. They work **only in debug builds**: the
+editor's Play button or `godot --path .`. They do nothing in the exported release web build, so
+players cannot skip the game. They also need free exploration: not on the title, not while a screen,
+the bag or the phone is open.
+
+| Key | Jumps to |
+|---|---|
+| `F5` | Force the earthquake now (only in `PREP`) |
+| `F6` | Screen 03: Mission 1 briefing (starts the preparation over; stops the fire effects) |
+| `F7` | Screen 13: Mission 2 briefing (phase becomes `MITIGATION`) |
+| `F9` | Screen 11: smartphone earthquake alert (phase becomes `MITIGATION`) |
+| `F10` | Screen 12: nearby fire (view to the window, flames, text; phase becomes `MITIGATION`) |
+
+- **Mac laptops:** hold `Fn` with the F key unless "Use F1, F2, etc. keys as standard function keys" is on.
+- Avoid `F8`: it stops the game when run from the editor.
+- A jump does not set the other flags (bag, gas, breaker). To test a later screen with realistic state, play up to that point once.
+- The keys are defined in `ScreenFlow` (`DEBUG_KEY_STEPS`) and `QuakeController`. Add new ones to the table above and to `docs/GODOT_RULES.md`.
+
+## Working together
+
+- Never push to `main`. Work on `feat/<area>` (or `docs/<topic>`) and open a pull request.
+- **Every PR needs a Godot screenshot** (or short GIF) in the description. For UI changes show before and after. Claude cannot take Godot screenshots, so add them yourself.
+- Only one person edits `apartment_1k.tscn` or rebakes the lightmap at a time; say so in the team chat first. Build new props as their own `scenes/props/*.tscn`.
+- Commit the `.uid` and `.import` files that come with new or moved scripts and assets. Do not commit `.godot/`, or `.import` / `.tres` changes that only appear because Godot was opened.
+- Keep the web build working: no threads, no Forward+ effects, one or two shadow lights per room, no extra real lights. Test the `web-build` artifact from CI before merging UI, input, audio or rendering changes.
+- Player-facing text goes through `GameText` / `ScreenTexts`, in plain Latin characters (arrows and emoji show as empty boxes in the browser).
+
+| Member | GitHub | Focus |
+|---|---|---|
+| AIDAN | `ai-davinci` | Mini games |
+| KONATSU | `tunamayo55` | Gameplay flow |
+| HARU | `kiyomiyahf364-cell` | Content QA, scoring |
+| SANAKO | `mentaiko375` | Visual design |
+| ANDY | `aardv44rk` | QA testing |
