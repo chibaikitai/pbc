@@ -245,12 +245,12 @@ func go_to(step: Step) -> void:
 		return
 	if step == Step.HOME_FIRE:
 		_slip_running = true
-		_slip_by_elevator = false
+		_set_slip_by_elevator(false)
 		_show_home_fire()
 		return
 	if step == Step.ELEVATOR_SLIP:
 		_slip_running = true
-		_slip_by_elevator = true
+		_set_slip_by_elevator(true)
 		_show_elevator_slip()
 		return
 	if step == Step.SLEEPY:
@@ -283,6 +283,17 @@ func _message_key(step: Step) -> StringName:
 	return STEP_MESSAGE_KEYS.get(step, &"")
 
 
+## True when the last time slip was the elevator one (not the apartment fire).
+func last_slip_by_elevator() -> bool:
+	return _slip_by_elevator
+
+
+## Remembers which time slip ran last and tells the Profile overlay (group "profile_screen").
+func _set_slip_by_elevator(value: bool) -> void:
+	_slip_by_elevator = value
+	get_tree().call_group(ProfileScreen.GROUP, &"set_elevator_slip", value)
+
+
 func _enter_gameplay_step(step: Step) -> void:
 	if step == Step.EXPLORE_PREP:
 		GameState.set_phase(GameState.Phase.PREP)
@@ -303,9 +314,17 @@ func _show_title() -> void:
 	_set_world_rendering(false)
 
 
-## Turns rendering of the 3D world on or off. Off only while the title screen covers it.
+## Turns rendering of the 3D world on or off. Off only while a fully opaque screen covers it:
+## the title and the final result.
 func _set_world_rendering(on: bool) -> void:
 	get_viewport().disable_3d = not on
+
+
+## Call when the final result (Screen 20) opens: its backdrop is effectively opaque, so the 3D
+## world is not drawn behind it. It comes back on when the scene reloads (Play Again, Return to
+## Title): _ready() turns it on.
+func show_final_result_backdrop() -> void:
+	_set_world_rendering(false)
 
 
 ## Game Start: a new run from a clean state, then Screen 03 (Mission 1 introduction).
@@ -630,7 +649,7 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		time_rewind_screen.stop()
 		_home_fire_cause = HomeFire.Cause.NONE
 		_home_fire_armed = false
-		_slip_by_elevator = false
+		_set_slip_by_elevator(false)
 		_slip_running = false
 	if new_phase == GameState.Phase.QUAKE and current_step == Step.SLEEPY:
 		# The quake starts: the sleepy line is over.

@@ -76,6 +76,18 @@ func test_mission_2_plus_after_a_time_slip() -> void:
 			MissionRules.NONE, "still waits for the Mission 2 screen")
 
 
+func test_elevator_slip_shows_the_no_elevator_mission_not_a_leak() -> void:
+	var id: String = MissionRules.mission_id(Phase.MITIGATION, true, true, true, false,
+			HomeFire.Cause.NONE, true)
+	check_eq(id, MissionRules.ID_2_NO_ELEVATOR, "elevator slip: get out without the elevator")
+	check_eq(MissionRules.screen_key(id), &"mission_no_elevator", "[M] reopens the elevator mission")
+	check(GameText.TEXT.has(MissionRules.title_key(id)), "title exists")
+	check(GameText.TEXT.has(MissionRules.objective_key(id)), "objective exists")
+	check(ScreenTexts.has_message(MissionRules.screen_key(id)), "screen exists")
+	check_eq(MissionRules.mission_id(Phase.MITIGATION, true, true, false, false,
+			HomeFire.Cause.NONE, true), MissionRules.NONE, "still waits for the Mission 2 screen")
+
+
 func test_entrance_exit_trigger_is_outside_the_archway_and_reports_only_the_player() -> void:
 	var trigger: EntranceExitTrigger = load("res://scenes/world/entrance_exit_trigger.tscn").instantiate()
 	var tree_root: Window = (Engine.get_main_loop() as SceneTree).root
@@ -113,3 +125,12 @@ func test_entrance_exit_trigger_is_outside_the_archway_and_reports_only_the_play
 	player.free()
 	tree_root.remove_child(trigger)
 	trigger.free()
+
+
+func test_evacuation_starts_only_when_mission_2_is_done() -> void:
+	check(MissionRules.should_start_evacuation(Phase.MITIGATION, true, true, true), "all done")
+	check(not MissionRules.should_start_evacuation(Phase.MITIGATION, true, false, true), "gas on")
+	check(not MissionRules.should_start_evacuation(Phase.MITIGATION, true, true, false), "breaker on")
+	check(not MissionRules.should_start_evacuation(Phase.MITIGATION, false, true, true), "no bag")
+	check(not MissionRules.should_start_evacuation(Phase.PREP, true, true, true), "never in PREP")
+	check(not MissionRules.should_start_evacuation(Phase.QUAKE, true, true, true), "never in QUAKE")

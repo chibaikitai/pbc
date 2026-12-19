@@ -15,6 +15,9 @@ extends RefCounted
 ##
 ## No mission while the quake shakes (QUAKE), in PREP once the bag is packed, and in MITIGATION
 ## until the Mission 2 message screen (Screen 13, after the fire announcement) has been shown.
+## After the elevator time slip the mission is "Get Out Without the Elevator" instead (the player
+## never saw the fire, so no leak mission).
+##
 ## Text is in GameText ("mission.title.<id>", "mission.objective.<id>").
 
 const GameStateScript = preload("res://autoloads/game_state.gd")
@@ -24,14 +27,22 @@ const ID_1_1: String = "1_1"
 const ID_1_2: String = "1_2"
 const ID_2: String = "2"
 const ID_3: String = "3"
+const ID_2_NO_ELEVATOR: String = "2_no_elevator"
 const ID_2P_BREAKER: String = "2p_breaker"
 const ID_2P_GAS: String = "2p_gas"
 const ID_2P_BOTH: String = "2p_both"
 
 
+## True when Mission 2 is complete (bag packed, gas off, breaker off) in MITIGATION: only then does the
+## phase move on to EVACUATION (and Mission 3 can open). The level controller and the emergency
+## stairs both use this one rule, so leaving with the gas or the breaker on never skips Mission 2.
+static func should_start_evacuation(phase: int, bag_packed: bool, gas_off: bool, breaker_off: bool) -> bool:
+	return phase == GameStateScript.Phase.MITIGATION and bag_packed and gas_off and breaker_off
+
+
 ## The mission id for the current state, or NONE.
 static func mission_id(phase: int, home_reached: bool, bag_packed: bool,
-		mission2_shown: bool, stepped_out: bool, leak_cause: int = HomeFire.Cause.NONE) -> String:
+		mission2_shown: bool, stepped_out: bool, leak_cause: int = HomeFire.Cause.NONE, elevator_slip: bool = false) -> String:
 	match phase:
 		GameStateScript.Phase.PREP:
 			if not home_reached:
@@ -42,6 +53,8 @@ static func mission_id(phase: int, home_reached: bool, bag_packed: bool,
 		GameStateScript.Phase.MITIGATION:
 			if not mission2_shown:
 				return NONE
+			if elevator_slip:
+				return ID_2_NO_ELEVATOR
 			return _leak_id(leak_cause)
 		GameStateScript.Phase.EVACUATION:
 			if stepped_out:
@@ -80,6 +93,8 @@ static func screen_key(id: String) -> StringName:
 			return &"mission1_intro"
 		ID_2:
 			return &"mission2_intro"
+		ID_2_NO_ELEVATOR:
+			return &"mission_no_elevator"
 		ID_2P_BREAKER:
 			return &"mission_prevent_breaker"
 		ID_2P_GAS:
