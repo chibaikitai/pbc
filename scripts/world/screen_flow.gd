@@ -133,6 +133,8 @@ const FIRE_TEXT_DELAY: float = 1.5
 
 ## Seconds between continuing from Screen 10 and the phone alert.
 const PHONE_ALERT_DELAY: float = 1.0
+## Seconds from calling the elevator on 1F until the friend's Chat App message arrives.
+const FRIEND_MESSAGE_DELAY: float = 1.0
 ## Debug jumps (debug builds only: the editor and `godot --path .`, never the exported release
 ## build). Each key opens one screen from free exploration. F5 (force the quake) is in
 ## QuakeController. Keep this table, docs/GODOT_RULES.md and README.md in step.
@@ -183,6 +185,8 @@ var _free_phone_out: bool = false
 ## The friend's message: true from calling the elevator on 1F until it is shown, and once shown
 ## (it comes once per run).
 var _friend_message_pending: bool = false
+## Counts down FRIEND_MESSAGE_DELAY after the call; the message waits for it.
+var _friend_message_delay_left: float = 0.0
 ## True while a mission screen opened with [M] is up (see review_mission()).
 var _reviewing_mission: bool = false
 var _friend_message_shown: bool = false
@@ -577,8 +581,10 @@ func _process(delta: float) -> void:
 			_mission12_shown = true
 			go_to(Step.MISSION1_2_INTRO)
 	# The friend's message waits until the player explores and the phone is fully put away.
-	if _friend_message_pending and _player_is_exploring() and not smartphone.visible \
-			and not _alert_pending:
+	if _friend_message_pending:
+		_friend_message_delay_left -= delta
+	if _friend_message_pending and _friend_message_delay_left <= 0.0 and _player_is_exploring() \
+			and not smartphone.visible and not _alert_pending:
 		go_to(Step.FRIEND_MESSAGE)
 	if _alert_pending:
 		_alert_delay_left -= delta
@@ -703,6 +709,7 @@ func _on_elevator_called(floor_num: int) -> void:
 	if GameState.current_phase != GameState.Phase.PREP:
 		return
 	_friend_message_pending = true
+	_friend_message_delay_left = FRIEND_MESSAGE_DELAY
 	# A free-mode phone slides away first; the message follows once it is gone.
 	_put_phone_away()
 
