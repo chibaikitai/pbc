@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/items/canned_food.tscn" id="item_canned_food"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/microwave_rice.tscn" id="item_microwave_rice"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/water_box.tscn" id="item_water_box"]
+[ext_resource type="PackedScene" path="res://scenes/props/items/water_500ml.tscn" id="item_water_500ml"]
 
 [sub_resource type="BoxShape3D" id="Shape_worktop"]
 size = Vector3(1.52, 0.04, 0.58)
@@ -353,3 +354,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.655, -0.3)
 [node name="water_box" parent="." instance=ExtResource("item_water_box")]
 container = NodePath("../Model/Kitchen/StoveCabinetDoor/DoorBody")
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.91, 0.1, 0.28)
+
+[node name="water_500ml" parent="." instance=ExtResource("item_water_500ml")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.92, 0.2)
