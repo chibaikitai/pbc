@@ -7,6 +7,11 @@ extends RefCounted
 ## The friend's messages in the order they arrive.
 const MESSAGE_KEYS: Array[String] = ["phone.chat.msg_1", "phone.chat.msg_2", "phone.chat.msg_3"]
 
+## Seconds the friend "types" before a message arrives. The third one waits longer, so the
+## player can read the second (the long warning) first.
+const TYPING_TIME: float = 1.3
+const LONG_TYPING_TIME: float = 5.0
+
 ## How many of MESSAGE_KEYS have arrived so far (0 = none yet).
 var arrived_count: int = 0
 
@@ -17,6 +22,13 @@ func deliver_next() -> bool:
 		return false
 	arrived_count += 1
 	return true
+
+
+## How long the friend types before the next message arrives (0.0 when all have arrived).
+func typing_time() -> float:
+	if is_complete():
+		return 0.0
+	return LONG_TYPING_TIME if arrived_count == 2 else TYPING_TIME
 
 
 ## Delivers every message that has not arrived yet.

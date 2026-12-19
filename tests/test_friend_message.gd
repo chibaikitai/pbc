@@ -1,21 +1,15 @@
 extends "res://tests/unit_test_base.gd"
-## The friend's Chat App message on the way home: PhoneChat (the conversation's rules), the lobby
-## trigger (FriendMessageTrigger) and the PREP objective that follows it ("Pack your emergency bag").
+## The friend's Chat App message on the way home: PhoneChat (the conversation's rules), the 1F
+## elevator call (ElevatorController.called_to_floor) and the PREP objective that follows it ("Pack your emergency bag").
 ## Autoloads are not loaded in --script mode, so these tests never touch GameState.
 
 const GameStateScript = preload("res://autoloads/game_state.gd")
-const TriggerScene: PackedScene = preload("res://scenes/world/friend_message_trigger.tscn")
-const LEVEL_PATH: String = "res://scenes/world/apartment_1k.tscn"
-## The ground-floor lobby in world space (GroundLobby sits at y -14.9): the autolock glass
-## doors are at z -7.2; inside them the lobby runs to z -3.8, outside is the vestibule.
-const LOBBY_Y: float = -14.9
-const AUTOLOCK_Z: float = -7.2
 
-var _entered: int = 0
+var _called_floors: Array[int] = []
 
 
-func _on_entered() -> void:
-	_entered += 1
+func _on_called(floor_num: int) -> void:
+	_called_floors.append(floor_num)
 
 
 func test_chat_messages_arrive_in_order() -> void:
@@ -55,49 +49,22 @@ func test_prep_objective_goes_home_then_packs_the_bag() -> void:
 		check_eq(HomeArrival.prep_objective_key(later, true, false), "", "never after PREP (%d)" % later)
 
 
-func test_trigger_reports_only_the_player() -> void:
-	var trigger: FriendMessageTrigger = TriggerScene.instantiate()
-	var tree_root: Window = (Engine.get_main_loop() as SceneTree).root
-	tree_root.add_child(trigger)
-	if not trigger.is_inside_tree():
-		trigger.notification(Node.NOTIFICATION_READY)
-	check(trigger.is_in_group(FriendMessageTrigger.GROUP), "ScreenFlow finds it by group")
-	check_eq(trigger.collision_mask, 1, "sees the player (layer 1)")
-	check_eq(trigger.collision_layer, 0, "is not hit by anything")
-	_entered = 0
-	trigger.player_entered.connect(_on_entered)
-	var walker: CharacterBody3D = CharacterBody3D.new()
-	trigger.body_entered.emit(walker)
-	check_eq(_entered, 0, "a pedestrian does not count")
-	var player: CharacterBody3D = CharacterBody3D.new()
-	var head: Node3D = Node3D.new()
-	head.name = "Head"
-	player.add_child(head)
-	var camera: Camera3D = Camera3D.new()
-	camera.name = "Camera3D"
-	head.add_child(camera)
-	trigger.body_entered.emit(player)
-	check_eq(_entered, 1, "the player")
-	walker.free()
-	player.free()
-	tree_root.remove_child(trigger)
-	trigger.free()
+func test_third_message_waits_longer() -> void:
+	var chat: PhoneChat = PhoneChat.new()
+	check_eq(chat.typing_time(), PhoneChat.TYPING_TIME, "the first message is quick")
+	chat.deliver_next()
+	check_eq(chat.typing_time(), PhoneChat.TYPING_TIME, "the second message is quick")
+	chat.deliver_next()
+	check(chat.typing_time() > PhoneChat.TYPING_TIME * 2.0, "a long pause before the third message")
+	chat.deliver_next()
+	check_eq(chat.typing_time(), 0.0, "nothing is typed once all have arrived")
 
 
-func test_trigger_sits_in_the_lobby_inside_the_autolock() -> void:
-	var text: String = FileAccess.get_file_as_string(LEVEL_PATH)
-	var header: int = text.find('[node name="FriendMessageTrigger" parent="."')
-	check(header >= 0, "placed in apartment_1k.tscn")
-	var line_start: int = text.find("\ntransform = Transform3D(", header)
-	var line_end: int = text.find(")", line_start)
-	var numbers: PackedStringArray = text.substr(line_start, line_end - line_start).get_slice("(", 1).split(",")
-	var origin: Vector3 = Vector3(numbers[9].to_float(), numbers[10].to_float(), numbers[11].to_float())
-	var trigger: FriendMessageTrigger = TriggerScene.instantiate()
-	var shape: CollisionShape3D = trigger.get_node("Trigger") as CollisionShape3D
-	var box: BoxShape3D = shape.shape as BoxShape3D
-	var centre: Vector3 = origin + shape.position
-	check(absf(origin.y - LOBBY_Y) < 0.05, "on the ground floor: %s" % origin)
-	check(centre.z - box.size.z / 2.0 > AUTOLOCK_Z, "only inside the autolock doors")
-	check(centre.z + box.size.z / 2.0 < -3.9, "inside the lobby")
-	check(absf(centre.x - 1.1) + 0.94 <= box.size.x / 2.0, "covers the whole doorway")
-	trigger.free()
+func test_elevator_call_reports_the_floor() -> void:
+	var elevator: ElevatorController = ElevatorController.new()
+	elevator.called_to_floor.connect(_on_called)
+	elevator.call_to_floor(1)
+	check_eq(_called_floors, [1] as Array[int], "a call on 1F is reported")
+	elevator.call_to_floor(99)
+	check_eq(_called_floors.size(), 1, "an unknown floor is not")
+	elevator.free()
