@@ -23,9 +23,17 @@ extends RefCounted
 ##
 ## Response Score (0-100):
 ##     Took cover during the quake            +30 down to +10, by how fast (see below)
-##     Evacuated by the stairs                +40
-##     Shut off the gas                       +15
-##     Turned off the breaker                 +15
+##     Evacuated by the stairs, first try     +15
+##     Shut off the gas, first try            +15
+##     Turned off the breaker, first try      +15
+##     Time to Game Clear                     +25 down to 0 (see below)
+##   First try: the game cannot be cleared with the gas or breaker on or by the elevator, so
+##   doing them is not what scores: doing them BEFORE a time slip sent the player back is. If a
+##   time slip was needed the action still shows on the result screen, with 0 points
+##   (record.gas_first_try, breaker_first_try, stairs_first_try).
+##   Clear time (Game Clear only): TIME_MAX_POINTS (25) up to TIME_FAST_SECONDS (6 min), a
+##   straight line down to 0 at TIME_SLOW_SECONDS (15 min). The run clock includes the time the
+##   time slips took, so slips cost time too. Not measured or no Game Clear: no line, 0.
 ##   Cover timing (team decision): the quake lasts until the player protects themselves,
 ##   so the faster the better. Cover within COVER_FAST_SECONDS (4 s) gives the full
 ##   TOOK_COVER_POINTS (30); it falls in a straight line to COVER_MIN_POINTS (10) at
@@ -63,9 +71,12 @@ const TOOK_COVER_POINTS: int = 30
 const COVER_MIN_POINTS: int = 10
 const COVER_FAST_SECONDS: float = 4.0
 const COVER_SLOW_SECONDS: float = 12.0
-const STAIRS_POINTS: int = 40
+const STAIRS_POINTS: int = 15
 const GAS_POINTS: int = 15
 const BREAKER_POINTS: int = 15
+const TIME_MAX_POINTS: int = 25
+const TIME_FAST_SECONDS: float = 360.0
+const TIME_SLOW_SECONDS: float = 900.0
 const RESPONSE_MAX: int = 100
 
 const RANK_S_MIN: int = 180
@@ -76,6 +87,9 @@ const RANK_B_MIN: int = 100
 const REASON_PACKED_USEFUL: String = "packed_useful"
 const REASON_MISSED_USEFUL: String = "missed_useful"
 const REASON_PACKED_TRAP: String = "packed_trap"
+## Review keys of the actions done only after a time slip (0 points).
+const REASON_LATE_GAS_BREAKER: String = "review_late_gas_breaker"
+const REASON_LATE_STAIRS: String = "review_late_stairs"
 
 
 ## One explained line of a score. For items, `subject` is the item ID; for actions,
@@ -158,6 +172,16 @@ static func cover_points(seconds: float) -> int:
 	return roundi(lerpf(float(TOOK_COVER_POINTS), float(COVER_MIN_POINTS), t))
 
 
+## Points for clearing the game `seconds` after the start (the faster the better).
+static func time_points(seconds: float) -> int:
+	if seconds <= TIME_FAST_SECONDS:
+		return TIME_MAX_POINTS
+	if seconds >= TIME_SLOW_SECONDS:
+		return 0
+	var t: float = (seconds - TIME_FAST_SECONDS) / (TIME_SLOW_SECONDS - TIME_FAST_SECONDS)
+	return roundi(lerpf(float(TIME_MAX_POINTS), 0.0, t))
+
+
 static func calculate_response(record: ResponseRecord) -> ResponseResult:
 	var result: ResponseResult = ResponseResult.new()
 	var lines: Array[ScoreLine] = result.lines
@@ -173,12 +197,17 @@ static func calculate_response(record: ResponseRecord) -> ResponseResult:
 	else:
 		var both_done: bool = record.gas_shut_off and record.breaker_shut_off
 		var reason: String = "review_gas_breaker_done" if both_done else "review_gas_breaker_missed"
-		lines.append(ScoreLine.new("gas", GAS_POINTS if record.gas_shut_off else 0, reason))
-		lines.append(ScoreLine.new("breaker", BREAKER_POINTS if record.breaker_shut_off else 0, reason))
+		lines.append(ScoreLine.new("gas", GAS_POINTS if record.gas_shut_off and record.gas_first_try else 0,
+				_first_try_reason(reason, record.gas_shut_off, record.gas_first_try)))
+		lines.append(ScoreLine.new("breaker", BREAKER_POINTS if record.breaker_shut_off and record.breaker_first_try else 0,
+				_first_try_reason(reason, record.breaker_shut_off, record.breaker_first_try)))
 
 	match record.route:
 		ResponseRecord.Route.STAIRS:
-			lines.append(ScoreLine.new("route", STAIRS_POINTS, "review_stairs_done"))
+			if record.stairs_first_try:
+				lines.append(ScoreLine.new("route", STAIRS_POINTS, "review_stairs_done"))
+			else:
+				lines.append(ScoreLine.new("route", 0, REASON_LATE_STAIRS))
 		ResponseRecord.Route.ELEVATOR:
 			lines.append(ScoreLine.new("route", 0, "review_elevator_trap"))
 		_:
@@ -187,11 +216,19 @@ static func calculate_response(record: ResponseRecord) -> ResponseResult:
 	if record.wore_coat:
 		lines.append(ScoreLine.new("coat", 0, "review_coat_on"))
 
+	if record.outcome == ResponseRecord.Outcome.GAME_CLEAR and record.clear_seconds >= 0.0:
+		lines.append(ScoreLine.new("time", time_points(record.clear_seconds), "review_time"))
+
 	var total: int = 0
 	for line: ScoreLine in lines:
 		total += line.points
 	result.score = clampi(total, 0, RESPONSE_MAX)
 	return result
+
+
+## The review text key of a gas or breaker line: done late (after a time slip) has its own.
+static func _first_try_reason(reason: String, done: bool, first_try: bool) -> String:
+	return REASON_LATE_GAS_BREAKER if done and not first_try else reason
 
 
 static func calculate_final(packed_ids: Array[String], record: ResponseRecord) -> FinalResult:

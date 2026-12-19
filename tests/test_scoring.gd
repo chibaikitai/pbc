@@ -78,7 +78,9 @@ func test_response_scores() -> void:
 	record.gas_shut_off = true
 	record.breaker_shut_off = true
 	record.route = ResponseRecord.Route.STAIRS
-	check_eq(Scoring.calculate_response(record).score, 100, "everything done")
+	record.outcome = ResponseRecord.Outcome.GAME_CLEAR
+	record.clear_seconds = 300.0
+	check_eq(Scoring.calculate_response(record).score, 100, "everything done, fast")
 	record.gas_shut_off = false
 	var missed_gas: Scoring.ResponseResult = Scoring.calculate_response(record)
 	check_eq(missed_gas.score, 85, "gas missed")
@@ -86,7 +88,7 @@ func test_response_scores() -> void:
 	record.gas_shut_off = true
 	record.route = ResponseRecord.Route.ELEVATOR
 	var elevator: Scoring.ResponseResult = Scoring.calculate_response(record)
-	check_eq(elevator.score, 60, "elevator: no stairs points")
+	check_eq(elevator.score, 85, "elevator: no stairs points")
 	check_eq(elevator.lines[3].reason_key, "review_elevator_trap", "elevator reason")
 
 
@@ -109,6 +111,8 @@ func test_urgent_evacuation_is_not_penalised() -> void:
 	record.took_cover = true
 	record.route = ResponseRecord.Route.STAIRS
 	record.urgent_evacuation = true
+	record.outcome = ResponseRecord.Outcome.GAME_CLEAR
+	record.clear_seconds = 300.0
 	check_eq(Scoring.calculate_response(record).score, 100, "urgent, skipped gas and breaker")
 	record.gas_shut_off = true
 	check_eq(Scoring.calculate_response(record).score, 100, "urgent, did the gas anyway")
@@ -127,6 +131,8 @@ func test_final_and_ranks() -> void:
 	record.gas_shut_off = true
 	record.breaker_shut_off = true
 	record.route = ResponseRecord.Route.STAIRS
+	record.outcome = ResponseRecord.Outcome.GAME_CLEAR
+	record.clear_seconds = 300.0
 	var final_result: Scoring.FinalResult = Scoring.calculate_final(ids(BEST_BAG), record)
 	check_eq(final_result.total, 200, "total")
 	check_eq(final_result.rank, "S", "rank")
@@ -136,3 +142,57 @@ func test_final_and_ranks() -> void:
 	check_eq(Scoring.get_rank(139), "B", "139")
 	check_eq(Scoring.get_rank(100), "B", "100")
 	check_eq(Scoring.get_rank(99), "C", "99")
+
+
+func _cleared(gas_first: bool = true, breaker_first: bool = true, stairs_first: bool = true, seconds: float = 300.0) -> ResponseRecord:
+	var record: ResponseRecord = ResponseRecord.new()
+	record.took_cover = true
+	record.gas_shut_off = true
+	record.breaker_shut_off = true
+	record.route = ResponseRecord.Route.STAIRS
+	record.outcome = ResponseRecord.Outcome.GAME_CLEAR
+	record.gas_first_try = gas_first
+	record.breaker_first_try = breaker_first
+	record.stairs_first_try = stairs_first
+	record.clear_seconds = seconds
+	return record
+
+
+func _points(result: Scoring.ResponseResult, subject: String) -> int:
+	for line: Scoring.ScoreLine in result.lines:
+		if line.subject == subject:
+			return line.points
+	return -999
+
+
+func test_time_points_fall_with_the_clear_time() -> void:
+	check_eq(Scoring.time_points(0.0), 25, "instant")
+	check_eq(Scoring.time_points(360.0), 25, "at the fast limit")
+	check_eq(Scoring.time_points(630.0), 13, "halfway (12.5 rounded)")
+	check_eq(Scoring.time_points(900.0), 0, "at the slow limit")
+	check_eq(Scoring.time_points(5000.0), 0, "stays 0")
+
+
+func test_only_the_first_try_scores() -> void:
+	var late_gas: Scoring.ResponseResult = Scoring.calculate_response(_cleared(false))
+	check_eq(_points(late_gas, "gas"), 0, "gas after a time slip: 0")
+	check_eq(late_gas.lines[1].reason_key, Scoring.REASON_LATE_GAS_BREAKER, "it is still shown, as late")
+	check_eq(_points(late_gas, "breaker"), 15, "breaker still counts")
+	var late_stairs: Scoring.ResponseResult = Scoring.calculate_response(_cleared(true, true, false))
+	check_eq(_points(late_stairs, "route"), 0, "stairs after the elevator slip: 0")
+	check_eq(Scoring.calculate_response(_cleared()).score, 100, "all at the first try, fast")
+	check_eq(Scoring.calculate_response(_cleared(false, false, false)).score, 55, "30 cover + 25 time")
+
+
+func test_clear_time_only_counts_for_a_game_clear() -> void:
+	var over: ResponseRecord = _cleared()
+	over.outcome = ResponseRecord.Outcome.GAME_OVER_HAZARD
+	check_eq(_points(Scoring.calculate_response(over), "time"), -999, "no time line on a Game Over")
+	var unmeasured: ResponseRecord = _cleared(true, true, true, -1.0)
+	check_eq(_points(Scoring.calculate_response(unmeasured), "time"), -999, "no time line when not measured")
+	check_eq(_points(Scoring.calculate_response(_cleared(true, true, true, 1000.0)), "time"), 0, "slow: line with 0")
+
+
+func test_response_weights_add_up_to_100() -> void:
+	check_eq(Scoring.TOOK_COVER_POINTS + Scoring.STAIRS_POINTS + Scoring.GAS_POINTS + Scoring.BREAKER_POINTS
+			+ Scoring.TIME_MAX_POINTS, Scoring.RESPONSE_MAX, "best run is 100")

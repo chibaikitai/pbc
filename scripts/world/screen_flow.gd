@@ -965,7 +965,7 @@ func _on_time_slip_black() -> void:
 	# The townspeople are back where they stood after the quake, not yet evacuating; they run
 	# again once the player reaches the ground floor.
 	get_tree().call_group(TownEvacuation.GROUP, &"reset_after_time_slip")
-	GameState.rewind_to_mitigation()
+	GameState.rewind_to_mitigation(_slip_by_elevator)
 	_alert_pending = false
 	_home_fire_armed = false
 	# The entrance door shuts again, so the player has to open it to leave once more.

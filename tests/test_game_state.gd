@@ -85,3 +85,24 @@ func test_reset_run_leaves_nothing_from_the_previous_run() -> void:
 	var final_result: Scoring.FinalResult = Scoring.calculate_final(state.packed_items, state.get_response_record())
 	check_eq(final_result.total, 0, "a fresh run scores 0")
 	state.free()
+
+
+func test_first_try_is_lost_by_a_time_slip_before_it() -> void:
+	var state: Node = GameStateScript.new()
+	check(state.gas_first_try and state.breaker_first_try and state.stairs_first_try, "a new run: all at the first try")
+	# Gas shut off, breaker still on when the player leaves: the fire slip.
+	state.set_gas_shut_off(true)
+	state.rewind_to_mitigation()
+	check(state.gas_first_try, "gas was done before the slip")
+	check(not state.breaker_first_try, "breaker was not")
+	check(state.stairs_first_try, "the stairs were not tried")
+	state.set_breaker_shut_off(true)
+	state.rewind_to_mitigation()
+	check(not state.breaker_first_try, "doing it later does not bring the first try back")
+	state.rewind_to_mitigation(true)
+	check(not state.stairs_first_try, "the elevator slip")
+	var record: ResponseRecord = state.get_response_record()
+	check(record.gas_first_try and not record.breaker_first_try and not record.stairs_first_try, "the record carries it")
+	state.reset_run()
+	check(state.gas_first_try and state.breaker_first_try and state.stairs_first_try, "a new run starts clean")
+	state.free()
