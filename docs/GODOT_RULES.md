@@ -61,6 +61,7 @@ This guide logs every active rule applied across `disastergame` from our two ins
 - **Node references (`%UniqueNames` & `@export`):**
   - Use Scene Unique Nodes (`%ObjectiveLabel`, `%DebugStatusLabel` with `unique_name_in_owner = true`) for UI labels wrapped in layout containers so layout refactors never break script paths.
   - Use typed `@export var target_light: Node3D` / `@export var player: CharacterBody3D` for cross-branch references in level scenes (remember `node_paths=PackedStringArray(...)` when editing `.tscn` files by hand).
+  - **Nodes inside an instanced scene need `[editable path="..."]`:** a node whose `parent=` is inside an instanced scene (`Model/...` of a `.glb`) loads in the editor even without the marker, but the export strips it (the web build lost the fridge and kitchen drawers, the stove cabinet door, the chest of drawers' bag items and the toilet cabinet doors this way). Turn on "Editable Children" on the instance, or add `[editable path="Model"]` at the end of the file; `tests/test_scene_editable.gd` checks every scene.
 
 ---
 

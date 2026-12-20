@@ -57,12 +57,30 @@ static func has_item_feedback(item_id: String) -> bool:
 	return ITEM_FEEDBACK.has(item_id)
 
 
+## True when the game is in Japanese: the lookups below try ScoreTextsJa first and fall back to
+## the English text for anything it does not have.
+static func _ja() -> bool:
+	return GameText.language() == "ja"
+
+
+## A single string (one of the constants above, by its name) in the current language.
+## The screens read the constants through this, not directly.
+static func text(name: String) -> String:
+	if _ja() and ScoreTextsJa.STRINGS.has(name):
+		return ScoreTextsJa.STRINGS[name]
+	return str((load("res://assets/data/score_texts.gd") as GDScript).get_script_constant_map()[name])
+
+
 ## Feedback for an item, or "" when it has none (toilet_paper, unknown IDs).
 static func get_item_feedback(item_id: String) -> String:
+	if _ja() and ScoreTextsJa.ITEM_FEEDBACK.has(item_id):
+		return ScoreTextsJa.ITEM_FEEDBACK[item_id]
 	return ITEM_FEEDBACK.get(item_id, "")
 
 
 static func get_summary(key: String) -> String:
+	if _ja() and ScoreTextsJa.SUMMARY.has(key):
+		return ScoreTextsJa.SUMMARY[key]
 	return SUMMARY.get(key, "")
 
 
@@ -200,9 +218,23 @@ const LEARN_MORE: Array[Array] = [
 
 
 static func get_review(key: String) -> String:
+	if _ja() and ScoreTextsJa.REVIEW.has(key):
+		return ScoreTextsJa.REVIEW[key]
 	return REVIEW.get(key, "")
 
 
 ## Label for a Response Score detail line, or "" when the key has none.
 static func get_detail_label(key: String) -> String:
+	if _ja() and ScoreTextsJa.DETAIL_LABELS.has(key):
+		return ScoreTextsJa.DETAIL_LABELS[key]
 	return DETAIL_LABELS.get(key, "")
+
+
+## The Details panel sections of the current language: [key, title, body].
+static func learn_more() -> Array[Array]:
+	return ScoreTextsJa.LEARN_MORE if _ja() else LEARN_MORE
+
+
+## The key phrases of the current language (see KEY_PHRASES).
+static func key_phrases() -> Array[String]:
+	return ScoreTextsJa.KEY_PHRASES if _ja() else KEY_PHRASES

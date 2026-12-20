@@ -73,11 +73,11 @@ func _ready() -> void:
 	response_heading.text = ScoreTexts.get_review("review_response")
 	overall_heading.text = ScoreTexts.get_review("review_overall")
 	review_heading.text = ScoreTexts.get_review("review_learn")
-	details_heading.text = ScoreTexts.SCORE_DETAILS_HEADING
+	details_heading.text = ScoreTexts.text("SCORE_DETAILS_HEADING")
 	time_label.text = ""
 	play_again_button.text = ScoreTexts.get_review("review_play_again")
 	return_title_button.text = ScoreTexts.get_review("review_return_title")
-	details_button.text = ScoreTexts.DETAILS_BUTTON
+	details_button.text = ScoreTexts.text("DETAILS_BUTTON")
 	learn_more_panel.visible = false
 	review_text.set_font_size(20)
 
@@ -98,9 +98,9 @@ func show_result(result: Scoring.FinalResult, outcome: ResponseRecord.Outcome,
 	# The total stands out in the middle (bold, large, gold); the rank sits under it.
 	overall_value.text = ScoreTexts.RESULT_SCORE_FORMAT % [result.total,
 			Scoring.PREPARATION_MAX + Scoring.RESPONSE_MAX]
-	rank_label.text = ScoreTexts.RANK_FORMAT % result.rank
+	rank_label.text = ScoreTexts.text("RANK_FORMAT") % result.rank
 	rank_label.add_theme_color_override("font_color", rank_color(result.rank))
-	_show_note(ScoreTexts.get_review("review_learn"), ScoreTexts.DETAIL_PICK_HINT)
+	_show_note(ScoreTexts.get_review("review_learn"), ScoreTexts.text("DETAIL_PICK_HINT"))
 	learn_more_panel.visible = false
 	play_again_button.grab_focus()
 
@@ -147,7 +147,7 @@ static func build_review_paragraphs(result: Scoring.FinalResult) -> PackedString
 ## "Time: 4:32" (minutes can pass 59: "Time: 75:03"). Seconds are rounded down.
 static func format_time(seconds: float) -> String:
 	var total: int = maxi(floori(seconds), 0)
-	return ScoreTexts.TIME_FORMAT % [total / 60, total % 60]
+	return ScoreTexts.text("TIME_FORMAT") % [total / 60, total % 60]
 
 
 ## "+10", "-5" or "0".
@@ -213,7 +213,7 @@ static func build_detail_lines(result: Scoring.FinalResult) -> PackedStringArray
 ## that have a label. Pure (from the Scoring lines), so tests can call it.
 static func build_cards(result: Scoring.FinalResult) -> Array[DetailCard]:
 	var cards: Array[DetailCard] = []
-	cards.append(DetailCard.new(Section.PREPARATION, ScoreTexts.BAG_HEADING, 0, _bag_summary(result), false))
+	cards.append(DetailCard.new(Section.PREPARATION, ScoreTexts.text("BAG_HEADING"), 0, _bag_summary(result), false))
 	for line: Scoring.ScoreLine in build_preparation_details(result):
 		cards.append(DetailCard.new(Section.PREPARATION, _item_name(line.subject), line.points, _item_note(line.subject)))
 	for line: Scoring.ScoreLine in result.preparation.lines:
@@ -221,7 +221,7 @@ static func build_cards(result: Scoring.FinalResult) -> Array[DetailCard]:
 			var left: DetailCard = DetailCard.new(Section.PREPARATION, _item_name(line.subject), 0,
 					_item_note(line.subject), false)
 			left.left_out = true
-			left.heading = ScoreTexts.DETAIL_LEFT_OUT_FORMAT % left.title
+			left.heading = ScoreTexts.text("DETAIL_LEFT_OUT_FORMAT") % left.title
 			cards.append(left)
 	for line: Scoring.ScoreLine in result.response.lines:
 		var label: String = ScoreTexts.get_detail_label("%s.%s" % [line.subject, detail_state(line)])
@@ -231,7 +231,7 @@ static func build_cards(result: Scoring.FinalResult) -> Array[DetailCard]:
 		# "Do not rush outside" belongs right after taking cover.
 		if line.subject == "took_cover":
 			note += "\n\n" + ScoreTexts.get_review("review_no_rush")
-		cards.append(DetailCard.new(Section.RESPONSE, label, line.points, note if note != "" else ScoreTexts.DETAIL_NO_NOTE))
+		cards.append(DetailCard.new(Section.RESPONSE, label, line.points, note if note != "" else ScoreTexts.text("DETAIL_NO_NOTE")))
 	return cards
 
 
@@ -241,7 +241,7 @@ static func _item_name(item_id: String) -> String:
 
 static func _item_note(item_id: String) -> String:
 	var note: String = ScoreTexts.get_item_feedback(item_id)
-	return note if note != "" else ScoreTexts.DETAIL_NO_NOTE
+	return note if note != "" else ScoreTexts.text("DETAIL_NO_NOTE")
 
 
 ## The text of the bag summary card: nothing packed, or the Screen 07 summary line.
@@ -255,7 +255,7 @@ static func _bag_summary(result: Scoring.FinalResult) -> String:
 			trap_packed = true
 	var parts: PackedStringArray = []
 	if not packed:
-		parts.append(ScoreTexts.DETAIL_NO_ITEMS)
+		parts.append(ScoreTexts.text("DETAIL_NO_ITEMS"))
 	if result.preparation.score >= PrepResultScreen.GOOD_SCORE:
 		parts.append(ScoreTexts.get_summary("item_feedback.all_useful"))
 	parts.append(ScoreTexts.get_summary("item_feedback.space_tip" if trap_packed else "item_feedback.no_traps"))
@@ -267,7 +267,7 @@ static func _bag_summary(result: Scoring.FinalResult) -> String:
 static func keyword_ranges(text: String) -> Array[Vector2i]:
 	var lower: String = text.to_lower()
 	var marks: Array[Vector2i] = []
-	var phrases: Array[String] = ScoreTexts.KEY_PHRASES.duplicate()
+	var phrases: Array[String] = ScoreTexts.key_phrases().duplicate()
 	phrases.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
 	for phrase: String in phrases:
 		var from: int = 0
@@ -308,7 +308,7 @@ static func points_color(points: int) -> String:
 static func build_review_bbcode(result: Scoring.FinalResult) -> String:
 	var parts: PackedStringArray = build_review_paragraphs(result)
 	parts.append("[b]%s[/b]\n%s" % [
-		ScoreTexts.BAG_HEADING,
+		ScoreTexts.text("BAG_HEADING"),
 		"\n".join(PrepResultScreen.build_feedback_lines(result.preparation, false)),
 	])
 	return "\n\n".join(parts)

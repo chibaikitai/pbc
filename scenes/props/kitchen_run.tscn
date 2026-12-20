@@ -405,3 +405,5 @@ container = NodePath("../Model/Kitchen/FridgeDoorLower/FridgeLowerBody")
 
 [node name="StaticMeshMerge" type="Node" parent="."]
 script = ExtResource("zz_merge")
+
+[editable path="Model"]
