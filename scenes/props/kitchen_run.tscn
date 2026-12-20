@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/items/water_box.tscn" id="item_water_box"]
 [ext_resource type="Script" path="res://scripts/props/hint_pulse.gd" id="hint_pulse_1"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/water_500ml.tscn" id="item_water_500ml"]
+[ext_resource type="Script" path="res://scripts/world/static_mesh_merge.gd" id="zz_merge"]
 
 [sub_resource type="BoxShape3D" id="Shape_worktop"]
 size = Vector3(1.52, 0.04, 0.58)
@@ -401,3 +402,6 @@ container = NodePath("../Model/Kitchen/FridgeDoorLower/FridgeLowerBody")
 [node name="water_500ml_5" parent="." instance=ExtResource("item_water_500ml")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 0.504, 0.30)
 container = NodePath("../Model/Kitchen/FridgeDoorLower/FridgeLowerBody")
+
+[node name="StaticMeshMerge" type="Node" parent="."]
+script = ExtResource("zz_merge")

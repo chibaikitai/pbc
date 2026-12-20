@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/props/bed_sleep.gd" id="1_bed_sleep"]
 [ext_resource type="PackedScene" path="res://assets/models/bed.glb" id="2_bed_model"]
+[ext_resource type="Script" path="res://scripts/world/static_mesh_merge.gd" id="zz_merge"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_frame"]
 size = Vector3(2.15, 0.46, 1.0)
@@ -31,3 +32,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, -0.95)
 
 [node name="WakePointB" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0.95)
+
+[node name="StaticMeshMerge" type="Node" parent="."]
+script = ExtResource("zz_merge")
+ignore_refs_to = PackedStringArray("Model")

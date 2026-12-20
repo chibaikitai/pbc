@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/items/toilet_paper.tscn" id="3_paper"]
 [ext_resource type="PackedScene" path="res://scenes/props/items/portable_toilet.tscn" id="4_portable"]
 [ext_resource type="PackedScene" path="res://assets/models/items/toilet_paper.glb" id="5_stock"]
+[ext_resource type="Script" path="res://scripts/world/static_mesh_merge.gd" id="zz_merge"]
 
 [sub_resource type="BoxShape3D" id="Shape_toilet"]
 size = Vector3(0.4, 0.8, 0.66)
@@ -195,3 +196,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 1.961, 0.22)
 
 [node name="portable_toilet" parent="." instance=ExtResource("4_portable")]
 transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 0.28, 1.848, 0.17)
+
+[node name="StaticMeshMerge" type="Node" parent="."]
+script = ExtResource("zz_merge")
