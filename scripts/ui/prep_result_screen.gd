@@ -23,9 +23,9 @@ const GOOD_SCORE: int = 80
 
 func _ready() -> void:
 	visible = false
-	title_label.text = ScoreTexts.PREP_RESULT_TITLE
-	feedback_heading.text = ScoreTexts.FEEDBACK_HEADING
-	next_button.text = "%s [%s]" % [ScoreTexts.NEXT_BUTTON, InputLabels.for_action(&"interact")]
+	title_label.text = ScoreTexts.text("PREP_RESULT_TITLE")
+	feedback_heading.text = ScoreTexts.text("FEEDBACK_HEADING")
+	next_button.text = "%s [%s]" % [ScoreTexts.text("NEXT_BUTTON"), InputLabels.for_action(&"interact")]
 	next_button.pressed.connect(_on_next_button_pressed)
 
 
@@ -51,9 +51,9 @@ static func build_feedback_lines(result: Scoring.PreparationResult, capped: bool
 		if text == "":
 			continue
 		if line.reason_key == Scoring.REASON_MISSED_USEFUL:
-			left_out.append(ScoreTexts.LEFT_OUT_PREFIX + text)
+			left_out.append(ScoreTexts.text("LEFT_OUT_PREFIX") + text)
 		elif line.reason_key == Scoring.REASON_PACKED_TRAP:
-			traps.append(ScoreTexts.PACKED_PREFIX + text)
+			traps.append(ScoreTexts.text("PACKED_PREFIX") + text)
 
 	var lines: PackedStringArray = []
 	if result.score >= GOOD_SCORE:

@@ -29,8 +29,8 @@ const ROWS: Array = [
 
 func _ready() -> void:
 	visible = false
-	title_label.text = ScreenTexts.GUIDE_TITLE
-	note_label.text = ScreenTexts.GUIDE_MOUSE_NOTE
+	title_label.text = ScreenTexts.guide_title()
+	note_label.text = ScreenTexts.guide_mouse_note()
 	hint_label.text = GameText.format(hint_key, [InputLabels.for_action(toggle_action)])
 	_build_rows()
 

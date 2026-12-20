@@ -40,9 +40,9 @@ var _photo_counter: Label
 
 
 func _ready() -> void:
-	title_label.text = ScoreTexts.LEARN_MORE_TITLE
+	title_label.text = ScoreTexts.text("LEARN_MORE_TITLE")
 	back_button.text = PastEarthquakes.UI["back"]
-	close_button.text = ScoreTexts.CLOSE_BUTTON
+	close_button.text = ScoreTexts.text("CLOSE_BUTTON")
 	topics_tab.text = PastEarthquakes.UI["tab_topics"]
 	quakes_tab.text = PastEarthquakes.UI["tab_quakes"]
 	var group: ButtonGroup = ButtonGroup.new()
@@ -100,7 +100,7 @@ func _show_page(page: Page) -> void:
 # --- Staying Safe -------------------------------------------------------------
 
 func _build_topics() -> void:
-	for section: Array in ScoreTexts.LEARN_MORE:
+	for section: Array in ScoreTexts.learn_more():
 		var card: PanelContainer = _card(COLOR_SAFETY)
 		var box: VBoxContainer = _vbox(card, 6)
 		box.add_child(_label(section[1], 21, COLOR_SAFETY))
