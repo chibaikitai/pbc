@@ -3,8 +3,8 @@
 #   job reads the engine output and fails if it finds errors or broken UID/path warnings.
 # - web-export: exports the "Web" preset from export_presets.cfg and uploads it as the
 #   `web-build` artifact (runs in parallel with headless-check).
-# - deploy: once the Netlify secrets are set, deploys a preview per PR (and the live build from
-#   main). It needs both jobs above, so a failing headless check or export never deploys.
+# - deploy: once the Vercel (or Netlify) secrets are set, deploys a preview per PR (and the live
+#   build from main). It needs both jobs above, so a failing headless check or export never deploys.
 name: Godot headless check
 
 on:
@@ -175,6 +175,61 @@ jobs:
           name: web-build
           path: build/web
 
+      - name: Check for Vercel secrets
+        id: vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Vercel secrets are not set, so nothing was deployed to Vercel (see docs/GODOT_RULES.md)."
+          fi
+
+      # The export is already built, so Vercel gets it as a prebuilt static site (Build Output
+      # API v3) and runs no build of its own. Deploying from Actions with a token also works for
+      # an organization repository on the free Hobby plan.
+      - name: Deploy to Vercel
+        id: vercel_deploy
+        if: steps.vercel.outputs.enabled == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p .vercel/output/static
+          cp -r build/web/. .vercel/output/static/
+          find .vercel/output/static -name '*.import' -delete
+          # Vercel refuses any file over 100 MB, and index.pck is bigger (about 180 MB). It
+          # compresses about 4x, so upload it gzipped and serve it with Content-Encoding: gzip:
+          # the browser unpacks it, and players download much less.
+          gzip -9 -n .vercel/output/static/index.pck
+          ls -la .vercel/output/static
+          # Build Output API config (this job has no checkout, so it is written here). Godot's
+          # files keep the same names on every export, so the browser must revalidate them.
+          cat > .vercel/output/config.json <<'JSON'
+          {
+            "version": 3,
+            "routes": [
+              { "src": "/.*", "headers": { "Cache-Control": "public, max-age=0, must-revalidate" }, "continue": true },
+              { "src": "/index\\.pck", "dest": "/index.pck.gz", "headers": { "Content-Encoding": "gzip", "Content-Type": "application/octet-stream" } }
+            ]
+          }
+          JSON
+          # Prebuilt output has no target of its own, so name it: PRs must never replace the live game.
+          if [ -n "$PR_NUMBER" ]; then
+            target=(--target preview)
+          else
+            target=(--prod)
+          fi
+          url=$(npx --yes vercel@69 deploy --prebuilt --yes --token "$VERCEL_TOKEN" "${target[@]}")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Playable web build (Vercel): $url" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Check for Netlify secrets
         id: netlify
         env:
@@ -214,11 +269,11 @@ jobs:
           echo "### Playable web build: $url" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Comment preview link on the PR
-        if: steps.deploy.outputs.url != '' && github.event_name == 'pull_request'
+        if: (steps.vercel_deploy.outputs.url != '' || steps.deploy.outputs.url != '') && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          URL: ${{ steps.deploy.outputs.url }}
+          URL: ${{ steps.vercel_deploy.outputs.url || steps.deploy.outputs.url }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           body="🎮 **Playable web build for this PR:** $URL

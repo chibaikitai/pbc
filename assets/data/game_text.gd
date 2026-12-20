@@ -132,7 +132,7 @@ const TEXT: Dictionary[String, String] = {
 	# Emergency stairs (Screen 19, #20).
 	"prompt.stairs.open": "[E] Open Emergency Stairs Door",
 	"prompt.stairs.close": "[E] Close Emergency Stairs Door",
-	"prompt.stairs.hint_crouch": "Stay low on the stairs! Hold [%s] to crouch, then go down.",
+	"prompt.stairs.hint_crouch": "Stay low on the stairs! Press [%s] to go down.",
 	"prompt.stairs.keep_low": "Keep low... hold the handrail.",
 	"prompt.stairs.descending": "Going down. Stay low.",
 	"prompt.stairs.floor": "%dF",
