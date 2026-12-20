@@ -97,6 +97,13 @@ size = Vector3(13.12, 0.16, 2.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 3.58, -6.07)
 size = Vector3(13.12, 0.9, 0.06)
 
+; The walkway slabs above are added after ShaftClearanceCutout, so they filled the shaft again
+; by 0.1 m and cut through the lift car's door (flicker while it rides past). This cuts them back.
+[node name="WalkwaySlabShaftCutout" type="CSGBox3D" parent="LowerBuildingShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 7.45, -3.65)
+operation = 2
+size = Vector3(1.62, 15.2, 0.3)
+
 [node name="LobbyStructure" type="CSGCombiner3D" parent="."]
 material_override = ExtResource("1_wall_mat")
 use_collision = true
@@ -169,6 +176,14 @@ size = Vector3(1.15, 2.15, 0.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 2.88, -10.75)
 size = Vector3(4.6, 0.22, 1.9)
 material = ExtResource("5_dark_mat")
+
+; The lobby's south wall and ceiling slab reach into the lift shaft (z up to -3.73), where the car's
+; door travels (z -3.785 to -3.735): they cut through the door as the car rides past 1F and 2F.
+; Last child, so it carves everything before it. The 1F opening and the lobby face stay.
+[node name="LiftShaftCutout" type="CSGBox3D" parent="LobbyStructure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1.55, -3.645)
+operation = 2
+size = Vector3(1.62, 3.5, 0.29)
 
 [node name="GlassSidelights" type="Node3D" parent="."]
 

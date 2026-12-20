@@ -4,6 +4,9 @@ extends RefCounted
 ## Look text up by a stable key: GameText.get_text("objective.pack_bag"), or
 ## GameText.format("prompt.elevator.call_to", [6]) for text with %s / %d slots.
 ## A missing key shows "[[key]]" and logs a warning, so missing text is easy to spot.
+## Key words that explain a cause or the next action are marked [kw]...[/kw] (KeywordText,
+## #185): get_text() / format() return the plain text; get_marked() / format_marked() keep the
+## tags for a KeywordLabel (subtitles, mission strip, phone chat).
 ## A static class, not an autoload: it also works during --import and in unit tests.
 ##
 ## Key groups (the first part of each key):
@@ -37,23 +40,24 @@ const TEXT: Dictionary[String, String] = {
 	"mission.title.2": "Mission 2: Evacuate from the Building",
 	"mission.title.3": "Mission 3: Evacuate to the Shelter",
 	"mission.title.2_no_elevator": "Mission 2: Get Out Without the Elevator",
-	"mission.objective.2_no_elevator": "Get out of the building by the stairs",
+	"mission.objective.2_no_elevator": "Get out of the building by the [kw]stairs[/kw]",
 	"mission.title.2p_breaker": "Mission 2+: Prevent the Electrical Leak",
 	"mission.title.2p_gas": "Mission 2+: Prevent the Gas Leak",
 	"mission.title.2p_both": "Mission 2+: Prevent the Electrical and Gas Leaks",
-	"mission.objective.2p_breaker": "Prevent the Electrical Leak",
-	"mission.objective.2p_gas": "Prevent the Gas Leak",
-	"mission.objective.2p_both": "Prevent the Electrical and Gas Leaks",
+	"mission.objective.2p_breaker": "Prevent the [kw]Electrical Leak[/kw]",
+	"mission.objective.2p_gas": "Prevent the [kw]Gas Leak[/kw]",
+	"mission.objective.2p_both": "Prevent the [kw]Electrical[/kw] and [kw]Gas Leaks[/kw]",
 	"mission.objective.1_1": "Go to your home: Room 601, 6F",
-	"mission.objective.1_2": "Pack your emergency bag",
-	"mission.objective.2": "Get out of the building",
-	"mission.objective.3": "Evacuate to the Sakura Elementary School gym. Follow the signs!",
+	"mission.objective.1_2": "Pack your [kw]emergency bag[/kw]",
+	"mission.objective.2": "[kw]Get out[/kw] of the building",
+	"mission.objective.3": "Evacuate to the [kw]Sakura Elementary School gym[/kw]. Follow the [kw]signs[/kw]!",
 
 	# Shared screen text. %s is a key name from InputLabels.
 	"screen.continue_prompt": "[%s] Continue",
 	"screen.start_prompt": "[%s] Start",
 	"screen.goal_heading": "YOUR GOAL",
 	"screen.results_prompt": "[%s] See Results",
+	"screen.click_suffix": "   (or click)",
 	"screen.close_hint": "Press [%s] again to close",
 	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
 	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Mission    [%s] Phone",
@@ -96,7 +100,7 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.item.use_charge": "Charge Phone",
 	"notice.item.holding": "[%s] Put in Bag   [%s] Put Back",
 	"notice.item.holding_use": "   [%s] %s",
-	"notice.item.bagged": "Put %s in the bag   ([%s] Take Out)",
+	"notice.item.bagged": "Put %s in the bag",
 	"notice.item.already_bagged": "You already have a %s in the bag",
 	"notice.item.one_book_only": "Only one book fits in the bag",
 	"notice.bag.added": "%s\nAdded to the bag",
@@ -162,6 +166,14 @@ const TEXT: Dictionary[String, String] = {
 	# Gas valve (Screen 15) and main breaker (Screen 16): they can be shut off once the
 	# shaking has stopped, and they stay off for the rest of the run.
 	"prompt.gas.shut_off": "[E] Close Gas Valve",
+	# Looking into the cabinet under the stove: aiming at the valve, then the view in front of it.
+	"prompt.gas.inspect": "[E] Inspect inside",
+	"prompt.gas.view_wait": "[E] Close it when an earthquake happens",
+	"prompt.gas.view_close": "[E] Close the gas valve",
+	"prompt.gas.step_back": "[E] Step back",
+	# Hiding under the study desk instead of crouching.
+	"prompt.desk.hide": "[E] Hide under the desk",
+	"prompt.desk.come_out": "[E] Come out from under the desk",
 	"prompt.gas.done": "[Gas Valve] Closed",
 	"prompt.gas.after_quake": "[Gas Valve] Close it after an earthquake",
 	"prompt.breaker.shut_off": "[E] Turn Off Main Breaker",
@@ -293,7 +305,7 @@ const TEXT: Dictionary[String, String] = {
 	"phone.chat.banner_title": "New message from %s",
 	"phone.chat.msg_1": "Hey! Are you home yet?",
 	"phone.chat.msg_2": "There have been a lot of earthquakes lately, so please be careful.",
-	"phone.chat.msg_3": "Just in case, pack a bag with the things you need, so you can evacuate quickly!",
+	"phone.chat.msg_3": "Just in case, [kw]pack a bag[/kw] with the things you need, so you can evacuate quickly!",
 	# Alerts app: the earthquake alert (docs/content/smartphone_alert.md, verbatim).
 	"phone.alert.title": "EARTHQUAKE INFORMATION",
 	"phone.alert.line_occurred": "An earthquake has occurred.",
@@ -376,20 +388,20 @@ const TEXT: Dictionary[String, String] = {
 
 	# Nearby fire noticed (Screen 12, #13): shown after the view turns to the window and the
 	# red glow has started (docs/content/fire_announcement.md).
-	"screen.fire_notice": "It looks like there is a fire nearby...",
+	"screen.fire_notice": "It looks like there is a [kw]fire nearby[/kw]...",
 	# The player's own apartment burns (seen from the street after leaving with the gas or the
 	# breaker still on). The causes are hints, never instructions (HomeFire).
-	"screen.home_fire.seen": "A room on the 6th floor is on fire. That is your apartment!",
-	"screen.home_fire.breaker": "It seems an electrical leak started the fire.",
-	"screen.home_fire.gas": "It seems leaking gas started the fire.",
-	"screen.home_fire.both": "It seems an electrical leak and a gas leak started the fire.",
+	"screen.home_fire.seen": "A room on the 6th floor is on fire. That is [kw]your apartment[/kw]!",
+	"screen.home_fire.breaker": "It seems an [kw]electrical leak[/kw] started the fire.",
+	"screen.home_fire.gas": "It seems [kw]leaking gas[/kw] started the fire.",
+	"screen.home_fire.both": "It seems an [kw]electrical leak[/kw] and a [kw]gas leak[/kw] started the fire.",
 	# The elevator stopped between floors after the quake (time slip, like the apartment fire).
-	"screen.elevator_slip": "You should never take the elevator after an earthquake.",
+	"screen.elevator_slip": "You should never take the [kw]elevator[/kw] after an earthquake.",
 	# The player's own words after the preparation (Mission 1): a hint to go to bed, not an order.
-	"screen.sleepy": "(Yawn) I'm getting really sleepy.",
+	"screen.sleepy": "(Yawn) I'm getting really [kw]sleepy[/kw].",
 	# The old lady's opening scene (Game Start, before Screen 03): she jokes about an earthquake.
 	"screen.grandma.name": "Old Lady",
-	"screen.grandma.line_1": "Moshimo... what if an earthquake came soon...?",
+	"screen.grandma.line_1": "Moshimo... what if an [kw]earthquake[/kw] came soon...?",
 	"screen.grandma.line_2": "Hahaha! I'm just joking, son.",
 	"screen.grandma.line_3": "Take care.",
 }
@@ -399,17 +411,27 @@ static func has_text(key: String) -> bool:
 	return TEXT.has(key)
 
 
-## The text for a key, or "[[key]]" (and a warning) when the key is missing.
+## The text for a key without key-word tags, or "[[key]]" (and a warning) when the key is missing.
 static func get_text(key: String) -> String:
+	return KeywordText.strip(get_marked(key))
+
+
+## The text for a key with its [kw] key-word tags, for a KeywordLabel.
+static func get_marked(key: String) -> String:
 	if not TEXT.has(key):
 		push_warning("GameText: missing text key '%s'" % key)
 		return MISSING_FORMAT % key
 	return TEXT[key]
 
 
-## The text for a key with its %s / %d slots filled from args.
+## The text for a key with its %s / %d slots filled from args (no key-word tags).
 ## A missing key returns "[[key]]" without formatting.
 static func format(key: String, args: Array) -> String:
+	return KeywordText.strip(format_marked(key, args))
+
+
+## Like format(), but keeps the [kw] key-word tags.
+static func format_marked(key: String, args: Array) -> String:
 	if not TEXT.has(key):
-		return get_text(key)
+		return get_marked(key)
 	return TEXT[key] % args

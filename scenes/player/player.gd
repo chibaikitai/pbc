@@ -18,6 +18,11 @@ var can_move: bool = true
 var current_target: Interactable = null
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var in_cover_zone: bool = false
+## True while the player hides under the desk (DeskHide): taking cover without crouching.
+var is_hiding: bool = false
+## True while a ViewFocus holds the camera (the gas cabinet look): no walking, no crouching, the
+## view is turned by ViewFocus, but the crosshair, the prompt and [E] work on what is aimed at.
+var view_locked: bool = false
 var is_crouching: bool = false
 var shake_intensity: float = 0.0
 
@@ -35,13 +40,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and can_move:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and can_move \
+			and not view_locked:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		head.rotate_x(-event.relative.y * mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-80.0), deg_to_rad(80.0))
 
 func _input(event: InputEvent) -> void:
-	if can_move and event.is_action_pressed("interact") and current_target != null:
+	# A click only interacts while the pointer is locked: the click that locks it does not.
+	if can_move and current_target != null \
+			and InteractInput.is_world_press(event, Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
 		current_target.interact(self)
 		
 
@@ -61,6 +69,10 @@ func _physics_process(delta: float) -> void:
 		prompt_label.text = ""
 		return
 	crosshair.visible = true
+	if view_locked:
+		velocity = Vector3.ZERO
+		_update_interaction_ray()
+		return
 	_update_crouch(delta)
 	_update_interaction_ray()
 	

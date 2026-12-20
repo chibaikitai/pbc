@@ -14,7 +14,7 @@ height = 18.0
 radial_segments = 8
 
 [sub_resource type="BoxMesh" id="BoxMesh_beam"]
-size = Vector3(1.24, 0.18, 0.14)
+size = Vector3(1.24, 0.18, 0.05)
 
 [node name="ElevatorShaft" type="Node3D"]
 
@@ -57,21 +57,21 @@ mesh = SubResource("CylinderMesh_cable")
 surface_material_override/0 = ExtResource("3_dark_mat")
 
 [node name="FloorBeam5F" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -3.0, 0.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -3.0, 0.03)
 mesh = SubResource("BoxMesh_beam")
 surface_material_override/0 = ExtResource("3_dark_mat")
 
 [node name="FloorBeam4F" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -6.0, 0.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -6.0, 0.03)
 mesh = SubResource("BoxMesh_beam")
 surface_material_override/0 = ExtResource("3_dark_mat")
 
 [node name="FloorBeam3F" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -9.0, 0.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -9.0, 0.03)
 mesh = SubResource("BoxMesh_beam")
 surface_material_override/0 = ExtResource("3_dark_mat")
 
 [node name="FloorBeam2F" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -12.0, 0.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -12.0, 0.03)
 mesh = SubResource("BoxMesh_beam")
 surface_material_override/0 = ExtResource("3_dark_mat")
