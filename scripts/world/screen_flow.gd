@@ -64,6 +64,10 @@ enum Step {
 	## the flat (HomeArrival.arrived, then MISSION12_STEP_DISTANCE). Once per run; continuing goes
 	## back to exploring. The phase stays PREP.
 	MISSION1_2_INTRO,
+	## After Game Start, the first time in this browser session: the opaque loading screen is up
+	## while the 3D world is drawn for the first time (WorldWarmup compiles the shaders in
+	## chunks, the progress bar moves in between). Then GRANDMA_INTRO. Added last.
+	LOADING,
 }
 
 signal step_changed(step: Step)
@@ -152,11 +156,17 @@ const DEBUG_KEY_STEPS: Dictionary = {
 ## Set by skip_title_on_next_load() ("Play Again"): the next ScreenFlow to start goes straight
 ## to Screen 03 instead of the title. Static, so it survives reload_current_scene().
 static var _skip_title_once: bool = false
+## True once the world has been drawn (shaders compiled): a scene reload (Play Again, Return to
+## Title) does not need the loading screen again. Static, so it survives reload_current_scene().
+static var _world_warmed: bool = false
+## The untested chunked warm-up (WorldWarmup) instead of drawing the world once.
+const USE_CHUNKED_WARMUP: bool = false
 
 @onready var message_screen: MessageScreen = %MessageScreen
 @onready var smartphone: Smartphone = %Smartphone
 @onready var fire_announcement_screen: FireAnnouncementScreen = %FireAnnouncementScreen
 @onready var title_screen: TitleScreen = %TitleScreen
+@onready var loading_screen: LoadingScreen = %LoadingScreen
 @onready var time_rewind_screen: TimeRewindScreen = %TimeRewindScreen
 @onready var dialogue_box: DialogueBox = %DialogueBox
 
@@ -257,6 +267,9 @@ func go_to(step: Step) -> void:
 	step_changed.emit(step)
 	if step == Step.TITLE:
 		_show_title()
+		return
+	if step == Step.LOADING:
+		_run_loading()
 		return
 	if step == Step.PHONE_ALERT:
 		_show_phone_alert()
@@ -371,12 +384,37 @@ func _on_title_start_pressed() -> void:
 	if current_step != Step.TITLE:
 		return
 	title_screen.close()
-	_set_world_rendering(true)
 	GameState.reset_run()
 	run_clock.start()
 	game_started.emit()
 	# The click or key press is a user gesture, so the browser allows Pointer Lock here.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if _world_warmed:
+		_set_world_rendering(true)
+		go_to(Step.GRANDMA_INTRO)
+	else:
+		go_to(Step.LOADING)
+
+
+## The loading screen goes up first and is drawn (two frames) before anything heavy runs, so the
+## player sees that the game did not crash. Then the world is drawn piece by piece behind it.
+func _run_loading() -> void:
+	_freeze_player(true)
+	loading_screen.open()
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	_set_world_rendering(true)
+	if USE_CHUNKED_WARMUP and is_instance_valid(player) and player.get_parent() is Node3D:
+		var warmup: WorldWarmup = WorldWarmup.new()
+		warmup.progress.connect(loading_screen.set_progress)
+		await warmup.run(get_tree(), player.get_parent() as Node3D)
+	else:
+		# Basic: the first 3D frames (the shader compiles) happen behind the loading screen.
+		for i: int in 4:
+			await RenderingServer.frame_post_draw
+			loading_screen.set_progress(float(i + 1) / 4.0)
+	_world_warmed = true
+	loading_screen.close()
 	go_to(Step.GRANDMA_INTRO)
 
 
