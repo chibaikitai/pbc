@@ -195,3 +195,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 1.961, 0.22)
 
 [node name="portable_toilet" parent="." instance=ExtResource("4_portable")]
 transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, 0.28, 1.848, 0.17)
+
+[editable path="Model"]

@@ -29,3 +29,5 @@ shape = SubResource("Shape_chair")
 
 [node name="Glass" parent="Model/StudyDesk/Desk" index="7"]
 visible = false
+
+[editable path="Model"]
