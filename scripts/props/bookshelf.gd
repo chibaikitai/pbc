@@ -88,7 +88,7 @@ func adopt(item: ShelfItemProp) -> void:
 	item.taken.connect(_on_item_taken)
 	item.put_back.connect(_hide_hint)
 	item.bagged.connect(_on_item_bagged.bind(item.item_name))
-	item.bag_refused.connect(_on_bag_refused.bind(item.item_name))
+	item.bag_refused.connect(_on_bag_refused.bind(item))
 
 
 func get_prompt() -> String:
@@ -102,17 +102,6 @@ func interact(interactor: Node) -> void:
 	if ShelfItemProp.held != null and ShelfItemProp.held.can_put_back():
 		ShelfItemProp.held.return_to_shelf()
 	super.interact(interactor)
-
-
-func _input(event: InputEvent) -> void:
-	if not event.is_action_pressed("bag_take_out") or event.is_echo():
-		return
-	if GameState.current_phase != GameState.Phase.PREP or ShelfItemProp.held != null or ShelfItemProp.busy:
-		return
-	if ShelfItemProp.bag_contents.is_empty():
-		return
-	get_viewport().set_input_as_handled()
-	ShelfItemProp.bag_contents.back().take_out_of_bag()
 
 
 func _exit_tree() -> void:
@@ -189,7 +178,7 @@ func _hide_hint() -> void:
 
 func _on_item_bagged(item_name: String) -> void:
 	_kill_toast()
-	_hint.text = GameText.format(bagged_toast_key, [item_name, InputLabels.for_action(&"bag_take_out")])
+	_hint.text = GameText.format(bagged_toast_key, [item_name])
 	_hint.modulate.a = 1.0
 	_hint.visible = true
 	_toast_tween = create_tween()
@@ -198,9 +187,13 @@ func _on_item_bagged(item_name: String) -> void:
 	_toast_tween.tween_callback(_hint.hide)
 
 
-func _on_bag_refused(item_name: String) -> void:
+func _on_bag_refused(item: ShelfItemProp) -> void:
 	_kill_toast()
-	_hint.text = GameText.format(already_bagged_toast_key, [item_name.to_lower()])
+	var inventory: PackingInventory = get_tree().get_first_node_in_group(&"packing_inventory") as PackingInventory
+	if inventory != null and not inventory.collected_ids.has(item.catalog_id()):
+		_hint.text = GameText.get_text("notice.item.one_book_only")  # a different book is already in the bag
+	else:
+		_hint.text = GameText.format(already_bagged_toast_key, [item.item_name.to_lower()])
 	_hint.modulate.a = 1.0
 	_hint.visible = true
 	_toast_tween = create_tween()

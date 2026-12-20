@@ -10,7 +10,6 @@ enum Phase {
 	MITIGATION,	# pack emergency kit, turn off gas, breaker, something else?
 	EVACUATION	# run out the exit door, go outside, maybe to the evacuation site
 }
-signal bag_packing_requested
 signal evacuation_completed
 signal phase_changed(new_phase: Phase)
 signal state_changed
@@ -34,8 +33,14 @@ var urgent_evacuation: bool = false
 ## Optional: it adds a line to the final review and gives no points.
 var wore_coat: bool = false
 ## How many times the player was sent back in time after seeing their own apartment burn
-## (left the building with the gas or the breaker still on). Not used for points yet.
+## (left the building with the gas or the breaker still on) or in the elevator.
 var time_slips: int = 0
+## Scoring (#31): each stays true until a time slip sends the player back while it was not
+## done yet: the fire slip clears gas_first_try / breaker_first_try for what was still on, the
+## elevator slip clears stairs_first_try. Gas, breaker and stairs only score at the first try.
+var gas_first_try: bool = true
+var breaker_first_try: bool = true
+var stairs_first_try: bool = true
 
 
 func reset_run() -> void:
@@ -51,6 +56,9 @@ func reset_run() -> void:
 	urgent_evacuation = false
 	wore_coat = false
 	time_slips = 0
+	gas_first_try = true
+	breaker_first_try = true
+	stairs_first_try = true
 	phase_changed.emit(current_phase)
 	state_changed.emit()
 
@@ -60,9 +68,6 @@ func set_phase(new_phase: Phase) -> void:
 	current_phase = new_phase
 	phase_changed.emit(current_phase)
 	state_changed.emit()
-
-func request_bag_packing() -> void:
-	bag_packing_requested.emit()
 
 ## The gas valve mini-game (Screen 15) calls this on success. A repeat does nothing, so the
 ## response action is recorded once.
@@ -103,7 +108,6 @@ func complete_bag_packing(items: Array[String]) -> void:
 	packed_items = items.duplicate()
 	bag_packed = true
 	state_changed.emit()
-	# TODO: add pickup logic for the bag when finished
 
 
 func complete_evacuation() -> void:
@@ -114,8 +118,14 @@ func complete_evacuation() -> void:
 ## The time slip: the player saw the apartment burn and is back in the room after the quake.
 ## Every record of what the player did (bag, gas, breaker, coat, cover) stays; only the way out is
 ## undone, so the stairs can be taken again.
-func rewind_to_mitigation() -> void:
+func rewind_to_mitigation(by_elevator: bool = false) -> void:
 	time_slips += 1
+	if by_elevator:
+		stairs_first_try = false
+	else:
+		# The fire: whatever was still on was not done at the first try.
+		gas_first_try = gas_first_try and gas_shut_off
+		breaker_first_try = breaker_first_try and breaker_shut_off
 	evacuation_route = ResponseRecord.Route.NONE
 	set_phase(Phase.MITIGATION)
 	state_changed.emit()
@@ -163,4 +173,7 @@ func get_response_record() -> ResponseRecord:
 	record.outcome = run_outcome
 	record.urgent_evacuation = urgent_evacuation
 	record.wore_coat = wore_coat
+	record.gas_first_try = gas_first_try
+	record.breaker_first_try = breaker_first_try
+	record.stairs_first_try = stairs_first_try
 	return record

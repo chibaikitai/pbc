@@ -9,9 +9,8 @@ func interact(interactor: Node) -> void:
 			super.interact(interactor)
 			queue_free()
 		return
-	GameState.request_bag_packing()
 	super.interact(interactor)
-	
+
 func get_prompt() -> String:
 	if get_tree().get_first_node_in_group(&"packing_inventory") != null:
 		return GameText.get_text("prompt.bag.pickup")

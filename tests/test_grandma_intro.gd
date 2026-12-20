@@ -50,7 +50,7 @@ func test_dialogue_box_steps_through_lines() -> void:
 	check(box.is_open(), "open")
 	check_eq(box.current_index(), 0, "first line")
 	check_eq(box.name_label.text, "Old Lady", "name tag text")
-	check_eq(box.line_label.text, GameText.get_text("screen.grandma.line_1"), "first text")
+	check_eq(box.line_label.get_plain_text(), GameText.get_text("screen.grandma.line_1"), "first text")
 	box.advance()
 	check_eq(box.current_index(), 1, "second line")
 	box.advance()
@@ -98,3 +98,17 @@ func test_step_toward_and_yaw() -> void:
 	check_eq(OldLady.step_toward(Vector3(0, 1, 0), Vector3(0.5, 5, 0), 1.0), Vector3(0.5, 1, 0), "never overshoots")
 	check(absf(OldLady.yaw_to(Vector3.ZERO, Vector3(0, 0, 1))) < 0.001, "+Z is yaw 0")
 	check(absf(OldLady.yaw_to(Vector3.ZERO, Vector3(1, 0, 0)) - PI / 2.0) < 0.001, "+X is a quarter turn")
+
+
+func test_old_lady_leaves_faster_than_she_arrives() -> void:
+	check(OldLady.LEAVE_SPEED > OldLady.WALK_SPEED, "walks away briskly")
+	var lady: OldLady = preload("res://scenes/props/old_lady.tscn").instantiate() as OldLady
+	_add(lady)
+	lady.position = Vector3.ZERO
+	lady.leave(Vector3(5.0, 0.0, 0.0))
+	var seconds: float = 0.0
+	while lady.state == OldLady.State.WALKING_OUT and seconds < 20.0:
+		lady.step(0.05)
+		seconds += 0.05
+	check(seconds < 2.5, "5 m away in under 2.5 s (took %.2f)" % seconds)
+	_free(lady)

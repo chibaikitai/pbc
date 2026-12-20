@@ -29,6 +29,13 @@ var outcome: Outcome = Outcome.IN_PROGRESS
 var urgent_evacuation: bool = false
 ## The player put on the coat from the clothes rack (optional, review text only).
 var wore_coat: bool = false
+## Done at the first try, before any time slip sent the player back: gas, breaker and the
+## stairs only score when they were. Default true: a run without a time slip.
+var gas_first_try: bool = true
+var breaker_first_try: bool = true
+var stairs_first_try: bool = true
+## How long the run took until the Game Clear, in seconds; negative: not measured (no time points).
+var clear_seconds: float = -1.0
 
 
 ## True if the player got through the quake without being hit by the hazard.

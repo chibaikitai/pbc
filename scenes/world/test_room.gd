@@ -17,12 +17,13 @@ const MISSION_TEXT_SIZE: int = 22
 @onready var objective_label: Label = %ObjectiveLabel
 var gas_puzzle: Control
 var breaker_puzzle: BreakerPuzzle
+const QUAKE_ALERT_BOTTOM: float = 0.4 ## the quake alert uses the screen above this height (0..1)
 var quake_alert: VBoxContainer
 var quake_hint: Label
 ## The one-line mission strip at the top left: chip ("Mission 1-1") and the current objective.
 var mission_panel: PanelContainer
 var mission_chip: Label
-var mission_text: Label
+var mission_text: KeywordLabel
 ## The game starts outside the building: until the player walks into their flat (HomeArrival),
 ## the PREP objective says "go to your home" (top left), then "pack your emergency bag" until the
 ## bag is packed; after that the banner is empty until the quake. Local to this controller.
@@ -30,6 +31,12 @@ var home_reached: bool = true
 ## True once the Mission 2 message screen (Screen 13) was shown; the top-left Mission 2 waits for it.
 ## It starts over with PREP (a new run, or the time slip).
 var mission2_shown: bool = false
+## True once the Mission 1-2 message screen was shown (a step into the flat); the top-left Mission 1-2
+## waits for it, like Mission 2 does. Without a HomeArrival (another level) it starts true.
+var mission12_shown: bool = false
+## True once the Mission 1-1 message screen was shown (Game Start, after the title and the old lady);
+## the top-left Mission 1-1 waits for it. A reloaded run that skips the title starts with it shown.
+var mission11_shown: bool = false
 ## True once the player has stepped out of the building after the quake (TownEvacuation): Mission 3
 ## (go to the shelter) starts then, not when the breaker, gas and bag are done. Reset with PREP.
 var stepped_out: bool = false
@@ -56,6 +63,8 @@ func _ready() -> void:
 			bed.connect(&"woke_up", _update_quake_alert)
 	_connect_home_arrival()
 	screen_flow.step_changed.connect(_on_step_changed)
+	# "Play Again" starts straight at the Mission 1-1 screen, before this controller connected.
+	mission11_shown = screen_flow.current_step == ScreenFlow.Step.MISSION1_INTRO
 	# [M] inside Profile / Bag / Guide jumps to the mission screen.
 	$ExplorationUI.mission_key_provider = _mission_screen_key
 	var entrance: EntranceExitTrigger = get_tree().get_first_node_in_group(EntranceExitTrigger.GROUP) \
@@ -84,6 +93,7 @@ func _ready() -> void:
 func _connect_home_arrival() -> void:
 	var arrival: HomeArrival = get_tree().get_first_node_in_group(HomeArrival.GROUP) as HomeArrival
 	if arrival == null:
+		mission12_shown = true
 		return
 	home_reached = arrival.reached
 	arrival.arrived.connect(_on_home_arrived)
@@ -95,6 +105,12 @@ func _on_home_arrived() -> void:
 
 
 func _on_step_changed(step: ScreenFlow.Step) -> void:
+	if step == ScreenFlow.Step.MISSION1_INTRO and not mission11_shown:
+		mission11_shown = true
+		_on_state_changed()
+	if step == ScreenFlow.Step.MISSION1_2_INTRO and not mission12_shown:
+		mission12_shown = true
+		_on_state_changed()
 	if step == ScreenFlow.Step.MISSION2_INTRO and not mission2_shown:
 		mission2_shown = true
 		_on_state_changed()
@@ -143,7 +159,7 @@ func _update_quake_alert() -> void:
 		quake_alert = _build_quake_alert()
 		$HUD.add_child(quake_alert)
 	quake_alert.visible = urgent
-	objective_label.visible = not urgent
+	objective_label.visible = not urgent and not debrief_layer.visible
 	# In bed the way out is [E]; once up, the protective action is crouching.
 	if _player_is_in_bed():
 		quake_hint.text = GameText.format("objective.quake_leave_bed_hint", [InputLabels.for_action(&"interact")])
@@ -158,10 +174,13 @@ func _player_is_in_bed() -> bool:
 	return false
 
 
-## A centered column: the instruction (large, red) and the crouch key hint (small).
+## A centered column: the instruction (large, red) and the crouch key hint (small). It fills only
+## the upper part of the screen so it stays clear of the interaction prompt under the crosshair.
 func _build_quake_alert() -> VBoxContainer:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.anchor_bottom = QUAKE_ALERT_BOTTOM
+	box.offset_bottom = 0.0
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title: Label = _make_alert_label(GameText.get_text("objective.quake_take_cover"), 44, Color(1.0, 0.15, 0.15))
@@ -200,12 +219,16 @@ func _get_objective_text() -> String:
 func _mission_screen_key() -> StringName:
 	var key: StringName = MissionRules.screen_key(_current_mission())
 	if key == &"" and GameState.current_phase == GameState.Phase.PREP:
-		return MissionRules.screen_key(MissionRules.ID_1_1)
+		return MissionRules.screen_key(MissionRules.ID_1_2 if home_reached else MissionRules.ID_1_1)
 	return key
 
 
 func _current_mission() -> String:
-	return MissionRules.mission_id(GameState.current_phase, home_reached, GameState.bag_packed,
+	# Nothing at the top left before the Mission 1-1 screen (title, old lady).
+	if GameState.current_phase == GameState.Phase.PREP and not mission11_shown:
+		return MissionRules.NONE
+	# Mission 1-2 starts with its own screen, a step into the flat: until then it is still 1-1.
+	return MissionRules.mission_id(GameState.current_phase, home_reached and mission12_shown, GameState.bag_packed,
 			mission2_shown, stepped_out, _leak_cause(), _elevator_slip())
 
 
@@ -226,12 +249,14 @@ func _update_mission_strip() -> void:
 	if mission_panel == null:
 		_build_mission_strip()
 	var mission: String = _current_mission()
-	mission_panel.visible = mission != MissionRules.NONE
-	if mission == MissionRules.NONE:
+	# The result screen (Screen 20) hides the strip: it would show through the backdrop behind
+	# the run time in the top-left corner.
+	mission_panel.visible = mission != MissionRules.NONE and not debrief_layer.visible
+	if not mission_panel.visible:
 		return
 	# "Mission 1-1: Go Home" -> the chip keeps only "Mission 1-1".
 	mission_chip.text = GameText.get_text(MissionRules.title_key(mission)).split(":")[0]
-	mission_text.text = GameText.get_text(MissionRules.objective_key(mission))
+	mission_text.set_marked_text(GameText.get_marked(MissionRules.objective_key(mission)))
 
 
 func _build_mission_strip() -> void:
@@ -260,9 +285,10 @@ func _build_mission_strip() -> void:
 	mission_chip.add_theme_color_override("font_color", MISSION_ACCENT)
 	mission_chip.add_theme_font_size_override("font_size", MISSION_CHIP_SIZE)
 	row.add_child(mission_chip)
-	mission_text = Label.new()
-	mission_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mission_text.add_theme_font_size_override("font_size", MISSION_TEXT_SIZE)
+	mission_text = KeywordLabel.new()
+	# One line, as wide as its text (the strip grows with it).
+	mission_text.autowrap_mode = TextServer.AUTOWRAP_OFF
+	mission_text.set_font_size(MISSION_TEXT_SIZE)
 	row.add_child(mission_text)
 	$HUD.add_child(mission_panel)
 
@@ -360,10 +386,15 @@ func _show_debrief() -> void:
 	# Screen 20: the scores come from the recorded run data through the shared Scoring code.
 	var packed: Array[String] = GameState.packed_items
 	var record: ResponseRecord = GameState.get_response_record()
-	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome)
-	debrief_layer.visible = true
-	# The result screen is opaque: ScreenFlow stops drawing the 3D world behind it.
+	record.clear_seconds = screen_flow.run_seconds()
+	# The result screen is opaque: ScreenFlow stops drawing the 3D world behind it, and stops
+	# the run clock, so the time shown is the final one.
 	screen_flow.show_final_result_backdrop()
+	debrief_ui.show_result(Scoring.calculate_final(packed, record), record.outcome,
+			screen_flow.run_seconds())
+	debrief_layer.visible = true
+	_update_mission_strip()
+	objective_label.visible = false
 	player.can_move = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

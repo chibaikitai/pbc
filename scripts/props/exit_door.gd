@@ -88,6 +88,17 @@ func _evacuation_ready() -> bool:
 	return evacuation_ready(has_bag)
 
 
+## The entrance door cannot be used while the ground shakes (QUAKE), open or shut: leaving
+## mid-shake is not allowed. A door that is already open stays as it is; it just cannot be toggled.
+static func locked_during_quake(is_entrance_door: bool, is_quake: bool) -> bool:
+	return is_entrance_door and is_quake
+
+
+func _is_quake_locked() -> bool:
+	var quake: bool = GameState.current_phase == GameState.Phase.QUAKE
+	return locked_during_quake(requires_evacuation_prep, quake)
+
+
 ## The door is locked: it is the entrance door, the quake is over, it is still shut, and the
 ## player is not ready to evacuate.
 func _is_locked_for_prep() -> bool:
@@ -98,6 +109,8 @@ func _is_locked_for_prep() -> bool:
 func get_prompt() -> String:
 	if not is_interactable:
 		return ""
+	if _is_quake_locked():
+		return GameText.get_text("prompt.door.no_exit_quake")
 	if _is_locked_for_prep():
 		return GameText.get_text("prompt.door.not_ready")
 	if trigger_evacuation:
@@ -114,7 +127,7 @@ func get_prompt() -> String:
 func interact(interactor: Node) -> void:
 	if not is_interactable:
 		return
-	if _is_locked_for_prep():
+	if _is_quake_locked() or _is_locked_for_prep():
 		return
 	if trigger_evacuation:
 		if GameState.current_phase in [GameState.Phase.MITIGATION, GameState.Phase.EVACUATION]:
