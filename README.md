@@ -7,7 +7,8 @@ evacuation shelter (the primary-school gym).
 
 - **Engine:** Godot 4.8, GDScript only (Jolt Physics)
 - **Target:** single-threaded WebGL 2.0 web build (`gl_compatibility` renderer)
-- **Player text:** English only
+- **Player text:** English and Japanese (switch on the title screen)
+- **Version:** 1.0.0, the end-of-course release of the 3-day PBC (Programming Boot Camp). Play it at <https://moshimobousai.vercel.app>; changes are listed in [CHANGELOG.md](CHANGELOG.md).
 - **Rules for the team:** [CLAUDE.md](CLAUDE.md) (short) and [docs/GODOT_RULES.md](docs/GODOT_RULES.md) (full). Read them before you edit.
 
 ## Run it
