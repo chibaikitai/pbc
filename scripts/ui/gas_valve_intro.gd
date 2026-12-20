@@ -1,7 +1,7 @@
 class_name GasValveIntro
 extends Control
 ## The overview shown before the gas valve mini-game (Screen 15) starts: three illustrated steps
-## (grab, spin, lock at 100%) and a looping demo of the valve being closed. Everything is drawn in
+## (grab, turn clockwise, close at 100%) and a looping demo of the valve being closed. Everything is drawn in
 ## code with the minigame's own look, so it needs no image files. It only reports `start_pressed`
 ## or `cancelled`; GasValvePuzzle decides what happens next. Pure helpers are static and tested.
 
@@ -12,12 +12,11 @@ const CREAM: Color = Color("fff0d0")
 const GREEN: Color = Color("68e6a4")
 const BRASS: Color = Color("b89a75")
 const PANEL: Color = Color("1a3238")
-const RING_COLORS: Array[Color] = [Color("c0a47b"), Color("a8a9a1"), Color("ba9575")]
 ## Seconds one run of the demo takes before it starts over.
 const DEMO_SECONDS: float = 9.0
-## The demo spins the outer ring from this angle to this angle (radians).
+## The demo shows two full clockwise turns.
 const DEMO_FROM: float = -2.2
-const DEMO_TO: float = 0.6
+const DEMO_TRAVEL: float = TAU * 2.0
 ## Seconds into the demo: cursor arrives, presses, spins until DEMO_SPIN_END, then the dial locks.
 const DEMO_PRESS_AT: float = 1.6
 const DEMO_SPIN_START: float = 2.0
@@ -90,7 +89,7 @@ static func spin_amount(t: float) -> float:
 
 ## The demo dial's angle at `t`.
 static func demo_angle(t: float) -> float:
-	return lerpf(DEMO_FROM, DEMO_TO, spin_amount(t))
+	return DEMO_FROM + DEMO_TRAVEL * spin_amount(t)
 
 
 ## True from the moment the demo dial locks until the loop restarts.
@@ -106,9 +105,7 @@ static func demo_pressed(t: float) -> bool:
 
 ## The percent the demo dial shows at `t` (the real minigame's formula; 100 once locked).
 static func demo_percent(t: float) -> int:
-	if demo_locked(t):
-		return 100
-	return GasValveRules.percent(demo_angle(t), DEMO_TO)
+	return GasValveRules.percent(spin_amount(t))
 
 
 # --- Drawing ---------------------------------------------------------------------------------
@@ -154,42 +151,47 @@ func _draw_step_card(font: Font, s: float, card: Rect2, index: int) -> void:
 	var wave: float = 0.5 + 0.5 * sin(elapsed * 2.6 + float(index))
 	match index:
 		0:
-			_draw_dial(center, radius, [0.5, 1.2, 2.3], [false, false, false], 0, s)
+			draw_wheel(self, center, radius, 0.5, false, true)
 			_draw_cursor(center + Vector2.from_angle(0.5) * radius * 0.8 + Vector2(0.0, -4.0 * s * wave), s, true)
-			draw_arc(center, radius * 0.8, 0.0, TAU, 48, Color(1.0, 0.95, 0.7, 0.2 + 0.3 * wave), 5.0 * s, true)
 		1:
-			var a: float = -1.4 + 2.2 * (0.5 + 0.5 * sin(elapsed * 1.6))
-			_draw_dial(center, radius, [a, 1.2, 2.3], [false, false, false], 0, s)
-			draw_arc(center, radius * 0.8 + 14.0 * s, -1.6, 1.0, 32, Color(1.0, 0.95, 0.7, 0.9), 3.0 * s, true)
-			var tip: Vector2 = center + Vector2.from_angle(1.0) * (radius * 0.8 + 14.0 * s)
-			var dir: Vector2 = Vector2.from_angle(1.0 + PI / 2.0)
-			draw_colored_polygon(PackedVector2Array([tip + dir * 9.0 * s, tip + dir.rotated(2.6) * 9.0 * s, tip + dir.rotated(-2.6) * 9.0 * s]), Color(1.0, 0.95, 0.7))
-			_draw_cursor(center + Vector2.from_angle(a) * radius * 0.8, s, true)
-			_text(font, "%d%%" % int(lerpf(20.0, 92.0, 0.5 + 0.5 * sin(elapsed * 1.6))), Vector2(card.position.x + card.size.x * 0.72, center.y + 10.0 * s), 28.0 * s, CREAM)
+			var angle: float = elapsed * 2.5
+			draw_wheel(self, center, radius, angle, false, true)
+			draw_clockwise_arrow(self, center, radius * 1.13, CREAM)
+			_draw_cursor(center + Vector2.from_angle(angle) * radius * 0.8, s, true)
 		_:
-			_draw_dial(center, radius, [0.9, 1.2, 2.3], [true, false, false], 0, s)
-			draw_circle(center + Vector2(radius * 0.95, -radius * 0.85), radius * 0.2 + 2.0 * s * wave, GREEN)
-			draw_line(center + Vector2(radius * 0.86, -radius * 0.85), center + Vector2(radius * 0.94, -radius * 0.77), Color("0d2a22"), 3.0 * s)
-			draw_line(center + Vector2(radius * 0.94, -radius * 0.77), center + Vector2(radius * 1.06, -radius * 0.95), Color("0d2a22"), 3.0 * s)
+			draw_wheel(self, center, radius, 0.5, true, false)
 			_text(font, "100%", Vector2(card.position.x + card.size.x * 0.72, center.y + 10.0 * s), 28.0 * s, GREEN)
 	var key: String = "screen.gas.intro.step_%d" % (index + 1)
 	_text(font, GameText.get_text(key + "_title"), card.position + Vector2(card.size.x * 0.06, card.size.y * 0.76), 24.0 * s, GREEN if index == 2 else Color("f6c99e"))
 	draw_multiline_string(font, card.position + Vector2(card.size.x * 0.06, card.size.y * 0.86), GameText.get_text(key + "_body"), HORIZONTAL_ALIGNMENT_LEFT, card.size.x * 0.88, maxi(9, int(13.0 * s)), 2, CREAM)
 
 
-## Three rings with a mark each (`angles`); `locked` rings are green. `grabbed` rings glow.
-func _draw_dial(center: Vector2, radius: float, angles: Array, locked: Array, grabbed: int, s: float) -> void:
-	draw_circle(center, radius * 1.08, Color("17272e"))
-	draw_arc(center, radius * 1.03, 0.0, TAU, 64, Color("d59f69"), radius * 0.07, true)
-	for i: int in 3:
-		var r: float = radius * GasValveRules.RING_RADIUS_FRACTIONS[i]
-		var color: Color = GREEN if locked[i] else RING_COLORS[i]
-		draw_arc(center, r, 0.0, TAU, 64, Color("14262b"), radius * 0.2, true)
-		draw_arc(center, r, 0.0, TAU, 64, color.darkened(0.3), radius * 0.15, true)
-		draw_arc(center, r, 0.0, TAU, 64, color, radius * 0.05, true)
-		var mark: Vector2 = Vector2.from_angle(float(angles[i]))
-		draw_line(center + mark * (r - radius * 0.1), center + mark * (r + radius * 0.1), Color("fff1c7"), radius * 0.06, true)
-	draw_circle(center, radius * 0.1, Color("dfbe86"))
+## Shared wheel art keeps the tutorial illustrations consistent with the playable valve.
+static func draw_wheel(canvas: CanvasItem, center: Vector2, radius: float, angle: float, closed: bool, highlighted: bool) -> void:
+	var metal: Color = GREEN if closed else Color("c9a575")
+	canvas.draw_circle(center, radius, Color("17272e"), true, -1.0, true)
+	if highlighted or closed:
+		canvas.draw_arc(center, radius * 0.93, 0.0, TAU, 96, Color(metal, 0.38), radius * 0.13, true)
+	for spoke: int in 5:
+		var direction: Vector2 = Vector2.from_angle(angle + TAU * float(spoke) / 5.0)
+		canvas.draw_line(center, center + direction * radius * 0.81, metal.darkened(0.33), radius * 0.14, true)
+		canvas.draw_line(center, center + direction * radius * 0.81, metal, radius * 0.045, true)
+	canvas.draw_arc(center, radius * 0.80, 0.0, TAU, 96, metal.darkened(0.30), radius * 0.18, true)
+	canvas.draw_arc(center, radius * 0.84, 0.0, TAU, 96, metal, radius * 0.07, true)
+	var mark: Vector2 = Vector2.from_angle(angle)
+	canvas.draw_line(center + mark * radius * 0.71, center + mark * radius * 0.89, CREAM, radius * 0.07, true)
+	canvas.draw_circle(center, radius * 0.19, Color("253b3e"), true, -1.0, true)
+	canvas.draw_circle(center, radius * 0.11, metal, true, -1.0, true)
+
+
+static func draw_clockwise_arrow(canvas: CanvasItem, center: Vector2, radius: float, color: Color) -> void:
+	var end_angle: float = 0.35
+	var tip: Vector2 = center + Vector2.from_angle(end_angle) * radius
+	var forward: Vector2 = Vector2.from_angle(end_angle + PI * 0.5)
+	var side: Vector2 = Vector2.from_angle(end_angle) * radius * 0.105
+	var base: Vector2 = tip - forward * radius * 0.20
+	canvas.draw_arc(center, radius, -1.25, end_angle - 0.10, 48, color, radius * 0.055, true)
+	canvas.draw_colored_polygon(PackedVector2Array([tip, base - side, base + side]), color)
 
 
 func _draw_cursor(tip: Vector2, s: float, pressed: bool) -> void:
@@ -212,8 +214,10 @@ func _draw_demo(font: Font, s: float, panel: Rect2) -> void:
 	var radius: float = panel.size.y * 0.36
 	var locked: bool = demo_locked(t)
 	var angle: float = demo_angle(t)
-	_draw_dial(center, radius, [angle, 1.3, 2.4], [locked, false, false], 0, s)
-	# The cursor: glides to the outer ring, presses, follows the dial, lets go at the lock.
+	draw_wheel(self, center, radius, angle, locked, demo_pressed(t))
+	if not locked:
+		draw_clockwise_arrow(self, center, radius * 1.12, CREAM)
+	# The cursor: glides to the wheel rim, presses, follows the dial, lets go at the lock.
 	var m: float = fposmod(t, DEMO_SECONDS)
 	var ring: float = radius * 0.8
 	var rest: Vector2 = center + Vector2(radius * 1.9, radius * 0.7)
@@ -233,9 +237,9 @@ func _draw_demo(font: Font, s: float, panel: Rect2) -> void:
 	draw_rect(bar, Color("10272c"))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(percent) / 100.0, bar.size.y)), color)
 	_text(font, GameText.get_text("screen.gas.closed_state" if locked else "screen.gas.drag_hint"), Vector2(bx, panel.position.y + panel.size.y * 0.86), 15.0 * s, Color("b6c9be"))
-	# Gas gauge: the flow drops by a third when the dial locks.
+	# Gas flow fades as the valve closes.
 	var gauge: Rect2 = Rect2(panel.position + Vector2(panel.size.x * 0.80, panel.size.y * 0.2), Vector2(panel.size.x * 0.07, panel.size.y * 0.62))
-	var gas: float = GasValveRules.gas_fraction(1 if locked else 0)
+	var gas: float = 1.0 - spin_amount(t)
 	draw_rect(gauge.grow(3.0 * s), Color("b88158"))
 	draw_rect(gauge, Color("122429"))
 	draw_rect(Rect2(gauge.position + Vector2(0.0, gauge.size.y * (1.0 - gas)), Vector2(gauge.size.x, gauge.size.y * gas)), Color("c7b88c"))
