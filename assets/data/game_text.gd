@@ -63,6 +63,12 @@ const TEXT: Dictionary[String, String] = {
 	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Mission    [%s] Phone",
 	"screen.shortcut_bar_no_bag": "[%s] Profile    [%s] Guide    [%s] Mission    [%s] Phone",
 
+	# Loading screen: shown after Game Start while the world is drawn for the first time.
+	"screen.loading.label": "PLEASE WAIT",
+	"screen.loading.title": "Loading...",
+	"screen.loading.tip": "Preparing the town. This can take a while the first time.",
+	"screen.loading.progress": "%d%%",
+
 	# Title screen (Screen 01, #2). The hints take key names from InputLabels.
 	"screen.title.label": "EARTHQUAKE SURVIVAL",
 	"screen.title.title": "MOSHIMO",
