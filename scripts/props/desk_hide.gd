@@ -1,8 +1,8 @@
 class_name DeskHide
 extends Interactable
 ## The study desk as a place to take cover without crouching. Aiming at it shows
-## "[E] Hide under the desk"; [E] moves the view under the desk (ViewFocus) with
-## "[E] Come out from under the desk" in the middle of the screen. While the player is hiding
+## "[E] Hide under the desk"; [E] moves the view under the desk (ViewFocus); [E] again comes out
+## (no text is shown while hiding). While the player is hiding
 ## (`player.is_hiding`) the quake counts it as taking cover (QuakeController). It works before
 ## and during the quake (PREP, QUAKE). When the quake ends the player is put back where they stood
 ## and the screen flow takes over the freeze. It never changes GameState.
@@ -69,7 +69,6 @@ func interact(interactor: Node) -> void:
 	var yaw: float = global_transform.basis.get_euler().y + PI + deg_to_rad(view_yaw_offset_deg)
 	_focus.enter(player, point.global_position, yaw, hide_head_y)
 	player.set("is_hiding", true)
-	_focus.set_prompt(GameText.get_text("prompt.desk.come_out"))
 	super.interact(interactor)
 
 

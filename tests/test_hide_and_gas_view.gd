@@ -8,7 +8,7 @@ const PlayerScene: PackedScene = preload("res://scenes/player/player.tscn")
 
 func test_texts_are_the_requested_english() -> void:
 	check_eq(GameText.get_text("prompt.desk.hide"), "[E] Hide under the desk", "aiming at the desk")
-	check_eq(GameText.get_text("prompt.desk.come_out"), "[E] Come out from under the desk", "under the desk")
+	check(not GameText.has_text("prompt.desk.come_out"), "no prompt while hiding under the desk")
 	check_eq(GameText.get_text("prompt.gas.inspect"), "[E] Inspect inside", "aiming into the cabinet")
 	check_eq(GameText.get_text("prompt.gas.view_wait"), "[E] Close it when an earthquake happens", "before the quake")
 	check_eq(GameText.get_text("prompt.gas.view_close"), "[E] Close the gas valve", "after the quake")
