@@ -132,6 +132,8 @@ const FIRE_TEXT_DELAY: float = 1.5
 
 ## Seconds between continuing from Screen 10 and the phone alert.
 const PHONE_ALERT_DELAY: float = 1.0
+## Seconds from calling the elevator on 1F until the friend's Chat App message arrives.
+const FRIEND_MESSAGE_DELAY: float = 1.0
 ## Debug jumps (debug builds only: the editor and `godot --path .`, never the exported release
 ## build). Each key opens one screen from free exploration. F5 (force the quake) is in
 ## QuakeController. Keep this table, docs/GODOT_RULES.md and README.md in step.
@@ -181,6 +183,8 @@ var _free_phone_out: bool = false
 ## The friend's message: true from calling the elevator on 1F until it is shown, and once shown
 ## (it comes once per run).
 var _friend_message_pending: bool = false
+## Counts down FRIEND_MESSAGE_DELAY after the call; the message waits for it.
+var _friend_message_delay_left: float = 0.0
 ## True while a mission screen opened with [M] is up (see review_mission()).
 var _reviewing_mission: bool = false
 var _friend_message_shown: bool = false
@@ -190,6 +194,8 @@ var _grandma: OldLady = null
 var _mission3_pending: bool = false
 ## True while the townspeople are held still (see crowd_should_hold()).
 var _crowd_held: bool = false
+## Plays the sound effects (created in _ready, see SoundDirector).
+var _sounds: SoundDirector = null
 ## True from continuing the mission after a time slip until the player steps out again: the gas
 ## door, the valve and the breaker that are still on glow red now and then (LeakHintRules).
 var _leak_hint_on: bool = false
@@ -206,6 +212,10 @@ var run_clock: RunClock = RunClock.new()
 
 func _ready() -> void:
 	message_screen.continued.connect(_on_message_continued)
+	_sounds = SoundDirector.new()
+	_sounds.player = player
+	_sounds.title_open = Callable(self, &"_is_title_open")
+	add_child(_sounds)
 	smartphone.alert_closed.connect(_on_phone_alert_closed)
 	smartphone.message_closed.connect(_on_phone_message_closed)
 	smartphone.phone_closed.connect(_on_phone_closed)
@@ -263,6 +273,7 @@ func go_to(step: Step) -> void:
 	if step == Step.HOME_FIRE:
 		_slip_running = true
 		_set_slip_by_elevator(false)
+		_sounds.set_fire(true)
 		_show_home_fire()
 		return
 	if step == Step.ELEVATOR_SLIP:
@@ -278,6 +289,7 @@ func go_to(step: Step) -> void:
 	if step == Step.TIME_REWIND:
 		_put_phone_away()
 		_freeze_player(true)
+		_sounds.play_rewind()
 		time_rewind_screen.start()
 		return
 	var key: StringName = _message_key(step)
@@ -309,6 +321,10 @@ func last_slip_by_elevator() -> bool:
 func _set_slip_by_elevator(value: bool) -> void:
 	_slip_by_elevator = value
 	get_tree().call_group(ProfileScreen.GROUP, &"set_elevator_slip", value)
+
+
+func _is_title_open() -> bool:
+	return title_screen.visible
 
 
 func _enter_gameplay_step(step: Step) -> void:
@@ -572,8 +588,10 @@ func _process(delta: float) -> void:
 			_mission12_shown = true
 			go_to(Step.MISSION1_2_INTRO)
 	# The friend's message waits until the player explores and the phone is fully put away.
-	if _friend_message_pending and _player_is_exploring() and not smartphone.visible \
-			and not _alert_pending:
+	if _friend_message_pending:
+		_friend_message_delay_left -= delta
+	if _friend_message_pending and _friend_message_delay_left <= 0.0 and _player_is_exploring() \
+			and not smartphone.visible and not _alert_pending:
 		go_to(Step.FRIEND_MESSAGE)
 	if _alert_pending:
 		_alert_delay_left -= delta
@@ -671,6 +689,7 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		get_tree().call_group(FireGlow.GROUP, &"stop")
 		get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
 		time_rewind_screen.stop()
+		_sounds.set_fire(false)
 		_stop_leak_hint()
 		_home_fire_cause = HomeFire.Cause.NONE
 		_home_fire_armed = false
@@ -698,6 +717,7 @@ func _on_elevator_called(floor_num: int) -> void:
 	if GameState.current_phase != GameState.Phase.PREP:
 		return
 	_friend_message_pending = true
+	_friend_message_delay_left = FRIEND_MESSAGE_DELAY
 	# A free-mode phone slides away first; the message follows once it is gone.
 	_put_phone_away()
 
@@ -942,10 +962,12 @@ func _on_time_slip_black() -> void:
 	get_tree().call_group(ElevatorController.GROUP, &"reset_after_time_slip")
 	# The way down the stairs is open again (the descent was finished before the slip).
 	get_tree().call_group(EmergencyStairs.GROUP, &"reset_after_time_slip")
-	# The townspeople are back where they stood after the quake, not yet evacuating; they run
-	# again once the player reaches the ground floor.
-	get_tree().call_group(TownEvacuation.GROUP, &"reset_after_time_slip")
 	GameState.rewind_to_mitigation(_slip_by_elevator)
+	# The townspeople start over (walking their loops) and run again once the player next
+	# reaches the ground floor. After the rewind: it can change the phase (back to
+	# MITIGATION, and on to EVACUATION when everything is done) while the player still
+	# stands in the town, which must not start the crowd again at once.
+	get_tree().call_group(TownEvacuation.GROUP, &"reset_after_time_slip")
 	_alert_pending = false
 	_home_fire_armed = false
 	# The entrance door shuts again, so the player has to open it to leave once more.

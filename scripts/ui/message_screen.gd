@@ -24,7 +24,7 @@ const DEFAULT_TITLE_SIZE: int = 38
 
 func _ready() -> void:
 	visible = false
-	prompt_label.text = GameText.format("screen.continue_prompt", [InputLabels.for_action(&"interact")])
+	prompt_label.text = InteractInput.screen_prompt("screen.continue_prompt")
 
 
 ## body: one key point per line. body and goal may mark key words with [kw]...[/kw] (KeywordText).
@@ -36,7 +36,7 @@ func _ready() -> void:
 ##   "title_color" / "title_size" / "title_outline" make the title stand out (e.g. GAME OVER)
 func show_message(title: String, body: String, prompt_key: String = "screen.continue_prompt",
 		style: Dictionary = {}) -> void:
-	prompt_label.text = GameText.format(prompt_key, [InputLabels.for_action(&"interact")])
+	prompt_label.text = InteractInput.screen_prompt(prompt_key)
 	var label: String = str(style.get("label", ""))
 	label_chip.text = label
 	label_chip.visible = label != ""
@@ -52,6 +52,7 @@ func show_message(title: String, body: String, prompt_key: String = "screen.cont
 	goal_panel.visible = goal != ""
 	goal_heading.text = GameText.get_text("screen.goal_heading")
 	goal_label.set_marked_text(goal)
+	GameSounds.play_once(self, &"notify")
 	visible = true
 
 

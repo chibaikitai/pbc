@@ -190,7 +190,7 @@ static func draw_clockwise_arrow(canvas: CanvasItem, center: Vector2, radius: fl
 	var forward: Vector2 = Vector2.from_angle(end_angle + PI * 0.5)
 	var side: Vector2 = Vector2.from_angle(end_angle) * radius * 0.105
 	var base: Vector2 = tip - forward * radius * 0.20
-	canvas.draw_arc(center, radius, -2.35, end_angle - 0.10, 48, color, radius * 0.055, true)
+	canvas.draw_arc(center, radius, -1.25, end_angle - 0.10, 48, color, radius * 0.055, true)
 	canvas.draw_colored_polygon(PackedVector2Array([tip, base - side, base + side]), color)
 
 

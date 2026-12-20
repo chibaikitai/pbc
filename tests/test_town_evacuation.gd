@@ -234,6 +234,26 @@ func test_reset_before_any_evacuation_walks_again() -> void:
 	state.free()
 
 
+## After a time slip the trigger's overlap list is stale (the player stood in the town and was
+## moved back into the building): a phase change must not start the crowd until the player
+## walks into the trigger again.
+func test_after_a_slip_only_walking_in_again_starts_the_crowd() -> void:
+	var state: Node = GameStateScript.new()
+	state.set_phase(GameStateScript.Phase.EVACUATION)
+	var controller: TownEvacuation = _new_controller(state)
+	var player: CharacterBody3D = _new_player()
+	controller._on_body_entered(player)
+	check(controller.started, "started when the player came down")
+	controller.reset_after_time_slip()
+	check(not controller.started and controller._wait_for_entry, "waits for the player after the slip")
+	state.set_phase(GameStateScript.Phase.MITIGATION)
+	state.set_phase(GameStateScript.Phase.EVACUATION)
+	check(not controller.started, "the rewind's phase changes do not start it")
+	controller._on_body_entered(player)
+	check(controller.started and not controller._wait_for_entry, "walking in again does")
+	player.free()
+	_free(controller)
+	state.free()
 ## While a mission screen or a phone notification is open the crowd is held still
 ## (ScreenFlow -> TownEvacuation.hold_crowd -> Pedestrian.set_held); released, they carry on.
 func test_held_pedestrian_does_not_move() -> void:

@@ -57,6 +57,7 @@ const TEXT: Dictionary[String, String] = {
 	"screen.start_prompt": "[%s] Start",
 	"screen.goal_heading": "YOUR GOAL",
 	"screen.results_prompt": "[%s] See Results",
+	"screen.click_suffix": "   (or click)",
 	"screen.close_hint": "Press [%s] again to close",
 	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
 	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Mission    [%s] Phone",
@@ -114,6 +115,12 @@ const TEXT: Dictionary[String, String] = {
 	# Clothes rack coat
 	"prompt.coat.wear": "[E] Put On Coat",
 	"notice.coat.worn": "You put on the coat.",
+
+	# Shoes (taken off at the genkan, put on again after the quake) and broken glass
+	"prompt.shoes.wear": "[E] Put On Shoes",
+	"notice.shoes.off": "You took off your shoes.",
+	"notice.shoes.on": "You put on your shoes.",
+	"notice.glass.cut": "You stepped on broken glass! Put your shoes on first.",
 
 	# Apartment exit door
 	"prompt.door.open": "[E] Open Door",

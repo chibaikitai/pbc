@@ -3,6 +3,8 @@ extends Control
 
 signal finished(success: bool)
 
+const ValveSounds = preload("res://scripts/props/game_sounds.gd")
+
 @onready var intro: GasValveIntro = $Intro
 
 var intro_active: bool = false
@@ -62,6 +64,7 @@ func _on_intro_cancelled() -> void:
 
 func _begin_wheel() -> void:
 	intro_active = false
+	ValveSounds.play_once(self, &"minigame_start")
 	required_turns = randi_range(GasValveRules.MIN_TURNS, GasValveRules.MAX_TURNS)
 	rotation_travel = 0.0
 	dragging = false
@@ -116,6 +119,7 @@ func drag_to(point: Vector2) -> void:
 					rotation_travel = required_rotation
 					solved = true
 					dragging = false
+					ValveSounds.play_once(self, &"minigame_complete")
 			_previous_angle = next_angle
 			_has_pointer_angle = true
 	queue_redraw()

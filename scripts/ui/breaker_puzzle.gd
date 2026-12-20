@@ -201,6 +201,7 @@ func start_puzzle(skip_overview: bool = false) -> void:
 ## The overview's Start: the board opens and the current fills the routes.
 func _begin_board() -> void:
 	overview_active = false
+	GameSounds.play_once(self, &"minigame_start")
 	_time = 0.0
 	_fill_start = 0.0
 	_intro = true
@@ -228,6 +229,8 @@ func flip_switch(cell: int) -> BreakerGrid.FlipResult:
 		if grid.state(i) == BreakerGrid.SwitchState.OPEN:
 			open_before.append(i)
 	var result: BreakerGrid.FlipResult = grid.flip(cell)
+	if grid.is_solved() and result != BreakerGrid.FlipResult.IGNORED:
+		GameSounds.play_once(self, &"minigame_complete")
 	if result == BreakerGrid.FlipResult.IGNORED:
 		if was_burnt and not grid.is_solved():
 			_set_hint(GameText.get_text("screen.breaker.hint_burnt"), WARN_COLOR)
@@ -274,7 +277,7 @@ func _show_success() -> void:
 	title_label.text = GameText.get_text("screen.breaker.success_title")
 	title_label.add_theme_color_override(&"font_color", SUCCESS_COLOR)
 	_set_hint(GameText.get_text("screen.breaker.success_body"), SUCCESS_COLOR)
-	keys_label.text = GameText.format("screen.continue_prompt", [InputLabels.for_action(&"interact")])
+	keys_label.text = InteractInput.screen_prompt("screen.continue_prompt")
 	_success_time = 0.0
 	_success_overlay.visible = true
 	_success_overlay.queue_redraw()
@@ -314,14 +317,15 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and (event as InputEventKey).echo:
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouse:
-		return	# The board handles clicks in _on_board_gui_input.
 	if grid.is_solved():
+		# "[E] Continue (or click)": a left click is also interact (project.godot).
 		if event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
 			if _success_time >= SUCCESS_SKIP_AFTER:
 				_close(true)
 		get_viewport().set_input_as_handled()
 		return
+	if event is InputEventMouse:
+		return	# The board handles clicks in _on_board_gui_input.
 	if event.is_action_pressed(&"ui_cancel") or _is_backspace(event):
 		cancel_puzzle()
 	elif _intro and event.is_pressed():
