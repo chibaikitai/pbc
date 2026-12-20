@@ -54,3 +54,8 @@ Accessed 2026-12-18.
   and its check sheets. https://www.fdma.go.jp/relocation/bousai_manual/e/index.html
 - **[Team items]** The team's 29-item list (`docs/ITEMS.md`), whose correct items come from
   the Asobi Bosai Project emergency bag checklist.
+
+## 日本語版 / Japanese version
+
+[ja/](ja/README.md) has a Japanese draft of every file here (a machine draft, waiting for a native
+speaker to make it natural). The English files are the source: change them first.
