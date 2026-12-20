@@ -273,7 +273,7 @@ func go_to(step: Step) -> void:
 	if step == Step.HOME_FIRE:
 		_slip_running = true
 		_set_slip_by_elevator(false)
-		_sounds.set_fire(true)
+		_sounds.cue_fire_siren()
 		_show_home_fire()
 		return
 	if step == Step.ELEVATOR_SLIP:
@@ -689,7 +689,6 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		get_tree().call_group(FireGlow.GROUP, &"stop")
 		get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
 		time_rewind_screen.stop()
-		_sounds.set_fire(false)
 		_stop_leak_hint()
 		_home_fire_cause = HomeFire.Cause.NONE
 		_home_fire_armed = false
@@ -985,6 +984,7 @@ func _on_time_slip_black() -> void:
 
 
 func _on_time_rewind_finished() -> void:
+	_sounds.finish_rewind()
 	# The mission names what to prevent; the player stays frozen until it is continued.
 	go_to(Step.LEAK_MISSION)
 

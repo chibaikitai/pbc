@@ -18,7 +18,8 @@ const VOLUME_DB: Dictionary = {
 	&"bell": -8.0,
 	&"pickup": -10.0,
 	&"quake": -8.0,
-	&"siren": -24.0,
+	&"siren": -20.0,
+	&"ambulance_siren": -21.0,
 	&"heartbeat": -22.0,
 	&"rewind": -9.0,
 	&"minigame_start": -10.0,
@@ -27,11 +28,11 @@ const VOLUME_DB: Dictionary = {
 }
 
 ## Sounds that loop while they play.
-const LOOPING: Array[StringName] = [&"city", &"quake", &"siren", &"heartbeat", &"stairs"]
+const LOOPING: Array[StringName] = [&"city", &"quake", &"heartbeat", &"stairs"]
 
 const CITY_SECONDS: float = 6.0
 const QUAKE_SECONDS: float = 4.0
-const SIREN_SECONDS: float = 3.0
+const SIREN_SECONDS: float = 4.2
 const HEARTBEAT_SECONDS: float = 0.86
 const STAIRS_SECONDS: float = 0.64
 const REWIND_SECONDS: float = 3.0
@@ -82,7 +83,9 @@ static func _build(id: StringName) -> AudioStreamWAV:
 		&"quake":
 			return _make(_quake(), true)
 		&"siren":
-			return _make(_siren(), true)
+			return _make(_siren(false), false)
+		&"ambulance_siren":
+			return _make(_siren(true), false)
 		&"heartbeat":
 			return _make(_heartbeat(), true)
 		&"rewind":
@@ -255,20 +258,25 @@ static func _quake() -> PackedFloat32Array:
 	return s
 
 
-## A fire engine siren heard from afar: a slow wail between about 450 and 950 Hz, muffled.
-## The wail's period equals the loop length and 700 Hz * 3 s is a whole number of cycles, so it loops.
-static func _siren() -> PackedFloat32Array:
-	var s: PackedFloat32Array = _zeros(SIREN_SECONDS)
-	var depth: float = 250.0
-	var base: float = 700.0
-	var period: float = SIREN_SECONDS
-	for i: int in s.size():
+## A distant vehicle approaches and recedes. The ambulance alternates two notes, while the
+## fire engine sweeps continuously. Integrating pitch into phase avoids clicks between notes.
+static func _siren(ambulance: bool) -> PackedFloat32Array:
+	var samples: PackedFloat32Array = _zeros(SIREN_SECONDS)
+	var phase: float = 0.0
+	for i: int in samples.size():
 		var t: float = float(i) / MIX_RATE
-		var phase: float = TAU_F * (base * t - depth * period / TAU_F * cos(TAU_F * t / period))
-		s[i] = sin(phase) + 0.25 * sin(2.0 * phase)
-	_lowpass(s, 1400.0)
-	_normalize(s, 0.8)
-	return s
+		var progress: float = float(i) / float(samples.size() - 1)
+		var note: float = 610.0 + 220.0 * sin(TAU_F * t / 2.8)
+		if ambulance:
+			var alternate: float = clampf(sin(TAU_F * t / 0.92) * 4.0, -1.0, 1.0)
+			note = 720.0 + 110.0 * alternate
+		var passing_pitch: float = lerpf(1.06, 0.90, smoothstep(0.35, 0.68, progress))
+		phase += TAU_F * note * passing_pitch / MIX_RATE
+		var envelope: float = pow(sin(PI * progress), 2.0)
+		samples[i] = envelope * (sin(phase) + 0.20 * sin(2.0 * phase))
+	_lowpass(samples, 1400.0)
+	_normalize(samples, 0.8)
+	return samples
 
 
 ## A dim heartbeat: "lub-dub" every 0.86 s (about 70 per minute). Starts and ends in silence.

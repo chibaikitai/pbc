@@ -1,16 +1,16 @@
 class_name SoundDirector
 extends Node
-## Plays the game's sound effects at the right moments (GameSounds builds them, SoundRules decides
-## when). ScreenFlow creates one in code. Continuous sounds (city sound outside, heartbeat, quake rumble,
-## fire and street siren, stairs footsteps) are looping AudioStreamPlayers that fade in and out; one-shots
-## (elevator bell, bag pickup, time rewind) go through GameSounds.play_once().
-## Everything is plain 2D audio on the master bus: no 3D audio nodes, no threads.
+## Plays the phase-based ambience and interaction sounds using plain 2D audio players.
 
 ## Seconds a loop takes to fade in or out.
 const FADE_SECONDS: float = 1.0
 const SILENT_DB: float = -60.0
 ## The street side of the entrance when the scene has no EntranceExitTrigger.
 const DEFAULT_ENTRANCE_Z: float = -11.3
+const FIRST_SIREN_DELAY: float = 0.35
+const SIREN_PAUSE_MIN: float = 2.2
+const SIREN_PAUSE_MAX: float = 5.0
+const INDOOR_SIREN_DAMPING_DB: float = 7.0
 
 var player: Node3D
 ## Returns true while the title screen is open (set by ScreenFlow).
@@ -19,7 +19,10 @@ var title_open: Callable = Callable()
 var _loops: Dictionary = {}
 var _wanted: Dictionary = {}
 var _entrance_z: float = DEFAULT_ENTRANCE_Z
-var _fire: bool = false
+var _siren: AudioStreamPlayer
+var _siren_gap: float = FIRST_SIREN_DELAY
+var _next_ambulance: bool = false
+var _rewinding: bool = false
 ## True once the player has reached the gym (the run is over): heartbeat and sirens end.
 var _finished: bool = false
 var _stairs: bool = false
@@ -29,13 +32,15 @@ var _had_count: int = 0
 
 
 func _ready() -> void:
-	for id: StringName in [&"city", &"heartbeat", &"quake", &"siren", &"stairs"]:
+	for id: StringName in [&"heartbeat", &"quake", &"stairs"]:
 		var p: AudioStreamPlayer = AudioStreamPlayer.new()
 		p.stream = GameSounds.stream(id)
 		p.volume_db = SILENT_DB
 		add_child(p)
 		_loops[id] = p
 		_wanted[id] = false
+	_siren = AudioStreamPlayer.new()
+	add_child(_siren)
 	GameState.evacuation_completed.connect(_on_run_finished)
 	GameState.phase_changed.connect(_on_phase_changed)
 	_connect_props.call_deferred()
@@ -69,10 +74,9 @@ func _process(delta: float) -> void:
 	var outside: bool = is_instance_valid(player) \
 			and SoundRules.is_outside(player.global_position, _entrance_z)
 	var title: bool = title_open.is_valid() and bool(title_open.call())
-	_wanted[&"city"] = SoundRules.city_on(outside, title)
 	_wanted[&"heartbeat"] = SoundRules.heartbeat_on(phase, _finished) and not title
 	_wanted[&"quake"] = SoundRules.quake_on(phase)
-	_wanted[&"siren"] = (_fire or SoundRules.street_siren_on(phase, outside, _finished)) and not title
+	_update_siren(delta, SoundRules.sirens_on(phase, _finished) and not title and not _rewinding, outside)
 	_wanted[&"stairs"] = _stairs
 	for id: StringName in _loops:
 		_fade(_loops[id] as AudioStreamPlayer, id, delta)
@@ -92,26 +96,57 @@ func _fade(p: AudioStreamPlayer, id: StringName, delta: float) -> void:
 		p.stop()
 
 
-## The burning home is in view: a fire engine siren from afar, until the clock runs back.
-func set_fire(on: bool) -> void:
-	_fire = on
+func _update_siren(delta: float, active: bool, outside: bool) -> void:
+	if not active:
+		if _siren.playing:
+			_siren.stop()
+		_siren_gap = FIRST_SIREN_DELAY
+		return
+
+	var id: StringName = &"ambulance_siren" if _next_ambulance else &"siren"
+	if _siren.playing:
+		var playing_id: StringName = &"siren" if _next_ambulance else &"ambulance_siren"
+		var volume: float = float(GameSounds.VOLUME_DB[playing_id]) - (0.0 if outside else INDOOR_SIREN_DAMPING_DB)
+		_siren.volume_db = move_toward(_siren.volume_db, volume, 12.0 * delta)
+		return
+
+	_siren_gap -= delta
+	if _siren_gap > 0.0:
+		return
+	_siren.stream = GameSounds.stream(id)
+	_siren.volume_db = float(GameSounds.VOLUME_DB[id]) - (0.0 if outside else INDOOR_SIREN_DAMPING_DB)
+	_siren.pitch_scale = randf_range(0.94, 1.06)
+	_siren.play()
+	_next_ambulance = not _next_ambulance
+	_siren_gap = randf_range(SIREN_PAUSE_MIN, SIREN_PAUSE_MAX)
 
 
-## The time rewind screen starts: the siren ends and the rewind sound plays.
+## Let a passing vehicle be heard promptly when the burning home comes into view.
+func cue_fire_siren() -> void:
+	_siren_gap = minf(_siren_gap, FIRST_SIREN_DELAY)
+
+
 func play_rewind() -> void:
-	_fire = false
+	_rewinding = true
+	_siren.stop()
 	GameSounds.play_once(self, &"rewind")
+
+
+## Place the first pass near the start of the post-slip briefing, even when the player is indoors.
+func finish_rewind() -> void:
+	_rewinding = false
+	_siren_gap = FIRST_SIREN_DELAY
 
 
 func _on_run_finished() -> void:
 	_finished = true
-	_fire = false
 
 
-## A new run starts in PREP: the sounds start over.
 func _on_phase_changed(new_phase: GameState.Phase) -> void:
 	if new_phase == GameState.Phase.PREP:
 		_finished = false
+		_rewinding = false
+		_next_ambulance = false
 
 
 func _on_elevator_arrived(_floor_num: int) -> void:
