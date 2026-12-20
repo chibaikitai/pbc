@@ -25,6 +25,15 @@ static func hide_allowed(phase: int) -> bool:
 	return phase == GameStateScript.Phase.PREP or phase == GameStateScript.Phase.QUAKE
 
 
+## Red like the "EARTHQUAKE!" banner while the ground shakes, so the way to take cover stands out.
+const QUAKE_PROMPT_COLOR: Color = Color(1.0, 0.15, 0.15)
+
+
+## True when the "[E] Hide under the desk" prompt is drawn red (during the quake only).
+static func prompt_is_red(phase: int) -> bool:
+	return phase == GameStateScript.Phase.QUAKE
+
+
 func _ready() -> void:
 	_focus = ViewFocus.new()
 	_focus.name = "Focus"
@@ -34,6 +43,12 @@ func _ready() -> void:
 
 func is_hiding() -> bool:
 	return _focus != null and _focus.is_active()
+
+
+func get_prompt_color() -> Variant:
+	if prompt_is_red(int(GameState.current_phase)):
+		return QUAKE_PROMPT_COLOR
+	return null
 
 
 func get_prompt() -> String:

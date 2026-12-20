@@ -50,8 +50,8 @@ func test_quake_instruction() -> void:
 	check_eq(GameText.get_text("objective.quake_take_cover"), "EARTHQUAKE! Protect yourself!", "quake instruction")
 
 
-func test_quake_crouch_hint() -> void:
-	check_eq(GameText.format("objective.quake_crouch_hint", ["C"]), "[C] Crouch", "crouch hint")
+func test_quake_has_no_crouch_hint() -> void:
+	check(not GameText.has_text("objective.quake_crouch_hint"), "no crouch hint under the quake banner")
 
 
 func test_quake_leave_bed_hint() -> void:

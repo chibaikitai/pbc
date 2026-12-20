@@ -22,6 +22,12 @@ func test_hiding_is_offered_before_and_during_the_quake() -> void:
 	check(not DeskHide.hide_allowed(GameStateScript.Phase.EVACUATION), "not while evacuating")
 
 
+func test_hide_prompt_is_red_only_during_the_quake() -> void:
+	check(DeskHide.prompt_is_red(GameStateScript.Phase.QUAKE), "red while shaking")
+	check(not DeskHide.prompt_is_red(GameStateScript.Phase.PREP), "normal colour in PREP")
+	check(not DeskHide.prompt_is_red(GameStateScript.Phase.MITIGATION), "normal after the quake")
+
+
 func test_view_focus_moves_the_camera_and_gives_it_back() -> void:
 	var player: CharacterBody3D = PlayerScene.instantiate() as CharacterBody3D
 	player.position = Vector3(1.0, 0.0, 2.0)

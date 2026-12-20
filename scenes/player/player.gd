@@ -119,9 +119,27 @@ func _update_interaction_ray() -> void:
 		if prompt != "":
 			current_target = collider
 			prompt_label.text = prompt
+			_set_prompt_color(collider.get_prompt_color())
 			return
 	current_target = null
 	prompt_label.text = ""
+	_set_prompt_color(null)
+
+
+## A prop can ask for its own prompt colour (Interactable.get_prompt_color()), drawn with a dark
+## edge so it reads over the 3D view; null puts the normal look back.
+func _set_prompt_color(color: Variant) -> void:
+	if color is Color:
+		prompt_label.add_theme_color_override(&"font_color", color as Color)
+		prompt_label.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0))
+		prompt_label.add_theme_constant_override(&"outline_size", 6)
+		prompt_label.add_theme_font_size_override(&"font_size", 22)
+	else:
+		prompt_label.remove_theme_color_override(&"font_color")
+		prompt_label.remove_theme_color_override(&"font_outline_color")
+		prompt_label.remove_theme_constant_override(&"outline_size")
+		prompt_label.remove_theme_font_size_override(&"font_size")
+
 		
 func apply_camera_shake(intensity: float) -> void:
 	shake_intensity = maxf(shake_intensity, intensity)
