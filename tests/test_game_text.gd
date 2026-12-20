@@ -214,3 +214,67 @@ func test_japanese_screen_texts_font_has_every_character() -> void:
 			if ch.unicode_at(0) > 127 and not GameText.JA_FONT.has_char(ch.unicode_at(0)):
 				missing[ch] = text.left(12)
 	check_eq(missing, {}, "characters missing from the Japanese font")
+
+
+## ScoreTextsJa: same keys as ScoreTexts, the key phrases occur, every text has one, and the
+## characters are in the font.
+func test_japanese_score_texts() -> void:
+	var texts: Array[String] = []
+	for id: String in ScoreTextsJa.ITEM_FEEDBACK:
+		check(ScoreTexts.ITEM_FEEDBACK.has(id), "item exists: %s" % id)
+		texts.append(ScoreTextsJa.ITEM_FEEDBACK[id])
+	for id: String in ScoreTexts.ITEM_FEEDBACK:
+		check(ScoreTextsJa.ITEM_FEEDBACK.has(id), "Japanese feedback for %s" % id)
+	for key: String in ScoreTexts.SUMMARY:
+		check(ScoreTextsJa.SUMMARY.has(key), "Japanese summary %s" % key)
+	for key: String in ScoreTextsJa.REVIEW:
+		check(ScoreTexts.REVIEW.has(key), "review exists: %s" % key)
+	for key: String in ScoreTexts.REVIEW:
+		check(ScoreTextsJa.REVIEW.has(key), "Japanese review %s" % key)
+	for key: String in ScoreTexts.DETAIL_LABELS:
+		check(ScoreTextsJa.DETAIL_LABELS.has(key), "Japanese label %s" % key)
+	for name: String in ScoreTextsJa.STRINGS:
+		check((load("res://assets/data/score_texts.gd") as GDScript).get_script_constant_map().has(name), "constant exists: %s" % name)
+	check_eq(ScoreTextsJa.LEARN_MORE.size(), ScoreTexts.LEARN_MORE.size(), "learn more sections")
+	for i in ScoreTexts.LEARN_MORE.size():
+		check_eq(ScoreTextsJa.LEARN_MORE[i][0], ScoreTexts.LEARN_MORE[i][0], "learn more key %d" % i)
+	var reviews: Array[String] = []
+	for key: String in ScoreTextsJa.REVIEW:
+		if not key.begins_with("review_title") and key not in ["review_preparation", "review_response", "review_overall", "review_learn", "review_play_again", "review_return_title"]:
+			reviews.append(ScoreTextsJa.REVIEW[key])
+	texts.append_array(reviews)
+	for phrase: String in ScoreTextsJa.KEY_PHRASES:
+		var found: bool = false
+		for text: String in texts:
+			found = found or text.contains(phrase)
+		check(found, "phrase occurs: %s" % phrase)
+	for text: String in texts:
+		var has: bool = false
+		for phrase: String in ScoreTextsJa.KEY_PHRASES:
+			has = has or text.contains(phrase)
+		check(has, "a key phrase in: %s" % text.left(14))
+	var all: Array[String] = texts.duplicate()
+	all.append_array(ScoreTextsJa.STRINGS.values())
+	all.append_array(ScoreTextsJa.SUMMARY.values())
+	all.append_array(ScoreTextsJa.DETAIL_LABELS.values())
+	for section: Array in ScoreTextsJa.LEARN_MORE:
+		all.append(str(section[1]) + str(section[2]))
+	var missing: Dictionary = {}
+	for text: String in all:
+		for ch in text:
+			if ch.unicode_at(0) > 127 and not GameText.JA_FONT.has_char(ch.unicode_at(0)):
+				missing[ch] = text.left(10)
+	check_eq(missing, {}, "characters missing from the Japanese font")
+
+
+func test_score_texts_switch_language() -> void:
+	GameText.set_language("ja", false)
+	check_eq(ScoreTexts.text("DETAILS_BUTTON"), "くわしく", "Japanese string")
+	check_eq(ScoreTexts.get_review("review_title_clear"), "ゲームクリア!", "Japanese review")
+	check(ScoreTexts.get_item_feedback("guitar").begins_with("ギター"), "Japanese feedback")
+	check_eq(ScoreTexts.get_detail_label("gas.done"), "ガスを止めた", "Japanese label")
+	check_eq(ScoreTexts.learn_more()[0][1], "震度階級", "Japanese learn more")
+	check_eq(ScoreTexts.text("SCORE_FORMAT"), "%d / %d", "an unchanged string falls back to English")
+	GameText.set_language("en", false)
+	check_eq(ScoreTexts.text("DETAILS_BUTTON"), "Details", "English string")
+	check_eq(ScoreTexts.learn_more()[0][1], "The shindo scale", "English learn more")
