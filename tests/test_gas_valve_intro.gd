@@ -29,6 +29,7 @@ func _free(node: Node) -> void:
 
 func _make() -> Control:
 	var puzzle: Control = Puzzle.instantiate() as Control
+	puzzle.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	puzzle.size = Vector2(1152.0, 648.0)
 	_add(puzzle)
 	return puzzle
@@ -42,16 +43,16 @@ func test_texts_exist_and_are_plain() -> void:
 			check(text.unicode_at(i) < 128, "%s is plain ASCII" % key)
 
 
-func test_overview_comes_first_and_start_begins_the_dials() -> void:
+func test_overview_comes_first_and_start_activates_the_wheel() -> void:
 	var puzzle: Control = _make()
 	puzzle.start_puzzle()
 	check(puzzle.intro_active and puzzle.intro.visible, "overview is on screen")
 	puzzle.grab(puzzle.valve_center() + Vector2(puzzle.valve_radius() * 0.8, 0.0))
-	check_eq(puzzle.dragging, -1, "the dials are not live behind the overview")
+	check(not puzzle.dragging, "the wheel is inactive behind the overview")
 	puzzle.intro.start()
 	check(not puzzle.intro_active and not puzzle.intro.visible, "Start closes the overview")
-	puzzle.grab(puzzle.valve_center() + Vector2.from_angle(puzzle.angles[0]) * puzzle.valve_radius() * 0.8)
-	check_eq(puzzle.dragging, 0, "the dials work after Start")
+	puzzle.grab(puzzle.valve_center() + Vector2.RIGHT * puzzle.valve_radius() * 0.8)
+	check(puzzle.dragging, "the wheel works after Start")
 	_free(puzzle)
 
 
