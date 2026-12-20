@@ -972,13 +972,10 @@ func _on_time_slip_black() -> void:
 	# The entrance door shuts again, so the player has to open it to leave once more.
 	get_tree().call_group(ExitDoor.ENTRANCE_GROUP, &"set_open", false)
 	if is_instance_valid(player):
-		# After the fire: back in the room, in front of the entrance door, back to the door.
-		# After the elevator: in the corridor outside the door, back to it, looking out of the
-		# building.
-		var door: Node = get_tree().get_first_node_in_group(ExitDoor.ENTRANCE_GROUP)
-		var place: StringName = &"place_player_outside" if _slip_by_elevator else &"place_player_inside"
-		if door != null and door.has_method(place):
-			door.call(place, player)
+		# Both time slips return the player to the genkan, facing into the apartment.
+		var door: ExitDoor = get_tree().get_first_node_in_group(ExitDoor.ENTRANCE_GROUP) as ExitDoor
+		if door != null:
+			door.place_player_inside(player)
 		player.set("is_crouching", false)
 		(player.get_node("Head") as Node3D).rotation.x = 0.0
 
