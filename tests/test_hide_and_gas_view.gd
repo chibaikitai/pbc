@@ -8,7 +8,7 @@ const PlayerScene: PackedScene = preload("res://scenes/player/player.tscn")
 
 func test_texts_are_the_requested_english() -> void:
 	check_eq(GameText.get_text("prompt.desk.hide"), "[E] Hide under the desk", "aiming at the desk")
-	check_eq(GameText.get_text("prompt.desk.come_out"), "[E] Come out from under the desk", "under the desk")
+	check(not GameText.has_text("prompt.desk.come_out"), "no prompt while hiding under the desk")
 	check_eq(GameText.get_text("prompt.gas.inspect"), "[E] Inspect inside", "aiming into the cabinet")
 	check_eq(GameText.get_text("prompt.gas.view_wait"), "[E] Close it when an earthquake happens", "before the quake")
 	check_eq(GameText.get_text("prompt.gas.view_close"), "[E] Close the gas valve", "after the quake")
@@ -20,6 +20,12 @@ func test_hiding_is_offered_before_and_during_the_quake() -> void:
 	check(DeskHide.hide_allowed(GameStateScript.Phase.QUAKE), "QUAKE")
 	check(not DeskHide.hide_allowed(GameStateScript.Phase.MITIGATION), "not after the quake")
 	check(not DeskHide.hide_allowed(GameStateScript.Phase.EVACUATION), "not while evacuating")
+
+
+func test_hide_prompt_is_red_only_during_the_quake() -> void:
+	check(DeskHide.prompt_is_red(GameStateScript.Phase.QUAKE), "red while shaking")
+	check(not DeskHide.prompt_is_red(GameStateScript.Phase.PREP), "normal colour in PREP")
+	check(not DeskHide.prompt_is_red(GameStateScript.Phase.MITIGATION), "normal after the quake")
 
 
 func test_view_focus_moves_the_camera_and_gives_it_back() -> void:

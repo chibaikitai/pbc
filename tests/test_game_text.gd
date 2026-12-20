@@ -50,8 +50,8 @@ func test_quake_instruction() -> void:
 	check_eq(GameText.get_text("objective.quake_take_cover"), "EARTHQUAKE! Protect yourself!", "quake instruction")
 
 
-func test_quake_crouch_hint() -> void:
-	check_eq(GameText.format("objective.quake_crouch_hint", ["C"]), "[C] Crouch", "crouch hint")
+func test_quake_has_no_crouch_hint() -> void:
+	check(not GameText.has_text("objective.quake_crouch_hint"), "no crouch hint under the quake banner")
 
 
 func test_quake_leave_bed_hint() -> void:
@@ -72,7 +72,7 @@ func test_formatted_text_is_unchanged() -> void:
 	check_eq(GameText.format("prompt.elevator.call_to", [6]), "[E] Call Elevator to 6F", "call to")
 	check_eq(GameText.format("prompt.microwave.stop_remaining", ["[E] Stop Microwave", 5]), "[E] Stop Microwave (5 s)", "microwave timer")
 	check_eq(GameText.format("screen.bag.cell_count", [12, 40]), "BACKPACK  12 / 40 CELLS", "bag cell count")
-	check_eq(GameText.format("screen.gas.closed_count", [3, 5]), "3 / 5", "gas closed count")
+	check_eq(GameText.get_text("screen.gas.rotate_guide"), "Rotate!!!", "valve rotation guide label")
 	check_eq(GameText.format("notice.bag.added", ["Towel"]), "Towel\nAdded to the bag", "item added to the bag")
 	check_eq(GameText.get_text("notice.item.one_book_only"), "Only one book fits in the bag", "one book only")
 	check_eq(GameText.get_text("screen.minigame.completed"), "MISSION COMPLETED", "minigame completed")

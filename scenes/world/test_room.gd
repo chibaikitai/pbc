@@ -178,11 +178,11 @@ func _update_quake_alert() -> void:
 		$HUD.add_child(quake_alert)
 	quake_alert.visible = urgent
 	objective_label.visible = not urgent and not debrief_layer.visible
-	# In bed the way out is [E]; once up, the protective action is crouching.
-	if _player_is_in_bed():
+	# In bed the way out is [E]. Once up there is no line here: aiming at the desk shows
+	# "[E] Hide under the desk" in red next to the crosshair (DeskHide).
+	quake_hint.visible = _player_is_in_bed()
+	if quake_hint.visible:
 		quake_hint.text = GameText.format("objective.quake_leave_bed_hint", [InputLabels.for_action(&"interact")])
-	else:
-		quake_hint.text = GameText.format("objective.quake_crouch_hint", [InputLabels.for_action(&"crouch")])
 
 
 func _player_is_in_bed() -> bool:
@@ -192,7 +192,7 @@ func _player_is_in_bed() -> bool:
 	return false
 
 
-## A centered column: the instruction (large, red) and the crouch key hint (small). It fills only
+## A centered column: the instruction (large, red) and a small hint line (only in bed). It fills only
 ## the upper part of the screen so it stays clear of the interaction prompt under the crosshair.
 func _build_quake_alert() -> VBoxContainer:
 	var box: VBoxContainer = VBoxContainer.new()
@@ -202,8 +202,7 @@ func _build_quake_alert() -> VBoxContainer:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title: Label = _make_alert_label(GameText.get_text("objective.quake_take_cover"), 44, Color(1.0, 0.15, 0.15))
-	var hint: Label = _make_alert_label(
-			GameText.format("objective.quake_crouch_hint", [InputLabels.for_action(&"crouch")]), 22, Color(1.0, 0.15, 0.15))
+	var hint: Label = _make_alert_label("", 22, Color(1.0, 0.15, 0.15))
 	box.add_child(title)
 	box.add_child(hint)
 	quake_hint = hint

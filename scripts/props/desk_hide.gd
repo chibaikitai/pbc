@@ -1,8 +1,8 @@
 class_name DeskHide
 extends Interactable
 ## The study desk as a place to take cover without crouching. Aiming at it shows
-## "[E] Hide under the desk"; [E] moves the view under the desk (ViewFocus) with
-## "[E] Come out from under the desk" in the middle of the screen. While the player is hiding
+## "[E] Hide under the desk"; [E] moves the view under the desk (ViewFocus); [E] again comes out
+## (no text is shown while hiding). While the player is hiding
 ## (`player.is_hiding`) the quake counts it as taking cover (QuakeController). It works before
 ## and during the quake (PREP, QUAKE). When the quake ends the player is put back where they stood
 ## and the screen flow takes over the freeze. It never changes GameState.
@@ -25,6 +25,15 @@ static func hide_allowed(phase: int) -> bool:
 	return phase == GameStateScript.Phase.PREP or phase == GameStateScript.Phase.QUAKE
 
 
+## Red like the "EARTHQUAKE!" banner while the ground shakes, so the way to take cover stands out.
+const QUAKE_PROMPT_COLOR: Color = Color(1.0, 0.15, 0.15)
+
+
+## True when the "[E] Hide under the desk" prompt is drawn red (during the quake only).
+static func prompt_is_red(phase: int) -> bool:
+	return phase == GameStateScript.Phase.QUAKE
+
+
 func _ready() -> void:
 	_focus = ViewFocus.new()
 	_focus.name = "Focus"
@@ -34,6 +43,12 @@ func _ready() -> void:
 
 func is_hiding() -> bool:
 	return _focus != null and _focus.is_active()
+
+
+func get_prompt_color() -> Variant:
+	if prompt_is_red(int(GameState.current_phase)):
+		return QUAKE_PROMPT_COLOR
+	return null
 
 
 func get_prompt() -> String:
@@ -54,7 +69,6 @@ func interact(interactor: Node) -> void:
 	var yaw: float = global_transform.basis.get_euler().y + PI + deg_to_rad(view_yaw_offset_deg)
 	_focus.enter(player, point.global_position, yaw, hide_head_y)
 	player.set("is_hiding", true)
-	_focus.set_prompt(GameText.get_text("prompt.desk.come_out"))
 	super.interact(interactor)
 
 
