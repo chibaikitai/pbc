@@ -91,6 +91,7 @@ res://
   - `Layer 20`: `DebriefLayer` (Screen 20 Final Result; its Details "Learn More" panel opens inside the same layer)
   - `Layer 30`: the `EmergencyStairs` descent overlay (black fade made in `emergency_stairs.gd`, above everything else)
 - **Layout & Pointer Lock:** Use `MarginContainer`/containers + anchors (no hardcoded pixel positions). Set `mouse_filter = Control.MOUSE_FILTER_IGNORE` (`2`) on all non-interactive HUD controls so clicks still capture Pointer Lock in WebGL.
+- **Click = interact (#190):** the `interact` action is `[E]` **and** the left mouse button (a touchpad click or tap sends the same), set in `project.godot`. Screens (message, dialogue, preparation score, phone notifications, solved breaker) take a click like `[E]` and consume it in `_input` so it never fires twice; their prompt reads "[E] Continue   (or click)" (`InteractInput.screen_prompt()`, text `screen.click_suffix`). In the 3D world (`player.gd`, held shelf items, bed, first-person hand) use `InteractInput.is_world_press(event, mouse_captured)`: a click only interacts while the mouse is captured, so the click that re-locks the pointer or a click in the bag UI does nothing else. `InputLabels.for_action(&"interact")` still shows `E`.
 
 ### GDScript 4 & Signals
 - **Strict typing:** Type all vars, params, arrays (`Array[String]`), and return types (`-> void`).
