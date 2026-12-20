@@ -15,7 +15,6 @@ enum Step {
 	EXPLORE_PREP,
 	## Screen 07 (#8): Preparation Score after the bag is packed. Not tied to a phase;
 	## the bag can only be packed in PREP (it is read-only afterwards).
-	PREP_RESULT,
 	## Screen 10 (#11): shown once after the earthquake stops (QUAKE -> MITIGATION).
 	SAFETY_CHECK,
 	## Screen 11 (#12): the earthquake alert on the smartphone. Shown in MITIGATION, about a
@@ -155,7 +154,6 @@ const DEBUG_KEY_STEPS: Dictionary = {
 static var _skip_title_once: bool = false
 
 @onready var message_screen: MessageScreen = %MessageScreen
-@onready var prep_result_screen: PrepResultScreen = %PrepResultScreen
 @onready var smartphone: Smartphone = %Smartphone
 @onready var fire_announcement_screen: FireAnnouncementScreen = %FireAnnouncementScreen
 @onready var title_screen: TitleScreen = %TitleScreen
@@ -196,6 +194,8 @@ var _grandma: OldLady = null
 var _mission3_pending: bool = false
 ## True while the townspeople are held still (see crowd_should_hold()).
 var _crowd_held: bool = false
+## Plays the sound effects (created in _ready, see SoundDirector).
+var _sounds: SoundDirector = null
 ## True from continuing the mission after a time slip until the player steps out again: the gas
 ## door, the valve and the breaker that are still on glow red now and then (LeakHintRules).
 var _leak_hint_on: bool = false
@@ -205,11 +205,17 @@ var _mission3_shown: bool = false
 var _mission12_pending: bool = false
 var _mission12_shown: bool = false
 var _mission12_origin: Vector3 = Vector3.ZERO
+## How long this run has taken (Screen 20 shows it). Started by a new run, stopped by
+## show_final_result_backdrop(); not kept in GameState.
+var run_clock: RunClock = RunClock.new()
 
 
 func _ready() -> void:
 	message_screen.continued.connect(_on_message_continued)
-	prep_result_screen.next_pressed.connect(_on_prep_result_next)
+	_sounds = SoundDirector.new()
+	_sounds.player = player
+	_sounds.title_open = Callable(self, &"_is_title_open")
+	add_child(_sounds)
 	smartphone.alert_closed.connect(_on_phone_alert_closed)
 	smartphone.message_closed.connect(_on_phone_message_closed)
 	smartphone.phone_closed.connect(_on_phone_closed)
@@ -224,7 +230,11 @@ func _ready() -> void:
 	GameState.phase_changed.connect(_on_phase_changed)
 	# The root viewport outlives a scene reload, so start with the 3D view on.
 	_set_world_rendering(true)
-	go_to(first_step(start_step))
+	var step: Step = first_step(start_step)
+	# Play Again (or a scene set to start past the title) begins a run right away.
+	if step != Step.TITLE:
+		run_clock.start()
+	go_to(step)
 
 
 ## "Play Again" on the final result: call before reloading the scene so the new run skips the
@@ -248,10 +258,6 @@ func go_to(step: Step) -> void:
 	if step == Step.TITLE:
 		_show_title()
 		return
-	if step == Step.PREP_RESULT:
-		_put_phone_away()
-		_show_prep_result()
-		return
 	if step == Step.PHONE_ALERT:
 		_show_phone_alert()
 		return
@@ -267,6 +273,7 @@ func go_to(step: Step) -> void:
 	if step == Step.HOME_FIRE:
 		_slip_running = true
 		_set_slip_by_elevator(false)
+		_sounds.set_fire(true)
 		_show_home_fire()
 		return
 	if step == Step.ELEVATOR_SLIP:
@@ -282,13 +289,14 @@ func go_to(step: Step) -> void:
 	if step == Step.TIME_REWIND:
 		_put_phone_away()
 		_freeze_player(true)
+		_sounds.play_rewind()
 		time_rewind_screen.start()
 		return
 	var key: StringName = _message_key(step)
 	if key != &"" and ScreenTexts.has_message(key):
 		_put_phone_away()
 		_freeze_player(true)
-		message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key),
+		message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_marked_body(key),
 				ScreenTexts.get_prompt_key(key), ScreenTexts.get_style(key))
 		return
 	_enter_gameplay_step(step)
@@ -313,6 +321,10 @@ func last_slip_by_elevator() -> bool:
 func _set_slip_by_elevator(value: bool) -> void:
 	_slip_by_elevator = value
 	get_tree().call_group(ProfileScreen.GROUP, &"set_elevator_slip", value)
+
+
+func _is_title_open() -> bool:
+	return title_screen.visible
 
 
 func _enter_gameplay_step(step: Step) -> void:
@@ -345,7 +357,13 @@ func _set_world_rendering(on: bool) -> void:
 ## world is not drawn behind it. It comes back on when the scene reloads (Play Again, Return to
 ## Title): _ready() turns it on.
 func show_final_result_backdrop() -> void:
+	run_clock.stop()
 	_set_world_rendering(false)
+
+
+## Seconds the run has taken so far (the final time once the result is open).
+func run_seconds() -> float:
+	return run_clock.elapsed_seconds()
 
 
 ## Game Start: a new run from a clean state, then Screen 03 (Mission 1 introduction).
@@ -355,6 +373,7 @@ func _on_title_start_pressed() -> void:
 	title_screen.close()
 	_set_world_rendering(true)
 	GameState.reset_run()
+	run_clock.start()
 	game_started.emit()
 	# The click or key press is a user gesture, so the browser allows Pointer Lock here.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -374,25 +393,12 @@ func show_elevator_slip() -> void:
 	go_to(Step.ELEVATOR_SLIP)
 
 
-## Call when the bag packing screen closes (Screen 06 -> Screen 07).
+## Call when the bag packing screen closes (Screen 06). The Preparation Score is no longer shown
+## here: it is only part of the final result (Screen 20). The player feels sleepy and goes to bed
+## by themselves (sleeping starts the quake); the player stays frozen until then.
 func show_preparation_result() -> void:
-	go_to(Step.PREP_RESULT)
-
-
-func _show_prep_result() -> void:
-	_freeze_player(true)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	# The score is computed from the recorded item IDs, never from UI text.
-	var packed: Array[String] = GameState.packed_items
-	prep_result_screen.show_result(Scoring.calculate_preparation(packed))
-
-
-func _on_prep_result_next() -> void:
-	# packed_items already holds the result; Screen 20 recomputes the same score from it.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	preparation_result_finished.emit()
-	# The player feels sleepy and goes to bed by themselves (sleeping starts the quake); the
-	# player stays frozen until then.
 	if GameState.current_phase == GameState.Phase.PREP:
 		go_to(Step.SLEEPY)
 	else:
@@ -426,7 +432,7 @@ func review_mission(key: StringName, from_overlay: bool = false) -> void:
 	_put_phone_away()
 	_freeze_player(true)
 	# The usual "[E] Continue" even for Mission 2 ("Start"): nothing starts, the player just goes on.
-	message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_body(key),
+	message_screen.show_message(ScreenTexts.get_title(key), ScreenTexts.get_marked_body(key),
 			"screen.continue_prompt", ScreenTexts.get_style(key))
 
 
@@ -554,6 +560,7 @@ func _free_grandma() -> void:
 
 
 func _process(delta: float) -> void:
+	run_clock.advance(delta)
 	_update_crowd_hold()
 	_update_leak_hint(delta)
 	# The free-mode phone is only out while the player explores: an overlay, the bag UI, a
@@ -654,7 +661,7 @@ func _can_open_phone() -> bool:
 func _player_is_exploring() -> bool:
 	if not is_instance_valid(player) or not player.can_move:
 		return false
-	if message_screen.visible or prep_result_screen.visible or fire_announcement_screen.visible \
+	if message_screen.visible or fire_announcement_screen.visible \
 			or title_screen.visible or time_rewind_screen.visible or dialogue_box.visible:
 		return false
 	var phase: GameState.Phase = GameState.current_phase
@@ -682,6 +689,7 @@ func _on_phase_changed(new_phase: GameState.Phase) -> void:
 		get_tree().call_group(FireGlow.GROUP, &"stop")
 		get_tree().call_group(FireFlames.HOME_GROUP, &"stop")
 		time_rewind_screen.stop()
+		_sounds.set_fire(false)
 		_stop_leak_hint()
 		_home_fire_cause = HomeFire.Cause.NONE
 		_home_fire_armed = false
@@ -954,10 +962,12 @@ func _on_time_slip_black() -> void:
 	get_tree().call_group(ElevatorController.GROUP, &"reset_after_time_slip")
 	# The way down the stairs is open again (the descent was finished before the slip).
 	get_tree().call_group(EmergencyStairs.GROUP, &"reset_after_time_slip")
-	# The townspeople are back where they stood after the quake, not yet evacuating; they run
-	# again once the player reaches the ground floor.
+	GameState.rewind_to_mitigation(_slip_by_elevator)
+	# The townspeople start over (walking their loops) and run again once the player next
+	# reaches the ground floor. After the rewind: it can change the phase (back to
+	# MITIGATION, and on to EVACUATION when everything is done) while the player still
+	# stands in the town, which must not start the crowd again at once.
 	get_tree().call_group(TownEvacuation.GROUP, &"reset_after_time_slip")
-	GameState.rewind_to_mitigation()
 	_alert_pending = false
 	_home_fire_armed = false
 	# The entrance door shuts again, so the player has to open it to leave once more.

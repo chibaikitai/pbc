@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/shoes_prop.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/shoes.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_shoes"]
+size = Vector3(0.34, 0.16, 0.34)
+
+[node name="Shoes" type="StaticBody3D"]
+collision_layer = 2
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+shape = SubResource("Shape_shoes")

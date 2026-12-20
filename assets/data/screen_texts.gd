@@ -2,6 +2,9 @@ class_name ScreenTexts
 extends RefCounted
 ## Central place for player-facing text of full-screen messages.
 ## Keep gameplay logic out of here; look texts up by key.
+## Bodies, goals and Profile missions mark the words that explain a cause or the next action
+## with [kw]...[/kw] (KeywordText, #185); they are shown in KeywordLabels. Titles, labels and
+## headings stay plain.
 
 const MESSAGES: Dictionary = {
 	# Mission 1-1 (Game Start): go home. Mission 1-2 has its own screen, a step into the flat.
@@ -9,30 +12,30 @@ const MESSAGES: Dictionary = {
 		"label": "MISSION 1-1",
 		"title": "Go Home",
 		"body": "You live alone in a small apartment in Tokyo (Room 601, 6F).\nYou are on your way home.",
-		"goal": "Go home (Room 601, 6F).",
+		"goal": "[kw]Go home[/kw] (Room 601, 6F).",
 	},
 	# Mission 1-2: opens when the player has walked a step into the flat.
 	&"mission1_2_intro": {
 		"label": "MISSION 1-2",
 		"title": "Prepare for the Earthquake",
-		"body": "You are home.\nSearch the room for disaster supplies.\nPrepare your emergency bag.",
-		"goal": "Pack your emergency bag.",
+		"body": "You are home.\nSearch the room for [kw]disaster supplies[/kw].\nPrepare your [kw]emergency bag[/kw].",
+		"goal": "Pack your [kw]emergency bag[/kw].",
 	},
 	# Screen 13 (#14): the Mission 2 briefing after the fire announcement. Its prompt says
 	# "Start" (docs/content/missions.md); Continue opens Screen 14, the evacuation exploration.
 	&"mission2_intro": {
 		"label": "MISSION 2",
 		"title": "Evacuate from the Building",
-		"body": "A fire has started near your building.\nIt is not safe to stay here.\nGet ready to leave, and find a safe way out of the building.\nDon't leave anything behind that could start a second disaster.",
-		"goal": "Get out of the building.",
+		"body": "A [kw]fire[/kw] has started near your building.\nIt is not safe to stay here.\nGet ready to leave, and find a [kw]safe way out[/kw] of the building.\nDon't leave anything behind that could start a [kw]second disaster[/kw].",
+		"goal": "[kw]Get out[/kw] of the building.",
 		"prompt_key": "screen.start_prompt",
 	},
 	# Mission 3: opens when the player steps out of the building (Mission 2 done); [M] shows it again.
 	&"mission3_intro": {
 		"label": "MISSION 3",
 		"title": "Evacuate to the Shelter",
-		"body": "You are out of the building.\nFollow the evacuation signs to the Sakura Elementary School gym.\nStay safe and keep away from walls and power lines.",
-		"goal": "Go to the school gym.",
+		"body": "You are out of the building.\nFollow the [kw]evacuation signs[/kw] to the Sakura Elementary School gym.\nStay safe and keep away from [kw]walls[/kw] and [kw]power lines[/kw].",
+		"goal": "Go to the [kw]school gym[/kw].",
 		"prompt_key": "screen.start_prompt",
 	},
 	# Screen 18 (#19): the player took the elevator down after the quake. Its prompt opens the
@@ -43,7 +46,7 @@ const MESSAGES: Dictionary = {
 		"title_color": Color(1.0, 0.18, 0.18),
 		"title_size": 120,
 		"title_outline": 10,
-		"body": "The shaking stopped the elevator between floors.\nThe doors will not open.",
+		"body": "The shaking stopped the [kw]elevator[/kw] between floors.\nThe doors will not open.",
 		"prompt_key": "screen.results_prompt",
 	},
 	# After the time slip (the player saw their own apartment burn): the mission names what to
@@ -77,7 +80,7 @@ const MESSAGES: Dictionary = {
 	},
 	&"quake_hit": {
 		"title": "Minor injury",
-		"body": "You were hit by something.\nYou appear to be slightly injured.",
+		"body": "You were [kw]hit by something[/kw].\nYou appear to be slightly injured.",
 	},
 }
 
@@ -96,9 +99,10 @@ static func get_label(key: StringName) -> String:
 	return str(MESSAGES.get(key, {}).get("label", ""))
 
 
-## The one thing to do, shown in a highlighted box, or "" when the message has none.
+## The one thing to do, shown in a highlighted box, or "" when the message has none (plain
+## text; get_style() keeps the [kw] tags for the MessageScreen).
 static func get_goal(key: StringName) -> String:
-	return str(MESSAGES.get(key, {}).get("goal", ""))
+	return KeywordText.strip(str(MESSAGES.get(key, {}).get("goal", "")))
 
 
 static func get_title(key: StringName) -> String:
@@ -106,6 +110,7 @@ static func get_title(key: StringName) -> String:
 
 
 ## Optional look of a message (label, goal, heading line, title colour/size/outline); empty if it has none.
+## The goal keeps its [kw] key-word tags.
 static func get_style(key: StringName) -> Dictionary:
 	var data: Dictionary = MESSAGES.get(key, {})
 	var style: Dictionary = {}
@@ -115,7 +120,13 @@ static func get_style(key: StringName) -> Dictionary:
 	return style
 
 
+## The body as plain text (no key-word tags).
 static func get_body(key: StringName) -> String:
+	return KeywordText.strip(get_marked_body(key))
+
+
+## The body with its [kw] key-word tags, for the MessageScreen.
+static func get_marked_body(key: StringName) -> String:
 	return str(MESSAGES.get(key, {}).get("body", ""))
 
 
@@ -130,19 +141,19 @@ const PROFILE: Dictionary = {
 }
 
 const PROFILE_MISSIONS: Dictionary = {
-	&"PREP": "Mission 1: Prepare\nSearch the room for disaster supplies and prepare your emergency bag.",
-	&"QUAKE": "Protect yourself\nTake cover until the shaking stops.",
-	&"MITIGATION": "Mission 2: Evacuate from the Building\nGet ready to leave your apartment, then find a safe way out of the building.",
-	&"EVACUATION": "Mission 2: Evacuate from the Building\nLeave the apartment through the entrance door.",
+	&"PREP": "Mission 1: Prepare\nSearch the room for [kw]disaster supplies[/kw] and prepare your [kw]emergency bag[/kw].",
+	&"QUAKE": "Protect yourself\n[kw]Take cover[/kw] until the shaking stops.",
+	&"MITIGATION": "Mission 2: Evacuate from the Building\nGet ready to leave your apartment, then find a [kw]safe way out[/kw] of the building.",
+	&"EVACUATION": "Mission 2: Evacuate from the Building\nLeave the apartment through the [kw]entrance door[/kw].",
 }
 
 ## The Profile overlay's mission after a time slip, by what is still on (HomeFire). It names what
 ## to prevent, never how.
 const PROFILE_LEAK_MISSIONS: Dictionary = {
-	&"ELEVATOR": "Mission 2: Get Out Without the Elevator\nThe elevator stopped between floors. Find another way out of the building.",
-	&"BREAKER": "Mission 2+: Prevent the Electrical Leak\nYour apartment caught fire after you left. Do not let it happen again.",
-	&"GAS": "Mission 2+: Prevent the Gas Leak\nYour apartment caught fire after you left. Do not let it happen again.",
-	&"BOTH": "Mission 2+: Prevent the Electrical and Gas Leaks\nYour apartment caught fire after you left. Do not let it happen again.",
+	&"ELEVATOR": "Mission 2: Get Out Without the Elevator\nThe [kw]elevator[/kw] stopped between floors. Find [kw]another way out[/kw] of the building.",
+	&"BREAKER": "Mission 2+: Prevent the Electrical Leak\nYour apartment [kw]caught fire[/kw] after you left. Do not let it happen again.",
+	&"GAS": "Mission 2+: Prevent the Gas Leak\nYour apartment [kw]caught fire[/kw] after you left. Do not let it happen again.",
+	&"BOTH": "Mission 2+: Prevent the Electrical and Gas Leaks\nYour apartment [kw]caught fire[/kw] after you left. Do not let it happen again.",
 }
 
 const GUIDE_TITLE: String = "How to Play"

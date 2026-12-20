@@ -48,6 +48,9 @@ const FIRST_AID_OUT: Dictionary = {
 ## Stand the item with its light pointing straight down (flashlight on the desk).
 @export var light_down: bool = false
 @export var pickable: bool = true
+## Several props stand for one catalog item (bread and Calorie Friends): taking one makes the
+## others of the same kind disappear until it is put back. Set it on all of them.
+@export var vanish_when_kind_taken: bool = false
 ## The drawer or cabinet door that hides this item while it is closed (a SlidingDrawer or
 ## CabinetDoor). Empty: a sibling named "DrawerBody" under the parent, if there is one. While
 ## the container is closed the item cannot be aimed at, so it cannot be taken through the furniture.
@@ -106,6 +109,7 @@ func _ready() -> void:
 		return
 	item = ShelfItemProp.new()
 	item.setup_model(model, display_name, GameText.get_text(take_prompt_key), GameText.get_text(put_back_prompt_key), catalog_item_id)
+	item.vanish_when_claimed = vanish_when_kind_taken
 	if hold_basis is Basis:
 		item.set_hold_basis(hold_basis as Basis)
 	item.used.connect(_on_used)
@@ -119,6 +123,7 @@ func _ready() -> void:
 	_container = get_node_or_null(container) if not container.is_empty() else null
 	if _container == null and get_parent() != null:
 		_container = get_parent().get_node_or_null("DrawerBody")
+	item.in_container = _container != null
 	_adopt.call_deferred()
 
 

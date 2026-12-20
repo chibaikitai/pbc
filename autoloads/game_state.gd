@@ -32,9 +32,22 @@ var urgent_evacuation: bool = false
 ## True once the player has taken the coat from the clothes rack and put it on.
 ## Optional: it adds a line to the final review and gives no points.
 var wore_coat: bool = false
+## True once the player took off their shoes at the genkan (walking into the flat) and put them
+## back on after the quake. `shoes_off` is the in-between state. Not used for points yet.
+var shoes_off: bool = false
+var wore_shoes: bool = false
+## True once the player stepped on the broken glass without shoes on (one-time, no count).
+## Not used for points yet.
+var stepped_on_glass: bool = false
 ## How many times the player was sent back in time after seeing their own apartment burn
-## (left the building with the gas or the breaker still on). Not used for points yet.
+## (left the building with the gas or the breaker still on) or in the elevator.
 var time_slips: int = 0
+## Scoring (#31): each stays true until a time slip sends the player back while it was not
+## done yet: the fire slip clears gas_first_try / breaker_first_try for what was still on, the
+## elevator slip clears stairs_first_try. Gas, breaker and stairs only score at the first try.
+var gas_first_try: bool = true
+var breaker_first_try: bool = true
+var stairs_first_try: bool = true
 
 
 func reset_run() -> void:
@@ -49,7 +62,13 @@ func reset_run() -> void:
 	run_outcome = ResponseRecord.Outcome.IN_PROGRESS
 	urgent_evacuation = false
 	wore_coat = false
+	shoes_off = false
+	wore_shoes = false
+	stepped_on_glass = false
 	time_slips = 0
+	gas_first_try = true
+	breaker_first_try = true
+	stairs_first_try = true
 	phase_changed.emit(current_phase)
 	state_changed.emit()
 
@@ -109,8 +128,14 @@ func complete_evacuation() -> void:
 ## The time slip: the player saw the apartment burn and is back in the room after the quake.
 ## Every record of what the player did (bag, gas, breaker, coat, cover) stays; only the way out is
 ## undone, so the stairs can be taken again.
-func rewind_to_mitigation() -> void:
+func rewind_to_mitigation(by_elevator: bool = false) -> void:
 	time_slips += 1
+	if by_elevator:
+		stairs_first_try = false
+	else:
+		# The fire: whatever was still on was not done at the first try.
+		gas_first_try = gas_first_try and gas_shut_off
+		breaker_first_try = breaker_first_try and breaker_shut_off
 	evacuation_route = ResponseRecord.Route.NONE
 	set_phase(Phase.MITIGATION)
 	state_changed.emit()
@@ -147,6 +172,31 @@ func put_on_coat() -> void:
 	state_changed.emit()
 
 
+## The player walks into the flat and takes off their shoes at the genkan.
+func take_off_shoes() -> void:
+	if shoes_off or wore_shoes:
+		return
+	shoes_off = true
+	state_changed.emit()
+
+
+## After the quake the player puts the shoes on again at the genkan.
+func put_on_shoes() -> void:
+	if not shoes_off:
+		return
+	shoes_off = false
+	wore_shoes = true
+	state_changed.emit()
+
+
+## The player stepped on broken glass. Counts once per run, and not with shoes on.
+func step_on_glass() -> void:
+	if stepped_on_glass or not shoes_off:
+		return
+	stepped_on_glass = true
+	state_changed.emit()
+
+
 ## A typed snapshot of this run's response actions, for Scoring.
 func get_response_record() -> ResponseRecord:
 	var record: ResponseRecord = ResponseRecord.new()
@@ -158,4 +208,7 @@ func get_response_record() -> ResponseRecord:
 	record.outcome = run_outcome
 	record.urgent_evacuation = urgent_evacuation
 	record.wore_coat = wore_coat
+	record.gas_first_try = gas_first_try
+	record.breaker_first_try = breaker_first_try
+	record.stairs_first_try = stairs_first_try
 	return record

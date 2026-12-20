@@ -164,16 +164,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 1.77)
 shape = SubResource("BoxShape3D_cab_back_wall")
 
 [node name="FrontLeftPostMesh" type="MeshInstance3D" parent="Cab"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.17, 0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.17, 0.05)
 mesh = SubResource("BoxMesh_cab_front_post")
 surface_material_override/0 = ExtResource("2_metal_mat")
 
 [node name="FrontLeftPostCollision" type="CollisionShape3D" parent="Cab"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.17, 0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.17, 0.05)
 shape = SubResource("BoxShape3D_cab_front_post")
 
 [node name="FrontHeaderMesh" type="MeshInstance3D" parent="Cab"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 2.22, 0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 2.22, 0.05)
 mesh = SubResource("BoxMesh_cab_front_header")
 surface_material_override/0 = ExtResource("2_metal_mat")
 
