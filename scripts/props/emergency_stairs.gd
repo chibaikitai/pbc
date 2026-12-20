@@ -4,8 +4,9 @@ extends Node3D
 ##
 ## Before the simulation (PREP) going down is plain: no posture, nothing recorded, the run goes on.
 ## Behind the stairwell door at the end of the corridor the player stands on the landing (the
-## StairsTop trigger). After the quake the instruction asks them to stay low: crouching for a
-## moment starts the descent, standing up keeps the hint on screen. The descent is a short scene
+## StairsTop trigger). After the quake the instruction asks them to stay low: pressing [E]
+## (interact) starts the descent, and so does crouching with [C] for a moment (nothing in the game
+## requires the crouch key). The camera dips low while going down. The descent is a short scene
 ## (fade, floor numbers 5F..1F) that ends on the ground floor right next to the elevator, with
 ## control back. The route is recorded as Route.STAIRS (phase EVACUATION) so the scoring and the
 ## final review can see it. The run does not end here: reaching the evacuation shelter does
@@ -18,7 +19,8 @@ signal descent_started
 ## The player stands on the ground floor next to the elevator, with control back.
 signal descent_finished
 
-## Seconds the player must stay crouched on the landing before going down.
+## Seconds the player must stay crouched on the landing before going down (the [C] way; [E] starts
+## the descent at once).
 @export var crouch_hold_seconds: float = 0.8
 ## Floors passed on the way down (the apartment is on the 6th floor).
 @export var floors: Array[int] = [5, 4, 3, 2, 1]
@@ -33,6 +35,8 @@ signal descent_finished
 
 ## About 0.06 s per character plus 1.5 s for the 49 character arrival line.
 const ARRIVED_READ_SECONDS: float = 4.5
+## Head height of the crouched player (player.gd CROUCH_HEAD_Y): the camera dips to it while going down.
+const LOW_HEAD_Y: float = 0.65
 
 var is_descending: bool = false
 var is_finished: bool = false
@@ -66,6 +70,9 @@ func _process(delta: float) -> void:
 	if GameState.current_phase == GameState.Phase.PREP:
 		_descend()
 		return
+	if Input.is_action_just_pressed(&"interact"):
+		_descend()
+		return
 	if bool(_player.get("is_crouching")):
 		_crouch_time += delta
 		_show_hint(GameText.get_text("prompt.stairs.keep_low"))
@@ -73,7 +80,7 @@ func _process(delta: float) -> void:
 			_descend()
 	else:
 		_crouch_time = 0.0
-		_show_hint(GameText.format("prompt.stairs.hint_crouch", [InputLabels.for_action(&"crouch")]))
+		_show_hint(GameText.format("prompt.stairs.hint_crouch", [InputLabels.for_action(&"interact")]))
 
 
 ## Why the stairs cannot be used right now ("" when they can).
@@ -130,6 +137,10 @@ func _descend() -> void:
 	player.set("can_move", false)
 	var going_down: String = GameText.get_text("prompt.stairs.descending")
 	_show_hint(going_down)
+	# Stay low: the camera dips while the screen fades out and rises again on the ground floor.
+	var head: Node3D = player.get_node_or_null(^"Head") as Node3D
+	var stand_head_y: float = head.position.y if head != null else 0.0
+	_dip_head(head, LOW_HEAD_Y, 0.6)
 	await _fade_to(1.0, 0.6)
 	for floor_num: int in floors:
 		_show_hint(going_down + "\n" + GameText.format("prompt.stairs.floor", [floor_num]))
@@ -142,6 +153,7 @@ func _descend() -> void:
 		_show_hint(GameText.get_text("prompt.stairs.arrived"))
 	else:
 		_hint.visible = false
+	_dip_head(head, stand_head_y, 0.8)
 	await _fade_to(0.0, 0.8)
 	await get_tree().create_timer(arrive_pause_seconds if evacuating else 0.0).timeout
 	if evacuating:
@@ -156,6 +168,14 @@ func _descend() -> void:
 	_player = null
 	set_process(false)
 	is_finished = evacuating
+
+
+## Moves the player's head (camera height) to `y`; player.gd does not touch it while control is off.
+func _dip_head(head: Node3D, y: float, seconds: float) -> void:
+	if head == null:
+		return
+	var tween: Tween = create_tween()
+	tween.tween_property(head, "position:y", y, seconds)
 
 
 func _fade_to(alpha: float, seconds: float) -> void:

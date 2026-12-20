@@ -8,6 +8,8 @@ extends Node3D
 @onready var screen_flow: ScreenFlow = $ScreenFlow
 @onready var debug_label: Label = %DebugStatusLabel
 
+const INJURY_VIGNETTE_SCENE: PackedScene = preload("res://scenes/ui/injury_vignette.tscn")
+
 ## The mission strip (top left) copies the look of the mission message screens (message_screen.tscn):
 ## dark card, amber left edge, amber small chip, white text.
 const MISSION_ACCENT: Color = Color(1.0, 0.72, 0.2)
@@ -40,10 +42,14 @@ var mission11_shown: bool = false
 ## True once the player has stepped out of the building after the quake (TownEvacuation): Mission 3
 ## (go to the shelter) starts then, not when the breaker, gas and bag are done. Reset with PREP.
 var stepped_out: bool = false
+## Red border shown while the head is hurt (InjuryRules: the quake ended without desk cover).
+var injury_vignette: InjuryVignette
 
 
 func _ready() -> void:
 	GameState.reset_run()
+	injury_vignette = INJURY_VIGNETTE_SCENE.instantiate() as InjuryVignette
+	add_child(injury_vignette)
 	var inventory: PackingInventory = PackingInventory.new()
 	inventory.player = player
 	add_child(inventory)
@@ -144,12 +150,23 @@ func _on_state_changed() -> void:
 		GameState.breaker_shut_off
 	]
 	objective_label.text = _get_objective_text()
+	_update_injury()
 	_update_mission_strip()
 	_update_quake_alert()
 
 	for light in get_tree().get_nodes_in_group("apartment_lights"):
 		if light is Node3D:
 			light.visible = not GameState.breaker_shut_off
+
+
+## The head is hurt after a quake without desk cover (InjuryRules): the player slows down and the
+## red border shows, for the rest of the run (time slips keep the cover flag).
+func _update_injury() -> void:
+	var hurt: bool = InjuryRules.is_head_injured(GameState.current_phase, GameState.took_cover_in_quake)
+	if "injured" in player:
+		player.set("injured", hurt)
+	if injury_vignette != null:
+		injury_vignette.set_injured(hurt)
 
 
 ## During the quake the instruction is shown large and red in the middle of the screen

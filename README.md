@@ -79,7 +79,7 @@ flowchart LR
 
 | Stage | What the player does and sees | Screen | Ends when |
 |---|---|---|---|
-| **M1 Safety Check** | "Well done, you appear to be uninjured" (took cover) or "Minor injury" (hit). | 10 Safety Check | `[E] Continue` |
+| **M1 Safety Check** | "Well done, you appear to be uninjured" (took cover) or "Head injury" (no cover: red screen border, slower walking). | 10 Safety Check | `[E] Continue` |
 | **M2 Phone alert** | About 1 s later the phone slides up with the earthquake alert (place, magnitude, intensity, tsunami, advice). | 11 Smartphone | `[E]` closes it |
 | **M3 Fire noticed** | The view turns to the window; the sky glows red, flames and smoke rise from a nearby house; the text "It looks like there is a fire nearby..." appears. | 12 Nearby fire | The text ends |
 | **M4 Mission 2** | Briefing: it is not safe to stay, get ready to leave, take your bag. | 13 Mission 2 | `[E] Start` |
@@ -91,7 +91,7 @@ flowchart LR
 | Stage | What the player does and sees | Screen | Ends when |
 |---|---|---|---|
 | **E1 Elevator or stairs** | In the corridor the elevator is a trap: going down in it stops the cab between floors. The text says you should never take the elevator after an earthquake, the clock runs backwards (**time slip**, as in E3) and you are back in the **corridor outside your door**, with your back to it, looking out over the town, with the mission "Get Out Without the Elevator". The emergency stairs door is at the end of the corridor. | 19 Stairs | You choose the stairs |
-| **E2 Down the stairs** | Crouch on the landing, then a black screen counts 5F to 1F. You arrive in the 1F lobby ("Now get out of the building!"). The route is recorded. | 19 Stairs | You walk out |
+| **E2 Down the stairs** | Press `[E]` on the landing (crouching with `[C]` also works), then a black screen counts 5F to 1F. You arrive in the 1F lobby ("Now get out of the building!"). The route is recorded. | 19 Stairs | You walk out |
 | **E3 Out on the street** | You step out of the building. If the gas valve or the breaker is still on, then once you are about 16 m away with a clear view of the 6th floor (or 40 m away in any case), the view turns up by itself and you see a room on the 6th floor burning: your apartment. The text only hints at the cause ("an electrical leak", "leaking gas"); it never says what to do. The clock runs backwards (**time slip**) and you are back in the room after the quake with a mission such as "Prevent the Electrical Leak"; the Profile overlay (`P`) shows the same mission until it is done. Everything you did stays; the way out is undone. Leave again: if both are off, nothing burns. | (none) | Nothing is left on |
 | **E4 Street to the gym** | Follow the green evacuation signs and the phone's map, about 170 m with three turns, to the primary-school gym. | (free exploring) | You reach the gym entrance |
 | **E5 Gym shelter** | Walk through the open gym doors into the hall (`GymShelterGoal`). The run ends (Game Clear). | (none) | The final result opens |
