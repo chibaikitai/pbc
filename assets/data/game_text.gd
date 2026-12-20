@@ -415,8 +415,8 @@ const TEXT: Dictionary[String, String] = {
 const LANGUAGES: Dictionary[String, String] = {"en": "English", "ja": "日本語"}
 const DEFAULT_LANGUAGE: String = "en"
 const SETTINGS_PATH: String = "user://settings.cfg"
-## The dot-matrix Mincho font that draws Japanese (SIL OFL, assets/fonts/EnkaDotMincho24-OFL.txt).
-const JA_FONT: Font = preload("res://assets/fonts/EnkaDotMincho24.ttf")
+## The BIZ UDPGothic font (cut down by docs/tools/make_ja_font.py) that draws Japanese (SIL OFL, assets/fonts/BIZUDPGothic-OFL.txt).
+const JA_FONT: Font = preload("res://assets/fonts/BIZUDPGothic-subset.ttf")
 
 ## The language of every text lookup. Read from the saved setting on first use; unit tests set it
 ## with set_language(code, false), which never touches the disk.

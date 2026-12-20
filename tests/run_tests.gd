@@ -42,6 +42,8 @@ class ErrorRecorder extends Logger:
 
 
 func _initialize() -> void:
+	# Tests expect English whatever language the player saved in user://settings.cfg.
+	GameText.set_language("en", false)
 	var files: Array[String] = _find_test_files()
 	var passed: int = 0
 	var failed: int = 0

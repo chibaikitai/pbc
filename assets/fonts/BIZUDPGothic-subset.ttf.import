@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://dysubeued8jyw"
-path="res://.godot/imported/EnkaDotMincho24.ttf-5b21c55e1bdd88f9228deba650ac4260.fontdata"
+uid="uid://cnrmndl86exf4"
+path="res://.godot/imported/BIZUDPGothic-subset.ttf-380914e97b69f12ef511d1456e3a2be3.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/EnkaDotMincho24.ttf"
-dest_files=["res://.godot/imported/EnkaDotMincho24.ttf-5b21c55e1bdd88f9228deba650ac4260.fontdata"]
+source_file="res://assets/fonts/BIZUDPGothic-subset.ttf"
+dest_files=["res://.godot/imported/BIZUDPGothic-subset.ttf-380914e97b69f12ef511d1456e3a2be3.fontdata"]
 
 [params]
 
