@@ -57,6 +57,7 @@ const TEXT: Dictionary[String, String] = {
 	"screen.start_prompt": "[%s] Start",
 	"screen.goal_heading": "YOUR GOAL",
 	"screen.results_prompt": "[%s] See Results",
+	"screen.click_suffix": "   (or click)",
 	"screen.close_hint": "Press [%s] again to close",
 	# The hint bar during exploration: the Profile, Bag, Guide and Phone keys.
 	"screen.shortcut_bar": "[%s] Profile    [%s] Bag    [%s] Guide    [%s] Mission    [%s] Phone",
@@ -99,7 +100,7 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.item.use_charge": "Charge Phone",
 	"notice.item.holding": "[%s] Put in Bag   [%s] Put Back",
 	"notice.item.holding_use": "   [%s] %s",
-	"notice.item.bagged": "Put %s in the bag   ([%s] Take Out)",
+	"notice.item.bagged": "Put %s in the bag",
 	"notice.item.already_bagged": "You already have a %s in the bag",
 	"notice.item.one_book_only": "Only one book fits in the bag",
 	"notice.bag.added": "%s\nAdded to the bag",

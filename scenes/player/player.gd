@@ -47,7 +47,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-80.0), deg_to_rad(80.0))
 
 func _input(event: InputEvent) -> void:
-	if can_move and event.is_action_pressed("interact") and current_target != null:
+	# A click only interacts while the pointer is locked: the click that locks it does not.
+	if can_move and current_target != null \
+			and InteractInput.is_world_press(event, Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
 		current_target.interact(self)
 		
 

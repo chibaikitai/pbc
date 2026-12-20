@@ -182,7 +182,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		used.emit()
 		return
-	if held == self and not busy and event.is_action_pressed("interact") and not event.is_echo() \
+	if held == self and not busy \
+			and InteractInput.is_world_press(event, Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) \
 			and GameState.current_phase == GameState.Phase.PREP and can_put_back() and _put_back_target_free():
 		get_viewport().set_input_as_handled()
 		return_to_shelf()
@@ -356,6 +357,7 @@ func _set_first_person_only(on: bool) -> void:
 		(_visual as GeometryInstance3D).layers = bits
 	for node: Node in _visual.find_children("*", "GeometryInstance3D", true, false):
 		(node as GeometryInstance3D).layers = bits
+	FirstPersonHand.set_in_front(_visual, on)
 
 
 ## Puts the held item back on its shelf spot (also used when the phase changes).
@@ -458,40 +460,6 @@ func _finish_bag() -> void:
 	bagged.emit()
 	if _hand != null:
 		_hand.go(&"rest", 0.3)
-
-
-## Takes the item back out of the bag into the hand (bagged items are not in the scene tree).
-func take_out_of_bag() -> void:
-	if held != null or busy or not bag_contents.has(self) or _camera == null:
-		return
-	busy = true
-	_attached = false
-	bag_contents.erase(self)
-	bagged_ids.pop_back()
-	# A bagged item is not in the scene tree, so it has no get_tree() of its own.
-	var inventory: PackingInventory = (Engine.get_main_loop() as SceneTree).get_first_node_in_group(&"packing_inventory") as PackingInventory
-	if inventory != null:
-		inventory.remove_item(catalog_id())
-	_camera.add_child(self)
-	held = self
-	sync_claimed()
-	_set_first_person_only(true)
-	var start: Transform3D = Transform3D(_hold_basis.scaled(Vector3.ONE * 0.2), STASH_ANCHOR)
-	transform = start
-	if _hand != null:
-		_hand.appear_at(&"stash")
-		var hand_tween: Tween = _hand.go(&"reach", REACH_SECONDS)
-		hand_tween.chain().tween_callback(func() -> void: _hand.go(&"hold", FLY_SECONDS - REACH_SECONDS))
-	var tween: Tween = create_tween()
-	tween.tween_method(func(t: float) -> void:
-		transform = start.interpolate_with(Transform3D(_hold_basis, _anchor_local()), t), 0.0, 1.0, FLY_SECONDS) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_callback(func() -> void:
-		_attached = true
-		busy = false
-		taken.emit()
-		if GameState.current_phase != GameState.Phase.PREP:
-			return_to_shelf())
 
 
 ## Puts an item that is in the bag (outside the scene tree) back on its shelf spot.

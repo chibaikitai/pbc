@@ -60,7 +60,7 @@ func test_glow_respects_the_webgl_light_budget() -> void:
 	check(not glow.is_active(), "off at first")
 	check(not glow.light.visible, "light is off at first")
 	check(not glow.light.shadow_enabled, "no shadows")
-	check(glow.light.omni_range <= 4.8, "tight range")
+	check(glow.light.spot_range <= 4.8, "tight range")
 	check_eq(glow.light.light_bake_mode, Light3D.BAKE_DISABLED, "not baked")
 	glow.free()
 
@@ -114,4 +114,44 @@ func test_view_aims_at_the_window_when_the_wall_blocks_the_fire() -> void:
 	# Near the window: the line passes through the opening.
 	var bed: Vector3 = Vector3(2.4, 1.7, 0.9)
 	check(glow.aim_point(bed, fire).is_equal_approx(fire), "near the window: look at the fire")
+	glow.free()
+
+
+## The bathroom interior in apartment space, read from BathInteriorCutout in apartment_1k.tscn
+## (read as text: the level's scripts need autoloads that --script mode does not load).
+func _bath_box() -> AABB:
+	var text: String = FileAccess.get_file_as_string("res://scenes/world/apartment_1k.tscn")
+	var numbers: Array[PackedStringArray] = []
+	for key: String in ["ApartmentInterior", "BathInteriorCutout"]:
+		var header: int = text.find('[node name="%s"' % key)
+		var line_start: int = text.find("transform = Transform3D(", header)
+		var line_end: int = text.find(")", line_start)
+		numbers.append(text.substr(line_start, line_end - line_start).get_slice("(", 1).split(","))
+	var header2: int = text.find('[node name="BathInteriorCutout"')
+	var size_start: int = text.find("size = Vector3(", header2)
+	var size_end: int = text.find(")", size_start)
+	var size_n: PackedStringArray = text.substr(size_start, size_end - size_start).get_slice("(", 1).split(",")
+	var centre: Vector3 = Vector3(numbers[1][9].to_float(), numbers[1][10].to_float(), numbers[1][11].to_float()) \
+			+ Vector3(numbers[0][9].to_float(), numbers[0][10].to_float(), numbers[0][11].to_float())
+	var size: Vector3 = Vector3(size_n[0].to_float(), size_n[1].to_float(), size_n[2].to_float())
+	return AABB(centre - size * 0.5, size)
+
+
+## #181: the red glow must not light the bathroom (washroom and shower) through its wall.
+func test_glow_does_not_light_the_bathroom() -> void:
+	var glow: FireGlow = GlowScene.instantiate()
+	_add(glow)
+	var bath: AABB = _bath_box()
+	check(bath.size.x > 3.0 and bath.size.z > 2.0, "bathroom read from the level")
+	var lit: int = 0
+	for ix: int in 11:
+		for iy: int in 5:
+			for iz: int in 11:
+				var p: Vector3 = bath.position + bath.size * Vector3(ix / 10.0, iy / 4.0, iz / 10.0)
+				if glow.lights_point(p):
+					lit += 1
+	check_eq(lit, 0, "no point of the bathroom is in the glow")
+	check(glow.lights_point(glow.window_target.position), "the window is lit")
+	check(glow.lights_point(Vector3(2.3, 1.0, 0.0)), "the main room by the window is lit")
+	check(glow.lights_point(Vector3(2.8, 0.1, 2.3)), "the balcony floor is lit")
 	glow.free()

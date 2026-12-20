@@ -104,17 +104,6 @@ func interact(interactor: Node) -> void:
 	super.interact(interactor)
 
 
-func _input(event: InputEvent) -> void:
-	if not event.is_action_pressed("bag_take_out") or event.is_echo():
-		return
-	if GameState.current_phase != GameState.Phase.PREP or ShelfItemProp.held != null or ShelfItemProp.busy:
-		return
-	if ShelfItemProp.bag_contents.is_empty():
-		return
-	get_viewport().set_input_as_handled()
-	ShelfItemProp.bag_contents.back().take_out_of_bag()
-
-
 func _exit_tree() -> void:
 	ShelfItemProp.clear_bag()  # bagged items live outside the tree: free them with the scene
 
@@ -189,7 +178,7 @@ func _hide_hint() -> void:
 
 func _on_item_bagged(item_name: String) -> void:
 	_kill_toast()
-	_hint.text = GameText.format(bagged_toast_key, [item_name, InputLabels.for_action(&"bag_take_out")])
+	_hint.text = GameText.format(bagged_toast_key, [item_name])
 	_hint.modulate.a = 1.0
 	_hint.visible = true
 	_toast_tween = create_tween()

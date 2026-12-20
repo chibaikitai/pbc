@@ -23,6 +23,32 @@ const WALL_LOWER: Vector3 = Vector3(0.05, -0.22, 0.12)
 ## MirrorCamera (cull_mask 1 + layer 11) does not, so mirrors show no floating hand.
 const FIRST_PERSON_LAYER_BIT: int = 1 << 11
 
+## Things the hand holds are pulled towards the camera in depth so furniture and walls never cut
+## into them (BaseMaterial3D "Z Clip Scale": a visual effect only, the object does not move).
+const Z_CLIP_SCALE: float = 0.1
+
+
+## Gives every mesh surface under `root` its own copy of the material with Z clip scale on (or
+## off again). Materials that are not StandardMaterial3D / ORMMaterial3D are left alone.
+static func set_in_front(root: Node, on: bool) -> void:
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false) + [root]:
+		var mesh_node: MeshInstance3D = node as MeshInstance3D
+		if mesh_node == null or mesh_node.mesh == null:
+			continue
+		for surface: int in mesh_node.mesh.get_surface_count():
+			var original: Material = mesh_node.get_active_material(surface)
+			var base: BaseMaterial3D = original as BaseMaterial3D
+			if base == null:
+				continue
+			if on and not base.use_z_clip_scale:
+				var copy: BaseMaterial3D = base.duplicate() as BaseMaterial3D
+				copy.use_z_clip_scale = true
+				copy.z_clip_scale = Z_CLIP_SCALE
+				mesh_node.set_surface_override_material(surface, copy)
+			elif not on and base.use_z_clip_scale:
+				base.use_z_clip_scale = false
+
+
 var curl: float = 0.25:
 	set(value):
 		curl = value
@@ -48,6 +74,7 @@ func _ready() -> void:
 	_model_basis = _model.transform.basis
 	for node: Node in _model.find_children("*", "GeometryInstance3D", true, false):
 		(node as GeometryInstance3D).layers = FIRST_PERSON_LAYER_BIT
+	set_in_front(_model, true)
 	var palm: Node3D = _model.find_child("Palm", true, false) as Node3D
 	_anchor = Marker3D.new()
 	_anchor.name = "HoldAnchor"
@@ -82,7 +109,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not event.is_action_pressed("interact") or event.is_echo() or not _away:
+	if not InteractInput.is_world_press(event, Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or not _away:
 		return
 	if _player == null or _player.get("can_move") != true:
 		return
