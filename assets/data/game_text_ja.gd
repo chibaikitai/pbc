@@ -342,7 +342,7 @@ const TEXT: Dictionary[String, String] = {
 	"phone.clips.quake.music": "original sound - tokyo.now",
 
 	# Nearby fire, home fire, elevator, sleepy, grandma
-	"screen.fire_notice": "近くで[kw]火事[/kw]があるようだ…",
+	"screen.fire_notice": "近くで[kw]火事[/kw]が起きたみたい…",
 	"screen.home_fire.seen": "6階の部屋が燃えている。あれは[kw]自分の部屋[/kw]だ!",
 	"screen.home_fire.breaker": "[kw]漏電[/kw]が火事の原因のようだ。",
 	"screen.home_fire.gas": "[kw]ガス漏れ[/kw]が火事の原因のようだ。",
