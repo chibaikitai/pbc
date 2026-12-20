@@ -134,3 +134,28 @@ func test_play_again_skips_the_title_once() -> void:
 			"Play Again starts at Screen 03")
 	check_eq(ScreenFlow.first_step(ScreenFlow.Step.TITLE), ScreenFlow.Step.TITLE,
 			"only once: Return to Title shows the title again")
+
+
+## The language button shows the current language, moves with Up / Down and switches the
+## language (the level reloads on language_changed, which is not tested here).
+func test_language_button() -> void:
+	GameText.set_language("en", false)
+	var title: TitleScreen = _make_title()
+	var changed: Array[int] = [0]
+	title.language_changed.connect(func() -> void: changed[0] += 1)
+	check_eq(title.language_button.text, "Language: English", "button shows English")
+	title.open()
+	_press(title, &"ui_down")
+	_press(title, &"ui_down")
+	check(title.selected_button() == title.language_button, "Down twice reaches the language button")
+	_press(title, &"ui_down")
+	check(title.selected_button() == title.language_button, "stops at the last action")
+	_press(title, &"ui_up")
+	check(title.selected_button() == title.guide_button, "Up goes back")
+	_free(title)
+	GameText.set_language("ja", false)
+	title = _make_title()
+	check_eq(title.language_button.text, "言語: 日本語", "button shows Japanese")
+	check_eq(title.start_button.text, "ゲームスタート", "start action in Japanese")
+	_free(title)
+	GameText.set_language("en", false)
