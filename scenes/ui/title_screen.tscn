@@ -216,6 +216,24 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
 theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
+focus_neighbor_bottom = NodePath("../LanguageButton")
+alignment = 0
+
+[node name="LanguageButton" type="Button" parent="Root/Margin/Menu/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 62)
+layout_mode = 2
+focus_neighbor_top = NodePath("../GuideButton")
+theme_override_colors/font_color = Color(0.92, 0.93, 0.95, 1)
+theme_override_colors/font_hover_color = Color(1, 0.8, 0.35, 1)
+theme_override_colors/font_focus_color = Color(1, 0.8, 0.35, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
 alignment = 0
 
 [node name="HintSpacer" type="Control" parent="Root/Margin/Menu/Actions"]

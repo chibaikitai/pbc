@@ -1,7 +1,7 @@
 class_name TitleScreen
 extends CanvasLayer
 ## Screen 01 (#2): the title screen, shown over the live apartment view at the start of a run.
-## Two actions: Game Start and How to Play Guide. The guide (Screen 02) is the same
+## Three actions: Game Start, How to Play Guide and the language (English / Japanese). The guide (Screen 02) is the same
 ## GuideScreen scene the player opens in game with [G]; here the title opens and closes it,
 ## and closing it brings the title menu back.
 ## It never reads GameState, never freezes the player and never loads scenes: it only reports
@@ -13,6 +13,9 @@ extends CanvasLayer
 ## overlays, interact) acts behind it.
 
 signal start_pressed
+## The language button switched GameText's language (and saved it). Labels set once in _ready()
+## still show the old language, so the level reloads itself (test_room.gd) and the title opens again.
+signal language_changed
 
 @onready var label_chip: Label = %LabelChip
 @onready var title_label: Label = %TitleLabel
@@ -22,6 +25,7 @@ signal start_pressed
 @onready var trace: Control = %Trace
 @onready var start_button: Button = %StartButton
 @onready var guide_button: Button = %GuideButton
+@onready var language_button: Button = %LanguageButton
 @onready var hint_label: Label = %HintLabel
 @onready var guide_screen: GuideScreen = %GuideScreen
 
@@ -36,6 +40,7 @@ func _ready() -> void:
 	subtitle_label.text = GameText.get_text("screen.title.subtitle")
 	start_button.text = GameText.get_text("screen.title.start")
 	guide_button.text = GameText.get_text("screen.title.guide")
+	language_button.text = GameText.get_text("screen.title.language")
 	hint_label.text = GameText.format("screen.title.choose_hint", [
 		InputLabels.for_action(&"ui_up"),
 		InputLabels.for_action(&"ui_down"),
@@ -43,11 +48,14 @@ func _ready() -> void:
 	])
 	start_button.pressed.connect(_on_start_button_pressed)
 	guide_button.pressed.connect(open_guide)
+	language_button.pressed.connect(_on_language_pressed)
 	# The mouse and the keyboard share one highlight: hovering a button selects it.
 	start_button.mouse_entered.connect(_on_start_hovered)
 	guide_button.mouse_entered.connect(_on_guide_hovered)
+	language_button.mouse_entered.connect(_select.bind(language_button))
 	start_button.focus_entered.connect(_on_start_hovered)
 	guide_button.focus_entered.connect(_on_guide_hovered)
+	language_button.focus_entered.connect(_select.bind(language_button))
 	guide_screen.closed.connect(_on_guide_closed)
 
 
@@ -123,16 +131,24 @@ func _handle_guide_event(event: InputEvent) -> void:
 
 func _handle_menu_event(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"move_forward"):
-		_select(start_button)
+		_select(_neighbour(-1))
 	elif event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"move_back"):
-		_select(guide_button)
+		_select(_neighbour(1))
 	elif event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"interact"):
 		if _selected == guide_button:
 			open_guide()
+		elif _selected == language_button:
+			_on_language_pressed()
 		else:
 			_on_start_button_pressed()
 	elif event.is_action_pressed(&"guide_toggle"):
 		open_guide()
+
+
+## The action above (-1) or below (+1) the highlighted one, stopping at the ends.
+func _neighbour(step: int) -> Button:
+	var buttons: Array[Button] = [start_button, guide_button, language_button]
+	return buttons[clampi(buttons.find(_selected) + step, 0, buttons.size() - 1)]
 
 
 func _show_menu(shown: bool) -> void:
@@ -159,6 +175,13 @@ func _on_guide_closed() -> void:
 	_show_menu(true)
 	if visible:
 		_select(guide_button)
+
+
+func _on_language_pressed() -> void:
+	if not visible or guide_screen.is_open():
+		return
+	GameText.set_language(GameText.next_language())
+	language_changed.emit()
 
 
 func _on_start_button_pressed() -> void:

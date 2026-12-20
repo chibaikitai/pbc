@@ -64,6 +64,7 @@ func _ready() -> void:
 		elevator.connect(&"entrapment_triggered", _on_elevator_trapped)
 	debrief_ui.play_again_requested.connect(_on_play_again_requested)
 	debrief_ui.return_to_title_requested.connect(_on_return_to_title_requested)
+	screen_flow.title_screen.language_changed.connect(_on_return_to_title_requested)
 	# Beds are ready before this node: the hint under the quake text depends on being in bed.
 	for bed: Node in get_tree().get_nodes_in_group(&"bed"):
 		if bed.has_signal(&"woke_up"):

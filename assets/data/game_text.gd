@@ -71,6 +71,8 @@ const TEXT: Dictionary[String, String] = {
 	"screen.title.guide": "How to Play Guide",
 	"screen.title.choose_hint": "[%s] [%s] Choose     [%s] Select     or click with the mouse",
 	"screen.title.guide_back": "[%s] Back to Title",
+	# The language button shows the current language; pressing it switches to the other one.
+	"screen.title.language": "Language: English",
 
 	# Guide (How to Play) rows: what each key does.
 	"screen.guide.move": "Move (forward / left / back / right)",
@@ -409,6 +411,75 @@ const TEXT: Dictionary[String, String] = {
 }
 
 
+## The languages the game has: code -> name written in that language.
+const LANGUAGES: Dictionary[String, String] = {"en": "English", "ja": "日本語"}
+const DEFAULT_LANGUAGE: String = "en"
+const SETTINGS_PATH: String = "user://settings.cfg"
+## The dot-matrix Mincho font that draws Japanese (SIL OFL, assets/fonts/EnkaDotMincho24-OFL.txt).
+const JA_FONT: Font = preload("res://assets/fonts/EnkaDotMincho24.ttf")
+
+## The language of every text lookup. Read from the saved setting on first use; unit tests set it
+## with set_language(code, false), which never touches the disk.
+static var _language: String = ""
+## ThemeDB's own fallback font, kept so switching back to English restores it.
+static var _plain_font: Font = null
+
+
+static func language() -> String:
+	if _language == "":
+		_language = _load_language()
+		_apply_font()
+	return _language
+
+
+## Switches the language. save writes it to user://settings.cfg so the next run starts in it.
+## Labels set once in _ready() keep their old text: the title screen reloads the scene after a switch.
+static func set_language(code: String, save: bool = true) -> void:
+	if not LANGUAGES.has(code):
+		push_warning("GameText: unknown language '%s'" % code)
+		return
+	_language = code
+	_apply_font()
+	if save:
+		var config := ConfigFile.new()
+		config.load(SETTINGS_PATH)
+		config.set_value("game", "language", code)
+		config.save(SETTINGS_PATH)
+
+
+## The other language of a two-language game: what the title screen's button switches to.
+static func next_language() -> String:
+	var codes: Array = LANGUAGES.keys()
+	return codes[(codes.find(language()) + 1) % codes.size()]
+
+
+## Japanese text needs a Japanese font: it becomes the theme's default font and ThemeDB's fallback
+## (Label3D, text without a theme). English keeps the engine's own font.
+static func _apply_font() -> void:
+	if _plain_font == null:
+		_plain_font = ThemeDB.fallback_font
+	var font: Font = JA_FONT if _language == "ja" else null
+	ThemeDB.get_default_theme().default_font = font
+	ThemeDB.fallback_font = font if font != null else _plain_font
+
+
+static func _load_language() -> String:
+	var config := ConfigFile.new()
+	if config.load(SETTINGS_PATH) == OK:
+		var code: String = str(config.get_value("game", "language", DEFAULT_LANGUAGE))
+		if LANGUAGES.has(code):
+			return code
+	return DEFAULT_LANGUAGE
+
+
+## The table text of a key in the current language, or the English text when the language has
+## none for it. "" when the key does not exist at all.
+static func _lookup(key: String) -> String:
+	if language() == "ja" and GameTextJa.TEXT.has(key):
+		return GameTextJa.TEXT[key]
+	return TEXT.get(key, "")
+
+
 static func has_text(key: String) -> bool:
 	return TEXT.has(key)
 
@@ -423,7 +494,7 @@ static func get_marked(key: String) -> String:
 	if not TEXT.has(key):
 		push_warning("GameText: missing text key '%s'" % key)
 		return MISSING_FORMAT % key
-	return TEXT[key]
+	return _lookup(key)
 
 
 ## The text for a key with its %s / %d slots filled from args (no key-word tags).
@@ -436,4 +507,4 @@ static func format(key: String, args: Array) -> String:
 static func format_marked(key: String, args: Array) -> String:
 	if not TEXT.has(key):
 		return get_marked(key)
-	return TEXT[key] % args
+	return _lookup(key) % args

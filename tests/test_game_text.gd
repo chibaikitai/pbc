@@ -113,3 +113,49 @@ func test_keys_are_grouped() -> void:
 		check(GROUPS.has(parts[0]), "%s uses a documented group" % key)
 		check(key == key.to_lower() and not key.contains(" "), "%s is lower case with no spaces" % key)
 		check(GameText.TEXT[key] != "", "%s has text" % key)
+
+
+## The Japanese table (GameTextJa) only has keys the English table has, and each text keeps the
+## same %s / %d slots (in order) and the same number of [kw] tags, so format() cannot fail.
+func test_japanese_table_matches_english() -> void:
+	var slots := RegEx.create_from_string("%[sd]")
+	for key: String in GameTextJa.TEXT:
+		check(GameText.TEXT.has(key), "ja key exists in English: %s" % key)
+		if not GameText.TEXT.has(key):
+			continue
+		var en: String = GameText.TEXT[key]
+		var ja: String = GameTextJa.TEXT[key]
+		var en_slots: Array[String] = []
+		var ja_slots: Array[String] = []
+		for m in slots.search_all(en):
+			en_slots.append(m.get_string())
+		for m in slots.search_all(ja):
+			ja_slots.append(m.get_string())
+		check_eq(ja_slots, en_slots, "slots of %s" % key)
+		check_eq(ja.count("[kw]"), en.count("[kw]"), "[kw] of %s" % key)
+		check_eq(ja.count("[/kw]"), en.count("[/kw]"), "[/kw] of %s" % key)
+
+
+func test_language_switch_and_fallback() -> void:
+	GameText.set_language("ja", false)
+	check_eq(GameText.get_text("prompt.bed.wake"), "[E] 起きる", "Japanese text")
+	check_eq(GameText.format("objective.quake_crouch_hint", ["C"]), "[C] しゃがむ", "Japanese format")
+	check_eq(GameText.next_language(), "en", "next language from ja")
+	# A key with no Japanese text shows the English one, not [[key]].
+	check(not GameTextJa.TEXT.has("phone.clips.ramen.user"), "key kept English")
+	check_eq(GameText.get_text("phone.clips.ramen.user"), "noodle.nomad", "English fallback")
+	GameText.set_language("en", false)
+	check_eq(GameText.get_text("prompt.bed.wake"), "[E] Get Up", "English text")
+	check_eq(GameText.next_language(), "ja", "next language from en")
+	GameText.set_language("fr", false)
+	check_eq(GameText.language(), "en", "an unknown language is ignored")
+
+
+## Every Japanese character is in the Japanese font (a missing one would draw as an empty box).
+func test_japanese_font_has_every_character() -> void:
+	var missing: Dictionary = {}
+	for key: String in GameTextJa.TEXT:
+		for ch in GameTextJa.TEXT[key]:
+			if ch.unicode_at(0) > 127 and not GameText.JA_FONT.has_char(ch.unicode_at(0)):
+				missing[ch] = key
+	check_eq(missing, {}, "characters missing from the Japanese font")
