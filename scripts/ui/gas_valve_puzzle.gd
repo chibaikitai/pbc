@@ -4,6 +4,11 @@ extends Control
 signal finished(success: bool)
 
 const ValveSounds = preload("res://scripts/props/game_sounds.gd")
+# Match the title, instrument panels, and amber accents of the breaker screen.
+const ACCENT: Color = Color(1.0, 0.72, 0.2)
+const PANEL_BG: Color = Color(0.09, 0.10, 0.13, 0.92)
+const PANEL_EDGE: Color = Color(0.30, 0.32, 0.36)
+const SECONDARY_TEXT: Color = Color(0.78, 0.80, 0.84)
 
 @onready var intro: GasValveIntro = $Intro
 
@@ -81,11 +86,11 @@ func _begin_wheel() -> void:
 
 ## Centre and radius of the valve wheel for the current size (the _draw layout).
 func valve_center() -> Vector2:
-	return Vector2(size.x * 0.47, size.y * 0.56)
+	return Vector2(size.x * 0.48, size.y * 0.55)
 
 
 func valve_radius() -> float:
-	return minf(size.x * 0.23, size.y * 0.34)
+	return minf(size.x * 0.19, size.y * 0.30)
 
 
 func _over_wheel(distance: float) -> bool:
@@ -117,7 +122,8 @@ func drag_to(point: Vector2) -> void:
 				var step: float = GasValveRules.signed_step(_previous_angle, next_angle)
 				var required_rotation: float = TAU * required_turns
 				rotation_travel = clampf(rotation_travel + step, 0.0, required_rotation)
-				if required_rotation - rotation_travel <= 0.000001:
+				# Mouse coordinates use float precision, so a full turn can land slightly short.
+				if is_equal_approx(rotation_travel, required_rotation):
 					rotation_travel = required_rotation
 					solved = true
 					dragging = false
@@ -193,43 +199,19 @@ func _draw() -> void:
 	var gas: float = 1.0 - closure
 	var cream: Color = Color("fff0d0")
 	var green: Color = Color("68e6a4")
-	# Deep blue overlay keeps the apartment visible behind the instrument panel.
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.035, 0.075, 0.10, 0.38))
-	draw_rect(Rect2(size.x * 0.035, size.y * 0.045, size.x * 0.46, size.y * 0.07), Color("b89a75"))
-	draw_string(font, Vector2(size.x * 0.052, size.y * 0.096), GameText.get_text("screen.gas.title"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(15, int(30 * s)), Color("202b32"))
-	draw_string(font, Vector2(size.x * 0.05, size.y * 0.16), GameText.get_text("screen.gas.instruction_1"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(11, int(17 * s)), cream)
-	draw_string(font, Vector2(size.x * 0.05, size.y * 0.195), GameText.get_text("screen.gas.instruction_2"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(10, int(15 * s)), Color("f6c99e"))
-	# Brass pipe with a translucent channel and moving gas packets.
-	var pipe_x: float = center.x - radius * 0.18
-	var pipe: Rect2 = Rect2(pipe_x, size.y * 0.22, radius * 0.36, size.y * 0.74)
-	draw_rect(pipe.grow(5.0 * s), Color("26343c"))
-	draw_rect(pipe, Color("b77747"))
-	draw_rect(Rect2(pipe.position + Vector2(pipe.size.x * 0.22, 0), Vector2(pipe.size.x * 0.56, pipe.size.y)), Color("344e54"))
-	if gas > 0.0:
-		for n: int in range(7):
-			var y: float = pipe.position.y + fposmod(float(n) * pipe.size.y / 7.0 + flow_time * 65.0 * s, pipe.size.y)
-			var width: float = pipe.size.x * 0.19 * gas
-			draw_circle(Vector2(center.x, y), maxf(1.0, width), Color(0.86, 0.82, 0.63, 0.18 + gas * 0.30))
-	# A cross-section of the supply pipe stays visible on both sides of the wheel.
-	var cross_pipe: Rect2 = Rect2(size.x * 0.24, size.y * 0.86, size.x * 0.70, size.y * 0.06)
-	draw_rect(cross_pipe.grow(4.0 * s), Color("243439"))
-	draw_rect(cross_pipe, Color("9e7958"))
-	var channel: Rect2 = Rect2(cross_pipe.position + Vector2(0, cross_pipe.size.y * 0.25), Vector2(cross_pipe.size.x, cross_pipe.size.y * 0.5))
-	draw_rect(channel, Color("344b49"))
-	if gas > 0.0:
-		for n: int in range(15):
-			var x: float = channel.position.x + fposmod(float(n) * channel.size.x / 15.0 + flow_time * 85.0 * s, channel.size.x)
-			draw_circle(Vector2(x, channel.get_center().y), maxf(1.0, channel.size.y * 0.30 * gas), Color(0.86, 0.82, 0.63, 0.25 + gas * 0.45))
-	# Mounting plate, wheel, and fixed direction guide.
-	var plate: Rect2 = Rect2(center - Vector2.ONE * radius * 0.86, Vector2.ONE * radius * 1.72)
-	draw_rect(plate, Color("27383d"))
-	draw_rect(plate, Color("cb9565"), false, 3.0 * s)
-	GasValveIntro.draw_wheel(self, center, radius, rotation_travel, solved, dragging or hovered)
+	# The dark overlay and unboxed title follow the breaker screen.
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.025, 0.035, 0.72))
+	draw_string(font, Vector2(size.x * 0.042, size.y * 0.095), GameText.get_text("screen.gas.title"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(16, int(34 * s)), ACCENT)
+	draw_string(font, Vector2(size.x * 0.042, size.y * 0.15), GameText.get_text("screen.gas.instruction_1"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(11, int(20 * s)), Color.WHITE)
+	draw_string(font, Vector2(size.x * 0.042, size.y * 0.185), GameText.get_text("screen.gas.instruction_2"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(10, int(16 * s)), SECONDARY_TEXT)
+
+	_draw_center_pipe(center.y, radius, gas, s)
+	_draw_cast_wheel(center, radius)
 	if not solved:
-		GasValveIntro.draw_clockwise_arrow(self, center, radius * 1.10, Color("ffd58a"))
+		GasValveIntro.draw_clockwise_arrow(self, center, radius * 1.10, ACCENT)
 		_draw_mouse_guide(font, s)
 	_draw_gauge(font, gas, s)
-	draw_string(font, Vector2(size.x * 0.04, size.y * 0.96), GameText.get_text("screen.gas.back"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(10, int(15 * s)), cream)
+	draw_string(font, Vector2(size.x * 0.04, size.y * 0.96), GameText.get_text("screen.gas.back"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(10, int(15 * s)), SECONDARY_TEXT)
 	if solved:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.09, 0.08, 0.24))
 		var banner: Rect2 = Rect2(size.x * 0.1, size.y * 0.66, size.x * 0.8, size.y * 0.19)
@@ -239,32 +221,117 @@ func _draw() -> void:
 		draw_string(font, Vector2(banner.position.x, size.y * 0.81), GameText.get_text("screen.gas.completed_sub"), HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, maxi(12, int(20 * s)), cream)
 
 
+func _draw_center_pipe(center_y: float, radius: float, gas: float, s: float) -> void:
+	var height: float = radius * 0.31
+	var pipe: Rect2 = Rect2(size.x * 0.23, center_y - height * 0.5, size.x * 0.50, height)
+	_draw_steel_cylinder(pipe, s)
+	# An instrument sight glass shows the current along the pipe axis.
+	var slot: Rect2 = Rect2(pipe.position.x + height * 0.45, center_y - height * 0.09, pipe.size.x - height * 0.9, height * 0.18)
+	draw_rect(slot.grow(2.0 * s), Color("77684e"))
+	draw_rect(slot, Color("181713"))
+	for packet: int in range(14):
+		if gas <= 0.0:
+			break
+		var x: float = fposmod(float(packet) * slot.size.x / 14.0 + flow_time * 85.0 * s, slot.size.x)
+		var length: float = minf(height * 0.25 * gas, slot.size.x - x)
+		draw_line(slot.position + Vector2(x, slot.size.y * 0.5), slot.position + Vector2(x + length, slot.size.y * 0.5),
+				Color(ACCENT, 0.34 + gas * 0.44), maxf(1.0, 2.0 * s), true)
+
+	for x: float in [pipe.position.x + height * 0.23, pipe.end.x - height * 0.23]:
+		var flange: Rect2 = Rect2(x - height * 0.15, center_y - height * 0.64, height * 0.30, height * 1.28)
+		_draw_steel_cylinder(flange, s)
+		for offset: float in [-0.43, 0.43]:
+			_draw_bolt(Vector2(x, center_y + height * offset), height * 0.075)
+
+	# The valve body sits behind the wheel and joins both lengths of pipe.
+	var body: Rect2 = Rect2(size.x * 0.48 - radius * 0.46, center_y - height * 0.90, radius * 0.92, height * 1.80)
+	_draw_steel_cylinder(body, s)
+
+
+func _draw_steel_cylinder(rect: Rect2, s: float) -> void:
+	draw_rect(rect.grow(2.0 * s), Color("111317"))
+	var band_height: float = rect.size.y / 12.0
+	for band: int in range(12):
+		var t: float = (float(band) + 0.5) / 12.0
+		var reflection: float = exp(-pow((t - 0.29) / 0.28, 2.0))
+		var steel: Color = Color("23262a").lerp(Color("95938a"), reflection * 0.78)
+		draw_rect(Rect2(rect.position + Vector2(0.0, band_height * band), Vector2(rect.size.x, band_height + 0.5)), steel)
+	draw_line(rect.position + Vector2(0.0, rect.size.y * 0.26), rect.position + Vector2(rect.size.x, rect.size.y * 0.26), Color(0.84, 0.82, 0.72, 0.30), maxf(1.0, s), true)
+
+
+func _draw_cast_wheel(center: Vector2, radius: float) -> void:
+	var enamel: Color = Color("526f58") if solved else Color("a13830")
+	var shadow: Color = Color("45201e") if not solved else Color("273e2e")
+	var highlight: Color = enamel.lerp(Color("f0b195"), 0.42)
+	var angle: float = fposmod(rotation_travel, TAU)
+	if dragging or hovered:
+		draw_arc(center, radius * 0.96, 0.0, TAU, 96, Color(ACCENT, 0.28), radius * 0.035, true)
+	for spoke: int in range(5):
+		var direction: Vector2 = Vector2.from_angle(angle + TAU * float(spoke) / 5.0)
+		var tip: Vector2 = center + direction * radius * 0.83
+		var bevel: Vector2 = Vector2.UP * radius * 0.016
+		draw_line(center, tip, shadow.darkened(0.22), radius * 0.17, true)
+		draw_line(center, tip, enamel.darkened(0.07), radius * 0.12, true)
+		draw_line(center + bevel, tip + bevel, highlight, radius * 0.031, true)
+
+	draw_arc(center, radius * 0.86, 0.0, TAU, 112, shadow.darkened(0.25), radius * 0.22, true)
+	for band: int in range(7):
+		var t: float = float(band) / 6.0
+		var finish: Color = shadow.lerp(enamel, sin(t * PI) * 0.98)
+		draw_arc(center, radius * lerpf(0.77, 0.95, t), 0.0, TAU, 112, finish, radius * 0.04, true)
+	draw_arc(center, radius * 0.918, -2.90, -0.40, 44, highlight, radius * 0.019, true)
+	draw_arc(center, radius * 0.802, 0.23, 2.68, 44, enamel.lightened(0.18), radius * 0.018, true)
+
+	# The bare-metal witness mark makes the wheel's rotation easy to read.
+	var mark: Vector2 = Vector2.from_angle(angle)
+	draw_line(center + mark * radius * 0.82, center + mark * radius * 0.92, Color("e5cbb0"), radius * 0.038, true)
+	draw_circle(center, radius * 0.23, shadow.darkened(0.28), true, -1.0, true)
+	draw_circle(center, radius * 0.19, enamel.darkened(0.16), true, -1.0, true)
+	_draw_bolt(center, radius * 0.14, angle)
+
+
+func _draw_bolt(center: Vector2, radius: float, angle: float = 0.0) -> void:
+	var corners: PackedVector2Array = PackedVector2Array()
+	for side: int in range(6):
+		corners.append(center + Vector2.from_angle(angle + TAU * float(side) / 6.0) * radius)
+	draw_colored_polygon(corners, Color("8d8677"))
+	for side: int in range(6):
+		var next: int = (side + 1) % 6
+		var upper_edge: bool = (corners[side].y + corners[next].y) * 0.5 < center.y
+		draw_line(corners[side], corners[next], Color("c1b69e") if upper_edge else Color("3c3933"), radius * 0.17, true)
+	draw_circle(center, radius * 0.46, Color("58554d"), true, -1.0, true)
+
+
 func _draw_gauge(font: Font, gas: float, s: float) -> void:
 	var box: Rect2 = Rect2(size.x * 0.035, size.y * 0.29, size.x * 0.19, size.y * 0.46)
-	draw_rect(box, Color("1a3238"))
-	draw_rect(box, Color("d5a778"), false, 2.0 * s)
-	draw_string(font, box.position + Vector2(box.size.x * 0.08, box.size.y * 0.13), GameText.get_text("screen.gas.flow_label"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(10, int(17 * s)), Color("ffe3af"))
-	var bar: Rect2 = Rect2(box.position + Vector2(box.size.x * 0.13, box.size.y * 0.22), Vector2(box.size.x * 0.22, box.size.y * 0.62))
-	draw_rect(bar.grow(3.0 * s), Color("b88158"))
-	draw_rect(bar, Color("122429"))
-	var fill: Rect2 = Rect2(bar.position + Vector2(0, bar.size.y * (1.0 - gas)), Vector2(bar.size.x, bar.size.y * gas))
-	draw_rect(fill, Color("c7b88c"))
-	for i: int in range(5):
-		var y: float = bar.position.y + bar.size.y * float(i) / 4.0
-		draw_line(Vector2(bar.end.x + 5.0 * s, y), Vector2(bar.end.x + 12.0 * s, y), Color("e6c398"), 2.0 * s)
-	draw_string(font, box.position + Vector2(box.size.x * 0.48, box.size.y * 0.49), "%d%%" % roundi(gas * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(16, int(28 * s)), Color("e2d8b2"))
+	draw_rect(box, PANEL_BG)
+	draw_rect(box, ACCENT, false, 2.0 * s)
+	draw_string(font, box.position + Vector2(0.0, box.size.y * 0.16), GameText.get_text("screen.gas.flow_label"), HORIZONTAL_ALIGNMENT_CENTER, box.size.x, maxi(10, int(17 * s)), ACCENT)
+	var center: Vector2 = box.position + box.size * Vector2(0.5, 0.51)
+	var radius: float = minf(box.size.x, box.size.y) * 0.36
+	draw_circle(center, radius, Color("141519"), true, -1.0, true)
+	draw_arc(center, radius * 0.95, 0.0, TAU, 72, Color("797670"), radius * 0.065, true)
+	draw_arc(center, radius * 0.92, -2.95, -0.30, 42, Color("bcaf91"), radius * 0.025, true)
+	for tick: int in range(21):
+		var angle: float = lerpf(PI * 0.75, PI * 2.25, float(tick) / 20.0)
+		var direction: Vector2 = Vector2.from_angle(angle)
+		var tick_inner: float = 0.69 if tick % 5 == 0 else 0.77
+		draw_line(center + direction * radius * tick_inner, center + direction * radius * 0.86, SECONDARY_TEXT, (2.0 if tick % 5 == 0 else 1.0) * s, true)
+	var needle: Vector2 = Vector2.from_angle(lerpf(PI * 0.75, PI * 2.25, gas))
+	draw_line(center - needle * radius * 0.19, center + needle * radius * 0.77, ACCENT, 3.0 * s, true)
+	draw_circle(center, radius * 0.09, Color("c7bca6"), true, -1.0, true)
+	draw_string(font, box.position + Vector2(0.0, box.size.y * 0.91), "%d%%" % roundi(gas * 100.0), HORIZONTAL_ALIGNMENT_CENTER, box.size.x, maxi(14, int(25 * s)), Color.WHITE)
 
 
 func _draw_mouse_guide(font: Font, s: float) -> void:
 	var panel: Rect2 = Rect2(size.x * 0.735, size.y * 0.32, size.x * 0.23, size.y * 0.38)
-	var gold: Color = Color("ffd58a")
-	draw_rect(panel, Color("20383c"))
-	draw_rect(panel, gold.darkened(0.25), false, 2.0 * s)
+	draw_rect(panel, PANEL_BG)
+	draw_rect(panel, ACCENT, false, 2.0 * s)
 
 	var center: Vector2 = panel.position + panel.size * Vector2(0.5, 0.39)
 	var orbit: float = 53.0 * s
-	draw_arc(center, orbit, 0.0, TAU, 64, Color("496065"), 2.0 * s, true)
-	GasValveIntro.draw_clockwise_arrow(self, center, orbit, gold)
+	draw_arc(center, orbit, 0.0, TAU, 64, PANEL_EDGE, 2.0 * s, true)
+	GasValveIntro.draw_clockwise_arrow(self, center, orbit, ACCENT)
 	var mouse_center: Vector2 = center + Vector2.from_angle(guide_angle) * orbit
 	var mouse_size: Vector2 = Vector2(26.0, 36.0) * s
 	var body: StyleBoxFlat = StyleBoxFlat.new()
@@ -280,4 +347,4 @@ func _draw_mouse_guide(font: Font, s: float) -> void:
 	draw_line(mouse_center + Vector2(-11.0, 0.0) * s, mouse_center + Vector2(11.0, 0.0) * s, body.border_color, 2.0 * s, true)
 
 	var label_position: Vector2 = Vector2(panel.position.x, panel.position.y + panel.size.y * 0.87)
-	draw_string(font, label_position, GameText.get_text("screen.gas.rotate_guide"), HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, maxi(13, int(35 * s)), gold)
+	draw_string(font, label_position, GameText.get_text("screen.gas.rotate_guide"), HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, maxi(13, int(35 * s)), ACCENT)

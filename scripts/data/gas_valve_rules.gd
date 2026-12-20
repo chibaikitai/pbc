@@ -2,8 +2,8 @@ class_name GasValveRules
 extends RefCounted
 ## Screen 15 uses accumulated rotation. Positive angles turn clockwise on screen.
 
-const MIN_TURNS: int = 2
-const MAX_TURNS: int = 4
+const MIN_TURNS: int = 9
+const MAX_TURNS: int = 11
 
 
 static func signed_step(previous_angle: float, next_angle: float) -> float:
