@@ -15,6 +15,8 @@ extends CharacterBody3D
 @onready var prompt_label: Label = $CanvasLayer/PromptLabel
 
 var can_move: bool = true
+## Set by the level controller (InjuryRules): hurt head (dizzy), slower walking and crouching.
+var injured: bool = false
 var current_target: Interactable = null
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var in_cover_zone: bool = false
@@ -83,7 +85,7 @@ func _physics_process(delta: float) -> void:
 		"move_left", "move_right", "move_forward", "move_back"
 	)
 	var direction: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
-	var active_speed: float = crouch_speed if is_crouching else speed
+	var active_speed: float = (crouch_speed if is_crouching else speed) * InjuryRules.speed_factor(injured)
 
 	if direction:
 		velocity.x = direction.x * active_speed

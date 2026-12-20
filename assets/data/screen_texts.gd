@@ -79,8 +79,8 @@ const MESSAGES: Dictionary = {
 		"body": "You appear to be uninjured.",
 	},
 	&"quake_hit": {
-		"title": "Minor injury",
-		"body": "You were [kw]hit by something[/kw].\nYou appear to be slightly injured.",
+		"title": "Head injury",
+		"body": "You did not take cover under the desk.\n[kw]Something fell on your head[/kw]. You feel dizzy and will move more slowly.",
 	},
 }
 
