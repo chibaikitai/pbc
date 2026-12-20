@@ -4,6 +4,9 @@ extends CanvasLayer
 ## CoatPickup. The coat itself is seen on the player's body in the mirror
 ## (PlayerAvatar); there are no first-person sleeves.
 
+## GameText key of the line shown (set before the node enters the tree).
+var text_key: String = "notice.coat.worn"
+
 const NOTICE_SECONDS: float = 2.5
 const FADE_SECONDS: float = 0.6
 
@@ -13,7 +16,7 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	notice_label.text = GameText.get_text("notice.coat.worn")
+	notice_label.text = GameText.get_text(text_key)
 	if _tween:
 		_tween.kill()
 	_tween = create_tween()

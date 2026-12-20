@@ -44,7 +44,7 @@ res://
 - **`GameState` Autoload (`autoloads/game_state.gd`):**
   - **Phases:** `GameState.Phase.{PREP, QUAKE, MITIGATION, EVACUATION}`
   - **Signals:** `phase_changed(new_phase)`, `state_changed`, `evacuation_completed`
-  - **Flags & Run Data:** `took_cover_in_quake`, `quake_cover_time: float`, `bag_packed`, `gas_shut_off`, `breaker_shut_off`, `packed_items: Array[String]`, `wore_coat`, `evacuation_route: ResponseRecord.Route`, `run_outcome: ResponseRecord.Outcome`, `urgent_evacuation`, `time_slips: int`
+  - **Flags & Run Data:** `took_cover_in_quake`, `quake_cover_time: float`, `bag_packed`, `gas_shut_off`, `breaker_shut_off`, `packed_items: Array[String]`, `wore_coat`, `shoes_off`, `wore_shoes`, `stepped_on_glass` (shoes come off at the genkan and go on after the quake; glass cuts once, not used for points yet), `evacuation_route: ResponseRecord.Route`, `run_outcome: ResponseRecord.Outcome`, `urgent_evacuation`, `time_slips: int`
 
 ---
 
@@ -82,7 +82,7 @@ res://
 
 ### HUD & `CanvasLayer` Stack
 - **Strict layer ordering:**
-  - `Layer 1`: `HUD` (objective banner), `Player/CanvasLayer` (crosshair, prompt), `ExplorationUI/ShortcutLayer` (bottom shortcut bar), `PackingInventory` pickup hint, and `CoatNotice`
+  - `Layer 1`: `HUD` (objective banner), `Player/CanvasLayer` (crosshair, prompt), `ExplorationUI/ShortcutLayer` (bottom shortcut bar), `PackingInventory` pickup hint, `CoatNotice` and `PainFlash`
   - `Layer 2`: `DebugUI` (hidden by default; `F3` toggles it in debug builds)
   - `Layer 3`: `BookshelfProp` 3D item pickup / bag hint bar
   - `Layer 5`: `ExplorationUI/OverlayLayer` (Profile / Bag packing / Guide overlays; opened and closed with the same key; `BagPackingExperiment` locks read-only outside `PREP`) and `BedProp` sleep fade overlay

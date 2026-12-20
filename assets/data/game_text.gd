@@ -116,6 +116,12 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.coat.wear": "[E] Put On Coat",
 	"notice.coat.worn": "You put on the coat.",
 
+	# Shoes (taken off at the genkan, put on again after the quake) and broken glass
+	"prompt.shoes.wear": "[E] Put On Shoes",
+	"notice.shoes.off": "You took off your shoes.",
+	"notice.shoes.on": "You put on your shoes.",
+	"notice.glass.cut": "You stepped on broken glass! Put your shoes on first.",
+
 	# Apartment exit door
 	"prompt.door.open": "[E] Open Door",
 	"prompt.door.close": "[E] Close Door",

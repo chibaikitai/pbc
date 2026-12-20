@@ -123,6 +123,7 @@ func _ready() -> void:
 	_container = get_node_or_null(container) if not container.is_empty() else null
 	if _container == null and get_parent() != null:
 		_container = get_parent().get_node_or_null("DrawerBody")
+	item.in_container = _container != null
 	_adopt.call_deferred()
 
 

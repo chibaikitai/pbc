@@ -65,11 +65,17 @@ var _hold_basis: Basis = Basis.IDENTITY
 var _hold_offset: Vector3 = Vector3.ZERO  # shifts big items so the hand stays in front of them
 var _reachable: bool = true  # false while a closed drawer or door hides the item
 var _attached: bool = false  # true once the item sits in the hand and follows it
+## Where fallen things may land (x, z): inside the walls of the main room.
+const FALL_MIN: Vector2 = Vector2(-1.9, -2.7)
+const FALL_MAX: Vector2 = Vector2(1.9, 1.2)
+
 ## Set for items that stand for the same thing (bread and Calorie Friends are both "no-cook food"):
 ## once one of the kind is in the hand or in the bag, the others vanish from the room, so the
 ## player is not tempted to take a second one. They come back if the first one is put back.
 var vanish_when_claimed: bool = false
 var _vanished: bool = false
+## The item lies inside a drawer, cabinet or fridge: it stays there when the quake comes.
+var in_container: bool = false
 
 
 ## Wraps `mesh` (already a child of the shelf model) so it can be targeted and taken.
@@ -454,6 +460,66 @@ func _finish_bag() -> void:
 	bagged.emit()
 	if _hand != null:
 		_hand.go(&"rest", 0.3)
+
+
+## Puts an item that is in the bag (outside the scene tree) back on its shelf spot.
+func restore_to_shelf() -> void:
+	if is_inside_tree() or not is_instance_valid(_home_parent):
+		return
+	bag_contents.erase(self)
+	_home_parent.add_child(self)
+	transform = _home_transform
+	_visual.position = Vector3.ZERO
+	_attached = false
+	busy = false
+	_set_shadows(true)
+	_set_first_person_only(false)
+	_shape.disabled = not _reachable
+
+
+## Everything taken from the room but not put into a bag cell goes back where it was.
+## `packed_ids` are the catalogue ids that were placed in the bag grid.
+static func return_unpacked(packed_ids: Array[String]) -> Array[ShelfItemProp]:
+	var returned: Array[ShelfItemProp] = []
+	var packed: Array[String] = packed_ids.duplicate()
+	for item: ShelfItemProp in bag_contents.duplicate():
+		var id: String = item.catalog_id()
+		if packed.has(id):
+			packed.erase(id)  # this one went into the bag
+			continue
+		var at: int = bagged_ids.rfind(id)
+		if at >= 0:
+			bagged_ids.remove_at(at)
+		item.restore_to_shelf()
+		returned.append(item)
+	sync_claimed()  # a returned bread brings its Calorie Friends back
+	return returned
+
+
+## The quake throws a loose item onto the floor (not the ones inside drawers and cabinets).
+func fall_to_floor(floor_y: float, centre: Vector3, rng: RandomNumberGenerator) -> void:
+	if in_container or not is_inside_tree() or held == self:
+		return
+	var from: Vector3 = global_position
+	var inward: Vector3 = Vector3(centre.x - from.x, 0.0, centre.z - from.z).normalized()
+	var side: Vector3 = inward.cross(Vector3.UP)
+	var spot: Vector3 = Vector3(from.x, floor_y, from.z) + inward * rng.randf_range(0.2, 1.0) \
+			+ side * rng.randf_range(-0.5, 0.5)
+	spot.x = clampf(spot.x, FALL_MIN.x, FALL_MAX.x)
+	spot.z = clampf(spot.z, FALL_MIN.y, FALL_MAX.y)
+	var lay: Basis = Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, deg_to_rad(90.0 if rng.randf() < 0.7 else rng.randf_range(0.0, 40.0)))
+	global_transform = Transform3D(lay, spot)
+	# Lower it until its lowest point rests on the floor.
+	var lowest: float = INF
+	for node: Node in _visual.find_children("*", "MeshInstance3D", true, false) + [_visual]:
+		var mesh_node: MeshInstance3D = node as MeshInstance3D
+		if mesh_node == null or not mesh_node.is_visible_in_tree():
+			continue
+		var box: AABB = mesh_node.global_transform * mesh_node.get_aabb()
+		lowest = minf(lowest, box.position.y)
+	if lowest < INF:
+		global_position.y += floor_y - lowest
+	_shape.disabled = true  # a thing on the floor is only scenery now
 
 
 ## Frees every bagged item (a new apartment is a new run).

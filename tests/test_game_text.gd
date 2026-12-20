@@ -93,6 +93,13 @@ func test_bag_finish_confirm() -> void:
 func test_put_in_bag_hint() -> void:
 	check_eq(GameText.get_text("prompt.item.put_in_bag"), "[T] Put in Bag", "put in bag hint")
 
+func test_shoes_and_glass_text() -> void:
+	check_eq(GameText.get_text("prompt.shoes.wear"), "[E] Put On Shoes", "shoes prompt")
+	check_eq(GameText.get_text("notice.shoes.off"), "You took off your shoes.", "shoes off notice")
+	check_eq(GameText.get_text("notice.shoes.on"), "You put on your shoes.", "shoes on notice")
+	check(GameText.has_text("notice.glass.cut"), "glass notice exists")
+
+
 func test_missing_key_is_visible() -> void:
 	check(not GameText.has_text("prompt.no_such_key"), "key is missing")
 	check_eq(GameText.get_text("prompt.no_such_key"), "[[prompt.no_such_key]]", "get_text marker")
