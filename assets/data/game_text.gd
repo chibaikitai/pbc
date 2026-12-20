@@ -230,7 +230,7 @@ const TEXT: Dictionary[String, String] = {
 	"screen.gas.flow_label": "GAS FLOW",
 	"screen.gas.closed_state": "CLOSED",
 	"screen.gas.drag_hint": "TURN CLOCKWISE",
-	"screen.gas.closure_label": "VALVE CLOSED",
+	"screen.gas.rotate_guide": "Rotate!!!",
 
 	# Breaker switchboard mini-game (Screen 16, #17). %s is a key name, %d is volts.
 	"screen.breaker.title": "TURN OFF THE BREAKER",

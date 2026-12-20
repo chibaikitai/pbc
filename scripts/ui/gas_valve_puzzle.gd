@@ -11,6 +11,7 @@ var intro_active: bool = false
 var dragging: bool = false
 var hovered: bool = false
 var flow_time: float = 0.0
+var guide_angle: float = 0.0
 var solved: bool = false
 var finish_timer: float = 0.0
 var rotation_travel: float = 0.0
@@ -70,6 +71,7 @@ func _begin_wheel() -> void:
 	dragging = false
 	hovered = false
 	flow_time = 0.0
+	guide_angle = -0.5
 	solved = false
 	finish_timer = 0.0
 	visible = true
@@ -164,6 +166,7 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	flow_time += delta * (1.0 - GasValveRules.closure_fraction(rotation_travel, TAU * required_turns))
+	guide_angle = fposmod(guide_angle + delta * TAU / 1.8, TAU)
 	if solved:
 		finish_timer += delta
 		if finish_timer >= 3.0:
@@ -224,8 +227,8 @@ func _draw() -> void:
 	GasValveIntro.draw_wheel(self, center, radius, rotation_travel, solved, dragging or hovered)
 	if not solved:
 		GasValveIntro.draw_clockwise_arrow(self, center, radius * 1.10, Color("ffd58a"))
+		_draw_mouse_guide(font, s)
 	_draw_gauge(font, gas, s)
-	_draw_progress(font, closure, s)
 	draw_string(font, Vector2(size.x * 0.04, size.y * 0.96), GameText.get_text("screen.gas.back"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(10, int(15 * s)), cream)
 	if solved:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.09, 0.08, 0.24))
@@ -252,13 +255,29 @@ func _draw_gauge(font: Font, gas: float, s: float) -> void:
 	draw_string(font, box.position + Vector2(box.size.x * 0.48, box.size.y * 0.49), "%d%%" % roundi(gas * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(16, int(28 * s)), Color("e2d8b2"))
 
 
-func _draw_progress(font: Font, fraction: float, s: float) -> void:
-	var box: Rect2 = Rect2(size.x * 0.735, size.y * 0.35, size.x * 0.23, size.y * 0.26)
-	var color: Color = Color("68e6a4") if solved else Color("ffd58a")
-	draw_rect(box, Color("20383c"))
-	draw_rect(box, color.darkened(0.2), false, 2.0 * s)
-	draw_string(font, box.position + Vector2(box.size.x * 0.08, box.size.y * 0.24), GameText.get_text("screen.gas.closure_label"), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(10, int(17 * s)), color)
-	draw_string(font, box.position + Vector2(box.size.x * 0.08, box.size.y * 0.65), "%d%%" % GasValveRules.percent(fraction), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(20, int(46 * s)), color)
-	var bar: Rect2 = Rect2(box.position + Vector2(box.size.x * 0.08, box.size.y * 0.80), Vector2(box.size.x * 0.84, box.size.y * 0.09))
-	draw_rect(bar, Color("10272c"))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * fraction, bar.size.y)), color)
+func _draw_mouse_guide(font: Font, s: float) -> void:
+	var panel: Rect2 = Rect2(size.x * 0.735, size.y * 0.32, size.x * 0.23, size.y * 0.38)
+	var gold: Color = Color("ffd58a")
+	draw_rect(panel, Color("20383c"))
+	draw_rect(panel, gold.darkened(0.25), false, 2.0 * s)
+
+	var center: Vector2 = panel.position + panel.size * Vector2(0.5, 0.39)
+	var orbit: float = 53.0 * s
+	draw_arc(center, orbit, 0.0, TAU, 64, Color("496065"), 2.0 * s, true)
+	GasValveIntro.draw_clockwise_arrow(self, center, orbit, gold)
+	var mouse_center: Vector2 = center + Vector2.from_angle(guide_angle) * orbit
+	var mouse_size: Vector2 = Vector2(26.0, 36.0) * s
+	var body: StyleBoxFlat = StyleBoxFlat.new()
+	body.bg_color = Color("ffeed0")
+	body.border_color = Color("14262b")
+	body.set_border_width_all(maxi(1, roundi(2.0 * s)))
+	body.set_corner_radius_all(maxi(1, roundi(8.0 * s)))
+	draw_style_box(body, Rect2(mouse_center - mouse_size * 0.5, mouse_size))
+	# The left mouse button stays highlighted throughout the drag.
+	var button: Rect2 = Rect2(mouse_center + Vector2(-9.0, -13.0) * s, Vector2(8.0, 11.0) * s)
+	draw_rect(button, Color("b66b28"))
+	draw_line(mouse_center + Vector2(0.0, -15.0) * s, mouse_center + Vector2(0.0, 0.0) * s, body.border_color, 2.0 * s, true)
+	draw_line(mouse_center + Vector2(-11.0, 0.0) * s, mouse_center + Vector2(11.0, 0.0) * s, body.border_color, 2.0 * s, true)
+
+	var label_position: Vector2 = Vector2(panel.position.x, panel.position.y + panel.size.y * 0.87)
+	draw_string(font, label_position, GameText.get_text("screen.gas.rotate_guide"), HORIZONTAL_ALIGNMENT_CENTER, panel.size.x, maxi(13, int(35 * s)), gold)
