@@ -17,6 +17,11 @@ const FLOOR_Y: Dictionary = {
 	1: -15.0,
 	6: 0.0,
 }
+## Colour of a pressed floor button inside the cab: lit from the press until the cab arrives.
+const BUTTON_LIT_COLOR: Color = Color(1.0, 0.65, 0.25, 1.0)
+const BUTTON_LIT_ENERGY: float = 2.2
+## The number on a lit button is dark, so it reads on the glow.
+const BUTTON_LIT_TEXT_COLOR: Color = Color(0.3, 0.13, 0.0, 1.0)
 
 @export var cab: AnimatableBody3D
 @export var cab_door: Node3D
@@ -46,6 +51,10 @@ var _landing_1f_closed_pos: Vector3 = Vector3.ZERO
 var _door_tween: Tween = null
 var _indicator_labels: Array[Label3D] = []
 var _light_energy: float = -1.0
+## The floor whose button inside the cab was pressed and is still lit (0: none).
+var lit_floor_button: int = 0
+var _button_lit_material: StandardMaterial3D = null
+var _button_materials: Dictionary = {}
 
 
 func _ready() -> void:
@@ -96,12 +105,17 @@ func call_to_floor(floor_num: int) -> void:
 		go_to_floor(floor_num)
 
 
-func go_to_floor(floor_num: int) -> void:
+## pressed_inside: the player pressed the floor button inside the cab, so it lights up at once
+## and stays lit until the cab arrives (like a real elevator).
+func go_to_floor(floor_num: int, pressed_inside: bool = false) -> void:
 	if is_moving or is_trapped or not FLOOR_Y.has(floor_num):
 		return
 	if current_floor == floor_num:
 		set_open(true)
 		return
+	if pressed_inside:
+		lit_floor_button = floor_num
+		_update_floor_displays(display_floor)
 	if _should_trap(floor_num):
 		_begin_entrapment()
 		return
@@ -199,6 +213,7 @@ func reset_after_time_slip() -> void:
 	_pending_travel = false
 	is_moving = false
 	is_open = false
+	lit_floor_button = 0
 	current_floor = TOP_FLOOR
 	display_floor = TOP_FLOOR
 	_target_floor = TOP_FLOOR
@@ -241,6 +256,7 @@ func _physics_process(delta: float) -> void:
 		current_floor = _target_floor
 		display_floor = _target_floor
 		is_moving = false
+		lit_floor_button = 0
 		_update_floor_displays(current_floor)
 		floor_changed.emit(current_floor)
 		set_open(true)
@@ -256,11 +272,36 @@ func _update_floor_displays(floor_num: int) -> void:
 			lbl.text = text
 	var inside_panel := get_node_or_null("Cab/InsidePanel")
 	if is_instance_valid(inside_panel):
-		_highlight_panel_button(inside_panel, "FloorButtons/Floor1/Label3D", floor_num == 1)
-		_highlight_panel_button(inside_panel, "FloorButtons/Floor6/Label3D", floor_num == 6)
+		for f: int in [1, 6]:
+			var base: String = "FloorButtons/Floor%d/" % f
+			_highlight_panel_button(inside_panel, base + "Label3D", floor_num == f)
+			if lit_floor_button == f:
+				var lbl := inside_panel.get_node_or_null(base + "Label3D") as Label3D
+				if lbl:
+					lbl.modulate = BUTTON_LIT_TEXT_COLOR
+			_light_panel_button(inside_panel, base + "Mesh", lit_floor_button == f)
 
 
 func _highlight_panel_button(panel: Node, path: String, active: bool) -> void:
 	var lbl := panel.get_node_or_null(path) as Label3D
 	if lbl:
-		lbl.modulate = Color(1.0, 0.65, 0.25, 1.0) if active else Color(0.95, 0.95, 0.95, 1.0)
+		lbl.modulate = BUTTON_LIT_COLOR if active else Color(0.95, 0.95, 0.95, 1.0)
+
+
+## A pressed button glows (emissive, no real light); off again it gets its own material back.
+func _light_panel_button(panel: Node, path: String, lit: bool) -> void:
+	var mesh := panel.get_node_or_null(path) as MeshInstance3D
+	if mesh == null:
+		return
+	if not _button_materials.has(path):
+		_button_materials[path] = mesh.get_surface_override_material(0)
+	if lit:
+		if _button_lit_material == null:
+			_button_lit_material = StandardMaterial3D.new()
+			_button_lit_material.albedo_color = BUTTON_LIT_COLOR
+			_button_lit_material.emission_enabled = true
+			_button_lit_material.emission = BUTTON_LIT_COLOR
+			_button_lit_material.emission_energy_multiplier = BUTTON_LIT_ENERGY
+		mesh.set_surface_override_material(0, _button_lit_material)
+	else:
+		mesh.set_surface_override_material(0, _button_materials[path] as Material)
