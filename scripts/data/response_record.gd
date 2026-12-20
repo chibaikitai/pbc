@@ -29,12 +29,17 @@ var outcome: Outcome = Outcome.IN_PROGRESS
 var urgent_evacuation: bool = false
 ## The player put on the coat from the clothes rack (optional, review text only).
 var wore_coat: bool = false
+## The player stepped on the broken glass without shoes (once per run, however many steps).
+var stepped_on_glass: bool = false
+## The player put their shoes back on after the quake.
+var wore_shoes: bool = false
 ## Done at the first try, before any time slip sent the player back: gas, breaker and the
 ## stairs only score when they were. Default true: a run without a time slip.
 var gas_first_try: bool = true
 var breaker_first_try: bool = true
 var stairs_first_try: bool = true
-## How long the run took until the Game Clear, in seconds; negative: not measured (no time points).
+## Seconds from the start of the quake until the Game Clear (the shelter), time slips included;
+## negative: not measured (no time points).
 var clear_seconds: float = -1.0
 
 

@@ -6,6 +6,9 @@ extends StaticBody3D
 ## The glass is the model's `Mirror_Glass` mesh, which leans back a little: the reflection plane is
 ## taken from the mesh's own transform. The mirror camera only runs while the glass is on screen
 ## and close (mirror.gd), so the cost stays low.
+##
+## In the quake it falls over (QuakeAftermath calls `fall_over()` once the shaking has stopped): it
+## tips forwards onto the floor and its reflection camera stops for good.
 
 const MIRROR_SCENE: PackedScene = preload("res://scenes/props/mirror.tscn")
 const GLASS_SHADER: Shader = preload("res://assets/shaders/mirror_arch.gdshader")
@@ -13,6 +16,13 @@ const GLASS_SHADER: Shader = preload("res://assets/shaders/mirror_arch.gdshader"
 @export var glass_name: String = "Mirror_Glass"
 ## Reflection resolution: the glass is tall and thin, so a low value is enough.
 @export var pixels_per_meter: int = 400
+
+## How far it tips over (degrees about its own X axis, towards its front): nearly flat.
+const FALL_ANGLE_DEG: float = 84.0
+const FALL_SECONDS: float = 0.8
+
+var _fallen: bool = false
+var _tween: Tween = null
 
 
 func _ready() -> void:
@@ -35,3 +45,29 @@ func _ready() -> void:
 	material.set_shader_parameter("reflection_tex", (mirror.get_node("SubViewport") as SubViewport).get_texture())
 	glass.material_override = material
 	glass.layers = 2  # the mirror camera (cull mask: layer 1 + 11) must not see its own glass
+
+
+func has_fallen() -> bool:
+	return _fallen
+
+
+## The mirror topples forwards (once). The reflection stops updating and the stand no longer
+## blocks the way: it lies low on the floor, over the glass patch (QuakeAftermath.PATCHES).
+func fall_over() -> void:
+	if _fallen:
+		return
+	_fallen = true
+	var collision: CollisionShape3D = get_node_or_null(^"Collision") as CollisionShape3D
+	if collision != null:
+		collision.set_deferred(&"disabled", true)
+	var mirror: Node = get_node_or_null(^"Mirror")
+	if mirror != null:
+		mirror.set_process(false)
+		var viewport: SubViewport = mirror.get_node_or_null(^"SubViewport") as SubViewport
+		if viewport != null:
+			viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(self, "rotation:x", rotation.x + deg_to_rad(FALL_ANGLE_DEG), FALL_SECONDS) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

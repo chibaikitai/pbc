@@ -263,7 +263,8 @@ func _explanation_texts() -> Array[String]:
 	var texts: Array[String] = []
 	for key: String in ["review_cover_done", "review_cover_missed", "review_no_rush", "review_gas_breaker_done",
 			"review_gas_breaker_missed", "review_urgent", "review_stairs_done", "review_elevator_trap",
-			"review_coat_on", "review_late_gas_breaker", "review_late_stairs", "review_time"]:
+			"review_coat_on", "review_late_gas_breaker", "review_late_stairs", "review_time",
+			"review_shoes_on", "review_glass_cut"]:
 		texts.append(ScoreTexts.get_review(key))
 	texts.append_array(ScoreTexts.ITEM_FEEDBACK.values())
 	return texts
@@ -296,3 +297,18 @@ func test_mark_keywords_keeps_the_text_and_marks_phrases() -> void:
 	var ranges: Array[Vector2i] = DebriefUIScript.keyword_ranges(text)
 	check_eq(ranges.size(), 2, "two keywords")
 	check_eq(text.substr(ranges[0].x, ranges[0].y - ranges[0].x), "Get Under a strong table", "the range is the phrase")
+
+
+func test_score_details_show_the_glass_penalty_and_the_shoes_bonus() -> void:
+	var record: ResponseRecord = _record(true, true, true, ResponseRecord.Route.STAIRS)
+	record.stepped_on_glass = true
+	record.wore_shoes = true
+	var lines: PackedStringArray = DebriefUIScript.build_detail_lines(Scoring.calculate_final(ids([]), record))
+	check(lines.has("+5: Put your shoes back on"), "shoes bonus line")
+	check(lines.has("-5: Stepped on broken glass"), "glass penalty line")
+	var result: Scoring.FinalResult = Scoring.calculate_final(ids([]), record)
+	var total: int = 0
+	for line: Scoring.ScoreLine in result.response.lines:
+		if DebriefUIScript.response_detail_text(line) != "":
+			total += line.points
+	check_eq(clampi(total, 0, 100), result.response.score, "listed lines explain the score")

@@ -103,6 +103,8 @@ const DETAIL_LABELS: Dictionary[String, String] = {
 	"route.missed": "Did not use the stairs",
 	"coat.done": "Put on a coat",
 	"time.done": "Clear time",
+	"shoes.done": "Put your shoes back on",
+	"glass.missed": "Stepped on broken glass",
 }
 
 const REVIEW: Dictionary[String, String] = {
@@ -124,7 +126,9 @@ const REVIEW: Dictionary[String, String] = {
 	"review_elevator_trap": "You were trapped in the elevator. In strong shaking, elevators stop automatically, and they may stay stopped until they are checked. Use the stairs when you evacuate. If you are ever in an elevator when shaking starts, press all the floor buttons and get off at the first floor where it stops. If you are trapped, use the intercom to call for help.",
 	"review_late_gas_breaker": "You closed it, but only after the fire sent you back in time. Close the gas valve and turn off the breaker before you leave, so the fire never starts. Many earthquake fires are caused by electricity, including fires that start when the power comes back on.",
 	"review_late_stairs": "You took the stairs, but only after the elevator stopped and sent you back in time. In strong shaking, elevators stop automatically, and people can be trapped inside. Use the stairs the first time.",
-	"review_time": "A fast evacuation matters. You get full points for finishing in 6 minutes or less, and the points fall to 0 at 15 minutes.",
+	"review_time": "A fast evacuation matters. The time runs from the earthquake until you reach the shelter. You get full points for finishing in 6 minutes or less, and the points fall to 0 at 15 minutes.",
+	"review_shoes_on": "You put your shoes back on before you left. Good thinking. After an earthquake the floor is covered with broken glass, so wear shoes with thick soles before you walk around.",
+	"review_glass_cut": "You stepped on broken glass without shoes. Broken glass cuts feet badly, and a cut makes it hard to evacuate. Put your shoes on before you walk around.",
 	"review_coat_on": "You put on a coat before you left. Good thinking. After an earthquake you may wait outside or in a cold shelter for a long time, and long sleeves also protect your arms from broken glass.",
 }
 
@@ -147,6 +151,8 @@ const KEY_PHRASES: Array[String] = [
 	"Use the stairs",
 	"use the intercom",
 	"long sleeves",
+	"shoes with thick soles",
+	"Put your shoes on",
 	"before you leave",
 	"6 minutes or less",
 	"fall to 0 at 15 minutes",

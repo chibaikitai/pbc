@@ -208,6 +208,11 @@ var _mission12_origin: Vector3 = Vector3.ZERO
 ## How long this run has taken (Screen 20 shows it). Started by a new run, stopped by
 ## show_final_result_backdrop(); not kept in GameState.
 var run_clock: RunClock = RunClock.new()
+## Time from the start of the quake until the shelter: the time score (Scoring). Started the first
+## time the phase becomes QUAKE, stopped with the run clock, cleared by a new run (PREP). Time
+## slips are part of it. Not kept in GameState.
+var quake_clock: RunClock = RunClock.new()
+var _quake_clock_started: bool = false
 
 
 func _ready() -> void:
@@ -358,12 +363,19 @@ func _set_world_rendering(on: bool) -> void:
 ## Title): _ready() turns it on.
 func show_final_result_backdrop() -> void:
 	run_clock.stop()
+	quake_clock.stop()
 	_set_world_rendering(false)
 
 
 ## Seconds the run has taken so far (the final time once the result is open).
 func run_seconds() -> float:
 	return run_clock.elapsed_seconds()
+
+
+## Seconds from the start of the quake until now (the final time once the result is open);
+## negative when the quake never started (no time points).
+func quake_seconds() -> float:
+	return quake_clock.elapsed_seconds() if _quake_clock_started else -1.0
 
 
 ## Game Start: a new run from a clean state, then Screen 03 (Mission 1 introduction).
@@ -561,6 +573,7 @@ func _free_grandma() -> void:
 
 func _process(delta: float) -> void:
 	run_clock.advance(delta)
+	quake_clock.advance(delta)
 	_update_crowd_hold()
 	_update_leak_hint(delta)
 	# The free-mode phone is only out while the player explores: an overlay, the bag UI, a
@@ -671,6 +684,12 @@ func _player_is_exploring() -> bool:
 func _on_phase_changed(new_phase: GameState.Phase) -> void:
 	var old_phase: GameState.Phase = _last_phase
 	_last_phase = new_phase
+	if new_phase == GameState.Phase.QUAKE and not _quake_clock_started:
+		_quake_clock_started = true
+		quake_clock.start()
+	elif new_phase == GameState.Phase.PREP:
+		_quake_clock_started = false
+		quake_clock.stop()
 	if old_phase == GameState.Phase.QUAKE and new_phase == GameState.Phase.MITIGATION \
 			and not _safety_check_shown:
 		# The shaking has stopped: Screen 10 first (only once); Screen 11 follows it.

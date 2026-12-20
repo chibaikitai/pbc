@@ -196,3 +196,54 @@ func test_clear_time_only_counts_for_a_game_clear() -> void:
 func test_response_weights_add_up_to_100() -> void:
 	check_eq(Scoring.TOOK_COVER_POINTS + Scoring.STAIRS_POINTS + Scoring.GAS_POINTS + Scoring.BREAKER_POINTS
 			+ Scoring.TIME_MAX_POINTS, Scoring.RESPONSE_MAX, "best run is 100")
+
+
+func _glass_record(stepped: bool, shoes: bool) -> ResponseRecord:
+	var record: ResponseRecord = _cleared(true, true, true, 300.0)
+	record.stepped_on_glass = stepped
+	record.wore_shoes = shoes
+	return record
+
+
+func test_glass_costs_a_flat_penalty_and_shoes_give_a_bonus() -> void:
+	var clean: Scoring.ResponseResult = Scoring.calculate_response(_glass_record(false, false))
+	check_eq(_points(clean, "glass"), -999, "no glass line when not stepped on")
+	check_eq(_points(clean, "shoes"), -999, "no shoes line without the shoes")
+	var cut: Scoring.ResponseResult = Scoring.calculate_response(_glass_record(true, false))
+	check_eq(_points(cut, "glass"), -Scoring.GLASS_PENALTY, "glass penalty")
+	var shod: Scoring.ResponseResult = Scoring.calculate_response(_glass_record(false, true))
+	check_eq(_points(shod, "shoes"), Scoring.SHOES_POINTS, "shoes bonus")
+
+
+func test_glass_penalty_does_not_grow_with_more_steps() -> void:
+	# GameState keeps one flag however many times the glass was stepped on, so the record can only
+	# say yes or no: the penalty is the same -5 either way (a test of the rule, not of the count).
+	var state: Node = preload("res://autoloads/game_state.gd").new()
+	state.take_off_shoes()
+	for i: int in 5:
+		state.step_on_glass()
+	var result: Scoring.ResponseResult = Scoring.calculate_response(state.get_response_record())
+	check_eq(_points(result, "glass"), -5, "five steps, one penalty")
+	state.free()
+
+
+func test_shoes_on_means_no_glass_penalty_and_the_bonus() -> void:
+	var state: Node = preload("res://autoloads/game_state.gd").new()
+	state.take_off_shoes()
+	state.put_on_shoes()
+	state.step_on_glass()
+	var record: ResponseRecord = state.get_response_record()
+	check_eq(record.stepped_on_glass, false, "shoes protect")
+	check_eq(record.wore_shoes, true, "recorded")
+	var result: Scoring.ResponseResult = Scoring.calculate_response(record)
+	check_eq(_points(result, "glass"), -999, "no penalty with shoes on")
+	check_eq(_points(result, "shoes"), 5, "bonus")
+	state.free()
+
+
+func test_response_score_stays_between_0_and_100_with_the_shoes_bonus() -> void:
+	var best: Scoring.ResponseResult = Scoring.calculate_response(_glass_record(false, true))
+	check_eq(best.score, 100, "a perfect run with shoes is still 100")
+	var worst: ResponseRecord = ResponseRecord.new()
+	worst.stepped_on_glass = true
+	check_eq(Scoring.calculate_response(worst).score, 0, "never below 0")
