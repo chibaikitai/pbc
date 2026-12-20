@@ -47,6 +47,8 @@ var injury_vignette: InjuryVignette
 
 
 func _ready() -> void:
+	# Before the first 3D frame: fewer shader variants to compile in the browser (see the script).
+	OneSidedMaterials.apply(self)
 	GameState.reset_run()
 	injury_vignette = INJURY_VIGNETTE_SCENE.instantiate() as InjuryVignette
 	add_child(injury_vignette)
