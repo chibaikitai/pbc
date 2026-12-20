@@ -139,7 +139,7 @@ func test_japanese_table_matches_english() -> void:
 func test_language_switch_and_fallback() -> void:
 	GameText.set_language("ja", false)
 	check_eq(GameText.get_text("prompt.bed.wake"), "[E] 起きる", "Japanese text")
-	check_eq(GameText.format("objective.quake_crouch_hint", ["C"]), "[C] しゃがむ", "Japanese format")
+	check_eq(GameText.format("objective.quake_leave_bed_hint", ["E"]), "[E] ベッドから出る", "Japanese format")
 	check_eq(GameText.next_language(), "en", "next language from ja")
 	# A key with no Japanese text shows the English one, not [[key]].
 	check(not GameTextJa.TEXT.has("phone.clips.ramen.user"), "key kept English")

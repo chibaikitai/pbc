@@ -12,7 +12,6 @@ const TEXT: Dictionary[String, String] = {
 	"objective.pack_bag": "非常用持ち出し袋を準備しよう",
 	"objective.quake_in_cover": "揺れが止まるまで身を守ろう!",
 	"objective.quake_take_cover": "地震だ! 身を守れ!",
-	"objective.quake_crouch_hint": "[%s] しゃがむ",
 	"objective.quake_leave_bed_hint": "[%s] ベッドから出る",
 	# Mission banner
 	"mission.title.1_1": "ミッション1-1:家に帰る",
@@ -40,6 +39,8 @@ const TEXT: Dictionary[String, String] = {
 	"screen.close_hint": "もう一度 [%s] を押すと閉じます",
 	"screen.shortcut_bar": "[%s] プロフィール    [%s] バッグ    [%s] ガイド    [%s] ミッション    [%s] スマホ",
 	"screen.shortcut_bar_no_bag": "[%s] プロフィール    [%s] ガイド    [%s] ミッション    [%s] スマホ",
+
+	"screen.click_suffix": "   (クリックでも可)",
 
 	# Title screen
 	"screen.title.label": "地震サバイバル",
@@ -88,6 +89,11 @@ const TEXT: Dictionary[String, String] = {
 	"notice.item.phone_charging": "バッグの中でスマホを充電しています。5分で終わります。",
 	"notice.item.phone_charged": "スマホが満充電になりました(100%)",
 
+	"prompt.shoes.wear": "[E] 靴をはく",
+	"notice.shoes.off": "靴をぬいだ。",
+	"notice.shoes.on": "靴をはいた。",
+	"notice.glass.cut": "ガラスを踏んでしまった! 先に靴をはこう。",
+
 	# Bed
 	"prompt.bed.wake": "[E] 起きる",
 
@@ -105,7 +111,7 @@ const TEXT: Dictionary[String, String] = {
 	# Emergency stairs
 	"prompt.stairs.open": "[E] 非常階段のドアを開ける",
 	"prompt.stairs.close": "[E] 非常階段のドアを閉める",
-	"prompt.stairs.hint_crouch": "階段では姿勢を低く! [%s] を押し続けてしゃがんで、下りよう。",
+	"prompt.stairs.hint_crouch": "階段では姿勢を低く! [%s] を押して、下りよう。",
 	"prompt.stairs.keep_low": "姿勢を低く…手すりにつかまって。",
 	"prompt.stairs.descending": "下りています。姿勢を低く。",
 	"prompt.stairs.floor": "%d階",
@@ -149,7 +155,6 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.gas.view_close": "[E] ガスの元栓を閉める",
 	"prompt.gas.step_back": "[E] 下がる",
 	"prompt.desk.hide": "[E] 机の下に隠れる",
-	"prompt.desk.come_out": "[E] 机の下から出る",
 	"prompt.gas.done": "[ガスの元栓] 閉まっています",
 	"prompt.gas.after_quake": "[ガスの元栓] 地震のあとに閉めよう",
 	"prompt.breaker.shut_off": "[E] ブレーカーを落とす",
@@ -183,27 +188,24 @@ const TEXT: Dictionary[String, String] = {
 	"screen.minigame.completed": "ミッション達成",
 	"screen.gas.title": "ガスの元栓",
 	"screen.gas.intro.title": "ガスの元栓の閉め方",
-	"screen.gas.intro.goal": "3つのダイヤルをすべて100%にして、ガスを止めよう。",
+	"screen.gas.intro.goal": "バルブを右(時計回り)に、100%閉まるまで回そう。",
 	"screen.gas.intro.step_1_title": "1  つかむ",
-	"screen.gas.intro.step_1_body": "ダイヤルの上でマウスの左ボタンを押し続けます。",
-	"screen.gas.intro.step_2_title": "2  回す",
-	"screen.gas.intro.step_2_body": "元栓のまわりをドラッグ。パーセントが目標への近さを表します。",
-	"screen.gas.intro.step_3_title": "3  固定",
-	"screen.gas.intro.step_3_body": "100%で手を離します。ダイヤルが緑になって閉まります。",
+	"screen.gas.intro.step_1_body": "ハンドルの上で、マウスの左ボタンを押し続けます。",
+	"screen.gas.intro.step_2_title": "2  右に回す",
+	"screen.gas.intro.step_2_body": "矢印に沿って、何回も大きく回します。",
+	"screen.gas.intro.step_3_title": "3  閉める",
+	"screen.gas.intro.step_3_body": "100%になると、ハンドルが緑になって、ガスが止まります。",
 	"screen.gas.intro.demo_label": "やり方を見る",
 	"screen.gas.intro.start": "スタート",
 	"screen.gas.intro.start_hint": "ENTER かクリック",
-	"screen.gas.instruction_1": "ダイヤルをマウスでドラッグして回そう。3つとも100%に。",
-	"screen.gas.instruction_2": "100%で手を離すと固定。もう一度回すと変えられます。",
+	"screen.gas.instruction_1": "ハンドルをクリックして、右(時計回り)にドラッグ。100%になるまで回し続けよう。",
+	"screen.gas.instruction_2": "手を離して、またつかんでも、続けて回せます。",
 	"screen.gas.back": "ESC  戻る",
 	"screen.gas.completed_sub": "ガスの元栓を閉めた",
+	"screen.gas.rotate_guide": "回して!!!",
 	"screen.gas.flow_label": "ガスの流れ",
-	"screen.gas.closed_count": "%d / %d",
 	"screen.gas.closed_state": "閉",
-	"screen.gas.drag_hint": "ドラッグで回す",
-	"screen.gas.dial_1": "ダイヤル1 - 外側",
-	"screen.gas.dial_2": "ダイヤル2",
-	"screen.gas.dial_3": "ダイヤル3 - 内側",
+	"screen.gas.drag_hint": "右に回す",
 
 	# Breaker switchboard mini-game
 	"screen.breaker.title": "ブレーカーを落とそう",
