@@ -24,16 +24,16 @@ The item data does not store points: the rules and the scaling to 100 live in
 |---|---|---|---|---|
 | 1 | `water_500ml` | Water (500 ml plastic bottle) | 1×2 | 10 |
 | 2 | `no_cook_food` | Food (no-cook items like energy bars, pull-tab cans) | 1×2 | 10 |
-| 3 | `power_bank` | Portable charger (power bank) | 1×1 | 10 |
+| 3 | `power_bank` | Portable charger (power bank) | 1×2 | 10 |
 | 4 | `portable_toilet` | Portable toilet (with black trash bag set) | 1×2 | 10 |
 | 5 | `valuables` | Valuables (cash: coins & 1,000-yen bills, ID) | 1×2 | 10 |
 
-## Correct ②: Semi-Essential (`SEMI_ESSENTIAL`) — 13 items, 3–4 pts each = 47 pts
+## Correct ②: Semi-Essential (`SEMI_ESSENTIAL`) — 13 items, 3–4 pts each = 50 pts
 
 | # | ID | Name | Size | Pts |
 |---|---|---|---|---|
 | 7 | `first_aid` | First aid kit | 2×2 | 4 |
-| 8 | `regular_medication` | Regular medication | 1×1 | 4 |
+| 8 | `regular_medication` | Regular medication | 1×2 | 4 |
 | 9 | `clothing` | Clothing (underwear, socks) | 2×2 | 4 |
 | 10 | `aluminum_blanket` | Emergency foil blanket | 1×2 | 4 |
 | 10b | `raincoat` | Raincoat | 1×2 | 4 |
@@ -41,10 +41,10 @@ The item data does not store points: the rules and the scaling to 100 live in
 | 11 | `portable_radio` | Portable radio | 1×2 | 4 |
 | 12 | `work_gloves` | Work gloves | 1×2 | 4 |
 | 13 | `toiletries` | Toiletries (toothbrush, wet wipes) | 1×2 | 4 |
-| 14 | `toilet_paper` | Toilet paper | 2×2 | 3 |
-| 15 | `towel` | Towel | 1×2 | 3 |
-| 16 | `whistle` | Whistle | 1×1 | 3 |
-| 17 | `pen_notebook` | Pen & notebook | 1×1 | 3 |
+| 14 | `toilet_paper` | Toilet paper | 2×2 | 4 |
+| 15 | `towel` | Towel | 1×2 | 4 |
+| 16 | `whistle` | Whistle | 1×1 | 4 |
+| 17 | `pen_notebook` | Pen & notebook | 1×2 | 3 |
 
 ## Incorrect: Point Deduction / Traps (`TRAP`) — 10 items
 
@@ -80,14 +80,14 @@ Only **one book** fits in the bag, whichever it is (`PackingInventory.blocks_ite
 
 ## Space check
 
-All 18 correct items together need **37 cells** (Top Priority 9 + Semi-Essential 28).
-They can all fit in the 40-cell bag with a suitable arrangement, leaving three cells free.
+All 18 correct items together need exactly **40 cells** (Top Priority 10 + Semi-Essential 30): taking every correct item fills the 40-cell bag and scores 100, so nothing else is needed to fill it.
 
 ## ID notes
 
 - `first_aid` keeps the ID already used by `scripts/ui/mock_bag_ui.gd`.
-- `flashlight`, `charging_cables` and `cashless_card_case` were removed from the catalog (no 3D model: the phone light replaces the flashlight). The preparation score is still scaled to 100 (`PREPARATION_BEST_RAW` is now 97).
+- `flashlight`, `charging_cables` and `cashless_card_case` were removed from the catalog (no 3D model: the phone light replaces the flashlight). The preparation score is still scaled to 100 (`PREPARATION_BEST_RAW` is now 100: the correct items add up to exactly 100 points).
 - `rain_cold_gear` was split into `aluminum_blanket`, `raincoat` and `heat_pack` (each has its own 3D prop and bag icon); an old ID must not be reused.
+- Sizes of `power_bank`, `regular_medication` and `pen_notebook` were raised to 1×2 so that the correct items fill the bag exactly. Bread and Calorie Friends are both `no_cook_food`: once one is taken the other disappears from the room until the first is put back (`ItemProp.vanish_when_kind_taken`).
 - `water_2l` also keeps its existing ID, but under this spec a 2 L case is **item 23 (a trap)**.
   The drinking water to pack is `water_500ml`. The mock bag still packs `water_2l` until the real
   packing UI replaces it.

@@ -277,7 +277,7 @@ func _show_success() -> void:
 	title_label.text = GameText.get_text("screen.breaker.success_title")
 	title_label.add_theme_color_override(&"font_color", SUCCESS_COLOR)
 	_set_hint(GameText.get_text("screen.breaker.success_body"), SUCCESS_COLOR)
-	keys_label.text = GameText.format("screen.continue_prompt", [InputLabels.for_action(&"interact")])
+	keys_label.text = InteractInput.screen_prompt("screen.continue_prompt")
 	_success_time = 0.0
 	_success_overlay.visible = true
 	_success_overlay.queue_redraw()
@@ -317,14 +317,15 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and (event as InputEventKey).echo:
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouse:
-		return	# The board handles clicks in _on_board_gui_input.
 	if grid.is_solved():
+		# "[E] Continue (or click)": a left click is also interact (project.godot).
 		if event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
 			if _success_time >= SUCCESS_SKIP_AFTER:
 				_close(true)
 		get_viewport().set_input_as_handled()
 		return
+	if event is InputEventMouse:
+		return	# The board handles clicks in _on_board_gui_input.
 	if event.is_action_pressed(&"ui_cancel") or _is_backspace(event):
 		cancel_puzzle()
 	elif _intro and event.is_pressed():

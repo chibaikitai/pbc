@@ -3,6 +3,19 @@
 [ext_resource type="Script" path="res://scripts/ui/debrief_ui.gd" id="1_debrief"]
 [ext_resource type="PackedScene" path="res://scenes/ui/learn_more_panel.tscn" id="2_learn"]
 [ext_resource type="FontFile" path="res://assets/fonts/DejaVuSans-Bold.ttf" id="3_bold"]
+[ext_resource type="Script" path="res://scripts/ui/keyword_label.gd" id="4_kw"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_note"]
+bg_color = Color(0.1, 0.16, 0.25, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.36, 0.5, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="DebriefUI" type="Control"]
 layout_mode = 3
@@ -160,10 +173,10 @@ mouse_filter = 2
 theme_override_constants/separation = 32
 
 [node name="DetailsColumn" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Body"]
-custom_minimum_size = Vector2(240, 0)
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.45
+size_flags_stretch_ratio = 1.0
 mouse_filter = 2
 
 [node name="ScoreDetailsHeading" type="Label" parent="MarginContainer/VBoxContainer/Body/DetailsColumn"]
@@ -172,14 +185,17 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 22
 
-[node name="ScoreDetailsText" type="RichTextLabel" parent="MarginContainer/VBoxContainer/Body/DetailsColumn"]
+[node name="DetailsScroll" type="ScrollContainer" parent="MarginContainer/VBoxContainer/Body/DetailsColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_font_sizes/normal_font_size = 17
-theme_override_font_sizes/bold_font_size = 18
-bbcode_enabled = true
-autowrap_mode = 3
+horizontal_scroll_mode = 0
+
+[node name="CardList" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Body/DetailsColumn/DetailsScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
 
 [node name="ReviewColumn" type="VBoxContainer" parent="MarginContainer/VBoxContainer/Body"]
 layout_mode = 2
@@ -192,13 +208,31 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 22
 
-[node name="ReviewText" type="RichTextLabel" parent="MarginContainer/VBoxContainer/Body/ReviewColumn"]
-unique_name_in_owner = true
+[node name="ReviewPanel" type="PanelContainer" parent="MarginContainer/VBoxContainer/Body/ReviewColumn"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_font_sizes/normal_font_size = 17
-theme_override_font_sizes/bold_font_size = 18
+theme_override_styles/panel = SubResource("StyleBoxFlat_note")
+
+[node name="ReviewMargin" type="MarginContainer" parent="MarginContainer/VBoxContainer/Body/ReviewColumn/ReviewPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="ReviewScroll" type="ScrollContainer" parent="MarginContainer/VBoxContainer/Body/ReviewColumn/ReviewPanel/ReviewMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ReviewText" type="RichTextLabel" parent="MarginContainer/VBoxContainer/Body/ReviewColumn/ReviewPanel/ReviewMargin/ReviewScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
 bbcode_enabled = true
+script = ExtResource("4_kw")
 
 [node name="Buttons" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2

@@ -18,16 +18,17 @@ const DEFAULT_TITLE_SIZE: int = 38
 @onready var points_box: VBoxContainer = %PointsBox
 @onready var goal_panel: PanelContainer = %GoalPanel
 @onready var goal_heading: Label = %GoalHeading
-@onready var goal_label: Label = %GoalLabel
+@onready var goal_label: KeywordLabel = %GoalLabel
 @onready var prompt_label: Label = %PromptLabel
 
 
 func _ready() -> void:
 	visible = false
-	prompt_label.text = GameText.format("screen.continue_prompt", [InputLabels.for_action(&"interact")])
+	prompt_label.text = InteractInput.screen_prompt("screen.continue_prompt")
 
 
-## body: one key point per line. prompt_key: GameText key of the prompt line; it takes the
+## body: one key point per line. body and goal may mark key words with [kw]...[/kw] (KeywordText).
+## prompt_key: GameText key of the prompt line; it takes the
 ## interact key name as %s. style (optional, see ScreenTexts.get_style):
 ##   "label"  small heading above the title ("MISSION 2")
 ##   "goal"   the one thing to do, shown in a highlighted box
@@ -35,7 +36,7 @@ func _ready() -> void:
 ##   "title_color" / "title_size" / "title_outline" make the title stand out (e.g. GAME OVER)
 func show_message(title: String, body: String, prompt_key: String = "screen.continue_prompt",
 		style: Dictionary = {}) -> void:
-	prompt_label.text = GameText.format(prompt_key, [InputLabels.for_action(&"interact")])
+	prompt_label.text = InteractInput.screen_prompt(prompt_key)
 	var label: String = str(style.get("label", ""))
 	label_chip.text = label
 	label_chip.visible = label != ""
@@ -50,7 +51,7 @@ func show_message(title: String, body: String, prompt_key: String = "screen.cont
 	var goal: String = str(style.get("goal", ""))
 	goal_panel.visible = goal != ""
 	goal_heading.text = GameText.get_text("screen.goal_heading")
-	goal_label.text = goal
+	goal_label.set_marked_text(goal)
 	GameSounds.play_once(self, &"notify")
 	visible = true
 
@@ -58,6 +59,11 @@ func show_message(title: String, body: String, prompt_key: String = "screen.cont
 ## Number of key point rows on screen (for tests).
 func point_count() -> int:
 	return points_box.get_child_count()
+
+
+## The label of key point row `index` (for tests).
+func point_label(index: int) -> KeywordLabel:
+	return points_box.get_child(index).get_child(1) as KeywordLabel
 
 
 func close() -> void:
@@ -87,12 +93,11 @@ func _make_point(text: String) -> HBoxContainer:
 	marker.position = Vector2(0.0, POINT_FONT_SIZE * 0.7 - MARKER_SIZE * 0.5)
 	marker_holder.add_child(marker)
 	row.add_child(marker_holder)
-	var label: Label = Label.new()
-	label.text = text
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label: KeywordLabel = KeywordLabel.new()
+	label.set_marked_text(text)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", POINT_FONT_SIZE)
+	label.set_font_size(POINT_FONT_SIZE)
 	row.add_child(label)
 	return row
 
