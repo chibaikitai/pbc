@@ -94,19 +94,29 @@ static func get_prompt_key(key: StringName) -> String:
 	return str(MESSAGES.get(key, {}).get("prompt_key", "screen.continue_prompt"))
 
 
+## One text field of a message in the current language: the Japanese one when GameText's language
+## is Japanese and ScreenTextsJa has it, otherwise the English one ("" if the message has none).
+static func _field(key: StringName, field: String) -> String:
+	if GameText.language() == "ja":
+		var ja: Dictionary = ScreenTextsJa.MESSAGES.get(key, {})
+		if ja.has(field):
+			return str(ja[field])
+	return str(MESSAGES.get(key, {}).get(field, ""))
+
+
 ## Small heading above the title ("MISSION 2"), or "" when the message has none.
 static func get_label(key: StringName) -> String:
-	return str(MESSAGES.get(key, {}).get("label", ""))
+	return _field(key, "label")
 
 
 ## The one thing to do, shown in a highlighted box, or "" when the message has none (plain
 ## text; get_style() keeps the [kw] tags for the MessageScreen).
 static func get_goal(key: StringName) -> String:
-	return KeywordText.strip(str(MESSAGES.get(key, {}).get("goal", "")))
+	return KeywordText.strip(_field(key, "goal"))
 
 
 static func get_title(key: StringName) -> String:
-	return str(MESSAGES.get(key, {}).get("title", ""))
+	return _field(key, "title")
 
 
 ## Optional look of a message (label, goal, heading line, title colour/size/outline); empty if it has none.
@@ -117,6 +127,9 @@ static func get_style(key: StringName) -> Dictionary:
 	for name: String in ["label", "goal", "heading", "title_color", "title_size", "title_outline"]:
 		if data.has(name):
 			style[name] = data[name]
+	for name: String in ["label", "goal", "heading"]:
+		if data.has(name):
+			style[name] = _field(key, name)
 	return style
 
 
@@ -127,7 +140,7 @@ static func get_body(key: StringName) -> String:
 
 ## The body with its [kw] key-word tags, for the MessageScreen.
 static func get_marked_body(key: StringName) -> String:
-	return str(MESSAGES.get(key, {}).get("body", ""))
+	return _field(key, "body")
 
 
 ## Profile overlay text (draft; confirm the evacuation-area wording with the team).
@@ -158,3 +171,33 @@ const PROFILE_LEAK_MISSIONS: Dictionary = {
 
 const GUIDE_TITLE: String = "How to Play"
 const GUIDE_MOUSE_NOTE: String = "Click the game window once to look around with the mouse."
+
+
+## The Profile overlay's texts, the phase missions and the guide title in the current language.
+## PROFILE / PROFILE_MISSIONS / PROFILE_LEAK_MISSIONS / GUIDE_* above are the English tables.
+static func profile(field: String) -> String:
+	return _table(ScreenTextsJa.PROFILE, PROFILE).get(field, "")
+
+
+static func profile_mission(phase_key: StringName) -> String:
+	return str(_table(ScreenTextsJa.PROFILE_MISSIONS, PROFILE_MISSIONS).get(phase_key, ""))
+
+
+static func leak_mission(leak_key: StringName) -> String:
+	return str(_table(ScreenTextsJa.PROFILE_LEAK_MISSIONS, PROFILE_LEAK_MISSIONS).get(leak_key, ""))
+
+
+static func guide_title() -> String:
+	return ScreenTextsJa.GUIDE_TITLE if GameText.language() == "ja" else GUIDE_TITLE
+
+
+static func guide_mouse_note() -> String:
+	return ScreenTextsJa.GUIDE_MOUSE_NOTE if GameText.language() == "ja" else GUIDE_MOUSE_NOTE
+
+
+static func _table(ja: Dictionary, en: Dictionary) -> Dictionary:
+	if GameText.language() != "ja":
+		return en
+	var merged: Dictionary = en.duplicate()
+	merged.merge(ja, true)
+	return merged
