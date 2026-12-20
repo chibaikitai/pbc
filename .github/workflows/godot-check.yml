@@ -204,13 +204,19 @@ jobs:
           mkdir -p .vercel/output/static
           cp -r build/web/. .vercel/output/static/
           find .vercel/output/static -name '*.import' -delete
+          # Vercel refuses any file over 100 MB, and index.pck is bigger (about 180 MB). It
+          # compresses about 4x, so upload it gzipped and serve it with Content-Encoding: gzip:
+          # the browser unpacks it, and players download much less.
+          gzip -9 -n .vercel/output/static/index.pck
+          ls -la .vercel/output/static
           # Build Output API config (this job has no checkout, so it is written here). Godot's
           # files keep the same names on every export, so the browser must revalidate them.
           cat > .vercel/output/config.json <<'JSON'
           {
             "version": 3,
             "routes": [
-              { "src": "/.*", "headers": { "Cache-Control": "public, max-age=0, must-revalidate" }, "continue": true }
+              { "src": "/.*", "headers": { "Cache-Control": "public, max-age=0, must-revalidate" }, "continue": true },
+              { "src": "/index\\.pck", "dest": "/index.pck.gz", "headers": { "Content-Encoding": "gzip", "Content-Type": "application/octet-stream" } }
             ]
           }
           JSON
