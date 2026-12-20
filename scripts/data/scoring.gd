@@ -27,13 +27,21 @@ extends RefCounted
 ##     Shut off the gas, first try            +15
 ##     Turned off the breaker, first try      +15
 ##     Time to Game Clear                     +25 down to 0 (see below)
+##     Put the shoes back on after the quake  +5  (SHOES_POINTS)
+##     Stepped on the broken glass            -5  (GLASS_PENALTY)
 ##   First try: the game cannot be cleared with the gas or breaker on or by the elevator, so
 ##   doing them is not what scores: doing them BEFORE a time slip sent the player back is. If a
 ##   time slip was needed the action still shows on the result screen, with 0 points
 ##   (record.gas_first_try, breaker_first_try, stairs_first_try).
-##   Clear time (Game Clear only): TIME_MAX_POINTS (25) up to TIME_FAST_SECONDS (6 min), a
-##   straight line down to 0 at TIME_SLOW_SECONDS (15 min). The run clock includes the time the
-##   time slips took, so slips cost time too. Not measured or no Game Clear: no line, 0.
+##   Clear time (Game Clear only): measured from the start of the quake until the player walks
+##   into the shelter (not from the start of the run). TIME_MAX_POINTS (25) up to
+##   TIME_FAST_SECONDS (6 min), a straight line down to 0 at TIME_SLOW_SECONDS (15 min). It
+##   includes the time the time slips took, so slips cost time too. Not measured or no Game
+##   Clear: no line, 0.
+##   Glass and shoes (the mirror falls in the quake and glass lies on the floor): stepping on the
+##   glass without shoes costs GLASS_PENALTY once; further steps cost nothing more (one flag, no
+##   count). Shoes on = never hurt, so no penalty. Putting the shoes on after the quake gives
+##   SHOES_POINTS. The Response Score is still clamped to 0..100.
 ##   Cover timing (team decision): the quake lasts until the player protects themselves,
 ##   so the faster the better. Cover within COVER_FAST_SECONDS (4 s) gives the full
 ##   TOOK_COVER_POINTS (30); it falls in a straight line to COVER_MIN_POINTS (10) at
@@ -74,6 +82,8 @@ const BREAKER_POINTS: int = 15
 const TIME_MAX_POINTS: int = 25
 const TIME_FAST_SECONDS: float = 360.0
 const TIME_SLOW_SECONDS: float = 900.0
+const SHOES_POINTS: int = 5
+const GLASS_PENALTY: int = 5
 const RESPONSE_MAX: int = 100
 
 const RANK_S_MIN: int = 180
@@ -212,6 +222,11 @@ static func calculate_response(record: ResponseRecord) -> ResponseResult:
 
 	if record.wore_coat:
 		lines.append(ScoreLine.new("coat", 0, "review_coat_on"))
+
+	if record.wore_shoes:
+		lines.append(ScoreLine.new("shoes", SHOES_POINTS, "review_shoes_on"))
+	if record.stepped_on_glass:
+		lines.append(ScoreLine.new("glass", -GLASS_PENALTY, "review_glass_cut"))
 
 	if record.outcome == ResponseRecord.Outcome.GAME_CLEAR and record.clear_seconds >= 0.0:
 		lines.append(ScoreLine.new("time", time_points(record.clear_seconds), "review_time"))

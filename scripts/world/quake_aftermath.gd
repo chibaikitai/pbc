@@ -3,7 +3,8 @@ extends Node3D
 ## The room before and after the quake (created by test_room.gd).
 ##
 ## Before: walking into the flat takes the player's shoes off; they stay on the genkan floor.
-## After the quake (MITIGATION): the glass mug and the mirror break, glass lies on the floor and
+## After the quake (MITIGATION): the glass mug breaks, the full-length mirror cracks and falls over,
+## glass lies on the floor and
 ## the loose things (shelf items, desk items, anything not in a drawer) lie on the floor. Things cannot be taken any more
 ## (ShelfItemProp refuses outside PREP). The glass patches leave a clear way from the bed to the
 ## genkan, and the middle of the room stays free of glass (keep it so when moving a patch);
@@ -21,6 +22,7 @@ const PATCHES: Array[Dictionary] = [
 ]
 const FLOOR_Y: float = 0.1
 const MIRROR_PATH: NodePath = ^"Props/MainRoom/FullLengthMirror/Mirror"
+const MIRROR_STAND_PATH: NodePath = ^"Props/MainRoom/FullLengthMirror"
 const MUG_PATH: NodePath = ^"Items/glass_mug"
 const BOOKSHELF_PATH: NodePath = ^"Props/MainRoom/Bookshelf"
 ## Loose things fall towards this point (the middle of the room).
@@ -83,6 +85,9 @@ func _break_things() -> void:
 	var mirror: Node3D = root.get_node_or_null(MIRROR_PATH) as Node3D
 	if mirror != null:
 		_add_cracks(mirror)
+	var stand: FullLengthMirror = root.get_node_or_null(MIRROR_STAND_PATH) as FullLengthMirror
+	if stand != null:
+		stand.fall_over()
 	_drop_loose_things(root)
 	for patch: GlassPatch in _patches:
 		patch.activate()

@@ -77,6 +77,19 @@ Shown on the final result screen. Each section is shown when it applies to the p
 > If you are ever in an elevator when shaking starts, press all the floor buttons and
 > get off at the first floor where it stops. If you are trapped, use the intercom to call for help.
 
+## Shoes and broken glass — keys `review_shoes_on` / `review_glass_cut`
+
+After the quake the mirror falls and glass lies on the floor. Putting the shoes back on gives +5
+points (`review_shoes_on`). Stepping on the glass without shoes costs 5 points once, however many
+times it happens (`review_glass_cut`). With shoes on there is no penalty and no line.
+
+> You put your shoes back on before you left. Good thinking.
+> After an earthquake the floor is covered with broken glass, so wear shoes with thick soles
+> before you walk around.
+
+> You stepped on broken glass without shoes. Broken glass cuts feet badly, and a cut makes it
+> hard to evacuate. Put your shoes on before you walk around.
+
 ## Warm clothes — key `review_coat_on`
 
 Shown only when the player took the coat from the clothes rack and put it on. It gives
