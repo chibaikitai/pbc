@@ -31,8 +31,8 @@ const TEXT: Dictionary[String, String] = {
 	"objective.pack_bag": "Pack your emergency bag",
 	"objective.quake_in_cover": "Stay under cover until the shaking stops!",
 	"objective.quake_take_cover": "EARTHQUAKE! Protect yourself!",
-	# Small hints under it. %s is the key name from InputLabels.
-	"objective.quake_crouch_hint": "[%s] Crouch",
+	# Small hint under it (in bed only). %s is the key name from InputLabels. Aiming at the desk
+	# shows "prompt.desk.hide" in red next to the crosshair instead.
 	"objective.quake_leave_bed_hint": "[%s] Get out of bed",
 	# Mission banner (large at the top centre when a mission starts, then top left)
 	"mission.title.1_1": "Mission 1-1: Go Home",
@@ -179,7 +179,6 @@ const TEXT: Dictionary[String, String] = {
 	"prompt.gas.step_back": "[E] Step back",
 	# Hiding under the study desk instead of crouching.
 	"prompt.desk.hide": "[E] Hide under the desk",
-	"prompt.desk.come_out": "[E] Come out from under the desk",
 	"prompt.gas.done": "[Gas Valve] Closed",
 	"prompt.gas.after_quake": "[Gas Valve] Close it after an earthquake",
 	"prompt.breaker.shut_off": "[E] Turn Off Main Breaker",
