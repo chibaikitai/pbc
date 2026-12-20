@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/props/item_prop.gd" id="1_item"]
 [ext_resource type="PackedScene" path="res://assets/models/items/cup_ramen.glb" id="2_model"]
+[ext_resource type="Script" path="res://scripts/world/static_mesh_merge.gd" id="zz_merge"]
 
 [node name="cup_ramen" type="Node3D"]
 script = ExtResource("1_item")
@@ -9,3 +10,8 @@ catalog_item_id = "cup_noodles"
 display_name = "Cup Ramen"
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="StaticMeshMerge" type="Node" parent="."]
+script = ExtResource("zz_merge")
+ignore_refs_to = PackedStringArray("Model", "Item_Model")
+allow_scripts_on = PackedStringArray("Item_Model")

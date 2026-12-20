@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/clothes_rack.glb" id="1_model"]
 [ext_resource type="PackedScene" path="res://scenes/props/coat_pickup.tscn" id="2_coat"]
+[ext_resource type="Script" path="res://scripts/world/static_mesh_merge.gd" id="zz_merge"]
 
 [sub_resource type="BoxShape3D" id="Shape_side"]
 size = Vector3(0.06, 1.54, 0.5)
@@ -34,3 +35,6 @@ shape = SubResource("Shape_clothes")
 
 [node name="CoatPickup" parent="." instance=ExtResource("2_coat")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.52, 0)
+
+[node name="StaticMeshMerge" type="Node" parent="."]
+script = ExtResource("zz_merge")

@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/study_desk.glb" id="1_model"]
 [ext_resource type="Script" path="res://scripts/props/desk_hide.gd" id="2_hide"]
+[ext_resource type="Script" path="res://scripts/world/static_mesh_merge.gd" id="zz_merge"]
 
 [sub_resource type="BoxShape3D" id="Shape_desk"]
 size = Vector3(1.2, 0.72, 0.6)
@@ -29,5 +30,8 @@ shape = SubResource("Shape_chair")
 
 [node name="Glass" parent="Model/StudyDesk/Desk" index="7"]
 visible = false
+
+[node name="StaticMeshMerge" type="Node" parent="."]
+script = ExtResource("zz_merge")
 
 [editable path="Model"]

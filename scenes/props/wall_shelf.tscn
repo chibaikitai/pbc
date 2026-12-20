@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Material" path="res://assets/materials/switch_white.tres" id="1_shelf_mat"]
+[ext_resource type="Script" path="res://scripts/world/static_mesh_merge.gd" id="zz_merge"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_shelf"]
 size = Vector3(1.0, 0.04, 0.35)
@@ -16,3 +17,6 @@ surface_material_override/0 = ExtResource("1_shelf_mat")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("BoxShape3D_shelf")
+
+[node name="StaticMeshMerge" type="Node" parent="."]
+script = ExtResource("zz_merge")

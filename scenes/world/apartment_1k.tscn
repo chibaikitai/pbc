@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://dalm53i5siejg"]
 
 [ext_resource type="Script" path="res://scripts/world/interior_range.gd" id="zz_interior_range"]
+[ext_resource type="Script" path="res://scripts/world/static_mesh_merge.gd" id="zz_merge"]
 [ext_resource type="Script" uid="uid://ccwx4xlc6wrc" path="res://scenes/world/test_room.gd" id="1_cy37o"]
 [ext_resource type="PackedScene" uid="uid://cidvn4nmfl0xq" path="res://scenes/props/exit_door.tscn" id="2_0u7lr"]
 [ext_resource type="LightmapGIData" uid="uid://bsuams2q5lvrf" path="res://scenes/world/apartment_1k.lmbake" id="2_prbg3"]
@@ -587,6 +588,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.52, 0.15, 1.9)
 
 [node name="CeilingLight" parent="Props/BathProps" instance=ExtResource("bp_ceilinglight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.05, 2.9, 2.4)
+
+[node name="StaticMeshMerge" type="Node" parent="Props/BathProps/Shelf"]
+script = ExtResource("zz_merge")
+
+[node name="StaticMeshMerge" type="Node" parent="Props/BathProps/Bottles"]
+script = ExtResource("zz_merge")
+
+[node name="StaticMeshMerge" type="Node" parent="Props/BathProps/ShowerHead"]
+script = ExtResource("zz_merge")
+
+[node name="StaticMeshMerge" type="Node" parent="Props/BathProps/Thermostat"]
+script = ExtResource("zz_merge")
+
+[node name="StaticMeshMerge" type="Node" parent="Props/BathProps/Stool"]
+script = ExtResource("zz_merge")
 
 [node name="InteriorRange" type="Node" parent="."]
 script = ExtResource("zz_interior_range")
