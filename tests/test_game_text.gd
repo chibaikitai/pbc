@@ -159,3 +159,58 @@ func test_japanese_font_has_every_character() -> void:
 			if ch.unicode_at(0) > 127 and not GameText.JA_FONT.has_char(ch.unicode_at(0)):
 				missing[ch] = key
 	check_eq(missing, {}, "characters missing from the Japanese font")
+
+
+## ScreenTextsJa: only keys and fields ScreenTexts has, and the same number of [kw] tags.
+func test_japanese_screen_texts_match_english() -> void:
+	for key: StringName in ScreenTextsJa.MESSAGES:
+		check(ScreenTexts.has_message(key), "message exists: %s" % key)
+		var ja: Dictionary = ScreenTextsJa.MESSAGES[key]
+		var en: Dictionary = ScreenTexts.MESSAGES.get(key, {})
+		for field: String in ja:
+			check(en.has(field) and field in ["label", "title", "heading", "body", "goal"], "field %s of %s" % [field, key])
+			if en.has(field):
+				check_eq(str(ja[field]).count("[kw]"), str(en[field]).count("[kw]"), "[kw] of %s.%s" % [key, field])
+	for key: StringName in ScreenTexts.MESSAGES:
+		check(ScreenTextsJa.MESSAGES.has(key), "Japanese text for message %s" % key)
+	check_eq(ScreenTextsJa.PROFILE.keys(), ScreenTexts.PROFILE.keys(), "profile fields")
+	check_eq(ScreenTextsJa.PROFILE_MISSIONS.keys(), ScreenTexts.PROFILE_MISSIONS.keys(), "profile missions")
+	check_eq(ScreenTextsJa.PROFILE_LEAK_MISSIONS.keys(), ScreenTexts.PROFILE_LEAK_MISSIONS.keys(), "leak missions")
+	for key: StringName in ScreenTexts.PROFILE_MISSIONS:
+		check_eq(str(ScreenTextsJa.PROFILE_MISSIONS[key]).count("[kw]"), str(ScreenTexts.PROFILE_MISSIONS[key]).count("[kw]"), "[kw] of %s" % key)
+	for key: StringName in ScreenTexts.PROFILE_LEAK_MISSIONS:
+		check_eq(str(ScreenTextsJa.PROFILE_LEAK_MISSIONS[key]).count("[kw]"), str(ScreenTexts.PROFILE_LEAK_MISSIONS[key]).count("[kw]"), "[kw] of %s" % key)
+
+
+func test_screen_texts_switch_language() -> void:
+	GameText.set_language("ja", false)
+	check_eq(ScreenTexts.get_title(&"mission1_intro"), "家に帰る", "Japanese title")
+	check_eq(ScreenTexts.get_label(&"mission1_intro"), "ミッション1-1", "Japanese label")
+	check_eq(ScreenTexts.get_goal(&"mission1_intro"), "自宅へ向かおう(601号室、6階)。", "goal has no tags")
+	check_eq(ScreenTexts.get_style(&"elevator_trap")["heading"], "エレベーターに閉じ込められた!", "Japanese heading")
+	check_eq(ScreenTexts.get_style(&"elevator_trap")["title_size"], 120, "look stays")
+	check_eq(ScreenTexts.profile("title"), "プロフィール", "profile title")
+	check(ScreenTexts.profile_mission(&"PREP").begins_with("ミッション1"), "profile mission")
+	check(ScreenTexts.leak_mission(&"GAS").begins_with("ミッション2+"), "leak mission")
+	check_eq(ScreenTexts.guide_title(), "遊び方", "guide title")
+	GameText.set_language("en", false)
+	check_eq(ScreenTexts.get_title(&"mission1_intro"), "Go Home", "English title")
+	check_eq(ScreenTexts.profile("title"), "Profile", "English profile title")
+	check_eq(ScreenTexts.guide_title(), "How to Play", "English guide title")
+
+
+func test_japanese_screen_texts_font_has_every_character() -> void:
+	var missing: Dictionary = {}
+	var texts: Array[String] = []
+	for key: StringName in ScreenTextsJa.MESSAGES:
+		for value: Variant in ScreenTextsJa.MESSAGES[key].values():
+			texts.append(str(value))
+	for table: Dictionary in [ScreenTextsJa.PROFILE, ScreenTextsJa.PROFILE_MISSIONS, ScreenTextsJa.PROFILE_LEAK_MISSIONS]:
+		for value: Variant in table.values():
+			texts.append(str(value))
+	texts.append(ScreenTextsJa.GUIDE_TITLE + ScreenTextsJa.GUIDE_MOUSE_NOTE)
+	for text: String in texts:
+		for ch in text:
+			if ch.unicode_at(0) > 127 and not GameText.JA_FONT.has_char(ch.unicode_at(0)):
+				missing[ch] = text.left(12)
+	check_eq(missing, {}, "characters missing from the Japanese font")
