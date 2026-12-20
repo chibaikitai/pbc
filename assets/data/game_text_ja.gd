@@ -343,11 +343,11 @@ const TEXT: Dictionary[String, String] = {
 
 	# Nearby fire, home fire, elevator, sleepy, grandma
 	"screen.fire_notice": "近くで[kw]火事[/kw]が起きたみたい…",
-	"screen.home_fire.seen": "6階の部屋が燃えている。あれは[kw]自分の部屋[/kw]だ!",
+	"screen.home_fire.seen": "6階の[kw]自分の部屋[/kw]が燃えている…",
 	"screen.home_fire.breaker": "[kw]漏電[/kw]が火事の原因のようだ。",
 	"screen.home_fire.gas": "[kw]ガス漏れ[/kw]が火事の原因のようだ。",
 	"screen.home_fire.both": "[kw]漏電[/kw]と[kw]ガス漏れ[/kw]が火事の原因のようだ。",
-	"screen.elevator_slip": "地震のあとは、決して[kw]エレベーター[/kw]を使ってはいけない。",
+	"screen.elevator_slip": "地震のあとは、[kw]エレベーター[/kw]を使ってはいけません。",
 	"screen.sleepy": "(あくび)すごく[kw]眠い[/kw]なあ。",
 	"screen.grandma.name": "おばあさん",
 	"screen.grandma.line_1": "もしも…もしも[kw]地震[/kw]がすぐ来たらねえ…?",
