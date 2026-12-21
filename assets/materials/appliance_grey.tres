@@ -3,4 +3,4 @@
 [resource]
 albedo_color = Color(0.76, 0.77, 0.79, 1)
 roughness = 0.4
-texture_filter = 2
+texture_filter = 3

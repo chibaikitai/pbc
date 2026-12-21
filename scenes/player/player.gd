@@ -27,6 +27,8 @@ var is_hiding: bool = false
 var view_locked: bool = false
 var is_crouching: bool = false
 var shake_intensity: float = 0.0
+## Drops Chrome's bogus pointer-lock mouse jumps (MouseGlitchFilter).
+var _mouse_filter: MouseGlitchFilter = MouseGlitchFilter.new()
 
 const STAND_HEIGHT: float = 1.8
 const CROUCH_HEIGHT: float = 0.8
@@ -44,6 +46,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and can_move \
 			and not view_locked:
+		# Chrome's pointer lock sometimes reports a huge jump the mouse never made.
+		if not _mouse_filter.accept(event.relative):
+			return
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		head.rotate_x(-event.relative.y * mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-80.0), deg_to_rad(80.0))

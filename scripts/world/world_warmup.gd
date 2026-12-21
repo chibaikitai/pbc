@@ -19,6 +19,11 @@ const FOV: float = 70.0
 const MAX_DISTANCE: float = 120.0
 ## Frames the real view is drawn at the end.
 const FINAL_FRAMES: int = 2
+## Render layer 11: seen only by mirrors (the player's body).
+const MIRROR_ONLY_LAYER_BIT: int = 1 << 10
+## How far in front of the warm-up camera the first-person copies are drawn, and their size.
+const FIRST_PERSON_DISTANCE: float = 0.6
+const FIRST_PERSON_SIZE: float = 0.3
 
 var _tree: SceneTree = null
 
@@ -33,6 +38,10 @@ func run(tree: SceneTree, world: Node3D) -> void:
 	for child: Node in world.get_children():
 		if child is Node3D and not SKIP_ROOT_NODES.has(child.name):
 			_collect_units(child as Node3D, units)
+	# The player's body (seen only in mirrors) is the one part of the skipped Player drawn here.
+	var avatar: Node3D = world.get_node_or_null(^"Player/PlayerAvatar") as Node3D
+	if avatar != null:
+		units.append(avatar)
 	# Hide everything, then draw it back unit by unit.
 	var was_visible: Dictionary = {}
 	for unit: Node3D in units:
@@ -43,7 +52,8 @@ func run(tree: SceneTree, world: Node3D) -> void:
 	camera.near = 0.05
 	camera.far = 150.0
 	if real_camera != null:
-		camera.cull_mask = real_camera.cull_mask
+		# Plus the mirror-only layer (the player's body), which mirrors draw.
+		camera.cull_mask = real_camera.cull_mask | MIRROR_ONLY_LAYER_BIT
 	world.add_child(camera)
 	camera.make_current()
 	await _next_frame()
@@ -74,6 +84,7 @@ func run(tree: SceneTree, world: Node3D) -> void:
 	# The real view last: the first frame the player sees is already drawn.
 	for unit: Node3D in units:
 		unit.visible = bool(was_visible[unit])
+	await _warm_first_person(world, camera)
 	camera.queue_free()
 	if real_camera != null:
 		real_camera.make_current()
@@ -81,6 +92,65 @@ func run(tree: SceneTree, world: Node3D) -> void:
 		await _next_frame()
 	progress.emit(1.0)
 	print("[loading] warm-up: %d units, %d looks, %d ms" % [units.size(), total, Time.get_ticks_msec() - started])
+
+
+## Held things (every ShelfItemProp, which the bag items and the shelf items are) and the
+## first-person hand are drawn in front of everything with a copy of their materials that has
+## Z clip scale on (FirstPersonHand.set_in_front), and that copy is a different shader. Draw a
+## script-free copy of each kind's meshes with those materials once, in front of the camera.
+func _warm_first_person(world: Node3D, camera: Camera3D) -> void:
+	var roots: Array[Node3D] = []
+	var stack: Array[Node] = [world]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is ShelfItemProp or n is FirstPersonHand:
+			roots.append(n as Node3D)
+			continue
+		stack.append_array(n.get_children())
+	var seen: Dictionary = {}
+	for root: Node3D in roots:
+		var key: String = _kind_key(root)
+		if seen.has(key):
+			continue
+		seen[key] = true
+		var copy: Node3D = _mesh_copy(root)
+		if copy == null:
+			continue
+		FirstPersonHand.set_in_front(copy, true)
+		camera.add_child(copy)
+		copy.position = Vector3(0.0, 0.0, -FIRST_PERSON_DISTANCE)
+		await _next_frame()
+		copy.queue_free()
+
+
+## A Node3D holding a plain MeshInstance3D for every visible mesh under root (same mesh and
+## materials, no scripts or bodies), scaled to FIRST_PERSON_SIZE. null if root has no mesh.
+func _mesh_copy(root: Node3D) -> Node3D:
+	var holder: Node3D = Node3D.new()
+	var inverse: Transform3D = root.global_transform.affine_inverse()
+	var box: AABB = AABB()
+	var first: bool = true
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var source: MeshInstance3D = node as MeshInstance3D
+		if source.mesh == null:
+			continue
+		var mesh_copy: MeshInstance3D = MeshInstance3D.new()
+		mesh_copy.mesh = source.mesh
+		for surface: int in source.mesh.get_surface_count():
+			mesh_copy.set_surface_override_material(surface, source.get_active_material(surface))
+		mesh_copy.transform = inverse * source.global_transform
+		holder.add_child(mesh_copy)
+		var part: AABB = mesh_copy.transform * source.mesh.get_aabb()
+		box = part if first else box.merge(part)
+		first = false
+	if first:
+		holder.free()
+		return null
+	var longest: float = maxf(box.get_longest_axis_size(), 0.01)
+	holder.scale = Vector3.ONE * (FIRST_PERSON_SIZE / longest)
+	for child: Node in holder.get_children():
+		(child as Node3D).position -= box.get_center()
+	return holder
 
 
 func _next_frame() -> void:

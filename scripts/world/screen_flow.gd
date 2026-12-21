@@ -160,7 +160,7 @@ static var _skip_title_once: bool = false
 ## Title) does not need the loading screen again. Static, so it survives reload_current_scene().
 static var _world_warmed: bool = false
 ## The untested chunked warm-up (WorldWarmup) instead of drawing the world once.
-const USE_CHUNKED_WARMUP: bool = false
+const USE_CHUNKED_WARMUP: bool = true
 
 @onready var message_screen: MessageScreen = %MessageScreen
 @onready var smartphone: Smartphone = %Smartphone

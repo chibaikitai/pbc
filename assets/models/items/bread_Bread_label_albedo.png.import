@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://rspci0fn4mec"
 path.s3tc="res://.godot/imported/bread_Bread_label_albedo.png-ac5b4737a43f0b7fb72b9cbcb79a68b2.s3tc.ctex"
-path.etc2="res://.godot/imported/bread_Bread_label_albedo.png-ac5b4737a43f0b7fb72b9cbcb79a68b2.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/bread_Bread_label_albedo.png"
-dest_files=["res://.godot/imported/bread_Bread_label_albedo.png-ac5b4737a43f0b7fb72b9cbcb79a68b2.s3tc.ctex", "res://.godot/imported/bread_Bread_label_albedo.png-ac5b4737a43f0b7fb72b9cbcb79a68b2.etc2.ctex"]
+dest_files=["res://.godot/imported/bread_Bread_label_albedo.png-ac5b4737a43f0b7fb72b9cbcb79a68b2.s3tc.ctex"]
 
 [params]
 

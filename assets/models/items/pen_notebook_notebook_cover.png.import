@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://drxx18smjw1vb"
 path.s3tc="res://.godot/imported/pen_notebook_notebook_cover.png-193521670b459e579a51d1b824ff25e3.s3tc.ctex"
-path.etc2="res://.godot/imported/pen_notebook_notebook_cover.png-193521670b459e579a51d1b824ff25e3.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/pen_notebook_notebook_cover.png"
-dest_files=["res://.godot/imported/pen_notebook_notebook_cover.png-193521670b459e579a51d1b824ff25e3.s3tc.ctex", "res://.godot/imported/pen_notebook_notebook_cover.png-193521670b459e579a51d1b824ff25e3.etc2.ctex"]
+dest_files=["res://.godot/imported/pen_notebook_notebook_cover.png-193521670b459e579a51d1b824ff25e3.s3tc.ctex"]
 
 [params]
 

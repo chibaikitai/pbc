@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dt2oq6knctlg8"
 path.s3tc="res://.godot/imported/manga_stack_manga_stack_atlas.png-dcde43ef33a2614c09892ded09eb5b0d.s3tc.ctex"
-path.etc2="res://.godot/imported/manga_stack_manga_stack_atlas.png-dcde43ef33a2614c09892ded09eb5b0d.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/manga_stack_manga_stack_atlas.png"
-dest_files=["res://.godot/imported/manga_stack_manga_stack_atlas.png-dcde43ef33a2614c09892ded09eb5b0d.s3tc.ctex", "res://.godot/imported/manga_stack_manga_stack_atlas.png-dcde43ef33a2614c09892ded09eb5b0d.etc2.ctex"]
+dest_files=["res://.godot/imported/manga_stack_manga_stack_atlas.png-dcde43ef33a2614c09892ded09eb5b0d.s3tc.ctex"]
 
 [params]
 

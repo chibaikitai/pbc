@@ -305,7 +305,7 @@ func _set_glow(on: bool) -> void:
 	if on and (no_light or not glow_when_used):
 		return
 	for material: StandardMaterial3D in _glow_materials:
-		material.emission_enabled = on
+		ShaderKeyUnify.set_glow(material, on)
 
 
 func _switch_off_glow(mesh: MeshInstance3D) -> void:
@@ -315,6 +315,6 @@ func _switch_off_glow(mesh: MeshInstance3D) -> void:
 		var source: Material = mesh.get_active_material(surface)
 		if source is StandardMaterial3D:
 			var dark: StandardMaterial3D = (source as StandardMaterial3D).duplicate()
-			dark.emission_enabled = false
+			ShaderKeyUnify.set_glow(dark, false)
 			mesh.set_surface_override_material(surface, dark)
 			_glow_materials.append(dark)

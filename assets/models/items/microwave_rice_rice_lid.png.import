@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c5kcwwgybdtol"
 path.s3tc="res://.godot/imported/microwave_rice_rice_lid.png-ecb0fc0b6a0b354158626b686e353ebc.s3tc.ctex"
-path.etc2="res://.godot/imported/microwave_rice_rice_lid.png-ecb0fc0b6a0b354158626b686e353ebc.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/microwave_rice_rice_lid.png"
-dest_files=["res://.godot/imported/microwave_rice_rice_lid.png-ecb0fc0b6a0b354158626b686e353ebc.s3tc.ctex", "res://.godot/imported/microwave_rice_rice_lid.png-ecb0fc0b6a0b354158626b686e353ebc.etc2.ctex"]
+dest_files=["res://.godot/imported/microwave_rice_rice_lid.png-ecb0fc0b6a0b354158626b686e353ebc.s3tc.ctex"]
 
 [params]
 

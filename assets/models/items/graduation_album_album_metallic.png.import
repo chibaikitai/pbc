@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ki4r0bwwpngm"
 path.s3tc="res://.godot/imported/graduation_album_album_metallic.png-15352ae5bc02ee1756c65e4ec94533fd.s3tc.ctex"
-path.etc2="res://.godot/imported/graduation_album_album_metallic.png-15352ae5bc02ee1756c65e4ec94533fd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/graduation_album_album_metallic.png"
-dest_files=["res://.godot/imported/graduation_album_album_metallic.png-15352ae5bc02ee1756c65e4ec94533fd.s3tc.ctex", "res://.godot/imported/graduation_album_album_metallic.png-15352ae5bc02ee1756c65e4ec94533fd.etc2.ctex"]
+dest_files=["res://.godot/imported/graduation_album_album_metallic.png-15352ae5bc02ee1756c65e4ec94533fd.s3tc.ctex"]
 
 [params]
 

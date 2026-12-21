@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bimhwoubj6l2k"
 path.s3tc="res://.godot/imported/raincoat_raincoat_albedo.png-82c3979369996419b1dc4de55d789ff2.s3tc.ctex"
-path.etc2="res://.godot/imported/raincoat_raincoat_albedo.png-82c3979369996419b1dc4de55d789ff2.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/raincoat_raincoat_albedo.png"
-dest_files=["res://.godot/imported/raincoat_raincoat_albedo.png-82c3979369996419b1dc4de55d789ff2.s3tc.ctex", "res://.godot/imported/raincoat_raincoat_albedo.png-82c3979369996419b1dc4de55d789ff2.etc2.ctex"]
+dest_files=["res://.godot/imported/raincoat_raincoat_albedo.png-82c3979369996419b1dc4de55d789ff2.s3tc.ctex"]
 
 [params]
 

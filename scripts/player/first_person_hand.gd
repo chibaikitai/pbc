@@ -40,13 +40,16 @@ static func set_in_front(root: Node, on: bool) -> void:
 			var base: BaseMaterial3D = original as BaseMaterial3D
 			if base == null:
 				continue
-			if on and not base.use_z_clip_scale:
+			# Z clip scale stays enabled (ShaderKeyUnify): only the scale changes, so holding
+			# something needs no new shader.
+			var in_front: bool = base.use_z_clip_scale and base.z_clip_scale != ShaderKeyUnify.Z_CLIP_OFF
+			if on and not in_front:
 				var copy: BaseMaterial3D = base.duplicate() as BaseMaterial3D
 				copy.use_z_clip_scale = true
 				copy.z_clip_scale = Z_CLIP_SCALE
 				mesh_node.set_surface_override_material(surface, copy)
-			elif not on and base.use_z_clip_scale:
-				base.use_z_clip_scale = false
+			elif not on and in_front:
+				base.z_clip_scale = ShaderKeyUnify.Z_CLIP_OFF
 
 
 var curl: float = 0.25:

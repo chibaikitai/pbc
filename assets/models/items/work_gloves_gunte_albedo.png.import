@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6arii8gfonr1"
 path.s3tc="res://.godot/imported/work_gloves_gunte_albedo.png-64a9978feea31e0aed2e8491b07f1873.s3tc.ctex"
-path.etc2="res://.godot/imported/work_gloves_gunte_albedo.png-64a9978feea31e0aed2e8491b07f1873.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/work_gloves_gunte_albedo.png"
-dest_files=["res://.godot/imported/work_gloves_gunte_albedo.png-64a9978feea31e0aed2e8491b07f1873.s3tc.ctex", "res://.godot/imported/work_gloves_gunte_albedo.png-64a9978feea31e0aed2e8491b07f1873.etc2.ctex"]
+dest_files=["res://.godot/imported/work_gloves_gunte_albedo.png-64a9978feea31e0aed2e8491b07f1873.s3tc.ctex"]
 
 [params]
 

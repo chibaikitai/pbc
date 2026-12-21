@@ -35,5 +35,5 @@ func _sync_light() -> void:
 		if mat == null:
 			mat = target_tube.get_active_material(0) as StandardMaterial3D
 		if mat:
-			mat.emission_enabled = lit
+			ShaderKeyUnify.set_glow(mat, lit)
 			mat.albedo_color = Color(1.0, 1.0, 1.0, 1.0) if lit else Color(0.68, 0.70, 0.72, 1.0)
