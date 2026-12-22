@@ -4,4 +4,4 @@
 albedo_color = Color(0.14, 0.14, 0.16, 1)
 metallic = 0.5
 roughness = 0.35
-texture_filter = 2
+texture_filter = 3

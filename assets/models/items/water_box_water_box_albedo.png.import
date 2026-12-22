@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7wq7qci6a2pl"
 path.s3tc="res://.godot/imported/water_box_water_box_albedo.png-0ba9a8c59cf7fe44d01ac3103fff04f3.s3tc.ctex"
-path.etc2="res://.godot/imported/water_box_water_box_albedo.png-0ba9a8c59cf7fe44d01ac3103fff04f3.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/water_box_water_box_albedo.png"
-dest_files=["res://.godot/imported/water_box_water_box_albedo.png-0ba9a8c59cf7fe44d01ac3103fff04f3.s3tc.ctex", "res://.godot/imported/water_box_water_box_albedo.png-0ba9a8c59cf7fe44d01ac3103fff04f3.etc2.ctex"]
+dest_files=["res://.godot/imported/water_box_water_box_albedo.png-0ba9a8c59cf7fe44d01ac3103fff04f3.s3tc.ctex"]
 
 [params]
 

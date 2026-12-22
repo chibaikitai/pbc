@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dg0was7ffts7f"
 path.s3tc="res://.godot/imported/aroma_candle_candle_label_albedo.png-9f555e1768a1ce3fe6f3a263a80c5a57.s3tc.ctex"
-path.etc2="res://.godot/imported/aroma_candle_candle_label_albedo.png-9f555e1768a1ce3fe6f3a263a80c5a57.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/aroma_candle_candle_label_albedo.png"
-dest_files=["res://.godot/imported/aroma_candle_candle_label_albedo.png-9f555e1768a1ce3fe6f3a263a80c5a57.s3tc.ctex", "res://.godot/imported/aroma_candle_candle_label_albedo.png-9f555e1768a1ce3fe6f3a263a80c5a57.etc2.ctex"]
+dest_files=["res://.godot/imported/aroma_candle_candle_label_albedo.png-9f555e1768a1ce3fe6f3a263a80c5a57.s3tc.ctex"]
 
 [params]
 

@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://0r6juqbomxa2"
 path.s3tc="res://.godot/imported/portable_radio_radio_dial_albedo.png-a1f2928c38b6fea8e8eddd1b781f57cc.s3tc.ctex"
-path.etc2="res://.godot/imported/portable_radio_radio_dial_albedo.png-a1f2928c38b6fea8e8eddd1b781f57cc.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/portable_radio_radio_dial_albedo.png"
-dest_files=["res://.godot/imported/portable_radio_radio_dial_albedo.png-a1f2928c38b6fea8e8eddd1b781f57cc.s3tc.ctex", "res://.godot/imported/portable_radio_radio_dial_albedo.png-a1f2928c38b6fea8e8eddd1b781f57cc.etc2.ctex"]
+dest_files=["res://.godot/imported/portable_radio_radio_dial_albedo.png-a1f2928c38b6fea8e8eddd1b781f57cc.s3tc.ctex"]
 
 [params]
 

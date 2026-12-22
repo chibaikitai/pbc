@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cyrnq35c8l6xa"
 path.s3tc="res://.godot/imported/first_aid_first_aid_atlas.png-c3a741cd390f716dc6350561c99a6b2a.s3tc.ctex"
-path.etc2="res://.godot/imported/first_aid_first_aid_atlas.png-c3a741cd390f716dc6350561c99a6b2a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/first_aid_first_aid_atlas.png"
-dest_files=["res://.godot/imported/first_aid_first_aid_atlas.png-c3a741cd390f716dc6350561c99a6b2a.s3tc.ctex", "res://.godot/imported/first_aid_first_aid_atlas.png-c3a741cd390f716dc6350561c99a6b2a.etc2.ctex"]
+dest_files=["res://.godot/imported/first_aid_first_aid_atlas.png-c3a741cd390f716dc6350561c99a6b2a.s3tc.ctex"]
 
 [params]
 

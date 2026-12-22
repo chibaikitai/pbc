@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwbp8ymbbwr0u"
 path.s3tc="res://.godot/imported/game_console_dock_back.png-5a883668f008e87199f3ec25da37e9b2.s3tc.ctex"
-path.etc2="res://.godot/imported/game_console_dock_back.png-5a883668f008e87199f3ec25da37e9b2.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/game_console_dock_back.png"
-dest_files=["res://.godot/imported/game_console_dock_back.png-5a883668f008e87199f3ec25da37e9b2.s3tc.ctex", "res://.godot/imported/game_console_dock_back.png-5a883668f008e87199f3ec25da37e9b2.etc2.ctex"]
+dest_files=["res://.godot/imported/game_console_dock_back.png-5a883668f008e87199f3ec25da37e9b2.s3tc.ctex"]
 
 [params]
 

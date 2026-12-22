@@ -59,6 +59,8 @@ func _ready() -> void:
 	var pickups: PackingPickupSpawner = PackingPickupSpawner.new()
 	add_child(pickups)
 	add_child(QuakeAftermath.new())
+	# After the pickups exist, before the first 3D frame: one shader for most materials.
+	ShaderKeyUnify.apply(self)
 	GameState.evacuation_completed.connect(_on_evacuation_completed)
 	GameState.state_changed.connect(_on_state_changed)
 	screen_flow.elevator_trap_finished.connect(_show_debrief)

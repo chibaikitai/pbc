@@ -302,6 +302,7 @@ func _light_panel_button(panel: Node, path: String, lit: bool) -> void:
 			_button_lit_material.emission_enabled = true
 			_button_lit_material.emission = BUTTON_LIT_COLOR
 			_button_lit_material.emission_energy_multiplier = BUTTON_LIT_ENERGY
+			ShaderKeyUnify.unify(_button_lit_material)
 		mesh.set_surface_override_material(0, _button_lit_material)
 	else:
 		mesh.set_surface_override_material(0, _button_materials[path] as Material)

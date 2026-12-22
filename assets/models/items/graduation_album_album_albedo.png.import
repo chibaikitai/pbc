@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ci8v5uxg441n2"
 path.s3tc="res://.godot/imported/graduation_album_album_albedo.png-2e9e030e2bd755795f20192fff70ca2e.s3tc.ctex"
-path.etc2="res://.godot/imported/graduation_album_album_albedo.png-2e9e030e2bd755795f20192fff70ca2e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/graduation_album_album_albedo.png"
-dest_files=["res://.godot/imported/graduation_album_album_albedo.png-2e9e030e2bd755795f20192fff70ca2e.s3tc.ctex", "res://.godot/imported/graduation_album_album_albedo.png-2e9e030e2bd755795f20192fff70ca2e.etc2.ctex"]
+dest_files=["res://.godot/imported/graduation_album_album_albedo.png-2e9e030e2bd755795f20192fff70ca2e.s3tc.ctex"]
 
 [params]
 

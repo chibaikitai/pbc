@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5t5y1cj8jrmw"
 path.s3tc="res://.godot/imported/cup_ramen_seafood_body.png-438507a35e18cf139ff26b2b98046a48.s3tc.ctex"
-path.etc2="res://.godot/imported/cup_ramen_seafood_body.png-438507a35e18cf139ff26b2b98046a48.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/cup_ramen_seafood_body.png"
-dest_files=["res://.godot/imported/cup_ramen_seafood_body.png-438507a35e18cf139ff26b2b98046a48.s3tc.ctex", "res://.godot/imported/cup_ramen_seafood_body.png-438507a35e18cf139ff26b2b98046a48.etc2.ctex"]
+dest_files=["res://.godot/imported/cup_ramen_seafood_body.png-438507a35e18cf139ff26b2b98046a48.s3tc.ctex"]
 
 [params]
 

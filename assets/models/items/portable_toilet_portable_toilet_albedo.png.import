@@ -4,9 +4,8 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce2u83g72p6n8"
 path.s3tc="res://.godot/imported/portable_toilet_portable_toilet_albedo.png-551f43852a09a4b8251dd2adf81f2fe0.s3tc.ctex"
-path.etc2="res://.godot/imported/portable_toilet_portable_toilet_albedo.png-551f43852a09a4b8251dd2adf81f2fe0.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -16,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/items/portable_toilet_portable_toilet_albedo.png"
-dest_files=["res://.godot/imported/portable_toilet_portable_toilet_albedo.png-551f43852a09a4b8251dd2adf81f2fe0.s3tc.ctex", "res://.godot/imported/portable_toilet_portable_toilet_albedo.png-551f43852a09a4b8251dd2adf81f2fe0.etc2.ctex"]
+dest_files=["res://.godot/imported/portable_toilet_portable_toilet_albedo.png-551f43852a09a4b8251dd2adf81f2fe0.s3tc.ctex"]
 
 [params]
 

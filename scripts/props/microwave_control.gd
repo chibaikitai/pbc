@@ -102,7 +102,7 @@ func _sync_display() -> void:
 	if _display_material == null:
 		return
 	var powered: bool = not _no_power()
-	_display_material.emission_enabled = powered
+	ShaderKeyUnify.set_glow(_display_material, powered)
 	_display_material.albedo_color = _display_albedo if powered else _display_albedo.darkened(0.75)
 
 
