@@ -13,3 +13,4 @@
 - [ ] Ran the project in Godot (screenshot attached above)
 - [ ] No errors in the Godot output (`SCRIPT ERROR`, `Parse Error`, `ERROR:`)
 - [ ] `.uid` / `.import` files for new or moved assets are committed
+- [ ] New engine classes or file types (Ogg/MP3, RegEx, navigation, GridMap, 2D physics...) are enabled in `tools/web_template/custom.py`, or not used (the template was rebuilt and the zip committed if `custom.py` changed; see "Custom web export template" in AGENTS.md)
